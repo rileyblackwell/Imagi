@@ -52,7 +52,7 @@ def ensure_workspace_tier(operation: str = 'modify a project working copy') -> N
     deployment (``IMAGI_ROLE == 'web'``). Single-process deployments — local
     dev, tests, a non-split box — leave IMAGI_ROLE unset and are unaffected,
     as is the workspace tier itself. This turns a mis-routed write (e.g. a new
-    disk-touching endpoint that the nginx ``$api_upstream`` map does not send
+    disk-touching endpoint that the edge's ``@workspace`` routes do not send
     to workspace) into a loud, immediate failure instead of a silent
     divergence between the volume and the DB mirror.
     """
@@ -62,7 +62,7 @@ def ensure_workspace_tier(operation: str = 'modify a project working copy') -> N
             f"live on the workspace tier's volume, so a write here would land on "
             f"ephemeral disk and silently diverge from the source of truth. This "
             f"request was almost certainly routed to the wrong service — check the "
-            f"nginx $api_upstream map in frontend/vuejs/nginx.conf."
+            f"@workspace routes in deploy/aws/Caddyfile."
         )
 
 # Only text files with these extensions are stored in the database.

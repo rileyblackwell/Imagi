@@ -1,4 +1,5 @@
 import api, { getAuthToken } from '@/shared/services/api'
+import { apiPath } from '@/shared/config'
 import type {
   AIModel,
   AgentActivityStep,
@@ -404,7 +405,7 @@ export const AgentService = {
     }
 
     const token = getAuthToken()
-    const response = await fetch('/api/v1/agents/agent/stream/', {
+    const response = await fetch(apiPath('/api/v1/agents/agent/stream/'), {
       method: 'POST',
       signal,
       headers: {
@@ -447,7 +448,7 @@ export const AgentService = {
     const query = after != null ? `?after=${after}` : ''
     let response: Response
     try {
-      response = await fetch(`/api/v1/agents/conversations/${conversationId}/events/${query}`, {
+      response = await fetch(apiPath(`/api/v1/agents/conversations/${conversationId}/events/${query}`), {
         signal,
         headers: {
           'Accept': 'text/event-stream',

@@ -1,0 +1,48 @@
+# Public edge of the Imagi server. Caddy gets and renews the TLS certificates
+# itself (Let's Encrypt), so both hostnames must resolve to this box's public
+# IP before it starts. API_HOST and PREVIEW_HOST come from deploy/aws/.env.
+
+{
+	email {$ACME_EMAIL}
+}
+
+# The API. The Vue SPA on Amplify calls this origin directly.
+#
+# Route /api traffic to the right compute tier by path, exactly as the old
+# Railway nginx map did. Most endpoints are stateless and go to the web tier;
+# the few that read or write a project's live working copy on disk go to the
+# workspace tier that owns those copies (dev servers, headless browser, agent
+# runs). Keeping every disk-touching write on the workspace tier is what stops
+# its volume-backed working copies from diverging from the database mirror.
+{$API_HOST} {
+	@workspace path /api/v1/builder/* /api/v1/agents/* /api/v1/project-manager/* /api/v1/ops/workspace/*
+	# The one Sell endpoint that writes a page into the project on disk; the
+	# rest of Sell (Stripe, public storefront, webhooks) stays on the web tier.
+	@sell_install path_regexp ^/api/v1/sell/projects/[0-9]+/templates/[^/]+/install/$
+
+	# `route` keeps these in the written order: first match wins.
+	route {
+		# The agent streams its run over SSE: never buffer, and let a quiet
+		# stream live long (the server sends a keepalive every 15s anyway).
+		reverse_proxy @workspace workspace:8000 {
+			flush_interval -1
+			transport http {
+				read_timeout 10m
+			}
+		}
+		reverse_proxy @sell_install workspace:8000
+		reverse_proxy /api/* backend:8000 {
+			flush_interval -1
+		}
+		respond "Not found" 404
+	}
+}
+
+# Live previews of the projects users build, served by the workspace tier's
+# preview edge. Must be a different site from Imagi itself (see
+# docs/preview-browser/SECURITY.md); websockets (Vite HMR) pass through.
+{$PREVIEW_HOST} {
+	reverse_proxy workspace:8790 {
+		flush_interval -1
+	}
+}

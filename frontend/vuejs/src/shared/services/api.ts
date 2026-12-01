@@ -1,4 +1,5 @@
 import axios from 'axios'
+import config from '@/shared/config'
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 
 // Helper: read a cookie by name (used for CSRF)
@@ -18,11 +19,10 @@ function getCookie(name: string): string | null {
 }
 
 // Create the centralized API client
-// Uses relative /api path in both dev and prod:
-// - Dev: Vite proxy forwards to localhost:8000
-// - Prod: Nginx forwards to backend service
+// - Dev: relative /api, which the Vite proxy forwards to the backend
+// - Prod: <VITE_API_ORIGIN>/api, the Django server's own origin (see config.ts)
 const api: AxiosInstance = axios.create({
-  baseURL: '/api',
+  baseURL: config.apiUrl,
   timeout: 60000,
   withCredentials: true,
   headers: {

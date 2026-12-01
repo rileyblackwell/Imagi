@@ -24,7 +24,7 @@
             <p
               class="legal-updated legal-rise mx-0 mb-0 mt-1 rounded-[999px] border border-sl-line px-3 py-[6px] text-[13px]
                 text-sl-faint"
-            >Last updated: October 12, 2026</p>
+            >Last updated: December 1, 2026</p>
           </div>
         </section>
 
@@ -88,7 +88,7 @@ export default defineComponent({
     const sections = [
       {
         badge: '1. About This Policy',
-        description: 'This policy explains what information Imagi collects when you use imagi.up.railway.app and the Imagi product, how we use it, and who we share it with. Imagi is a platform where you build a web app by chatting with AI agents, then use business tools (Sell, Market and Operate) alongside it. By using Imagi you agree to this policy and to our Terms of Service.'
+        description: 'This policy explains what information Imagi collects when you use the Imagi website and product, how we use it, and who we share it with. Imagi is a platform where you build a web app by chatting with AI agents, then use business tools (Sell, Market and Operate) alongside it. By using Imagi you agree to this policy and to our Terms of Service.'
       },
       {
         badge: '2. What We Collect',
@@ -133,7 +133,7 @@ export default defineComponent({
           },
           {
             title: '4.2 Infrastructure and Payments',
-            text: 'Imagi and its database are hosted on Railway. If Imagi offers paid plans, their payments will be processed by Stripe.'
+            text: 'Imagi and its database are hosted on Amazon Web Services (AWS). If Imagi offers paid plans, their payments will be processed by Stripe.'
           },
           {
             title: '4.3 Services You Connect',

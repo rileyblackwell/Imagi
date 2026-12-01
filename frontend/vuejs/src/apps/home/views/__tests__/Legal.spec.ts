@@ -42,7 +42,7 @@ describe('Legal text matches how Imagi works today', () => {
 
   it('names the outside services that receive user data', () => {
     const privacy = text(PrivacyPolicy)
-    for (const provider of ['Anthropic', 'OpenAI', 'Stripe', 'Railway', 'Twilio']) {
+    for (const provider of ['Anthropic', 'OpenAI', 'Stripe', 'Amazon Web Services', 'Twilio']) {
       expect(privacy).toContain(provider)
     }
     expect(privacy).toContain('do not sell your personal information')

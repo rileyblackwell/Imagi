@@ -5,6 +5,7 @@ Thumbs.db
 # Environment variables
 .env
 .env.*
+!deploy/aws/.env.example
 
 # Logs
 *.log

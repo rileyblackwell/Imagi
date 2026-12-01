@@ -65,6 +65,7 @@ SHARED_BACKEND_FILES = (
     'api/views.py',
     'api/throttles.py',
     'api/urls.py',
+    'api/csrf.py',
 )
 
 

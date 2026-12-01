@@ -71,7 +71,7 @@ def _database_status():
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def health_check(request):
-    """Health check endpoint for monitoring and Railway health checks."""
+    """Health check endpoint for monitoring and the container healthchecks."""
     return Response({
         'status': 'healthy',
         'service': 'imagi-backend',
@@ -84,19 +84,20 @@ def health_check(request):
 def version_info(request):
     """Report which build THIS process is running, for the split deployment.
 
-    The web and workspace tiers are the same Django image deployed as two
-    Railway services (see settings.IMAGI_ROLE), so they can drift onto
+    The web and workspace tiers are the same Django image run as two
+    containers (see settings.IMAGI_ROLE), so they can drift onto
     different commits when one redeploys and the other does not — the usual
     cause of "my change isn't live in prod". This view reports the running
     tier's role and deployed commit; it is mounted at a web-routed path AND a
-    workspace-routed path (see api/ops_urls.py + the nginx $api_upstream map),
+    workspace-routed path (see api/ops_urls.py + deploy/aws/Caddyfile),
     so you can hit both and compare `commit`:
 
         curl https://<app>/api/v1/ops/web/version/
         curl https://<app>/api/v1/ops/workspace/version/
 
     Matching commits => the tiers are in sync. Different => the stale tier
-    needs a redeploy. Values come from Railway's injected build vars.
+    needs a redeploy. Values come from GIT_COMMIT_SHA / GIT_BRANCH, which
+    deploy/aws/deploy.sh exports into the containers.
 
     It also reports the external programs the build workspace shells out to
     (REQUIRED_BINARIES). `missing_binaries` is the field to read: non-empty
@@ -105,7 +106,7 @@ def version_info(request):
     matters most on the workspace tier, but both tiers run the same image, so
     both answer.
     """
-    commit = os.environ.get('RAILWAY_GIT_COMMIT_SHA', '') or ''
+    commit = os.environ.get('GIT_COMMIT_SHA', '') or ''
     binaries = _binary_status()
     return Response({
         'status': 'healthy',
@@ -113,8 +114,7 @@ def version_info(request):
         'role': settings.IMAGI_ROLE or 'unset',
         'commit': commit or 'unknown',
         'commit_short': commit[:7] if commit else 'unknown',
-        'branch': os.environ.get('RAILWAY_GIT_BRANCH') or 'unknown',
-        'deployment_id': os.environ.get('RAILWAY_DEPLOYMENT_ID') or 'unknown',
+        'branch': os.environ.get('GIT_BRANCH') or 'unknown',
         'database': _database_status(),
         'binaries': binaries,
         'missing_binaries': sorted(

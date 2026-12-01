@@ -1,0 +1,21 @@
+// Imagi's Vue SPA on AWS Amplify Hosting (Gen 3). Deploy from this folder:
+//   aws amplifygen3 deploy                  (preview)
+//   aws amplifygen3 deploy -e production
+// The API lives on the Imagi server (deploy/aws/), not here: set its origin as
+// a build-time variable in each environment, e.g.
+//   aws amplifygen3 var set VITE_API_ORIGIN https://api-1-2-3-4.sslip.io -e production
+// and VITE_STRIPE_PUBLISHABLE_KEY the same way (a publishable key, safe to inline).
+{
+  "name": "imagi",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build-only",
+    "output_directory": "dist"
+  },
+  // Vue Router history mode: deep links and reloads get the app shell.
+  "spa_fallback": "/index.html",
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}

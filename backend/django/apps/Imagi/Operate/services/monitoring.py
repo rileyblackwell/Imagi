@@ -35,7 +35,7 @@ MAX_REDIRECTS = 3
 CHECK_FRESH_FOR = datetime.timedelta(minutes=5)
 WINDOW_DAYS = 30
 TRAFFIC_SERIES_DAYS = 14
-USER_AGENT = 'ImagiUptime/1.0 (+https://imagi.up.railway.app)'
+USER_AGENT = 'ImagiUptime/1.0'
 
 
 class UnsafeURL(ValueError):

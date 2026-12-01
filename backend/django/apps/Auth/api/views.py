@@ -3,13 +3,14 @@ import hashlib
 from django.contrib.auth import authenticate, login, logout
 from django.core.cache import cache
 from django.middleware.csrf import get_token
-from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from .csrf import trusted_origin_or_csrf_protect
 from .serializers import RegisterSerializer, UserSerializer
 from .throttles import (
     GlobalRegisterRateThrottle,
@@ -48,7 +49,7 @@ def csrf_view(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([LoginRateThrottle])
-@csrf_protect
+@trusted_origin_or_csrf_protect
 def signin_view(request):
     """Sign in.
 
@@ -57,7 +58,9 @@ def signin_view(request):
     ``SessionAuthentication``, which skips it for an anonymous request — so
     without this an attacker's page could sign a visitor's browser into an
     account the attacker controls. The SPA already fetches the token from
-    ``/csrf/`` and sends ``X-CSRFToken`` on this call.
+    ``/csrf/`` and sends ``X-CSRFToken`` on this call; when the SPA is on
+    another site (production), its trusted Origin stands in for the token
+    (see csrf.py).
     """
     username = (request.data.get('username') or '').strip()
     password = request.data.get('password') or ''
@@ -100,9 +103,9 @@ def signin_view(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([RegisterRateThrottle, GlobalRegisterRateThrottle])
-@csrf_protect
+@trusted_origin_or_csrf_protect
 def register_view(request):
-    """Register an account. See signin_view for why csrf_protect is here.
+    """Register an account. See signin_view for why CSRF protection is here.
 
     Two throttles guard this: a per-IP cap (one source) and a site-wide cap
     (all sources at once), so a registration flood spread across many IPs is

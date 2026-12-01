@@ -194,6 +194,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { LoadingSpinner } from '@/shared/components'
+import config from '@/shared/config'
 import CashflowChart from '../components/CashflowChart.vue'
 import VisitorsChart from '../components/VisitorsChart.vue'
 import { extractError } from '../services/operateService'
@@ -273,7 +274,8 @@ const responseCaption = computed(() => {
 
 /** The tag a live app pastes in. Posts to this Imagi's own API origin. */
 const trackingTag = computed(() => {
-  const endpoint = `${window.location.origin}/api/v1/operate/beacon/${app.value.site_key}/`
+  const origin = config.apiOrigin || window.location.origin
+  const endpoint = `${origin}/api/v1/operate/beacon/${app.value.site_key}/`
   const close = '</' + 'script>'
   return `<script>(function(){var u="${endpoint}";function s(f){try{navigator.sendBeacon(u,JSON.stringify({p:location.pathname,r:f?document.referrer:""}))}catch(e){}}var h=history.pushState;history.pushState=function(){h.apply(this,arguments);s()};addEventListener("popstate",function(){s()});s(1)})()${close}`
 })

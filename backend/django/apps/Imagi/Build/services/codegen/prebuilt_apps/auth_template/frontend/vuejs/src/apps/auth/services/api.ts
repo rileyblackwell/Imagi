@@ -61,6 +61,15 @@ export const AuthAPI = {
   },
 
   async ensureCSRFToken(): Promise<string | null> {
+    // A cross-origin API (an absolute baseURL on another site) plants its
+    // csrftoken cookie on its own domain, which this page can never read.
+    // There the server checks the request's Origin instead (api/csrf.py on
+    // the server), so no token is needed.
+    const base = api.defaults.baseURL || ''
+    if (/^https?:\/\//.test(base) && new URL(base).origin !== window.location.origin) {
+      return 'bypass'
+    }
+
     let csrfToken = getCookie('csrftoken')
     
     if (!csrfToken) {

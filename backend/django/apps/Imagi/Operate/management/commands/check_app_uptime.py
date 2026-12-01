@@ -1,6 +1,7 @@
 """Check every project's live app once and record the results.
 
-Run it on a schedule (for example a Railway cron service every five minutes)
+Run it on a schedule (the server's cron runs it every five minutes; see
+deploy/aws/README.md)
 so uptime reflects the whole day, not just the moments someone has Operate
 open. Projects checked within the last few minutes are skipped.
 """

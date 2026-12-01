@@ -1,29 +1,31 @@
 /*
  * Imagi Frontend Configuration
- * 
- * PROXY ARCHITECTURE:
- * - Development: Vite dev server → Django backend, both on harness-assigned ports
- * - Production: Nginx (imagi.up.railway.app) → Django backend (backend.railway.internal:8000)
  *
- * ENVIRONMENT SETUP:
- * - Development: nothing to set. Each worktree's backend publishes its port and
- *   vite.config.ts finds it, so concurrent Claude Code instances stay isolated.
- *   VITE_BACKEND_URL still overrides if you need to point somewhere specific.
- * - Production: Set VITE_BACKEND_URL=http://backend.railway.internal:8000 in environment
- *
- * All API calls use relative URLs (/api/*) and are proxied by:
- * - Vite dev server in development (see vite.config.ts)
- * - Nginx in production (configured via Dockerfile)
+ * WHERE THE API LIVES:
+ * - Development: the Vite dev server proxies relative /api/* to this
+ *   worktree's Django backend (see vite.config.ts). Nothing to set.
+ * - Production: the SPA is static files on AWS Amplify Hosting, and the API is
+ *   a different origin (the Django server, see deploy/aws/). Amplify's proxy
+ *   rewrites can't carry the agent's long-lived SSE streams, so the browser
+ *   calls the API origin directly. Set it at build time:
+ *     VITE_API_ORIGIN=https://api.example.com
+ *   (no trailing slash, no /api). Unset means same-origin relative /api.
  */
 
+const apiOrigin = ((import.meta.env.VITE_API_ORIGIN as string | undefined) || '')
+  .trim()
+  .replace(/\/+$/, '')
+
 const config = {
-  // API Configuration
-  apiUrl: (() => {
-    // Always use relative URLs for API requests
-    // Development: Vite dev server proxies /api/* to http://localhost:8000
-    // Production: Nginx proxies /api/* to http://backend.railway.internal:8000
-    return '/api'
-  })()
+  /** Origin of the API, or '' when the API is same-origin. */
+  apiOrigin,
+  /** Base URL of every API request: `<apiOrigin>/api`. */
+  apiUrl: `${apiOrigin}/api`,
 }
 
-export default config 
+/** Absolute (or same-origin relative) URL for an `/api/...` path. */
+export function apiPath(path: string): string {
+  return `${apiOrigin}${path.startsWith('/') ? path : `/${path}`}`
+}
+
+export default config

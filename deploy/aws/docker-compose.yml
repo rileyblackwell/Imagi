@@ -1,0 +1,96 @@
+# Imagi's server side on one AWS Lightsail instance (see README.md).
+#
+#   caddy      public edge: TLS, routes /api by path, serves the preview site
+#   backend    Django web tier (IMAGI_ROLE=web), stateless
+#   workspace  Django workspace tier (IMAGI_ROLE=workspace): project working
+#              copies on the `workspace-data` volume, dev servers, Chromium,
+#              agent runs, and the preview edge on :8790
+#   postgres   the database, on the `pg-data` volume
+#
+# Run from this directory:  docker compose up -d --build
+# Secrets live in ./.env on the server only (copy .env.example; never commit).
+
+name: imagi
+
+x-django: &django
+  image: imagi-server:latest
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment: &django-env
+    DATABASE_URL: postgres://imagi:${POSTGRES_PASSWORD}@postgres:5432/imagi
+    PORT: "8000"
+    GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-}
+    GIT_BRANCH: ${GIT_BRANCH:-}
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "-H", "Host: localhost", "http://localhost:8000/api/v1/home/health/"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 120s
+
+services:
+  postgres:
+    image: public.ecr.aws/docker/library/postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: imagi
+      POSTGRES_DB: imagi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pg-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U imagi -d imagi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    <<: *django
+    build:
+      context: ../..
+      dockerfile: backend/django/Dockerfile
+    environment:
+      <<: *django-env
+      IMAGI_ROLE: web
+
+  workspace:
+    <<: *django
+    environment:
+      <<: *django-env
+      IMAGI_ROLE: workspace
+      PROJECTS_ROOT: /data/projects
+    volumes:
+      - workspace-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+
+  caddy:
+    image: public.ecr.aws/docker/library/caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_HOST: ${API_HOST:?set API_HOST in .env}
+      PREVIEW_HOST: ${PREVIEW_HOST:?set PREVIEW_HOST in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - backend
+      - workspace
+
+volumes:
+  pg-data:
+  workspace-data:
+  caddy-data:
+  caddy-config:

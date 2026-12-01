@@ -33,8 +33,8 @@ load_dotenv(BASE_DIR / '.env')
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('true', '1', 'yes')
 
 # Which tier this process serves in the split deployment. Both tiers run this
-# same image against the same Postgres and SECRET_KEY; only nginx routing and
-# this flag differ. See the Dockerfile CMD and the frontend nginx.conf.
+# same image against the same Postgres and SECRET_KEY; only the edge's routing
+# and this flag differ. See the Dockerfile CMD and deploy/aws/Caddyfile.
 #  - 'web': stateless API — auth, payments, project metadata. Reads the
 #    ProjectFile DB mirror; must never write a working copy to disk (its disk
 #    is ephemeral, so a stray write silently diverges from the source of
@@ -78,12 +78,11 @@ ALLOWED_HOSTS = [
     if h.strip()
 ]
 
-# Railway injects these at runtime — include them so the healthcheck's
-# Host header is accepted without needing to manually set DJANGO_ALLOWED_HOSTS.
-for _railway_host_var in ('RAILWAY_PUBLIC_DOMAIN', 'RAILWAY_PRIVATE_DOMAIN'):
-    _railway_host = os.environ.get(_railway_host_var)
-    if _railway_host and _railway_host not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(_railway_host)
+# The API's public host (deploy/aws/.env) is always allowed, so it needn't be
+# repeated in DJANGO_ALLOWED_HOSTS.
+_api_host = os.environ.get('API_HOST', '').strip()
+if _api_host and _api_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_api_host)
 
 
 
@@ -148,8 +147,8 @@ ASGI_APPLICATION = 'imagi.asgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 #
-# In production (Railway) we read DATABASE_URL, which should be set to the
-# reference variable ${{ Postgres.DATABASE_URL }} on the backend service.
+# In production we read DATABASE_URL, which deploy/aws/docker-compose.yml
+# points at its Postgres container for both tiers.
 # Locally, DATABASE_URL is unset and we fall back to SQLite.
 
 DATABASE_URL = os.environ.get('DATABASE_URL')
@@ -314,8 +313,8 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 # SECURE_SSL_REDIRECT is deliberately left off: the edge already serves HTTPS
-# only, while the Railway healthcheck and the backend<->workspace calls travel
-# plain HTTP over *.railway.internal, and a redirect would break both.
+# only, while the container healthchecks travel plain HTTP inside the Docker
+# network, and a redirect would break them.
 
 
 # Stripe / Payments
@@ -608,12 +607,13 @@ PREVIEW_BROWSER_IDLE_TIMEOUT = int(os.environ.get('PREVIEW_BROWSER_IDLE_TIMEOUT'
 # Marketing / Twilio
 # Public base URL Twilio uses for webhooks (delivery status callbacks and
 # inbound messages), e.g. https://api.example.com — no trailing slash needed.
-# Falls back to the Railway public domain when deployed there. When empty,
+# Falls back to https://$API_HOST (the API's public host on AWS, see
+# deploy/aws/.env.example). When empty,
 # campaigns still send, but delivery statuses only update via the manual
 # "sync" action and inbound messages can't be received.
 MARKETING_WEBHOOK_BASE_URL = os.environ.get('MARKETING_WEBHOOK_BASE_URL', '')
-if not MARKETING_WEBHOOK_BASE_URL and os.environ.get('RAILWAY_PUBLIC_DOMAIN'):
-    MARKETING_WEBHOOK_BASE_URL = f"https://{os.environ['RAILWAY_PUBLIC_DOMAIN']}"
+if not MARKETING_WEBHOOK_BASE_URL and os.environ.get('API_HOST'):
+    MARKETING_WEBHOOK_BASE_URL = f"https://{os.environ['API_HOST'].strip()}"
 
 # Safety cap on recipients per campaign send (synchronous dispatch loop).
 MARKETING_MAX_CAMPAIGN_RECIPIENTS = int(

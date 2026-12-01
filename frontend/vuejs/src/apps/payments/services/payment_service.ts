@@ -23,9 +23,7 @@ class PaymentService implements IPaymentService {
   apiUrl: string
 
   constructor() {
-    // API client uses relative /api baseURL - proxy handles routing in both dev and production
-    // Development: Vite dev server proxies /api/* to localhost:8000
-    // Production: Nginx proxies /api/* to backend service
+    // Paths are relative to the shared API client's baseURL (see shared/config.ts)
     this.apiUrl = '/v1/payments'; // Kept for interface compatibility
   }
 

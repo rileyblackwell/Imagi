@@ -278,6 +278,47 @@ class CsrfProtectionTests(APITestCase):
         )
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
+    # Production serves the SPA from another site (Amplify), which can never
+    # read the API's csrftoken cookie; its browser-set Origin stands in.
+
+    @override_settings(CSRF_TRUSTED_ORIGINS=['https://imagi.amplify.app'])
+    def test_signin_from_the_trusted_cross_site_origin_succeeds(self):
+        resp = self.client.post(
+            reverse('auth_api:signin'),
+            {'username': 'kim', 'password': 'correct-horse-9'},
+            HTTP_ORIGIN='https://imagi.amplify.app',
+        )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+    @override_settings(CSRF_TRUSTED_ORIGINS=['https://imagi.amplify.app'])
+    def test_register_from_the_trusted_cross_site_origin_succeeds(self):
+        resp = self.client.post(reverse('auth_api:register'), {
+            'username': 'lee',
+            'email': 'lee@example.com',
+            'password': 'sup3rSecret!',
+            'password_confirmation': 'sup3rSecret!',
+        }, HTTP_ORIGIN='https://imagi.amplify.app')
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+
+    @override_settings(CSRF_TRUSTED_ORIGINS=['https://imagi.amplify.app'])
+    def test_signin_from_an_untrusted_origin_without_a_token_is_rejected(self):
+        for origin in ('https://evil.example', 'https://imagi.amplify.app.evil.example', 'null'):
+            resp = self.client.post(
+                reverse('auth_api:signin'),
+                {'username': 'kim', 'password': 'correct-horse-9'},
+                HTTP_ORIGIN=origin,
+            )
+            self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN, origin)
+
+    @override_settings(CSRF_TRUSTED_ORIGINS=['http://testserver'])
+    def test_a_same_origin_request_still_needs_the_token(self):
+        resp = self.client.post(
+            reverse('auth_api:signin'),
+            {'username': 'kim', 'password': 'correct-horse-9'},
+            HTTP_ORIGIN='http://testserver',
+        )
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+
 
 # The per-IP throttle is lifted for the lockout tests so that only the
 # per-account counter is under test.
