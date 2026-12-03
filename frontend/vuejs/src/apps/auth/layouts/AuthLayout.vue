@@ -66,13 +66,8 @@ const route = useRoute()
 
 <style scoped>
 /* The form controls take the stage's colours. FormInput and PasswordInput
-   carry theirs on their own templates; these three reach into components
-   this layout does not own (GradientButton's icon, FormCheckbox's box and
-   label), so they stay :deep() rules. */
-.auth-panel :deep(button.group > span > i) {
-  color: var(--sl-faint);
-}
-
+   carry theirs on their own templates; FormCheckbox's box and label stay
+   :deep() rules since AuthLayout does not own FormCheckbox. */
 .auth-panel :deep(input[type='checkbox']) {
   accent-color: var(--sl-coral);
 }

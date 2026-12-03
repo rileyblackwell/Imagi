@@ -22,14 +22,16 @@
         :placeholder="placeholder"
         :required="required"
         :disabled="disabled"
+        :aria-invalid="hasError ? 'true' : undefined"
         class="w-full py-4 pl-12 pr-12 rounded-[14px] appearance-none [&::-moz-focus-inner]:border-0
                font-sl-body text-sl-text placeholder:text-sl-faint
                disabled:opacity-50 disabled:cursor-not-allowed
                transition-colors duration-200 motion-reduce:[transition:none]
-               border border-sl-line-strong bg-sl-chip-bg backdrop-blur-sm
-               hover:border-[color:color-mix(in_srgb,var(--sl-text)_28%,transparent)]
-               focus:outline-none focus:border-sl-focus
-               focus:![box-shadow:0_0_0_4px_color-mix(in_srgb,var(--sl-amber)_16%,transparent)]"
+               border bg-sl-chip-bg backdrop-blur-sm
+               focus:outline-none"
+        :class="hasError
+          ? 'border-sl-bad focus:border-sl-bad focus:![box-shadow:0_0_0_4px_color-mix(in_srgb,var(--sl-bad)_16%,transparent)]'
+          : 'border-sl-line-strong hover:border-[color:color-mix(in_srgb,var(--sl-text)_28%,transparent)] focus:border-sl-focus focus:![box-shadow:0_0_0_4px_color-mix(in_srgb,var(--sl-amber)_16%,transparent)]'"
       >
       <button
         type="button"
@@ -84,7 +86,7 @@ defineProps({
   },
   id: {
     type: String,
-    default: () => `password-input-${Math.random().toString(36).substr(2, 9)}`
+    default: () => `password-input-${Math.random().toString(36).slice(2, 11)}`
   },
   hasError: {
     type: Boolean,
@@ -102,23 +104,23 @@ defineEmits(['update:modelValue', 'blur', 'change'])
 <style scoped>
 /* Stays CSS: autofill is a browser state with its own !important border, and
    the light/dark pair would be unreadable as arbitrary variants.
-   Autofill styling for light mode (warm porcelain, ink text) */
+   Autofill styling for light mode (Spotlight stage) */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #172554;
-  -webkit-box-shadow: 0 0 0px 1000px rgba(253, 249, 242, 1) inset;
+  -webkit-text-fill-color: #14151c;
+  -webkit-box-shadow: 0 0 0px 1000px #f8f7f4 inset;
   transition: background-color 5000s ease-in-out 0s;
-  border-color: rgba(23, 37, 84, 0.25) !important;
+  border-color: rgba(20, 21, 30, 0.24) !important;
 }
 
-/* Autofill styling for dark mode */
+/* Autofill styling for dark mode (Spotlight surface) */
 :root.dark input:-webkit-autofill,
 :root.dark input:-webkit-autofill:hover,
 :root.dark input:-webkit-autofill:focus {
-  -webkit-text-fill-color: white;
-  -webkit-box-shadow: 0 0 0px 1000px rgba(28, 29, 33, 1) inset;
+  -webkit-text-fill-color: #eef0f6;
+  -webkit-box-shadow: 0 0 0px 1000px #1a1d28 inset;
   transition: background-color 5000s ease-in-out 0s;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }
 </style>

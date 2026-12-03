@@ -41,9 +41,9 @@
           </DocsCard>
         </div>
         <div class="callout mt-8">
-          <h4 class="callout__title">
+          <h3 class="callout__title">
             Sign-in comes built in
-          </h4>
+          </h3>
           <p class="callout__body">
             Every new project ships with sign-in and register pages that Imagi maintains and tests, so your customers'
             accounts are secure from day one. They start as a simple centered card with your business name, and once
@@ -75,9 +75,9 @@
             your own words. Skip it and Imagi picks a look that fits. Then choose <strong class="ink-strong">Create app</strong>.
           </p>
           <div class="callout">
-            <h4 class="callout__title">
+            <h3 class="callout__title">
               Behind the scenes
-            </h4>
+            </h3>
             <p class="callout__body">
               As soon as you create a project, Imagi starts building a tailored first version from your brief, including
               how you said the app should work. The workspace opens right away, and your app's home page is on screen in
@@ -133,7 +133,7 @@
           <p class="text-lg leading-relaxed">
             Before you send, you can choose which AI <strong class="ink-strong">model</strong>
             and how much <strong class="ink-strong">reasoning effort</strong> to use from the chip in the message box.
-            See <router-link to="/docs/models" class="text-[color:var(--accent)] font-medium hover:underline">Models &amp; Reasoning</router-link>
+            See <router-link to="/docs/models" class="text-sl-text font-medium border-b border-sl-line-strong hover:border-sl-coral pb-px transition-colors duration-200">Models &amp; Reasoning</router-link>
             for how to pick.
           </p>
         </DocsStepCard>

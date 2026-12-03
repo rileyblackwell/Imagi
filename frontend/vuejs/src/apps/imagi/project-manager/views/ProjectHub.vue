@@ -17,7 +17,7 @@
   <div class="spotlight">
   <DefaultLayout>
     <div class="editorial relative min-h-screen">
-      <main class="relative">
+      <div class="relative">
         <!-- The stage starts a little higher than a marketing opener: the back
              link sits above the pill. -->
         <section class="sl-opener !pb-[clamp(72px,9vw,120px)] !pt-[calc(3.5rem+clamp(32px,4vw,56px))]">
@@ -113,7 +113,7 @@
             </template>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   </DefaultLayout>
   </div>

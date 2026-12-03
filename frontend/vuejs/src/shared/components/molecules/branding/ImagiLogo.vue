@@ -15,10 +15,7 @@
   <router-link :to="to" class="flex items-center" aria-label="Imagi">
     <!-- Each i is a dotless ı with its dot drawn on, sized and placed in em so
          it tracks every size variant. The last dot is the light: the Spotlight
-         gradient with a soft glow. It is the light theme's gradient in both
-         themes: the dark pair (#ff6b5a → #ffb547, glow at 0.55) was written as
-         `:global(.dark) .wordmark__i--lit .wordmark__dot`, which Vue compiles to
-         a bare `.dark` rule, so it never reached the dot. -->
+         gradient with a soft glow in both light and dark modes. -->
     <span
       class="wordmark font-['Bricolage_Grotesque','Hanken_Grotesk',ui-sans-serif,system-ui,sans-serif] font-[760] [font-variation-settings:'opsz'_72] tracking-[-0.04em] whitespace-nowrap
              leading-none text-ink dark:text-white transition-colors duration-300"
@@ -32,7 +29,8 @@
       aria-hidden="true"
     ><span class="wordmark__i relative inline-block">ı<i :class="dot" class="bg-current"></i></span>mag<span class="wordmark__i wordmark__i--lit relative inline-block">ı<i
       :class="dot"
-      class="bg-transparent bg-[linear-gradient(100deg,#ec4a33,#ee8c10)] [box-shadow:0_0_0.22em_0.02em_rgba(255,120,80,0.35)]"
+      class="bg-transparent bg-[linear-gradient(100deg,#d84326,#e6820e)] [box-shadow:0_0_0.22em_0.02em_rgba(216,67,38,0.28)]
+             dark:bg-[linear-gradient(100deg,#ff7a5c,#ffb547)] dark:[box-shadow:0_0_0.28em_0.04em_rgba(255,122,92,0.5)]"
     ></i></span></span>
   </router-link>
 </template>

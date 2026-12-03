@@ -16,8 +16,8 @@
       <h3 class="tier__name m-0 font-sl-display text-[22px] font-bold tracking-[-0.02em] text-sl-text">{{ name }}</h3>
       <span
         v-if="isPopular"
-        class="whitespace-nowrap rounded-[999px] border border-sl-warm-line bg-sl-grad bg-clip-text px-2.5 py-1
-          text-[10.5px] font-[650] uppercase tracking-[0.14em] text-transparent"
+        class="whitespace-nowrap rounded-[999px] border border-sl-warm-line bg-sl-chip-bg px-2.5 py-1
+          text-[10.5px] font-[650] uppercase tracking-[0.14em] text-sl-coral"
       >{{ flag ?? 'Most popular' }}</span>
     </div>
 
@@ -25,7 +25,6 @@
     <p
       class="mt-[18px] font-sl-display text-[clamp(44px,4.6vw,56px)] font-extrabold leading-none tracking-[-0.04em]
         tabular-nums text-sl-text [font-variation-settings:'opsz'_96]"
-      :class="{ '[filter:drop-shadow(0_0_26px_var(--sl-text-glow))]': isPopular }"
     >
       ${{ price }}<span class="ml-[0.4rem] font-sl-body text-[15px] font-medium tracking-normal text-sl-faint">/month</span>
     </p>
@@ -49,6 +48,7 @@
     </ul>
 
     <button
+      :id="ctaId"
       class="tier__cta mt-auto w-full justify-center"
       :class="isPopular ? 'btn-primary' : 'btn-outline'"
       @click="$emit('start')"
@@ -68,6 +68,7 @@ defineProps<{
   weeklyLimit: string
   features: string[]
   cta?: string
+  ctaId?: string
   isPopular?: boolean
   // The featured card's flag; "Most popular" unless the page names it.
   flag?: string

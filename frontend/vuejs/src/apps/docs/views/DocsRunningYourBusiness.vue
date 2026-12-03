@@ -35,7 +35,7 @@
         <h2 class="display text-3xl sm:text-4xl mb-2">
           Sell
         </h2>
-        <p class="text-emerald-700 dark:text-emerald-300 text-sm font-semibold uppercase tracking-[0.14em] mb-6 transition-colors duration-300">
+        <p class="text-sl-coral text-xs font-semibold uppercase tracking-[0.18em] mb-6 transition-colors duration-300">
           Turn visitors into customers
         </p>
         <p class="lede lede--section">
@@ -61,10 +61,10 @@
             spent, order history, and notes.
           </DocsCard>
         </div>
-        <div class="bg-ink/[0.03] dark:bg-blue-400/[0.08] border border-[color:var(--rule)] rounded-xl p-6 mt-6 transition-colors duration-300">
-          <h4 class="callout__title">
+        <div class="callout mt-6">
+          <h3 class="callout__title">
             Connecting Stripe
-          </h4>
+          </h3>
           <p class="callout__body">
             In Sell's Settings, paste your Stripe keys and pick a currency (USD, EUR, GBP, CAD, or AUD). Your secret key is
             stored encrypted and never shown again. A "Test connection" check confirms your account is ready to take
@@ -81,7 +81,7 @@
         <h2 class="display text-3xl sm:text-4xl mb-2">
           Market
         </h2>
-        <p class="text-violet-700 dark:text-violet-300 text-sm font-semibold uppercase tracking-[0.14em] mb-6 transition-colors duration-300">
+        <p class="text-sl-coral text-xs font-semibold uppercase tracking-[0.18em] mb-6 transition-colors duration-300">
           Grow your audience
         </p>
         <p class="lede lede--section">
@@ -111,10 +111,10 @@
             campaigns without leaving Imagi.
           </DocsCard>
         </div>
-        <div class="bg-ink/[0.03] dark:bg-blue-400/[0.08] border border-[color:var(--rule)] rounded-xl p-6 mt-6 transition-colors duration-300">
-          <h4 class="callout__title">
+        <div class="callout mt-6">
+          <h3 class="callout__title">
             Messaging responsibly
-          </h4>
+          </h3>
           <p class="callout__body">
             Campaigns only go to subscribed contacts. New contacts—added by hand or imported—start out subscribed, so only
             add people who've agreed to hear from you. Replies of "STOP" unsubscribe someone automatically, and "START"
@@ -128,7 +128,7 @@
         <h2 class="display text-3xl sm:text-4xl mb-2">
           Operate
         </h2>
-        <p class="text-amber-700 dark:text-amber-300 text-sm font-semibold uppercase tracking-[0.14em] mb-6 transition-colors duration-300">
+        <p class="text-sl-coral text-xs font-semibold uppercase tracking-[0.18em] mb-6 transition-colors duration-300">
           Run the business
         </p>
         <p class="lede lede--section">

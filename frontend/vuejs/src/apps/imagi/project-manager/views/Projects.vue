@@ -33,7 +33,7 @@
 
     <DefaultLayout>
       <div class="editorial relative min-h-screen">
-        <main class="relative">
+        <div class="relative">
 
           <!-- Signed out: the page's own opening statement -->
           <section v-if="showAuthError" :class="OPENER">
@@ -423,7 +423,7 @@
               </div>
             </section>
           </template>
-        </main>
+        </div>
       </div>
     </DefaultLayout>
   </div>

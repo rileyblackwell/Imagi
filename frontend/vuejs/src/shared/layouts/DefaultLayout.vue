@@ -13,10 +13,15 @@
      swap to animate. There used to be one, driven by GSAP; it never once ran. -->
 <template>
   <BaseLayout>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-paper-raised focus:text-ink dark:focus:text-bone focus:shadow-lg focus:text-sm focus:font-semibold"
+    >Skip to main content</a>
+
     <BaseNavbar v-if="minimalNav" />
     <SiteNavbar v-else />
 
-    <main class="flex-1 relative">
+    <main id="main-content" tabindex="-1" class="flex-1 relative focus:outline-none">
       <slot></slot>
     </main>
 

@@ -32,12 +32,14 @@
       </section>
 
       <div class="sl-wrap pb-[clamp(72px,9vw,120px)]">
+        <h2 class="sr-only">Free plan</h2>
         <!-- The one plan: a single card, centred at a card's width -->
         <div class="tiers mx-auto mt-[clamp(16px,3vw,32px)] grid max-w-[26rem] grid-cols-1">
           <SubscriptionTierCard
             :name="freePlan.name"
             :price="0"
             :cta="freePlan.cta"
+            cta-id="pricing-start-building"
             :weekly-limit="freePlan.weeklyLimit"
             :features="freePlan.features"
             :is-popular="true"

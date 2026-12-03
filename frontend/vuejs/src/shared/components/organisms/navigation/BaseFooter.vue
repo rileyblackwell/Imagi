@@ -41,7 +41,7 @@ import { ImagiLogo } from '@/shared/components/molecules'
 const currentYear = computed(() => new Date().getFullYear())
 
 const linkClass =
-  'text-[14.5px] text-sl-text rounded-[2px] [transition:color_0.2s_cubic-bezier(0.22,1,0.36,1)] hover:text-sl-muted'
+  'text-[14.5px] text-sl-text rounded-[2px] [transition:color_0.2s_cubic-bezier(0.22,1,0.36,1)] hover:text-sl-coral'
 
 const columns: { title: string; links: { label: string; to: string }[] }[] = [
   {

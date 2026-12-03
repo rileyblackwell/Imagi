@@ -5,6 +5,7 @@
       <div class="relative group">
         <Field name="username" rules="login_username" :validateOnBlur="false" v-slot="{ errorMessage, field }">
           <FormInput
+            id="login-username"
             :modelValue="field.value || ''"
             @update:modelValue="field.onChange"
             @blur="field.onBlur"
@@ -23,10 +24,12 @@
       <div class="relative group">
         <Field name="password" rules="login_password" :validateOnBlur="false" v-slot="{ errorMessage, field }">
           <PasswordInput
+            id="login-password"
             :modelValue="field.value || ''"
             @update:modelValue="field.onChange"
             @blur="field.onBlur"
             name="password"
+            label="Password"
             autocomplete="current-password"
             placeholder="Enter your password"
             :disabled="authStore.loading || isSubmitting"
@@ -39,6 +42,7 @@
       <div class="space-y-5 pt-2">
         <transition v-bind="fadeUp">
           <div v-if="serverError"
+               role="alert"
                class="p-4 rounded-xl border border-red-500/20 dark:border-red-400/25 bg-red-50 dark:bg-red-500/10 backdrop-blur-sm transition-colors duration-300">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-500/20 border border-red-200 dark:border-red-500/30 flex items-center justify-center flex-shrink-0 transition-colors duration-300">
@@ -53,6 +57,7 @@
 
         <!-- Premium gradient button -->
         <GradientButton
+          id="login-submit"
           type="submit"
           :disabled="authStore.loading || isSubmitting"
           :loading="authStore.loading || isSubmitting"

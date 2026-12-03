@@ -5,6 +5,7 @@
       <div class="relative group">
         <Field name="username" rules="required|username" :validateOnBlur="false" v-slot="{ errorMessage, field }">
           <FormInput
+            id="register-username"
             :modelValue="field.value || ''"
             @update:modelValue="field.onChange"
             @blur="field.onBlur"
@@ -17,7 +18,7 @@
             :hasError="!!errorMessage && formSubmitCount> 0"
           />
           <transition v-bind="fadeUp">
-            <div v-if="errorMessage && formSubmitCount> 0" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
+            <div v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
               <i class="fas fa-exclamation-circle text-xs"></i>
               <span>{{ errorMessage }}</span>
             </div>
@@ -29,6 +30,7 @@
       <div class="relative group">
         <Field name="email" rules="required|email" :validateOnBlur="false" v-slot="{ errorMessage, field }">
           <FormInput
+            id="register-email"
             :modelValue="field.value || ''"
             @update:modelValue="field.onChange"
             @blur="field.onBlur"
@@ -41,7 +43,7 @@
             :hasError="!!errorMessage && formSubmitCount> 0"
           />
           <transition v-bind="fadeUp">
-            <div v-if="errorMessage && formSubmitCount> 0" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
+            <div v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
               <i class="fas fa-exclamation-circle text-xs"></i>
               <span>{{ errorMessage }}</span>
             </div>
@@ -55,17 +57,19 @@
         <div class="relative group">
           <Field name="password" rules="required|registration_password" :validateOnBlur="false" v-slot="{ errorMessage, field, value }">
             <PasswordInput
+              id="register-password"
               :modelValue="field.value || ''"
               @update:modelValue="field.onChange"
               @blur="field.onBlur"
               name="password"
+              label="Password"
               autocomplete="new-password"
               placeholder="Create password"
               :disabled="authStore.loading || isSubmitting"
               :hasError="!!errorMessage && formSubmitCount> 0"
             />
             <!-- Password requirements on an inset chip panel -->
-            <div class="mt-4 p-4 rounded-xl border border-sl-line bg-sl-chip-bg backdrop-blur-sm transition-all duration-300">
+            <div class="mt-4 p-4 rounded-xl border border-sl-line bg-sl-chip-bg transition-colors duration-300">
               <PasswordRequirements 
                 :password="value || ''"
                 ref="passwordRequirements"
@@ -79,17 +83,19 @@
         <div class="relative group">
           <Field name="password_confirmation" rules="required|password_confirmation:@password" :validateOnBlur="false" v-slot="{ errorMessage, field }">
             <PasswordInput
+              id="register-password-confirm"
               :modelValue="field.value || ''"
               @update:modelValue="field.onChange"
               @blur="field.onBlur"
               name="password_confirmation"
+              label="Confirm password"
               autocomplete="new-password"
               placeholder="Confirm password"
               :disabled="authStore.loading || isSubmitting"
               :hasError="!!errorMessage && formSubmitCount> 0"
             />
             <transition v-bind="fadeUp">
-              <div v-if="errorMessage && formSubmitCount> 0" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
+              <div v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
                 <i class="fas fa-exclamation-circle text-xs"></i>
                 <span>{{ errorMessage }}</span>
               </div>
@@ -101,7 +107,7 @@
       <!-- Bottom section -->
       <div class="space-y-5 pt-2">
         <!-- Terms checkbox on an inset chip panel -->
-        <div class="p-4 rounded-xl border border-sl-line bg-sl-chip-bg backdrop-blur-sm transition-all duration-300">
+        <div class="p-4 rounded-xl border border-sl-line bg-sl-chip-bg transition-colors duration-300">
           <Field name="agreeToTerms" :rules="{ required: { allowFalse: false } }" :validateOnBlur="false" v-slot="{ errorMessage }">
             <FormCheckbox 
               name="agreeToTerms" 
@@ -116,7 +122,7 @@
                 Privacy Policy
               </router-link>
             </FormCheckbox>
-            <div v-if="(errorMessage || !hasAcceptedTerms) && formSubmitCount> 0" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
+            <div v-if="(errorMessage || !hasAcceptedTerms) && formSubmitCount> 0" aria-live="polite" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
               <i class="fas fa-exclamation-circle text-xs"></i>
               <span>You must accept the terms to continue</span>
             </div>
@@ -126,6 +132,7 @@
         <!-- Error message with premium styling -->
         <transition v-bind="fadeUp">
           <div v-if="serverError"
+               role="alert"
                class="p-4 rounded-xl border border-red-500/20 dark:border-red-400/25 bg-red-50 dark:bg-red-500/10 backdrop-blur-sm transition-colors duration-300">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-500/20 border border-red-200 dark:border-red-500/30 flex items-center justify-center flex-shrink-0 transition-colors duration-300">
@@ -138,6 +145,7 @@
 
         <!-- Premium gradient button -->
         <GradientButton
+          id="register-submit"
           type="submit"
           :disabled="authStore.loading || isSubmitting"
           :loading="authStore.loading || isSubmitting"

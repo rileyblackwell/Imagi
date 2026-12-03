@@ -5,8 +5,8 @@
 <template>
   <section class="mt-7 flex items-baseline gap-6 border-t border-t-ed-rule pt-7">
     <p
-      class="w-8 flex-none bg-sl-grad bg-clip-text font-[family-name:var(--font-display)] text-[1.25rem] font-extrabold
-        tabular-nums text-transparent"
+      class="w-8 flex-none font-[family-name:var(--font-display)] text-[1.25rem] font-extrabold
+        tabular-nums text-sl-coral"
     >{{ number }}</p>
     <div class="flex-1">
       <h3 class="text-[1.25rem] font-semibold tracking-[-0.01em] text-ed-ink">{{ title }}</h3>

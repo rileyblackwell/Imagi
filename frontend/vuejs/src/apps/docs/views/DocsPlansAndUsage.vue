@@ -43,7 +43,7 @@
             Every run is metered in dollars of AI work, at the AI providers' own list prices with no markup. What a run
             costs depends on the model you pick and how hard you ask it to think. A quick edit on the light model costs a
             fraction of a cent; a long build on the flagship model at high reasoning effort costs far more
-            (see <router-link to="/docs/models" class="text-[color:var(--accent)] font-medium hover:underline">Models &amp; Reasoning</router-link>).
+            (see <router-link to="/docs/models" class="text-sl-text font-medium border-b border-sl-line-strong hover:border-sl-coral pb-px transition-colors duration-200">Models &amp; Reasoning</router-link>).
           </p>
           <p>
             Follow-up messages in a conversation cost less than the first, because the parts of your project the model has
@@ -52,9 +52,9 @@
           </p>
         </div>
         <div class="callout">
-          <h4 class="callout__title">
+          <h3 class="callout__title">
             The Usage panel
-          </h4>
+          </h3>
           <p class="callout__body">
             In the Build workspace, the Usage button in the chat toolbar shows how much of your weekly allowance is
             used and when the oldest usage frees up. A lighter model or lower reasoning effort makes it go further.

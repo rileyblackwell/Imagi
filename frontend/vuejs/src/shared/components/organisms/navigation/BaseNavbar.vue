@@ -11,11 +11,14 @@
        any DPI. The 20px blur is `!` because it used to be a scoped rule that
        outranked the blur a layout passes in (DashboardLayout's backdrop-blur-md). -->
   <nav
+    aria-label="Primary"
     class="crisp-text fixed top-0 left-0 right-0 z-50 w-full overflow-visible font-body bg-canvas/80 backdrop-blur-xl
            supports-[backdrop-filter:blur(20px)]:!backdrop-blur-[20px]
            border-b border-ink/[0.08] dark:border-white/[0.08]
-           [box-shadow:0_1px_0_0_rgba(15,23,42,0.02)] dark:[box-shadow:0_1px_0_0_rgba(255,255,255,0.03)]
-           transition-colors duration-300"
+           transition-[background-color,border-color,box-shadow] duration-300"
+    :class="isScrolled
+      ? 'shadow-[0_6px_24px_-12px_rgba(20,21,30,0.12)] dark:shadow-[0_8px_28px_-12px_rgba(0,0,0,0.65)]'
+      : '[box-shadow:0_1px_0_0_rgba(15,23,42,0.02)] dark:[box-shadow:0_1px_0_0_rgba(255,255,255,0.03)]'"
   >
     <div class="relative px-6 sm:px-8 lg:px-12" :class="fluid ? 'w-full' : 'max-w-7xl mx-auto'">
       <!-- The bar is fixed, so everything below it is pushed down by the
@@ -47,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue'
 import { ImagiLogo } from '@/shared/components/molecules'
 
 defineProps({
@@ -59,5 +63,20 @@ defineProps({
     type: Boolean,
     default: false
   }
+})
+
+const isScrolled = ref(false)
+
+const updateScroll = () => {
+  isScrolled.value = window.scrollY > 8
+}
+
+onMounted(() => {
+  updateScroll()
+  window.addEventListener('scroll', updateScroll, { passive: true })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', updateScroll)
 })
 </script>

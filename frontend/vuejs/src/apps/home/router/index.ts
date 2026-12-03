@@ -11,7 +11,8 @@ const routes: RouteRecordRaw[] = [
     component: Home,
     meta: {
       requiresAuth: false,
-      title: 'Home'
+      title: 'Home',
+      description: 'Go from idea to app to business. Describe what you want, and Imagi builds your web app while you watch alongside tools to sell, market, and operate.'
     }
   },
   {
@@ -20,7 +21,8 @@ const routes: RouteRecordRaw[] = [
     component: About,
     meta: {
       requiresAuth: false,
-      title: 'About'
+      title: 'About',
+      description: 'How Imagi takes an idea from a plain-language brief to a live Vue and Django web app with built-in tools to run your business.'
     }
   },
   {
@@ -29,7 +31,8 @@ const routes: RouteRecordRaw[] = [
     component: Privacy,
     meta: {
       requiresAuth: false,
-      title: 'Privacy Policy'
+      title: 'Privacy Policy',
+      description: 'How Imagi collects, stores, secures, and protects your account, project code, and connected business data.'
     }
   },
   {
@@ -38,7 +41,8 @@ const routes: RouteRecordRaw[] = [
     component: Terms,
     meta: {
       requiresAuth: false,
-      title: 'Terms of Service'
+      title: 'Terms of Service',
+      description: 'Terms governing your use of Imagi, ownership of your generated code and content, connected services, and the free plan.'
     }
   }
 ]

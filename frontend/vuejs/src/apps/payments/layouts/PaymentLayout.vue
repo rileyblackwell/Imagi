@@ -3,11 +3,11 @@
      the navbar and footer take the stage's colours too. -->
 <template>
   <div class="spotlight payment-root">
-  <DefaultLayout minimal-nav>
+  <DefaultLayout>
     <div class="payment-layout brand-selection relative min-h-screen">
-      <main class="relative min-h-screen">
+      <div class="relative min-h-screen">
         <slot></slot>
-      </main>
+      </div>
     </div>
   </DefaultLayout>
   </div>

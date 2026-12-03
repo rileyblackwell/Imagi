@@ -28,14 +28,14 @@
       <ol
         v-reveal="{ delay: 60 }"
         class="mx-0 mb-0 mt-[clamp(48px,6vw,72px)] grid list-none grid-cols-3 gap-0 border-t border-t-sl-line p-0
-          max-[560px]:grid-cols-1 max-[560px]:gap-y-6"
+          max-[560px]:grid-cols-1 max-[560px]:gap-y-5"
       >
         <li
           v-for="(item, index) in steps"
           :key="item.title"
-          class="flex min-w-0 flex-col gap-2 pb-0 pr-[clamp(16px,2vw,28px)] pt-6"
+          class="flex min-w-0 flex-col gap-2 pb-0 pr-[clamp(16px,2vw,28px)] pt-6 max-[560px]:pr-0"
           :class="index > 0
-            ? 'border-l border-l-sl-line pl-[clamp(16px,2vw,28px)] max-[560px]:pl-0 max-[560px]:[border-left:0]'
+            ? 'border-l border-l-sl-line pl-[clamp(16px,2vw,28px)] max-[560px]:pl-0 max-[560px]:[border-left:0] max-[560px]:border-t max-[560px]:border-t-sl-line max-[560px]:pt-5'
             : 'pl-0'"
         >
           <span class="text-[12px] font-semibold tracking-[0.18em] text-sl-muted tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>

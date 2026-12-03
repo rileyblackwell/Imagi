@@ -21,7 +21,7 @@
             <span>About Imagi</span>
           </p>
           <!-- mt is important: .sl-display zeroes the margin -->
-          <h1 class="about-rise sl-display sl-h1 max-w-[11ch] !mt-[6px]" style="animation-delay: 60ms">
+          <h1 class="about-rise sl-display sl-h1 max-w-[13ch] !mt-[6px]" style="animation-delay: 60ms">
             An idea is <em class="sl-run">enough</em>
           </h1>
           <p class="about-rise sl-lede" style="animation-delay: 120ms">
@@ -180,7 +180,7 @@
               <!-- m and font-weight are important: .sl-display and .sl-grad-text set them -->
               <dd
                 class="sl-display sl-grad-text !m-0 text-[length:clamp(44px,5.2vw,72px)] !font-bold leading-none
-                  tracking-[-0.045em] tabular-nums drop-shadow-[0_0_30px_var(--sl-text-glow)]"
+                  tracking-[-0.045em] tabular-nums"
               >{{ fact.value }}</dd>
               <p class="m-0 max-w-[30ch] text-[15px] text-sl-muted text-pretty">{{ fact.caption }}</p>
             </div>
@@ -294,19 +294,20 @@ export default defineComponent({
     const rowTitle = 'about-row__title m-0 text-[18px] font-semibold tracking-[-0.01em]'
     const rowBody = 'm-0 text-[15px] text-sl-muted text-pretty'
 
-    // An item that starts a row drops its left hairline and padding. In the
-    // three-across grid every later row gets its own top hairline; the
-    // four-across row only ever has one row of four.
+    // An item that starts a row drops its left hairline and padding. Every
+    // wrapped row (at 3 cols, 2 cols <= 900px, or 1 col <= 560px) gets its
+    // own top hairline so the grid rhythm stays consistent at every width.
     const rowItem = (i, across) => [
-      'flex min-w-0 flex-col gap-2 px-[clamp(16px,2vw,28px)] pt-6 max-[560px]:pl-0 max-[560px]:[border-left:0]',
-      across === 3 ? 'pb-7' : 'pb-0',
+      'flex min-w-0 flex-col gap-2 px-[clamp(16px,2vw,28px)] pt-6 max-[560px]:pl-0 max-[560px]:pr-0 max-[560px]:[border-left:0]',
+      across === 3 ? 'pb-7' : 'pb-6',
       (across === 3 ? i % 3 === 0 : i === 0) ? 'pl-0 [border-left:0]' : 'border-l border-l-sl-line',
       i % 2 === 0
         ? 'max-[900px]:pl-0 max-[900px]:[border-left:0]'
         : 'max-[900px]:pl-[clamp(16px,2vw,28px)] max-[900px]:[border-left:1px_solid_var(--sl-line)]',
       across === 3 && i >= 3 && 'border-t border-t-sl-line',
       across === 3 && i === 2 && 'max-[900px]:border-t max-[900px]:border-t-sl-line',
-      across === 3 && i === 1 && 'max-[560px]:border-t max-[560px]:border-t-sl-line'
+      across === 4 && i >= 2 && 'max-[900px]:border-t max-[900px]:border-t-sl-line',
+      i === 1 && 'max-[560px]:border-t max-[560px]:border-t-sl-line'
     ]
 
     return { principles, firstBuild, workspace, tools, facts, stepSection, row, label, rowTitle, rowBody, rowItem }

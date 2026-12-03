@@ -31,6 +31,7 @@
             <!-- Product menu rows. They render inside the dropdown's .spotlight
                  panel, so every colour is a --sl-* token. -->
             <router-link
+              id="site-nav-product-imagi"
               :to="{ name: 'builder' }"
               class="group flex items-center gap-[14px] py-[10px] px-[14px] border border-transparent rounded-[13px] text-left
                      [transition:background-color_0.2s_ease,border-color_0.2s_ease]
@@ -66,10 +67,11 @@
       <div class="spotlight !bg-transparent flex items-center gap-3">
         <template v-if="isAuthenticated">
           <div class="hidden md:flex">
-            <button type="button" :class="[navLink, 'text-sl-muted font-medium']" @click="handleLogout">Sign out</button>
+            <button id="site-nav-signout" type="button" :class="[navLink, 'text-sl-muted font-medium']" @click="handleLogout">Sign out</button>
           </div>
 
           <button
+            id="site-nav-mobile-toggle"
             type="button"
             class="inline-flex md:hidden items-center gap-[0.45rem] h-[2.125rem] px-[0.8rem] rounded-full border border-sl-line-strong bg-sl-chip-bg text-sl-text text-[0.8125rem] font-semibold"
             :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
@@ -82,7 +84,7 @@
         </template>
         <!-- Visitors have one thing to do here, so it is the bar's one button:
              the ink pill. The bar leaves the coral light to the page. -->
-        <router-link v-else to="/auth/signin" :class="[navCta, 'h-9 text-[0.875rem]']">Sign in</router-link>
+        <router-link v-else id="site-nav-signin" to="/auth/signin" :class="[navCta, 'h-9 text-[0.875rem]']">Sign in</router-link>
       </div>
     </template>
   </BaseNavbar>
