@@ -9,7 +9,7 @@
   <div class="spotlight legal-page">
   <DefaultLayout>
     <div class="editorial relative min-h-screen">
-      <main class="relative">
+      <div class="relative">
 
         <!-- Opener (the ! utilities override .sl-opener's padding and .sl-h1's size) -->
         <section class="sl-opener !pb-[clamp(40px,6vw,72px)]">
@@ -30,9 +30,24 @@
 
         <!-- Sections -->
         <section class="relative pt-2 pb-20 md:pb-28">
+          <nav aria-label="On this page" class="prose-shell mb-10">
+            <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-sl-faint">On this page</p>
+            <ol class="m-0 flex flex-wrap gap-2 p-0 list-none">
+              <li v-for="section in sections" :key="section.badge">
+                <a
+                  :href="`#${sectionId(section.badge)}`"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-sl-line bg-sl-chip-bg px-3 py-1.5 text-[13px] font-medium text-sl-muted transition-colors duration-200 hover:border-sl-line-strong hover:bg-sl-chip-bg-hover hover:text-sl-text"
+                >
+                  <span class="text-[11px] font-semibold tabular-nums text-sl-coral">{{ sectionNum(section.badge) }}</span>
+                  <span>{{ parseBadge(section.badge).title }}</span>
+                </a>
+              </li>
+            </ol>
+          </nav>
+
           <div class="prose-shell prose">
             <template v-for="section in sections" :key="section.badge">
-              <h2>
+              <h2 :id="sectionId(section.badge)" class="scroll-mt-20">
                 <span class="sec-num">{{ parseBadge(section.badge).eyebrow }}</span>
                 {{ parseBadge(section.badge).title }}
               </h2>
@@ -55,7 +70,7 @@
           secondary-button-text="Terms of Service"
           secondary-button-to="/terms"
         />
-      </main>
+      </div>
     </div>
   </DefaultLayout>
   </div>
@@ -83,6 +98,18 @@ export default defineComponent({
         }
       }
       return { eyebrow: 'Additional Terms', title: badge }
+    }
+
+    const sectionNum = (badge) => {
+      const match = badge.match(/^(\d+)\./)
+      return match ? match[1].padStart(2, '0') : '—'
+    }
+
+    const sectionId = (badge) => {
+      const match = badge.match(/^(\d+)\./)
+      return match
+        ? `section-${match[1].padStart(2, '0')}`
+        : `section-${badge.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
     }
 
     const sections = [
@@ -173,7 +200,9 @@ export default defineComponent({
 
     return {
       sections,
-      parseBadge
+      parseBadge,
+      sectionNum,
+      sectionId
     }
   }
 })

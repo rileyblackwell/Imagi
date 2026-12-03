@@ -38,7 +38,16 @@ describe('PricingView (Free is the only plan)', () => {
   })
 
   it('sends a signed-out visitor to sign up', async () => {
-    await wrapper().find('button.tier__cta').trigger('click')
+    const cta = wrapper().find('button.tier__cta')
+    expect(cta.attributes('id')).toBe('pricing-start-building')
+    await cta.trigger('click')
     expect(push).toHaveBeenCalledWith({ path: '/auth/register' })
+  })
+
+  it('maintains an accessible h1 -> h2 -> h3 heading hierarchy', () => {
+    const w = wrapper()
+    expect(w.find('h1').text()).toBe('Imagi is free')
+    expect(w.findAll('h2').map((h) => h.text())).toContain('Free plan')
+    expect(w.find('h3.tier__name').text()).toBe('Free')
   })
 })

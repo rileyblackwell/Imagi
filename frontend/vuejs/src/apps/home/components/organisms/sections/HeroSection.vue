@@ -21,7 +21,7 @@
       </p>
 
       <!-- mt is important: .sl-display zeroes the margin -->
-      <h1 class="hero-item sl-display sl-h1 max-w-[11ch] !mt-[6px]" style="animation-delay: 60ms">
+      <h1 class="hero-item sl-display sl-h1 max-w-[13ch] !mt-[6px]" style="animation-delay: 60ms">
         Build and <em class="hero-accent sl-run">run</em> your business
       </h1>
 
@@ -48,6 +48,7 @@
         <span>Free to use. No card needed.</span>
         <span class="h-1 w-1 rounded-[50%] bg-sl-faint max-[560px]:hidden" aria-hidden="true"></span>
         <button
+          id="hero-see-how-it-works"
           type="button"
           class="group inline-flex cursor-pointer items-center gap-[6px] border-0 border-b px-0 pb-[2px] pt-0
             font-semibold text-sl-text transition-[border-color] duration-200 ease-[ease]

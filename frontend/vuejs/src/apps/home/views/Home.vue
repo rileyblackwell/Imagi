@@ -47,8 +47,8 @@ export default defineComponent({
     HeroSection,
     FeaturesSection,
     KeyFeaturesSection,
-      IntroSection,
-  StartSection,
+    IntroSection,
+    StartSection,
     ClosingSection
   },
   setup() {

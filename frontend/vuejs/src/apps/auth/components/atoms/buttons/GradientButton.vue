@@ -1,5 +1,6 @@
 <template>
   <button
+    :id="id"
     :type="type"
     :disabled="disabled || loading"
     class="btn-primary group w-full text-lg"
@@ -18,6 +19,10 @@
 
 <script setup>
 defineProps({
+  id: {
+    type: String,
+    default: undefined
+  },
   type: {
     type: String,
     default: 'button'

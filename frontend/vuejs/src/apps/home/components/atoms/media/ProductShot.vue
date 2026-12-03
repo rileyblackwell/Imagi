@@ -14,7 +14,8 @@
     <!-- Gradient edge as a border-box background, so one element keeps one radius -->
     <div
       class="relative overflow-hidden rounded-2xl border border-transparent shadow-sl-win
-        [background:linear-gradient(var(--sl-surface),var(--sl-surface))_padding-box,var(--sl-win-edge)_border-box]"
+        [background:linear-gradient(var(--sl-surface),var(--sl-surface))_padding-box,var(--sl-win-edge)_border-box]
+        transition-[transform,box-shadow] duration-300 ease-app hover:-translate-y-0.5 motion-reduce:hover:transform-none"
     >
       <!-- Window chrome: three dots and a quiet label, nothing else -->
       <div

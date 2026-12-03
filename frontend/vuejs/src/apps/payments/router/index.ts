@@ -12,7 +12,8 @@ export const routes: RouteRecordRaw[] = [
     component: PricingView,
     meta: {
       requiresAuth: false,
-      title: 'Pricing - Imagi'
+      title: 'Pricing',
+      description: 'Imagi is free for everyone with unlimited projects and $20 of AI usage per rolling 7 days across every model.'
     }
   },
   // The paid plans' checkout and its return pages were removed with them;

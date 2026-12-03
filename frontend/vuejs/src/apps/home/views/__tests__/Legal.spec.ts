@@ -35,6 +35,16 @@ describe.each([
   it('closes on the Spotlight prompt, linking to the other policy', () => {
     expect(wrapper().find('.closing-stub').text()).toBe(`Ready to start? ${sibling}`)
   })
+
+  it('avoids nested <main> landmarks and links sections from an outside jump bar', () => {
+    const w = wrapper()
+    expect(w.find('main').exists()).toBe(false)
+    const jumpNav = w.find('nav[aria-label="On this page"]')
+    expect(jumpNav.exists()).toBe(true)
+    expect(jumpNav.element.closest('.prose')).toBeNull()
+    expect(w.find('.prose h2#section-01').exists()).toBe(true)
+    expect(jumpNav.find('a[href="#section-01"]').exists()).toBe(true)
+  })
 })
 
 describe('Legal text matches how Imagi works today', () => {

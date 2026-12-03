@@ -33,10 +33,10 @@
   --sl-text: #14151c;
   --sl-muted: #5c6172;
   --sl-faint: #8a8fa0;
-  --sl-coral: #ec4a33;
-  --sl-amber: #ee8c10;
+  --sl-coral: #d84326;
+  --sl-amber: #e6820e;
   --sl-grad: linear-gradient(100deg, var(--sl-coral) 0%, var(--sl-amber) 100%);
-  --sl-focus: #d9730d;
+  --sl-focus: #c96808;
   --sl-selection: rgba(255, 140, 90, 0.25);
   --sl-glow: rgba(255, 120, 80, 0.2);
   --sl-glow-soft: rgba(255, 150, 80, 0.14);
@@ -55,19 +55,20 @@
   --sl-work: #3a5fd0;
 
   /* Light sources */
-  --sl-spot-core: rgba(255, 170, 110, 0.38);
-  --sl-spot-mid: rgba(255, 140, 90, 0.14);
-  --sl-spot-wide: rgba(255, 140, 90, 0.1);
-  --sl-beam-edge: rgba(255, 170, 110, 0.12);
-  --sl-beam-core: rgba(255, 180, 120, 0.16);
-  --sl-section-glow: rgba(255, 150, 90, 0.13);
+  --sl-spot-core: rgba(255, 170, 110, 0.34);
+  --sl-spot-mid: rgba(255, 140, 90, 0.12);
+  --sl-spot-wide: rgba(255, 140, 90, 0.08);
+  --sl-beam-edge: rgba(255, 170, 110, 0.1);
+  --sl-beam-core: rgba(255, 180, 120, 0.14);
+  --sl-section-glow: rgba(255, 150, 90, 0.11);
   --sl-dot: rgba(20, 21, 30, 0.085);
 
   /* Surfaces */
   --sl-chip-bg: rgba(20, 21, 30, 0.035);
   --sl-chip-bg-hover: rgba(20, 21, 30, 0.065);
-  --sl-card-bg: linear-gradient(180deg, #ffffff, #fdfcfa);
-  --sl-card-shadow: 0 1px 2px rgba(20, 21, 30, 0.04), 0 14px 34px -20px rgba(20, 21, 30, 0.2);
+  --sl-card-bg: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+  --sl-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(20, 21, 30, 0.04), 0 14px 32px -18px rgba(20, 21, 30, 0.14);
+  --sl-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px rgba(20, 21, 30, 0.06), 0 20px 42px -18px rgba(20, 21, 30, 0.2);
   --sl-half-build-bg:
     radial-gradient(120% 90% at 0% 0%, rgba(80, 120, 240, 0.1), transparent 55%),
     linear-gradient(180deg, #f6f8ff, #ffffff);
@@ -75,18 +76,18 @@
     radial-gradient(120% 90% at 100% 0%, rgba(255, 130, 80, 0.13), transparent 55%),
     linear-gradient(180deg, #fff6f1, #ffffff);
 
-  /* The prompt: a command bar with a glowing gradient edge */
-  --sl-prompt-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.93));
-  --sl-prompt-edge: linear-gradient(140deg, rgba(236, 74, 51, 0.6), rgba(238, 140, 16, 0.32) 35%, rgba(20, 21, 30, 0.08) 60%, rgba(238, 140, 16, 0.42));
-  --sl-prompt-shadow: 0 0 0 1px rgba(20, 21, 30, 0.03), 0 30px 70px -26px rgba(240, 110, 60, 0.32), 0 0 60px -14px rgba(255, 140, 90, 0.28);
-  --sl-prompt-shadow-focus: 0 0 0 1px rgba(20, 21, 30, 0.03), 0 0 0 4px rgba(238, 140, 16, 0.16), 0 30px 70px -26px rgba(240, 110, 60, 0.4), 0 0 70px -14px rgba(255, 140, 90, 0.32);
+  /* The prompt: a command bar with a crisp architectural edge */
+  --sl-prompt-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.94));
+  --sl-prompt-edge: linear-gradient(180deg, rgba(20, 21, 30, 0.14), rgba(20, 21, 30, 0.08) 45%, rgba(20, 21, 30, 0.12));
+  --sl-prompt-shadow: 0 1px 2px rgba(20, 21, 30, 0.05), 0 8px 24px -8px rgba(20, 21, 30, 0.09), 0 28px 60px -28px rgba(20, 21, 30, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --sl-prompt-shadow-focus: 0 0 0 1px rgba(20, 21, 30, 0.16), 0 0 0 4px rgba(216, 67, 38, 0.12), 0 12px 32px -10px rgba(20, 21, 30, 0.14), 0 32px 64px -28px rgba(20, 21, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --sl-placeholder: #6b7080;
-  --sl-btn-shadow: 0 8px 24px -8px rgba(236, 90, 50, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  --sl-btn-shadow-hover: 0 12px 30px -8px rgba(236, 90, 50, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --sl-btn-shadow: 0 6px 20px -6px rgba(216, 67, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --sl-btn-shadow-hover: 0 10px 26px -6px rgba(216, 67, 38, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 
   /* Screenshot windows */
-  --sl-win-edge: linear-gradient(170deg, rgba(238, 140, 16, 0.5), rgba(20, 21, 30, 0.1) 30%, rgba(20, 21, 30, 0.06) 70%, rgba(236, 74, 51, 0.4));
-  --sl-win-shadow: 0 0 0 1px rgba(20, 21, 30, 0.04), 0 40px 90px -40px rgba(20, 21, 30, 0.45), 0 60px 90px -50px rgba(255, 130, 80, 0.4);
+  --sl-win-edge: linear-gradient(180deg, rgba(20, 21, 30, 0.12), rgba(20, 21, 30, 0.07) 50%, rgba(20, 21, 30, 0.1));
+  --sl-win-shadow: 0 1px 2px rgba(20, 21, 30, 0.06), 0 16px 40px -16px rgba(20, 21, 30, 0.16), 0 40px 84px -32px rgba(20, 21, 30, 0.24);
   --sl-chrome-bg: linear-gradient(180deg, #ffffff, #f4f3f0);
   --sl-chrome-dot: #dcdad5;
   --sl-chrome-dot-edge: rgba(20, 21, 30, 0.06);
@@ -117,7 +118,7 @@
   --sl-text: #eef0f6;
   --sl-muted: #9aa0b4;
   --sl-faint: #6b7186;
-  --sl-coral: #ff6b5a;
+  --sl-coral: #ff7a5c;
   --sl-amber: #ffb547;
   --sl-focus: #ffb547;
   --sl-selection: rgba(255, 140, 90, 0.3);
@@ -133,18 +134,19 @@
   --sl-wait: #ffb547;
   --sl-work: #a9c4ff;
 
-  --sl-spot-core: rgba(255, 170, 110, 0.3);
-  --sl-spot-mid: rgba(255, 120, 80, 0.12);
-  --sl-spot-wide: rgba(255, 120, 80, 0.1);
-  --sl-beam-edge: rgba(255, 190, 140, 0.07);
-  --sl-beam-core: rgba(255, 200, 150, 0.1);
-  --sl-section-glow: rgba(255, 150, 90, 0.1);
+  --sl-spot-core: rgba(255, 170, 110, 0.26);
+  --sl-spot-mid: rgba(255, 120, 80, 0.11);
+  --sl-spot-wide: rgba(255, 120, 80, 0.08);
+  --sl-beam-edge: rgba(255, 190, 140, 0.06);
+  --sl-beam-core: rgba(255, 200, 150, 0.09);
+  --sl-section-glow: rgba(255, 150, 90, 0.09);
   --sl-dot: rgba(255, 255, 255, 0.075);
 
   --sl-chip-bg: rgba(255, 255, 255, 0.04);
   --sl-chip-bg-hover: rgba(255, 255, 255, 0.07);
-  --sl-card-bg: linear-gradient(180deg, var(--sl-surface-2), var(--sl-surface));
-  --sl-card-shadow: none;
+  --sl-card-bg: linear-gradient(180deg, #191c27 0%, #13151e 100%);
+  --sl-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -22px rgba(0, 0, 0, 0.72);
+  --sl-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 10px rgba(0, 0, 0, 0.55), 0 24px 48px -20px rgba(0, 0, 0, 0.85);
   --sl-half-build-bg:
     radial-gradient(120% 90% at 0% 0%, rgba(110, 160, 255, 0.12), transparent 55%),
     linear-gradient(180deg, #121520, var(--sl-surface));
@@ -152,16 +154,16 @@
     radial-gradient(120% 90% at 100% 0%, rgba(255, 130, 80, 0.14), transparent 55%),
     linear-gradient(180deg, #19141a, var(--sl-surface));
 
-  --sl-prompt-bg: linear-gradient(180deg, rgba(26, 29, 40, 0.94), rgba(18, 20, 28, 0.97));
-  --sl-prompt-edge: linear-gradient(140deg, rgba(255, 107, 90, 0.75), rgba(255, 181, 71, 0.35) 35%, rgba(255, 255, 255, 0.08) 60%, rgba(255, 181, 71, 0.45));
-  --sl-prompt-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 30px 80px -20px rgba(255, 110, 70, 0.35), 0 0 60px -10px rgba(255, 120, 80, 0.22);
-  --sl-prompt-shadow-focus: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(255, 181, 71, 0.16), 0 30px 80px -20px rgba(255, 110, 70, 0.45), 0 0 70px -10px rgba(255, 120, 80, 0.22);
+  --sl-prompt-bg: linear-gradient(180deg, rgba(26, 29, 40, 0.96), rgba(18, 20, 28, 0.98));
+  --sl-prompt-edge: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07) 40%, rgba(255, 255, 255, 0.09));
+  --sl-prompt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 40px -16px rgba(0, 0, 0, 0.72), 0 36px 80px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --sl-prompt-shadow-focus: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 4px rgba(255, 181, 71, 0.14), 0 20px 48px -16px rgba(0, 0, 0, 0.78), 0 40px 90px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --sl-placeholder: #c9cddb;
-  --sl-btn-shadow: 0 8px 28px -6px rgba(255, 120, 80, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  --sl-btn-shadow-hover: 0 12px 34px -6px rgba(255, 120, 80, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --sl-btn-shadow: 0 8px 24px -6px rgba(255, 110, 74, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --sl-btn-shadow-hover: 0 12px 30px -6px rgba(255, 110, 74, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 
-  --sl-win-edge: linear-gradient(170deg, rgba(255, 181, 71, 0.45), rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0.05) 70%, rgba(255, 107, 90, 0.35));
-  --sl-win-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 40px 120px -30px rgba(0, 0, 0, 0.9), 0 60px 90px -50px rgba(255, 130, 80, 0.45);
+  --sl-win-edge: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.08));
+  --sl-win-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 24px 60px -20px rgba(0, 0, 0, 0.82), 0 48px 110px -30px rgba(0, 0, 0, 0.92);
   --sl-chrome-bg: linear-gradient(180deg, #1b1e29, #161821);
   --sl-chrome-dot: #2a2e3b;
   --sl-chrome-dot-edge: rgba(255, 255, 255, 0.06);
@@ -190,7 +192,7 @@
 
 .spotlight .sl-sec {
   position: relative;
-  padding-block: clamp(80px, 11vw, 150px);
+  padding-block: clamp(64px, 8.5vw, 112px);
 }
 
 .spotlight .sl-divider {
@@ -211,16 +213,16 @@
 }
 
 .spotlight .sl-h2 {
-  font-size: clamp(38px, 5.6vw, 72px);
-  line-height: 1;
+  font-size: clamp(34px, 4.8vw, 62px);
+  line-height: 1.03;
   letter-spacing: -0.032em;
 }
 
 .spotlight .sl-lede {
   margin: 0;
   color: var(--sl-muted);
-  font-size: clamp(17px, 1.6vw, 20px);
-  line-height: 1.6;
+  font-size: clamp(16.5px, 1.45vw, 19px);
+  line-height: 1.62;
   max-width: 58ch;
   text-wrap: pretty;
 }
@@ -237,15 +239,7 @@
 }
 
 .spotlight .sl-grad-text {
-  background: var(--sl-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* Tight tracking pulls the box in past the last letter, and the gradient
-     only paints inside the box. Paint a little further without moving
-     anything, so the last letter isn't sliced off. */
-  padding-inline-end: 0.08em;
-  margin-inline-end: -0.08em;
+  color: var(--sl-coral);
 }
 
 /* Centered section header: eyebrow, headline, lede */
@@ -253,7 +247,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   max-width: 760px;
   margin-inline: auto;
   text-align: center;
@@ -267,22 +261,22 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-top: calc(3.5rem + clamp(56px, 8vw, 112px));
-  padding-bottom: clamp(72px, 10vw, 128px);
+  padding-top: calc(3.5rem + clamp(44px, 6.2vw, 84px));
+  padding-bottom: clamp(56px, 8vw, 100px);
 }
 
 .spotlight .sl-opener__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: 20px;
   text-align: center;
 }
 
 .spotlight .sl-h1 {
-  font-size: clamp(48px, 9.2vw, 124px);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-size: clamp(42px, 6.8vw, 92px);
+  line-height: 0.99;
+  letter-spacing: -0.036em;
 }
 
 /* Marquee eyebrow — the page's opening label. No container: the words sit
@@ -327,16 +321,11 @@
   }
 }
 
-/* "run" — the half of the promise most site builders leave out — is the one
-   word lit by the gradient. Bricolage has no italic; the light does the work. */
+/* "run" — the half of the promise most site builders leave out — is set in
+   crisp solid coral rather than a gradient text fill. */
 .spotlight .sl-run {
   font-style: normal;
-  padding-inline: 0.04em;
-  background: var(--sl-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 28px var(--sl-text-glow));
+  color: var(--sl-coral);
 }
 
 /* --- Light ---------------------------------------------------------------- */
@@ -367,16 +356,23 @@
   mask-image: radial-gradient(ellipse 50% 85% at 50% 0%, #000 30%, transparent 80%);
 }
 
-/* A faint dot grid the light falls on */
+/* Subtle fine tactile grain under the spotlight (replaces dot-grid pattern) */
 .spotlight .sl-dots {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(var(--sl-dot) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 20%, #000 0%, transparent 75%);
-  mask-image: radial-gradient(ellipse 60% 70% at 50% 20%, #000 0%, transparent 75%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.026;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 18%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 68% 76% at 50% 18%, #000 0%, transparent 78%);
+}
+
+.dark .spotlight .sl-dots {
+  opacity: 0.038;
+  mix-blend-mode: overlay;
 }
 
 /* --- Cards ---------------------------------------------------------------- */
@@ -385,7 +381,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin-top: clamp(48px, 6vw, 72px);
+  margin-top: clamp(40px, 5vw, 64px);
 }
 
 .spotlight .sl-card {
@@ -398,12 +394,13 @@
   border: 1px solid var(--sl-line);
   background: var(--sl-card-bg);
   box-shadow: var(--sl-card-shadow);
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s var(--app-ease), transform 0.25s var(--app-ease), box-shadow 0.25s var(--app-ease);
 }
 
 .spotlight .sl-card:hover {
   border-color: var(--sl-line-strong);
-  transform: translateY(-2px);
+  box-shadow: var(--sl-card-shadow-hover);
+  transform: translateY(-3px);
 }
 
 .spotlight .sl-card__icon {
@@ -416,6 +413,12 @@
   border: 1px solid var(--sl-line-strong);
   background: var(--sl-chip-bg);
   color: var(--sl-text);
+  transition: color 0.25s var(--app-ease), border-color 0.25s var(--app-ease), background-color 0.25s var(--app-ease);
+}
+
+.spotlight .sl-card:hover .sl-card__icon {
+  color: var(--sl-coral);
+  border-color: var(--sl-warm-line);
 }
 
 .spotlight .sl-card__icon svg {
@@ -439,7 +442,7 @@
   line-height: 1.6;
 }
 
-/* Highlights: gradient diamonds on a hairline, pinned to the card's foot */
+/* Highlights: coral diamonds on a hairline, pinned to the card's foot */
 .spotlight .sl-highlights {
   display: grid;
   gap: 8px;
@@ -462,7 +465,7 @@
   width: 6px;
   height: 6px;
   border-radius: 2px;
-  background: var(--sl-grad);
+  background: var(--sl-coral);
   transform: rotate(45deg);
 }
 
@@ -470,7 +473,7 @@
    the warm pool under it when it sits inside .spotlight. */
 .spotlight .sl-stage {
   position: relative;
-  margin-top: clamp(56px, 7vw, 96px);
+  margin-top: clamp(48px, 6vw, 84px);
 }
 
 .spotlight .sl-stage::before {
@@ -595,17 +598,14 @@
 .spotlight .eyebrow__num,
 .spotlight .callout__title {
   font-family: var(--sl-font-body);
-  background: var(--sl-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--sl-coral);
 }
 
 .spotlight .eyebrow__mark,
 .spotlight .checklist__tick,
 .spotlight .prose ul li::before {
   border-radius: 2px;
-  background: var(--sl-grad);
+  background: var(--sl-coral);
 }
 
 .spotlight .checklist__tick,
@@ -650,6 +650,11 @@
   transform: translateY(-1px);
 }
 
+.spotlight .btn-primary:active:not(:disabled),
+.spotlight .sl-btn-lit:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
 .spotlight .btn-outline {
   background: var(--sl-chip-bg);
   border-color: var(--sl-line-strong);
@@ -669,7 +674,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spotlight .btn-primary:hover,
-  .spotlight .sl-btn-lit:hover {
+  .spotlight .sl-btn-lit:hover,
+  .spotlight .btn-primary:active:not(:disabled),
+  .spotlight .sl-btn-lit:active:not(:disabled) {
     transform: none;
   }
 }

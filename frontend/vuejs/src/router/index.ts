@@ -49,4 +49,11 @@ router.beforeEach((to) => {
   return { name: 'login', query: { redirect: to.fullPath } }
 })
 
+import { applyRouteHead } from './documentHead'
+
+router.afterEach((to) => {
+  applyRouteHead(to.meta, to.name)
+})
+
+export { applyRouteHead }
 export default router

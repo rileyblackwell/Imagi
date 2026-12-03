@@ -44,38 +44,49 @@
       :class="size === 'md' ? 'pt-0 [border-top:0]' : 'border-t border-t-sl-line pt-3'"
     >
       <div v-if="suggestions.length" class="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Start from an example">
-        <!-- No focus ring, as before: the old rule's outline read var(--accent),
-             which is undefined outside .editorial, so the whole outline dropped. -->
         <button
-          v-for="s in suggestions"
+          v-for="(s, index) in suggestions"
+          :id="`${inputId}-suggestion-${index}`"
           :key="s.label"
           type="button"
-          class="idea__chip rounded-[999px] border border-sl-line bg-sl-chip-bg px-[13px] py-[9px] text-[13.5px]
+          class="idea__chip group/chip inline-flex items-center gap-1.5 rounded-[999px] border border-sl-line bg-sl-chip-bg px-[13px] py-[9px] text-[13.5px]
             font-medium leading-none text-sl-muted
-            [transition:border-color_0.18s_ease,color_0.18s_ease,background_0.18s_ease]
-            hover:border-sl-line-strong hover:bg-sl-chip-bg-hover hover:text-sl-text
-            focus-visible:![outline:medium_none_var(--sl-focus)] focus-visible:!outline-offset-2"
+            [transition:border-color_0.18s_ease,color_0.18s_ease,background_0.18s_ease,transform_0.18s_ease]
+            hover:-translate-y-px hover:border-sl-line-strong hover:bg-sl-chip-bg-hover hover:text-sl-text
+            active:translate-y-0 motion-reduce:hover:transform-none
+            focus-visible:outline focus-visible:outline-2 focus-visible:!outline-sl-focus focus-visible:!outline-offset-2"
           @click="useSuggestion(s.text)"
         >
-          {{ s.label }}
+          <span class="text-sl-faint transition-colors duration-150 group-hover/chip:text-sl-coral" aria-hidden="true">+</span>
+          <span>{{ s.label }}</span>
         </button>
       </div>
 
       <!-- .btn-primary (spotlight.css, and editorial.css on the legal pages)
            supplies the lit pill and its hover lift; the ! utilities are the
            properties this button sets differently from it. -->
-      <button
-        type="submit"
-        class="btn-primary group ml-auto inline-flex cursor-pointer items-center justify-center whitespace-nowrap
-          rounded-[999px] !gap-[10px] !py-[13px] !pl-[22px] !pr-[18px] !text-[15px] !font-bold
-          ![transition:transform_0.2s_ease,box-shadow_0.2s_ease] focus-visible:!outline-offset-4
-          max-[560px]:w-full max-[560px]:!py-[15px] motion-reduce:![transition:none]"
-      >
-        <span>{{ submitLabel }}</span>
-        <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-        </svg>
-      </button>
+      <div class="ml-auto flex items-center gap-3 max-[560px]:w-full">
+        <span
+          v-if="size === 'lg' && focused && text.trim().length > 0"
+          class="hidden sm:inline-flex items-center gap-1 text-[12px] text-sl-faint select-none whitespace-nowrap"
+        >
+          <kbd class="rounded border border-sl-line px-1.5 py-0.5 font-sl-body text-[11px] font-medium text-sl-muted">Enter ↵</kbd>
+          <span>to start</span>
+        </span>
+        <button
+          :id="`${inputId}-submit`"
+          type="submit"
+          class="btn-primary group inline-flex cursor-pointer items-center justify-center whitespace-nowrap
+            rounded-[999px] !gap-[10px] !py-[13px] !pl-[22px] !pr-[18px] !text-[15px] !font-bold
+            ![transition:transform_0.2s_ease,box-shadow_0.2s_ease] focus-visible:!outline-offset-4
+            max-[560px]:w-full max-[560px]:!py-[15px] motion-reduce:![transition:none]"
+        >
+          <span>{{ submitLabel }}</span>
+          <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </button>
+      </div>
     </div>
   </form>
 </template>

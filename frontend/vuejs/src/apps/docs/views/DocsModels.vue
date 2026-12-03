@@ -76,10 +76,10 @@
             GPT 6 Astra: OpenAI's most capable model, for the hardest work.
           </DocsCard>
         </div>
-        <div class="bg-ink/[0.03] dark:bg-blue-400/[0.08] border border-[color:var(--rule)] rounded-xl p-6 mt-6 transition-colors duration-300">
-          <h4 class="callout__title">
+        <div class="callout mt-6">
+          <h3 class="callout__title">
             How the model picker works
-          </h4>
+          </h3>
           <p class="callout__body">
             Click the model chip in the chat toolbar (it shows the current model and reasoning, like "Opus 5.5 · Medium").
             A menu opens on the family in use. The Anthropic and OpenAI toggle at its top switches the list, and each model

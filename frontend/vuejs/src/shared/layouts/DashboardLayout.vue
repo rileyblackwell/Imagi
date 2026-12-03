@@ -9,6 +9,11 @@
      panel — so it can never disappear along with the thing it opens. -->
 <template>
   <BaseLayout :app-shell="appShell">
+    <a
+      v-if="!appShell"
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-paper-raised focus:text-ink dark:focus:text-bone focus:shadow-lg focus:text-sm focus:font-semibold"
+    >Skip to main content</a>
     <!-- App-shell views (the builder workspace) fill the shell exactly and clip
          overflow, so nothing below can push the page taller than the viewport.
          BaseLayout takes the shell out of flow on top of this, which is what
@@ -105,7 +110,9 @@
 
         <!-- Main content area -->
         <main
-          class="flex-1 flex flex-col relative pt-nav bg-canvas overflow-hidden"
+          id="main-content"
+          tabindex="-1"
+          class="flex-1 flex flex-col relative pt-nav bg-canvas overflow-hidden focus:outline-none"
           :class="appShell ? 'min-h-0' : ''"
         >
           <!-- setSidebarCollapsed reaches the content because the panel can be

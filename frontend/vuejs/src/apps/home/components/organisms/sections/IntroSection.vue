@@ -25,7 +25,7 @@
         <div
           v-for="(fact, index) in facts"
           :key="fact.label"
-          class="flex min-w-0 flex-col items-center gap-3 px-[clamp(16px,2.4vw,32px)] py-[clamp(32px,4vw,44px)] text-center"
+          class="flex min-w-0 flex-col items-center gap-3 px-[clamp(16px,2.4vw,32px)] py-[clamp(32px,4vw,44px)] max-[900px]:py-7 text-center"
           :class="{
             'border-l border-l-sl-line max-[900px]:border-t max-[900px]:border-t-sl-line max-[900px]:[border-left:0]':
               index > 0
@@ -42,7 +42,7 @@
               { 'sl-grad-text': fact.lit },
               index === facts.length - 1
                 ? 'text-[length:clamp(22px,2.2vw,28px)] leading-[1.2] tracking-[-0.02em]'
-                : 'text-[length:clamp(56px,6.4vw,84px)] leading-none tracking-[-0.045em] drop-shadow-[0_0_30px_var(--sl-text-glow)]'
+                : 'text-[length:clamp(56px,6.4vw,84px)] leading-none tracking-[-0.045em]'
             ]"
           >
             {{ fact.value }}<span v-if="fact.unit" class="pb-[0.14em] text-[0.45em] tracking-[-0.02em]">&nbsp;{{ fact.unit }}</span>

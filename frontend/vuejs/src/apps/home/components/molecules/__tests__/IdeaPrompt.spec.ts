@@ -69,4 +69,22 @@ describe('IdeaPrompt', () => {
     expect((restoring.find('textarea').element as HTMLTextAreaElement).value).toBe('A subscription box for tea')
     expect(restoring.emitted('engage')).toBeTruthy()
   })
+
+  it('gives suggestion chips a visible focus ring and unique descriptive IDs', () => {
+    const wrapper = mount(IdeaPrompt, {
+      props: {
+        inputId: 'hero-idea',
+        suggestions: [
+          { label: 'Online store', text: 'An online store that sells ' },
+          { label: 'Local service', text: 'A booking site for my ' },
+        ],
+      },
+    })
+    const chips = wrapper.findAll('.idea__chip')
+    expect(chips[0].attributes('id')).toBe('hero-idea-suggestion-0')
+    expect(chips[1].attributes('id')).toBe('hero-idea-suggestion-1')
+    expect(chips[0].classes()).toContain('focus-visible:outline')
+    expect(chips[0].classes().join(' ')).not.toContain('outline:medium_none')
+    expect(wrapper.find('button[type="submit"]').attributes('id')).toBe('hero-idea-submit')
+  })
 })

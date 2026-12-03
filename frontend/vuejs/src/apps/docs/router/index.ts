@@ -10,7 +10,8 @@ const routes: RouteRecordRaw[] = [
     component: DocsIntroduction,
     meta: {
       requiresAuth: false,
-      title: 'Documentation'
+      title: 'Documentation',
+      description: 'Learn how Imagi helps you describe and build your web application with AI agents, then run it as a business.'
     }
   },
   {
@@ -19,7 +20,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/DocsBuildingWithAI.vue'),
     meta: {
       requiresAuth: false,
-      title: 'Building with AI'
+      title: 'Building with AI',
+      description: 'Create a project, chat with the coordinator and parallel threads, preview changes live, and restore checkpoints.'
     }
   },
   {
@@ -28,7 +30,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/DocsRunningYourBusiness.vue'),
     meta: {
       requiresAuth: false,
-      title: 'Running Your Business'
+      title: 'Running Your Business',
+      description: 'Use Sell, Market, and Operate inside your Imagi project to take Stripe payments, send campaigns, and monitor operations.'
     }
   },
   {
@@ -37,7 +40,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/DocsModels.vue'),
     meta: {
       requiresAuth: false,
-      title: 'Models & Reasoning'
+      title: 'Models & Reasoning',
+      description: 'Compare Claude and OpenAI models, speed modes, and reasoning effort levels in the Imagi Build workspace.'
     }
   },
   {
@@ -46,7 +50,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/DocsPlansAndUsage.vue'),
     meta: {
       requiresAuth: false,
-      title: 'Plans & Usage'
+      title: 'Plans & Usage',
+      description: 'How Imagi’s free plan and $20 rolling weekly AI usage allowance work with zero markup on provider pricing.'
     }
   }
 ]

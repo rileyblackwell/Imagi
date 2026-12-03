@@ -9,10 +9,12 @@
   >
     <button
       v-for="option in options"
+      :id="`theme-toggle-${option.value}`"
       :key="option.value"
       type="button"
       class="py-[5px] px-[13px] [border:0] rounded-full text-[12.5px] font-semibold cursor-pointer
-             [transition:background-color_0.2s_cubic-bezier(0.22,1,0.36,1),color_0.2s_cubic-bezier(0.22,1,0.36,1)]"
+             [transition:background-color_0.2s_cubic-bezier(0.22,1,0.36,1),color_0.2s_cubic-bezier(0.22,1,0.36,1),transform_0.15s_ease]
+             active:scale-[0.98] motion-reduce:active:transform-none"
       :class="currentTheme === option.value
         ? 'bg-[color:var(--sl-surface-2,#fff)] text-[color:var(--sl-text,currentColor)] [box-shadow:0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_var(--sl-line,rgba(127,127,127,0.15))]'
         : 'bg-transparent text-[color:var(--sl-muted,currentColor)] hover:text-[color:var(--sl-text,currentColor)]'"
