@@ -1702,6 +1702,29 @@ class BuildModelSettingsTests(SimpleTestCase):
         # an empty dict is a needless key on each one.
         self.assertIsNone(build_model_settings('low').extra_args)
 
+    def test_stateless_turns_off_storage_and_returns_reasoning_encrypted(self):
+        # OpenAI rejects replayed reasoning items under store=true, so GPT
+        # runs keep nothing server-side and carry reasoning forward encrypted.
+        settings_ = build_model_settings('xhigh', stateless=True)
+        self.assertIs(settings_.store, False)
+        self.assertEqual(settings_.response_include, ['reasoning.encrypted_content'])
+        self.assertEqual(settings_.reasoning.effort, 'xhigh')
+
+    def test_settings_are_stateful_by_default(self):
+        settings_ = build_model_settings('low')
+        self.assertIsNone(settings_.store)
+        self.assertIsNone(settings_.response_include)
+
+    def test_gpt_agents_run_stateless_and_claude_agents_do_not(self):
+        from apps.Imagi.Build.services.coding_agent import create_coding_agent
+        for kind in ('chat', 'task', 'lead', 'initial_build'):
+            gpt = create_coding_agent('gpt-6-luna', 'xhigh', kind=kind).model_settings
+            self.assertIs(gpt.store, False, kind)
+            self.assertEqual(gpt.response_include, ['reasoning.encrypted_content'], kind)
+            claude = create_coding_agent('claude-opus-5-5', 'high', kind=kind).model_settings
+            self.assertIsNone(claude.store, kind)
+            self.assertIsNone(claude.response_include, kind)
+
     def test_every_model_but_haiku_falls_back_on_a_refusal(self):
         for model, expected in (
             ('claude-haiku-5-5', False),

@@ -17,7 +17,7 @@
   <div class="spotlight">
   <DefaultLayout>
     <div class="editorial relative min-h-screen">
-      <main class="relative">
+      <div class="relative">
         <section class="relative isolate overflow-hidden pt-24 sm:pt-28 pb-20 md:pb-24">
           <!-- A low pool of light over the header only — the tool's own content
                below is dense and wants an even floor. (`!` beats .sl-spot's inset.) -->
@@ -133,7 +133,7 @@
             </template>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   </DefaultLayout>
   </div>
