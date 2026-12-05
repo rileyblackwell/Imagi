@@ -20,7 +20,7 @@
         <div class="page-glow-warm absolute -top-40 left-1/2 -translate-x-1/2 w-[760px] h-[440px]"></div>
       </div>
 
-      <main class="relative z-10 flex flex-col px-6 sm:px-8 lg:px-12 pt-20 pb-12 min-h-screen">
+      <div class="relative z-10 flex flex-col px-6 sm:px-8 lg:px-12 pt-20 pb-12 min-h-screen">
         <div class="max-w-5xl mx-auto w-full">
 
           <!-- Back link -->
@@ -104,7 +104,7 @@
             </section>
           </template>
         </div>
-      </main>
+      </div>
     </div>
   </DefaultLayout>
   </div>

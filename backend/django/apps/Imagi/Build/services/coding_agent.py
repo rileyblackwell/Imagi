@@ -405,6 +405,7 @@ def create_coding_agent(
         parallel_tool_calls=False if kind == 'lead' else None,
         service_tier=resolve_service_tier(model, service_tier),
         tool_choice=first_tool,
+        stateless=get_model_provider(model) == 'openai',
     )
     if model_settings is not None:
         kwargs['model_settings'] = model_settings
