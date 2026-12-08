@@ -453,6 +453,7 @@ def build_model_settings(
     parallel_tool_calls: Optional[bool] = None,
     service_tier: Optional[str] = None,
     tool_choice: Optional[str] = None,
+    stateless: bool = False,
 ):
     """
     Build ModelSettings for an agent, applying a reasoning effort level when one
@@ -465,6 +466,12 @@ def build_model_settings(
     service_tier names an OpenAI processing tier ('fast', 'flex', ...) for
     the agent's requests. The SDK has no field for it, so it rides in
     extra_args, which the Responses model merges into every create() call.
+
+    stateless=True is for GPT runs: OpenAI keeps no copy of the responses
+    (store=False) and sends each turn's reasoning back encrypted, so the next
+    turn can replay it as input. With the default store=true, OpenAI now
+    rejects that replay ("does not support reasoning input ... with
+    'store=true'"), which stopped every GPT thread on its second turn.
 
     Returns None when ModelSettings is unavailable, so callers can omit the
     argument entirely and fall back to SDK defaults.
@@ -481,6 +488,9 @@ def build_model_settings(
         extra_args['service_tier'] = service_tier
     if extra_args:
         kwargs['extra_args'] = extra_args
+    if stateless:
+        kwargs['store'] = False
+        kwargs['response_include'] = ['reasoning.encrypted_content']
     if reasoning_effort and Reasoning is not None:
         try:
             # Reasoning's effort literal is OpenAI's ladder, which has no

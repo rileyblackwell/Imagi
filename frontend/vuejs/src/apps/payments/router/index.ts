@@ -18,6 +18,8 @@ export const routes: RouteRecordRaw[] = [
   },
   // The paid plans' checkout and its return pages were removed with them;
   // old links land on pricing.
+  // The short address people type for pricing.
+  { path: '/pricing', redirect: '/payments/pricing' },
   { path: '/payments/checkout', redirect: '/payments/pricing' },
   { path: '/payments/success', redirect: '/payments/pricing' },
   { path: '/payments/cancel', redirect: '/payments/pricing' }

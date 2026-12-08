@@ -22,6 +22,17 @@ const router = createRouter({
     ...sellRoutes,
     ...operateRoutes,
     ...docsRoutes,
+    // Anything no route matches gets a page that says so, not a blank screen.
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/apps/home/views/NotFound.vue'),
+      meta: {
+        requiresAuth: false,
+        title: 'Page not found',
+        description: 'This page isn’t on Imagi. Head home or read the docs.',
+      },
+    },
   ],
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
