@@ -313,7 +313,7 @@ export default defineComponent({
     ]
 
     const facts = [
-      { label: 'To build', value: 'Free', caption: 'One plan for everyone, with as many projects as you need.' },
+      { label: 'To build', value: 'Free', caption: 'No card needed, with as many projects as you need.' },
       { label: 'AI usage a week', value: '$20', caption: 'Included today, across every model, over a rolling 7 days.' },
       { label: 'Source code', value: 'Open', caption: 'MIT licensed and public on GitHub.' }
     ]

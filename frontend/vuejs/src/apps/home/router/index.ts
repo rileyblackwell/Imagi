@@ -42,7 +42,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Terms of Service',
-      description: 'Terms governing your use of Imagi, ownership of your generated code and content, connected services, and the free plan.'
+      description: 'Terms governing your use of Imagi, ownership of your generated code and content, connected services, and plans.'
     }
   }
 ]

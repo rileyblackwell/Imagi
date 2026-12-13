@@ -4,7 +4,7 @@
       <DocsPageHeader
         badge-text="DOCUMENTATION"
         title="Welcome to Imagi"
-        description="The all-in-one platform to build and run your business."
+        description="The open source way to build websites and web apps."
       />
 
       <!-- What is Imagi -->
@@ -14,16 +14,15 @@
         </h2>
         <div class="lede space-y-4 text-lg">
           <p>
-            Imagi is an all-in-one platform for building and running a business. Each business is a
-            <strong class="ink-strong">project</strong>. First, you build its web application with AI: describe what you
-            want in chat, and Imagi's agents plan and write the code while you watch it take shape in a live preview—all
-            designed to be fast, affordable, and approachable.
+            Imagi is an open source AI app builder. Each website or web app you make is a
+            <strong class="ink-strong">project</strong>. Describe what you want in chat, and Imagi's agents plan and write
+            the code while you watch it take shape in a live preview. It's built to be simple, affordable and open, for
+            everyone, whether or not you write code.
           </p>
           <p>
-            Then you run your business from the same project with built-in tools for marketing, sales, and day-to-day
-            operations. Whether you're
-            launching a startup or growing a small business, Imagi takes you from idea to a running business
-            without requiring a technical team.
+            Building is free. Soon you'll be able to put your app online from Imagi on a paid plan, and connect the AI
+            accounts you already pay for, like ChatGPT or Gemini. Every project also comes with tools for running what you
+            build, such as taking payments and reaching customers, which are in beta.
           </p>
         </div>
       </section>
@@ -34,14 +33,14 @@
           Who is it for?
         </h2>
         <div class="rule-cols">
-          <DocsCard title="Startup Founders">
-            Go from idea to a running business without hiring a team—build your product, then find customers and grow revenue.
+          <DocsCard title="Anyone with an Idea">
+            Describe a site or app in plain words and watch it get built. No coding or server setup needed.
           </DocsCard>
-          <DocsCard title="Small Business Owners">
-            Build your business's web app and manage marketing, sales, and finances in one place instead of juggling separate tools.
+          <DocsCard title="Small Businesses & Creators">
+            Make the website or web app your business needs, then sell, market and keep an eye on it from the same project.
           </DocsCard>
-          <DocsCard title="Creators & Side Hustlers">
-            Turn a project or passion into a real business—build the app, market it, take payments, and track the money.
+          <DocsCard title="Developers">
+            Imagi is open source, and the apps it builds use Vue.js and Django, so the code is yours to read, change and take anywhere.
           </DocsCard>
         </div>
       </section>
@@ -119,17 +118,44 @@
             Build your product and run marketing, sales, and operations from a single platform. No more stitching
             together a dozen separate subscriptions to keep your business running.
           </DocsCard>
-          <DocsCard title="Free to Use">
-            Imagi is free, with one plan that includes $20 of AI usage a week. Usage is metered at the AI providers'
-            own list prices with no markup, so you can see what your work actually costs.
+          <DocsCard title="Open Source">
+            Imagi's own code is open source under the MIT License, so anyone can read it, run it and help improve it.
           </DocsCard>
-          <DocsCard title="Built to Move Fast">
-            Go from idea to a working app and paying customers quickly. Every feature is designed to help you
-            launch, find traction, and grow without technical roadblocks.
+          <DocsCard title="Free to Build, Pay to Deploy">
+            Building is free, with $20 of AI usage a week for now. Paid plans from $10 a month, for putting apps online,
+            are coming soon. Usage is metered at the AI providers' own list prices with no markup.
+          </DocsCard>
+          <DocsCard title="Your Own AI Accounts (Coming Soon)">
+            Soon you'll connect the AI subscriptions you already pay for and build with them, instead of paying again at
+            API prices.
           </DocsCard>
           <DocsCard title="Room to Grow">
             As your business scales, your app grows with you. Imagi builds it with Vue.js and Django—standard,
             widely used open-source frameworks, not a proprietary format.
+          </DocsCard>
+        </div>
+      </section>
+
+      <!-- What's coming -->
+      <section class="mb-16">
+        <h2 class="display display--section">
+          What's Coming
+        </h2>
+        <p class="lede lede--section">
+          These aren't available yet. They're where Imagi is headed:
+        </p>
+        <div class="rule-cols rule-cols--2">
+          <DocsCard title="Connect your AI accounts">
+            Build with the ChatGPT, Gemini or other AI subscriptions you already have.
+          </DocsCard>
+          <DocsCard title="Deploy in a few steps">
+            Put your app online from Imagi on Railway, with paid plans from $10 a month.
+          </DocsCard>
+          <DocsCard title="Mobile apps (later)">
+            Build mobile apps as well as websites and web apps.
+          </DocsCard>
+          <DocsCard title="Import a project (later)">
+            Bring an app you've already started into Imagi and keep building it there.
           </DocsCard>
         </div>
       </section>
@@ -161,7 +187,7 @@
           <DocsNavigationCard
             to="/docs/plans"
             title="Plans & Usage"
-            description="See what the free plan includes and how AI usage works."
+            description="See the four plans, from Free to Max, and how AI usage works today."
           />
         </div>
       </section>

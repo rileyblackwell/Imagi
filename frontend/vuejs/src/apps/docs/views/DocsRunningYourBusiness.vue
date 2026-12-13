@@ -163,7 +163,7 @@
           <DocsNavigationCard
             to="/docs/plans"
             title="Plans & Usage"
-            description="See what the free plan includes and how AI usage works."
+            description="See the four plans, from Free to Max, and how AI usage works today."
           />
         </div>
       </section>
