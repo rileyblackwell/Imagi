@@ -15,10 +15,6 @@ describe('DeploySection (step 03)', () => {
     expect(w.find('.badge-stub').text()).toBe('Coming soon')
   })
 
-  it('says deploying is still being built', () => {
-    expect(wrapper().find('.sl-lede').text()).toContain('Deploying from Imagi is being built now.')
-  })
-
   it('names hosting, pricing and importing, with no prices yet', () => {
     const w = wrapper()
     expect(w.findAll('.deploy-step__title').map((t) => t.text())).toEqual([

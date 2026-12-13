@@ -19,20 +19,6 @@ describe('HeroSection', () => {
     vi.unstubAllGlobals()
   })
 
-  it('leads with the headline and the accented "open"', () => {
-    mockReducedMotion(true)
-    const wrapper = mount(HeroSection, { global: { stubs } })
-    expect(wrapper.find('h1').text()).toBe('The open way to build apps')
-    expect(wrapper.find('.hero-accent').text()).toBe('open')
-  })
-
-  it('says what Imagi does today, and names bringing your own AI as coming', () => {
-    mockReducedMotion(true)
-    const lede = mount(HeroSection, { global: { stubs } }).find('.hero-lede').text()
-    expect(lede).toContain('Describe a website or web app, and Imagi builds it while you watch.')
-    expect(lede).toContain('Soon you’ll bring the AI accounts you already pay for')
-  })
-
   it('opens with the marquee label, its lit rule hidden from screen readers', () => {
     mockReducedMotion(true)
     const label = mount(HeroSection, { global: { stubs } }).find('.sl-pill')

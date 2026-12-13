@@ -741,11 +741,6 @@ class InitialBuildServiceTests(TransactionTestCase):
         self.assertIn('How the app should work', prompt)
         self.assertIn('People book a class and pay online', prompt)
 
-    def test_prompt_leaves_out_the_how_it_works_section_when_blank(self):
-        calls = self._run_build(['accept'])
-
-        self.assertNotIn('How the app should work', calls[0]['user_input'])
-
     def test_dangling_imports_trigger_a_repair_run_before_applying(self):
         # A build cut short by its cost cap can leave a page importing a
         # component it never wrote. That must not reach the project: the

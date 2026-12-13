@@ -124,6 +124,8 @@ describe('DispatchCard', () => {
     expect(retry).toBeDefined()
     await retry!.trigger('click')
     expect(wrapper.emitted('retry')).toHaveLength(1)
+    await wrapper.find('.dispatch-card__discard').trigger('click')
+    expect(wrapper.emitted('dismiss')).toHaveLength(1)
 
     for (const instance of [
       makeTask({ reviewStatus: 'active' }),
@@ -374,18 +376,6 @@ describe('DispatchCard question', () => {
 
     expect(wrapper.find('.dispatch-card__question').exists()).toBe(false)
     expect(wrapper.find('.dispatch-card__go').exists()).toBe(true)
-  })
-})
-
-describe('DispatchCard stopped', () => {
-  it('offers Try again and Discard', async () => {
-    const wrapper = mountCard(makeTask({ reviewStatus: 'failed' }))
-
-    await wrapper.find('.dispatch-card__retry').trigger('click')
-    await wrapper.find('.dispatch-card__discard').trigger('click')
-
-    expect(wrapper.emitted('retry')).toHaveLength(1)
-    expect(wrapper.emitted('dismiss')).toHaveLength(1)
   })
 })
 

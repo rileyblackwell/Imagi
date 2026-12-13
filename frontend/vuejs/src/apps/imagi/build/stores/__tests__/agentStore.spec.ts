@@ -1080,28 +1080,19 @@ describe('agentStore reasoning effort ladder', () => {
     }
   })
 
-  it("re-seats a retired 'minimal' onto low when switching models", () => {
-    // 'minimal' is off the ladder now. Restored from an older session and
-    // carried over unclamped it would ride into the next request.
+  it("re-seats a retired 'minimal' or 'none' onto low when switching models", () => {
+    // Both rungs are off the ladder now. Restored from an older session and
+    // carried over unclamped they would ride into the next request.
     const store = useAgentStore()
-    const instance = makeInstance({ selectedEffort: 'minimal' as ReasoningEffort })
-    store.instances = [instance]
+    for (const retired of ['minimal', 'none']) {
+      const instance = makeInstance({ selectedModelId: 'claude-opus-5-5', selectedEffort: retired as ReasoningEffort })
+      store.instances = [instance]
 
-    store.setInstanceModel(instance.id, 'claude-fable-5-1')
+      store.setInstanceModel(instance.id, 'claude-fable-5-1')
 
-    expect(instance.selectedModelId).toBe('claude-fable-5-1')
-    expect(instance.selectedEffort).toBe('low')
-  })
-
-  it("re-seats a retired 'none' onto low when switching models", () => {
-    // An OpenAI-only rung a stored selection can still carry.
-    const store = useAgentStore()
-    const instance = makeInstance({ selectedModelId: 'claude-fable-5-1', selectedEffort: 'none' as ReasoningEffort })
-    store.instances = [instance]
-
-    store.setInstanceModel(instance.id, 'claude-opus-5-5')
-
-    expect(instance.selectedEffort).toBe('low')
+      expect(instance.selectedModelId).toBe('claude-fable-5-1')
+      expect(instance.selectedEffort).toBe('low')
+    }
   })
 
   it('re-seats a retired rung chosen directly', () => {
