@@ -7,6 +7,7 @@ urlpatterns = [
     path('ops/', include('apps.Home.api.ops_urls')),
     path('auth/', include('apps.Auth.api.urls')),
     path('auth/', include('apps.Auth.api.google_urls')),
+    path('auth/', include('apps.Connections.api.urls')),
     path('payments/', include('apps.Payments.api.urls')),
     path('project-manager/', include('apps.Imagi.ProjectManager.api.urls')),
     # Build mounts both its public prefixes: builder/ and agents/

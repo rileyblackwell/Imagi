@@ -6,6 +6,8 @@ import paymentsRoutes from '@/apps/payments/router'
 import buildRoutes from '@/apps/imagi/build/router'
 import projectManagerRoutes from '@/apps/imagi/project-manager/router'
 import docsRoutes from '@/apps/docs/router'
+import settingsRoutes from '@/apps/settings/router'
+import { aiSetupRedirect } from '@/apps/settings/utils/aiSetup'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,6 +18,7 @@ const router = createRouter({
     ...buildRoutes,
     ...projectManagerRoutes,
     ...docsRoutes,
+    ...settingsRoutes,
     // Anything no route matches gets a page that says so, not a blank screen.
     {
       path: '/:pathMatch(.*)*',
@@ -50,8 +53,11 @@ const router = createRouter({
  */
 router.beforeEach((to) => {
   if (!to.meta.requiresAuth) return true
-  if (useAuthStore().isAuthenticated) return true
-  return { name: 'login', query: { redirect: to.fullPath } }
+  const auth = useAuthStore()
+  if (!auth.isAuthenticated) return { name: 'login', query: { redirect: to.fullPath } }
+  // On the way into the product, the "Connect your AI accounts" screen comes
+  // first until it has been continued past once (apps/settings/utils/aiSetup).
+  return aiSetupRedirect(to, auth) ?? true
 })
 
 import { applyRouteHead } from './documentHead'

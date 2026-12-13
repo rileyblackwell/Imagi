@@ -100,6 +100,7 @@ INSTALLED_APPS = [
     # Local apps
     'apps.Home',
     'apps.Auth',
+    'apps.Connections',
     'apps.Payments',
     'apps.Imagi.ProjectManager',
     'apps.Imagi.Build',
@@ -332,6 +333,11 @@ FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173')
 GOOGLE_OAUTH_CLIENT_ID = os.environ.get('GOOGLE_OAUTH_CLIENT_ID', '')
 GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get('GOOGLE_OAUTH_CLIENT_SECRET', '')
 GOOGLE_SIGNIN_ENABLED = os.environ.get('GOOGLE_SIGNIN_ENABLED', 'false').lower() == 'true'
+
+# Connecting a person's own AI plan (see apps/Connections/providers.py). Both
+# stay off until each provider's sign-in flow is built and Imagi is approved.
+CHATGPT_CONNECT_ENABLED = os.environ.get('CHATGPT_CONNECT_ENABLED', 'false').lower() == 'true'
+GEMINI_CONNECT_ENABLED = os.environ.get('GEMINI_CONNECT_ENABLED', 'false').lower() == 'true'
 
 
 # Products / Imagi builder
