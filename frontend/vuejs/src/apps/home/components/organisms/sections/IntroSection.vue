@@ -65,7 +65,7 @@ export default defineComponent({
     facts: {
       type: Array,
       default: () => [
-        { label: 'To build', value: 'Free', lit: true, caption: 'No card needed. Every account includes $20 of AI usage a week for now.' },
+        { label: 'To build', value: 'Free', lit: true, caption: 'No card needed. You build with the AI account you connect, like ChatGPT or Gemini, so we never bill you for AI.' },
         { label: 'Source code', value: 'Open', lit: true, caption: 'Imagi is open source under the MIT license, so you can read it, run it and help shape it.' },
         { label: 'Made for', value: 'Everyone, technical or not', caption: 'Simple sites, full web apps and, later, mobile apps.' }
       ]

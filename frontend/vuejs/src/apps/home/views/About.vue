@@ -148,9 +148,8 @@
             <p class="sl-eyebrow">Good to know</p>
             <h2 class="sl-display sl-h2">What it costs today</h2>
             <p class="sl-lede">
-              Imagi is free, with $20 of AI usage a week on every account over a rolling 7 days.
-              The plan is for building to stay free once you can bring your own AI accounts,
-              with paid plans from $10 a month only for deploying.
+              Building on Imagi is free. You build with the AI account you already pay for, like ChatGPT or Gemini,
+              so we never bill you for AI. Paid plans, from $10 a month, are only for putting apps online.
             </p>
           </div>
 
@@ -256,7 +255,7 @@ export default defineComponent({
 
     const facts = [
       { label: 'To build', value: 'Free', caption: 'No card needed, with as many projects as you need.' },
-      { label: 'AI usage a week', value: '$20', caption: 'Included today, across every model, over a rolling 7 days.' },
+      { label: 'AI', value: 'Yours', caption: 'Connect your ChatGPT or Gemini account. We never bill you for AI.' },
       { label: 'Source code', value: 'Open', caption: 'MIT licensed and public on GitHub.' }
     ]
 

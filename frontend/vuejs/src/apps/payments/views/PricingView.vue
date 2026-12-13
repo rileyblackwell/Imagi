@@ -171,12 +171,12 @@ const plans = [
     tagline: 'Try things out',
     cta: 'Start building',
     ctaId: 'pricing-start-building',
-    limitLabel: 'AI usage',
-    limit: '$20 a week included for now',
+    limitLabel: 'AI',
+    limit: 'Uses the AI account you connect',
     features: [
       'Try out the open-source AI builder',
       'Unlimited projects',
-      'Connect your own AI accounts (coming soon)',
+      'Build with your own ChatGPT or Gemini account',
       'No deployments',
     ],
     featured: false,
@@ -260,14 +260,14 @@ const compareRows: { label: string; cell: (plan: Plan) => string }[] = [
   { label: 'Compute included each month', cell: (plan) => plan.compare.compute },
   { label: 'Imagi features', cell: (plan) => plan.compare.features },
   { label: 'Early access to new features', cell: (plan) => (plan.compare.earlyAccess ? 'Yes' : '—') },
-  { label: 'Your own AI accounts (coming soon)', cell: () => 'Yes' },
+  { label: 'Build with your own AI account', cell: () => 'Yes' },
 ]
 
 const howItWorks = [
   {
     eyebrow: 'Building',
     title: 'Building is free',
-    body: 'Building uses AI. Today every account includes $20 of AI usage a week across Claude and OpenAI models, on a rolling 7 days, and the Usage panel in the builder shows how much you’ve used. Soon you’ll connect AI accounts you already pay for, like ChatGPT or Gemini, and build on those plans instead.',
+    body: 'Imagi builds with the AI account you already pay for, like ChatGPT or Gemini. You connect it once, and we never bill you for AI. The usage meter in the workspace shows how much you’ve used as you go.',
   },
   {
     eyebrow: 'Deploying',

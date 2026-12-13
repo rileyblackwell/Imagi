@@ -99,8 +99,8 @@
             Imagi's own code is open source under the MIT License, so anyone can read it, run it and help improve it.
           </DocsCard>
           <DocsCard title="Free to Build, Pay to Deploy">
-            Building is free, with $20 of AI usage a week for now. Paid plans from $10 a month, for putting apps online,
-            are coming soon. Usage is metered at the AI providers' own list prices with no markup.
+            Building is free: you build with the AI account you connect, so Imagi never bills you for AI. Paid plans,
+            from $10 a month, are for putting apps online and are coming soon.
           </DocsCard>
           <DocsCard title="Your Own AI Accounts (Coming Soon)">
             Soon you'll connect the AI subscriptions you already pay for and build with them, instead of paying again at
