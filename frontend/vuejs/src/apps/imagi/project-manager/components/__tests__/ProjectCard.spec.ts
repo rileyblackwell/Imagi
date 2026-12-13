@@ -33,9 +33,9 @@ describe('ProjectCard', () => {
     expect(mountWith({ project: { id: '7', name: 'Untitled' } }).find('.row__desc').exists()).toBe(false)
   })
 
-  it('opens the project hub, keyed by slug', () => {
+  it('opens the project in its workspace, keyed by slug', () => {
     expect(mountWith().findComponent(RouterLinkStub).props('to')).toEqual({
-      name: 'project-hub',
+      name: 'builder-workspace',
       params: { projectName: 'ticker-insights' },
     })
   })

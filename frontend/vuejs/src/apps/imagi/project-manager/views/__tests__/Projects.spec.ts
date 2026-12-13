@@ -43,6 +43,12 @@ const usage = reactive({
 })
 vi.mock('@/shared/stores/usage', () => ({ useUsageStore: () => usage }))
 vi.mock('@/apps/home/utils/pendingIdea', () => ({ takePendingIdea: () => null }))
+// Which AI accounts are connected: null until the server says, then a list.
+const aiAccounts = reactive({
+  connected: null as null | string[],
+  fetchConnected: vi.fn().mockResolvedValue(undefined),
+})
+vi.mock('@/apps/imagi/build/stores/aiAccountsStore', () => ({ useAIAccountsStore: () => aiAccounts }))
 
 import Projects from '../Projects.vue'
 
@@ -316,5 +322,49 @@ describe('Projects (Brief)', () => {
     await flushPromises()
     expect(wrapper.find('button.create-submit').exists()).toBe(true)
     expect(wrapper.find('.create-note--limit').exists()).toBe(false)
+  })
+})
+
+/**
+ * Step 2 of 3. Someone who skipped Connect your AI can still look around, but
+ * the page reminds them that building needs a connected account.
+ */
+describe('Projects (Connect your AI reminder)', () => {
+  beforeEach(() => {
+    store.projects = []
+    usage.plan = null
+    aiAccounts.connected = null
+    aiAccounts.fetchConnected.mockClear()
+  })
+
+  it('asks the server which AI accounts are connected', async () => {
+    mountPage()
+    await flushPromises()
+    expect(aiAccounts.fetchConnected).toHaveBeenCalled()
+  })
+
+  it('shows the reminder, with a link back to Connect your AI, when none is connected', async () => {
+    aiAccounts.connected = []
+    const wrapper = mountPage()
+    await flushPromises()
+    const note = wrapper.find('.ai-nudge')
+    expect(note.exists()).toBe(true)
+    expect(note.text()).toContain('Connect ChatGPT or Gemini')
+    const link = wrapper.findAllComponents(RouterLinkStub).find((l) => l.attributes('id') === 'projects-connect-ai')
+    expect(link?.props('to')).toEqual({ name: 'ai-setup' })
+  })
+
+  it('stays quiet while the answer is unknown', async () => {
+    aiAccounts.connected = null
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('.ai-nudge').exists()).toBe(false)
+  })
+
+  it('stays quiet once an account is connected', async () => {
+    aiAccounts.connected = ['chatgpt']
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('.ai-nudge').exists()).toBe(false)
   })
 })

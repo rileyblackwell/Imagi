@@ -54,7 +54,7 @@ export interface BusinessTool {
   beta?: boolean
   /**
    * Named route to navigate to when the card is clicked. Available tools point
-   * at a real view; coming-soon tools reuse the generic 'project-tool' route.
+   * at a real view. There are none today; old tool links forward to the project's workspace.
    */
   routeName: string
   /** Planned capabilities, rendered as a preview on the tool's page. */

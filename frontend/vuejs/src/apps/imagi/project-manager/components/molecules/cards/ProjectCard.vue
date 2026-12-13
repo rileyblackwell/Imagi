@@ -23,7 +23,7 @@
     <!-- Stretched over the whole row (::after), so the name, the description
          and the space between them all open the project. -->
     <router-link
-      :to="{ name: 'project-hub', params: { projectName: projectSlug(project) }}"
+      :to="{ name: 'builder-workspace', params: { projectName: projectSlug(project) }}"
       class="row__link block min-w-0 flex-1 after:absolute after:inset-0 after:content-['']
         focus-visible:![outline:none] focus-visible:after:rounded-[0.25rem] focus-visible:after:outline-offset-2 focus-visible:after:[outline:2px_solid_var(--accent)]"
       :title="`Open ${project.name}`"

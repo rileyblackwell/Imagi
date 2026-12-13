@@ -40,7 +40,7 @@
             >
               <span class="min-w-0 flex-1">
                 <span class="block font-sl-display text-[15px] font-semibold tracking-[-0.01em] text-sl-text">Imagi</span>
-                <span class="block mt-px text-[13px] text-sl-muted">Build and <em class="sl-run">run</em> your business</span>
+                <span class="block mt-px text-[13px] text-sl-muted">Your <em class="sl-run">projects</em> and workspace</span>
               </span>
               <i
                 class="fas fa-arrow-right ml-2 text-[11px] text-sl-faint [transition:transform_0.2s_ease,color_0.2s_ease]
