@@ -11,15 +11,24 @@
       ? 'tier--featured border-transparent [background:var(--sl-prompt-bg)_padding-box,var(--sl-prompt-edge)_border-box] shadow-sl-prompt'
       : 'border-sl-line hover:border-sl-line-strong bg-sl-card-bg shadow-sl-card'"
   >
-    <!-- Name, and the one mark that distinguishes the recommended plan -->
+    <!-- Name, and the one mark that distinguishes the recommended plan. A
+         plan that isn't featured can still carry a quiet status tag. -->
     <div class="flex min-h-7 items-center justify-between gap-4">
       <h3 class="tier__name m-0 font-sl-display text-[22px] font-bold tracking-[-0.02em] text-sl-text">{{ name }}</h3>
       <span
         v-if="isPopular"
-        class="whitespace-nowrap rounded-[999px] border border-sl-warm-line bg-sl-chip-bg px-2.5 py-1
+        class="tier__flag whitespace-nowrap rounded-[999px] border border-sl-warm-line bg-sl-chip-bg px-2.5 py-1
           text-[10.5px] font-[650] uppercase tracking-[0.14em] text-sl-coral"
       >{{ flag ?? 'Most popular' }}</span>
+      <span
+        v-else-if="badge"
+        class="tier__badge whitespace-nowrap rounded-[999px] border border-sl-line bg-sl-chip-bg px-2.5 py-1
+          text-[10.5px] font-[650] uppercase tracking-[0.14em] text-sl-muted"
+      >{{ badge }}</span>
     </div>
+
+    <!-- Who the plan is for, in a few words -->
+    <p v-if="tagline" class="tier__tagline mb-0 mt-1.5 text-[15px] text-sl-muted">{{ tagline }}</p>
 
     <!-- Price -->
     <p
@@ -55,7 +64,7 @@
     <button
       :id="ctaId"
       type="button"
-      class="tier__cta mt-auto w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
+      class="tier__cta mt-auto w-full justify-center disabled:cursor-not-allowed disabled:opacity-55"
       :class="isPopular ? 'btn-primary' : 'btn-outline'"
       :disabled="disabled"
       @click="$emit('start')"
@@ -84,6 +93,10 @@ defineProps<{
   isPopular?: boolean
   // The featured card's flag; "Most popular" unless the page names it.
   flag?: string
+  /** A quiet status tag for a plan that isn't featured, e.g. "Available now". */
+  badge?: string
+  /** Who the plan is for, in a few words. */
+  tagline?: string
 }>()
 
 defineEmits<{

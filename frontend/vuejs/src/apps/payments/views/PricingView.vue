@@ -2,7 +2,8 @@
   Pricing — on the Spotlight stage.
 
   A lit opener, then four plans: Free, which is the only one in use today,
-  and three paid deploy plans that aren't on sale yet. Building is free;
+  and three paid deploy plans that aren't on sale yet, with Pro standing in
+  the light as the recommended one. A comparison table follows the cards. Building is free;
   the paid plans add deploying and a monthly compute allowance for running
   what you deploy. The paid cards keep a disabled "Coming soon" button: there
   is no checkout, and nothing here touches Stripe. Then how building and
@@ -37,8 +38,9 @@
         <h2 class="sr-only">Plans</h2>
         <!-- Four plans: four across on wide screens, two on tablets, one on phones -->
         <div
-          class="tiers mx-auto mt-[clamp(16px,3vw,32px)] grid max-w-[76rem] grid-cols-4 gap-5
-            max-[1100px]:max-w-[52rem] max-[1100px]:grid-cols-2 max-[640px]:max-w-[26rem] max-[640px]:grid-cols-1"
+          class="tiers mx-auto mt-[clamp(16px,3vw,32px)] grid max-w-[76rem] grid-cols-4 items-stretch gap-5
+            max-[1100px]:max-w-[52rem] max-[1100px]:grid-cols-2 max-[640px]:max-w-[26rem] max-[640px]:grid-cols-1
+            max-[640px]:gap-4"
         >
           <SubscriptionTierCard
             v-for="plan in plans"
@@ -52,6 +54,8 @@
             :features="plan.features"
             :is-popular="plan.featured"
             :flag="plan.flag"
+            :badge="plan.badge"
+            :tagline="plan.tagline"
             :disabled="plan.comingSoon"
             @start="startBuilding"
           />
@@ -60,6 +64,45 @@
           Paid plans aren&rsquo;t on sale yet, and nothing is charged today. Plans and limits may
           change before they launch.
         </p>
+
+        <!-- Compare plans: one row per difference. Scrolls sideways on phones
+             rather than squeezing four columns into a narrow screen. -->
+        <div class="mx-auto mt-[clamp(56px,7vw,96px)] max-w-[76rem]">
+          <h2 class="sl-display m-0 text-center text-[clamp(28px,3.4vw,40px)] leading-[1.08] tracking-[-0.03em]">
+            Compare plans
+          </h2>
+          <div class="compare mt-8 overflow-x-auto rounded-[18px] border border-sl-line bg-sl-card-bg shadow-sl-card">
+            <table class="w-full min-w-[640px] border-collapse text-left text-[15px]">
+              <caption class="sr-only">What each plan includes</caption>
+              <thead>
+                <tr class="border-b border-b-sl-line">
+                  <th scope="col" class="px-5 py-4 font-semibold text-sl-muted"><span class="sr-only">Feature</span></th>
+                  <th
+                    v-for="plan in plans"
+                    :key="plan.id"
+                    scope="col"
+                    class="px-5 py-4 font-sl-display text-[17px] font-bold tracking-[-0.01em]"
+                    :class="plan.featured ? 'text-sl-coral' : 'text-sl-text'"
+                  >{{ plan.name }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(row, r) in compareRows"
+                  :key="row.label"
+                  :class="{ 'border-t border-t-sl-line': r > 0 }"
+                >
+                  <th scope="row" class="px-5 py-3.5 font-medium text-sl-muted">{{ row.label }}</th>
+                  <td
+                    v-for="plan in plans"
+                    :key="plan.id"
+                    class="compare__cell px-5 py-3.5 tabular-nums text-sl-text"
+                  >{{ row.cell(plan) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <!-- How building and deploying are paid for -->
@@ -98,10 +141,14 @@ const authStore = useAuthStore()
 // only on this page for now: no backend plan, no Stripe price, no checkout.
 // Each paid plan includes its own price in monthly compute for deployments,
 // and features step up by plan: Max gets them all plus early access.
+// `id` is the key Stripe prices will be looked up by once checkout is wired.
+// `compare` feeds the comparison table under the cards.
 const plans = [
   {
+    id: 'free',
     name: 'Free',
     price: 0,
+    tagline: 'Try things out',
     cta: 'Start building',
     ctaId: 'pricing-start-building',
     limitLabel: 'AI usage',
@@ -112,13 +159,17 @@ const plans = [
       'Connect your own AI accounts (coming soon)',
       'No deployments',
     ],
-    featured: true,
-    flag: 'Available now',
+    featured: false,
+    flag: undefined,
+    badge: 'Available now',
     comingSoon: false,
+    compare: { apps: 'None', compute: '—', features: 'Try it out', earlyAccess: false },
   },
   {
+    id: 'hobby',
     name: 'Hobby',
     price: 10,
+    tagline: 'Get up and going',
     cta: 'Coming soon',
     ctaId: 'pricing-hobby',
     limitLabel: 'Compute',
@@ -129,11 +180,16 @@ const plans = [
       'The core features to get up and running',
     ],
     featured: false,
+    flag: undefined,
+    badge: undefined,
     comingSoon: true,
+    compare: { apps: 'Up to 3', compute: '$10', features: 'Core', earlyAccess: false },
   },
   {
+    id: 'pro',
     name: 'Pro',
     price: 25,
+    tagline: 'For apps you’re growing',
     cta: 'Coming soon',
     ctaId: 'pricing-pro',
     limitLabel: 'Compute',
@@ -143,12 +199,17 @@ const plans = [
       'Up to $25 a month of compute to run them',
       'More features, with more added over time',
     ],
-    featured: false,
+    featured: true,
+    flag: 'Recommended',
+    badge: undefined,
     comingSoon: true,
+    compare: { apps: 'Up to 10', compute: '$25', features: 'More', earlyAccess: false },
   },
   {
+    id: 'max',
     name: 'Max',
     price: 100,
+    tagline: 'Everything Imagi offers',
     cta: 'Coming soon',
     ctaId: 'pricing-max',
     limitLabel: 'Compute',
@@ -160,8 +221,23 @@ const plans = [
       'Early access to new features',
     ],
     featured: false,
+    flag: undefined,
+    badge: undefined,
     comingSoon: true,
+    compare: { apps: 'Unlimited', compute: '$100', features: 'Complete suite', earlyAccess: true },
   },
+]
+
+type Plan = (typeof plans)[number]
+
+// The comparison table's rows, read from each plan's `compare`.
+const compareRows: { label: string; cell: (plan: Plan) => string }[] = [
+  { label: 'Price per month', cell: (plan) => '$' + plan.price },
+  { label: 'Apps you can deploy', cell: (plan) => plan.compare.apps },
+  { label: 'Compute included each month', cell: (plan) => plan.compare.compute },
+  { label: 'Imagi features', cell: (plan) => plan.compare.features },
+  { label: 'Early access to new features', cell: (plan) => (plan.compare.earlyAccess ? 'Yes' : '—') },
+  { label: 'Your own AI accounts (coming soon)', cell: () => 'Yes' },
 ]
 
 const howItWorks = [

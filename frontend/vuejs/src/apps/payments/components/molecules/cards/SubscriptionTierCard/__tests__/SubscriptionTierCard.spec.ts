@@ -40,6 +40,19 @@ describe('SubscriptionTierCard', () => {
     expect(wrapper.emitted('start')).toBeUndefined()
   })
 
+  it('shows a quiet status tag and a tagline on a plan that is not featured', () => {
+    const wrapper = mount(SubscriptionTierCard, { props: { ...free, badge: 'Available now', tagline: 'Try things out' } })
+    expect(wrapper.find('.tier__badge').text()).toBe('Available now')
+    expect(wrapper.find('.tier__flag').exists()).toBe(false)
+    expect(wrapper.find('.tier__tagline').text()).toBe('Try things out')
+  })
+
+  it('shows the flag, not the tag, on the featured plan', () => {
+    const wrapper = mount(SubscriptionTierCard, { props: { ...free, isPopular: true, flag: 'Recommended', badge: 'Available now' } })
+    expect(wrapper.find('.tier__flag').text()).toBe('Recommended')
+    expect(wrapper.find('.tier__badge').exists()).toBe(false)
+  })
+
   it('emits start from its button', async () => {
     const wrapper = mount(SubscriptionTierCard, { props: free })
     const cta = wrapper.find('button.tier__cta')

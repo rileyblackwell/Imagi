@@ -68,6 +68,30 @@ describe('PricingView (free to build, pay to deploy)', () => {
     expect(w.text()).toContain('rolling 7 days')
   })
 
+  it('stands Pro in the light as the recommended plan, and tags Free as available now', () => {
+    const cards = wrapper().findAll('.tier')
+    expect(cards[2].classes()).toContain('tier--featured')
+    expect(cards[2].find('.tier__flag').text()).toBe('Recommended')
+    expect(cards.filter((c) => c.classes().includes('tier--featured'))).toHaveLength(1)
+    expect(cards[0].find('.tier__badge').text()).toBe('Available now')
+  })
+
+  it('gives each plan a short line on who it is for', () => {
+    const lines = wrapper().findAll('.tier__tagline').map((t) => t.text())
+    expect(lines).toEqual(['Try things out', 'Get up and going', 'For apps you’re growing', 'Everything Imagi offers'])
+  })
+
+  it('compares the plans side by side in an accessible table', () => {
+    const table = wrapper().find('.compare table')
+    expect(table.findAll('thead th[scope="col"]').map((t) => t.text())).toEqual(['Feature', 'Free', 'Hobby', 'Pro', 'Max'])
+    const rows = table.findAll('tbody tr')
+    const row = (label: string) =>
+      rows.find((r) => r.find('th').text() === label)!.findAll('td').map((c) => c.text())
+    expect(row('Apps you can deploy')).toEqual(['None', 'Up to 3', 'Up to 10', 'Unlimited'])
+    expect(row('Compute included each month')).toEqual(['—', '$10', '$25', '$100'])
+    expect(row('Early access to new features')).toEqual(['—', '—', '—', 'Yes'])
+  })
+
   it('sends a signed-out visitor to sign up', async () => {
     const cta = wrapper().find('button#pricing-start-building')
     await cta.trigger('click')
@@ -76,7 +100,7 @@ describe('PricingView (free to build, pay to deploy)', () => {
 
   it('maintains an accessible h1 -> h2 -> h3 heading hierarchy', () => {
     const w = wrapper()
-    expect(w.findAll('h2').map((h) => h.text())).toEqual(['Plans', 'Building is free', 'You pay to go live'])
+    expect(w.findAll('h2').map((h) => h.text())).toEqual(['Plans', 'Compare plans', 'Building is free', 'You pay to go live'])
     expect(w.find('h3.tier__name').text()).toBe('Free')
   })
 })
