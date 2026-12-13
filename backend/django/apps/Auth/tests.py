@@ -511,3 +511,25 @@ class SeedDevUserCommandTests(TestCase):
     def test_refuses_to_run_outside_debug(self):
         with self.assertRaises(CommandError):
             self._run(username='kim', password='pw-123')
+
+
+class UserEmailUniquenessTests(APITestCase):
+    """Changing your email can't take an address another account uses."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(username='me', email='me@example.com', password='pw123456!')
+        User.objects.create_user(username='other', email='Taken@Example.com', password='pw123456!')
+        token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+
+    def test_rejects_another_accounts_email_case_insensitively(self):
+        resp = self.client.patch(reverse('auth_api:user-update'), {'email': 'taken@example.com'}, format='json')
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('email', resp.json())
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, 'me@example.com')
+
+    def test_keeping_your_own_email_is_fine(self):
+        resp = self.client.patch(reverse('auth_api:user-update'),
+                                 {'email': 'ME@example.com', 'username': 'me'}, format='json')
+        self.assertEqual(resp.status_code, 200)

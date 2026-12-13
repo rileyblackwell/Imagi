@@ -18,6 +18,18 @@ class UserSerializer(serializers.ModelSerializer):
                   'created_at', 'updated_at')
         read_only_fields = ('id', 'created_at', 'updated_at', 'balance')
 
+    def validate_email(self, value):
+        # One account per email, checked case-insensitively, as register does.
+        # Accounts will be linked to Google sign-in by verified email, so two
+        # accounts sharing an address would let one person reach the other's.
+        others = User.objects.filter(email__iexact=value)
+        if self.instance is not None:
+            others = others.exclude(pk=self.instance.pk)
+        if value and others.exists():
+            raise serializers.ValidationError(
+                'A user with this email already exists.')
+        return value
+
     def get_name(self, obj):
         return obj.get_full_name() or obj.username
 

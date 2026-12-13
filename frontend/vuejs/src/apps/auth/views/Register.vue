@@ -1,5 +1,9 @@
 <template>
   <div class="space-y-6">
+    <!-- Google first, then the hairline "or", then username and password -->
+    <GoogleSignInButton id="register-google" :disabled="authStore.loading || isSubmitting" />
+    <AuthDivider />
+
     <Form v-slot="{ submitCount: formSubmitCount }" class="space-y-5" @submit="handleSubmit">
       <!-- Username input with premium styling -->
       <div class="relative group">
@@ -171,6 +175,8 @@ import { useRegisterForm } from '@/apps/auth/composables/useRegisterForm'
 import type { PasswordRequirementsRef } from '@/apps/auth/types/form'
 
 import {
+  GoogleSignInButton,
+  AuthDivider,
   AuthLinks,
   PasswordInput,
   FormInput,

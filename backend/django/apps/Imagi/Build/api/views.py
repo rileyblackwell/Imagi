@@ -1097,6 +1097,24 @@ async def agent_stream(request):
         except (ValueError, TypeError):
             conversation_id = None
 
+    # The run is scoped to the caller: the project must be theirs, and a
+    # conversation they name must be theirs and belong to that project. Without
+    # this a caller could start a run that records another user's project id
+    # on its context (later code looks the project up by that id alone).
+    owns_project = await sync_to_async(
+        PMProject.objects.filter(id=project_id, user=user, is_active=True).exists
+    )()
+    if not owns_project:
+        return JsonResponse({'error': 'Project not found'}, status=404)
+    if conversation_id:
+        owns_conversation = await sync_to_async(
+            AgentConversation.objects.filter(
+                id=conversation_id, user=user, project_id=project_id
+            ).exists
+        )()
+        if not owns_conversation:
+            return JsonResponse({'error': 'Conversation not found'}, status=404)
+
     model = resolve_model(payload.get('model', DEFAULT_MODEL))
     reasoning_effort = payload.get('reasoning_effort')
     # Absent means "leave the conversation's tier as it is"; anything that

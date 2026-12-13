@@ -361,6 +361,7 @@ class ProjectManagerAPITests(APITestCase):
     def test_another_users_project_cannot_be_changed(self):
         theirs = Project.objects.create(user=self.other, name='Theirs')
         calls = [
+            ('get', 'project-detail', None),
             ('patch', 'project-detail', {'name': 'Hijacked'}),
             ('delete', 'project-delete', None),
             ('get', 'project-status', None),
