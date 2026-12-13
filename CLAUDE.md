@@ -2,17 +2,11 @@
 
 ## Project Overview
 
-Imagi is an all-in-one platform for building and running a business. Each business
-lives as a project, and every project gets two halves. The **build** half is an
-AI-powered workspace where an agent writes the business's web application from a
-chat conversation — scaffolding and editing a real Vue 3 + Django codebase, showing
-it in a live preview, and deploying it. The **run** half is a suite of business
-tools attached to that same project: **Marketing** (campaigns, contacts, ad
-connections, and a message inbox), **Sell** (products, customers, orders, and
-Stripe-backed payment pages), and **Operate** (invoices, income and expense
-tracking, and operational tasks). The goal is that one person can go from an idea
-to a running business — app included — without leaving Imagi or stitching together
-separate products.
+Imagi is an open source AI app builder. Each website or web app lives as a
+project, and the **Build** workspace is where an agent writes the project's web
+application from a chat conversation — scaffolding and editing a real Vue 3 +
+Django codebase and showing it in a live preview. Each project's hub
+(`project-manager`) links to Build, and is where any future tools would sit.
 
 ## Test logins
 
@@ -68,7 +62,7 @@ cd backend/django && pipenv run python manage.py test
 Frontend specs sit next to the code they cover, in `src/**/__tests__/*.spec.ts` —
 e.g. `src/apps/imagi/build/stores/__tests__/projectStore.spec.ts` and
 `src/shared/stores/__tests__/auth.spec.ts`. Backend tests are the per-app
-`tests.py` (`apps/Auth/`, `apps/Payments/`, `apps/Imagi/Sell/`, …) plus the
+`tests.py` (`apps/Auth/`, `apps/Payments/`, `apps/Imagi/ProjectManager/`, …) plus the
 package at `apps/Imagi/Build/tests/`. Add coverage alongside the change in
 whichever of those the code belongs to.
 

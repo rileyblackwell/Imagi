@@ -156,18 +156,15 @@ symlinked across worktrees, so projects other sessions create show up here.
 
 ## Routes
 
-`:projectName` is the slug in all of these. The build half lives at
+`:projectName` is the slug in all of these. The builder lives at
 `/imagi/workspace/...` (`apps/imagi/build`); everything under `/imagi/project/...`
-is the run half, owned by `project-manager` and the tool modules.
+is owned by `project-manager`.
 
 | Page | Path |
 | --- | --- |
 | Build workspace | `/imagi/workspace/:projectName` |
 | Project library | `/imagi/projects` |
 | Project hub | `/imagi/project/:projectName` |
-| Marketing | `/imagi/project/:projectName/marketing` |
-| Sell | `/imagi/project/:projectName/sales` |
-| Operate | `/imagi/project/:projectName/operations` |
 
 ## Reusing a session
 

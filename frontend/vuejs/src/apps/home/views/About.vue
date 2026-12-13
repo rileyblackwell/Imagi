@@ -2,8 +2,7 @@
   About page — on the home page's Spotlight stage.
 
   Deeper than the homepage, lighter than the docs. It follows the homepage's
-  story (why Imagi, 01 Start, 02 Build, 03 Deploy), then the business tools
-  already in every project and what it costs. What isn't built yet (your own
+  story (why Imagi, 01 Start, 02 Build, 03 Deploy), then what it costs. What isn't built yet (your own
   AI accounts, deploying) is labelled as coming, never as live. It borrows
   the homepage's shapes: centred section heads, the step row on a hairline,
   Spotlight cards with highlights, one workspace shot on stage, and the fact
@@ -142,41 +141,6 @@
 
       <div class="sl-divider" aria-hidden="true"></div>
 
-      <!-- The business tools already in every project -->
-      <section class="sl-sec" :class="stepSection">
-        <div class="sl-wrap">
-          <div v-reveal class="sl-head">
-            <p class="sl-eyebrow">
-              <span>Also in every project</span><StatusBadge tone="neutral" label="Beta" />
-            </p>
-            <h2 class="sl-display sl-h2">Tools for running it</h2>
-            <p class="sl-lede">
-              Every project also has three workspaces for running a business. They connect
-              to accounts you own, so the money and the messages stay yours. All three are
-              in beta: they work today and are still growing.
-            </p>
-          </div>
-
-          <div class="sl-cards">
-            <article
-              v-for="(tool, index) in tools"
-              :key="tool.title"
-              v-reveal="{ delay: 80 + index * 80 }"
-              class="sl-card"
-            >
-              <span class="sl-card__icon"><LineIcon :name="tool.icon" /></span>
-              <h3 class="sl-card__title">{{ tool.title }}</h3>
-              <p class="sl-card__body">{{ tool.description }}</p>
-              <ul class="sl-highlights">
-                <li v-for="highlight in tool.highlights" :key="highlight">{{ highlight }}</li>
-              </ul>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <div class="sl-divider" aria-hidden="true"></div>
-
       <!-- What it costs, and what isn't here yet -->
       <section class="sl-sec" :class="stepSection">
         <div class="sl-wrap">
@@ -245,7 +209,7 @@ import { defineComponent } from 'vue'
 import { DefaultLayout } from '@/shared/layouts'
 import { ClosingSection } from '@/apps/home/components/organisms/sections'
 import { ProductShot } from '@/apps/home/components/atoms'
-import { LineIcon, StatusBadge } from '@/shared/components'
+import { StatusBadge } from '@/shared/components'
 import reveal from '@/apps/home/directives/reveal'
 
 export default defineComponent({
@@ -254,7 +218,6 @@ export default defineComponent({
     DefaultLayout,
     ClosingSection,
     ProductShot,
-    LineIcon,
     StatusBadge
   },
   directives: { reveal },
@@ -289,27 +252,6 @@ export default defineComponent({
       { when: 'Planned', title: 'Sign in with Google', body: 'Sign in to Imagi with your Google account, alongside email and password.' },
       { when: 'Later', title: 'Mobile apps', body: 'Build mobile apps the same way you build sites and web apps today.' },
       { when: 'Later', title: 'Import a project', body: 'Bring in an app you started with another tool and keep building it here.' }
-    ]
-
-    const tools = [
-      {
-        title: 'Sell',
-        description: 'Connect Stripe, choose how you charge, and Imagi adds secure payment pages to your app. Card details never touch your app, and the money lands in your Stripe account.',
-        icon: 'sales',
-        highlights: ['One-time, subscription or pay as you go', 'Orders and customers in one place', 'Prebuilt, locked payment pages']
-      },
-      {
-        title: 'Market',
-        description: 'Send text campaigns to your contacts over your own Twilio account and answer replies in one inbox. Google search ads can be planned now and launched once Google Ads is connected.',
-        icon: 'marketing',
-        highlights: ['Text campaigns and an inbox', 'Contacts with consent built in', 'Google search ad drafts']
-      },
-      {
-        title: 'Operate',
-        description: 'One dashboard with two halves. Your app: whether it’s up, how fast it answers and who’s visiting. Your business: revenue, expenses and profit.',
-        icon: 'finance',
-        highlights: ['Uptime and response time', 'Visitors, counted without cookies', 'Revenue, expenses and profit']
-      }
     ]
 
     const facts = [
@@ -347,7 +289,7 @@ export default defineComponent({
       i === 1 && 'max-[560px]:border-t max-[560px]:border-t-sl-line'
     ]
 
-    return { principles, firstBuild, workspace, roadmap, tools, facts, stepSection, row, label, rowTitle, rowBody, rowItem }
+    return { principles, firstBuild, workspace, roadmap, facts, stepSection, row, label, rowTitle, rowBody, rowItem }
   }
 })
 </script>

@@ -30,7 +30,7 @@ const routes: RouteRecordRaw[] = [
           layout: 'auth',
           title: 'Create Account',
           subtitle: 'Start building your next great idea with AI',
-          description: 'Create a free Imagi account with $20/week of AI usage to build your web app and run your business.',
+          description: 'Create a free Imagi account with $20/week of AI usage to build your web app.',
           badge: 'Get Started',
           mainText: 'Already have an account?',
           mainLinkPath: '/auth/signin',

@@ -58,31 +58,6 @@ def child_env(**overrides):
     return env
 
 
-def project_payments_env(project) -> dict:
-    """
-    What a project's backend needs for Imagi's prebuilt payments
-    (backend/django/apps/payments): which project it is, where Imagi's API
-    is, and the project's own Sell server key. The key is the project's, not
-    Imagi's, which is why it is handed over explicitly while the rest of
-    Imagi's environment is not. Empty when payments aren't set up.
-    """
-    try:
-        from apps.Imagi.Sell.models import SellSettings
-        from apps.Imagi.Sell.services.payment_templates import storefront_api_base
-        config = SellSettings.objects.filter(project=project).first()
-        key = config.server_key if config else ''
-    except Exception:
-        logger.exception("Could not read the Sell server key for project %s", project.pk)
-        return {}
-    if not key:
-        return {}
-    return {
-        'IMAGI_SELL_SERVER_KEY': key,
-        'IMAGI_PROJECT_ID': str(project.pk),
-        'IMAGI_API_BASE': storefront_api_base(),
-    }
-
-
 @contextlib.contextmanager
 def npm_install_lock(frontend_path, timeout=NPM_INSTALL_TIMEOUT):
     """Serialize npm installs for one frontend across processes and threads.
@@ -459,9 +434,8 @@ class PreviewService:
         # Django and Vite don't depend on each other to boot — Vite only needs
         # to know which port Django will be on, to proxy /api there — so they
         # start side by side and the wait is the slower of the two rather
-        # than their sum. Vite goes on the helper thread because the Django
-        # start reads the database (the project's Sell key), which stays on
-        # the request's own thread and connection.
+        # than their sum. Vite goes on the helper thread; the Django start
+        # stays on the request's own thread.
         self.backend_port = self._find_available_port_excluding(8080, 8100, exclude_ports=[8000])
         # In live mode the app is handed over once Vite listens: the page
         # renders without the API, and runserver (about two seconds of
@@ -547,7 +521,6 @@ class PreviewService:
             settings_module = 'imagi_preview_settings'
         env = child_env(
             DJANGO_SETTINGS_MODULE=settings_module,
-            **project_payments_env(self.project),
             **extra,
         )
         return env, None
@@ -1006,7 +979,6 @@ class PreviewService:
         env = child_env(
             PYTHONPATH=self.project.project_path,
             DJANGO_SETTINGS_MODULE=f"{project_name}.settings",
-            **project_payments_env(self.project),
         )
 
         # Start the development server

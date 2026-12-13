@@ -14,7 +14,7 @@
  *
  * Loaded once, globally, from main.ts. Unlike editorial.css these rules are
  * deliberately NOT scoped to an opt-in root class, because the whole point is
- * that a card in the Sell workspace and a card on the pricing page cast the
+ * that a card in the project hub and a card on the pricing page cast the
  * same shadow.
  *
  * Naming: plain class names for the materials (they read as design language in
@@ -46,7 +46,7 @@
      Tailwind `ink`), bone in dark (#f6f4f0, Tailwind `bone`). */
   --app-ink: 19, 26, 44;
   /* The home page's one accent — burnt orange in light, amber in dark — so a
-     focus ring in the Sell workspace is the same mark as one on the pricing
+     focus ring in the project hub is the same mark as one on the pricing
      page. */
   --app-accent: 194, 65, 12;
   --app-focus-tint: rgba(var(--app-accent), 0.4);

@@ -5,9 +5,6 @@ import authRoutes from '@/apps/auth/router'
 import paymentsRoutes from '@/apps/payments/router'
 import buildRoutes from '@/apps/imagi/build/router'
 import projectManagerRoutes from '@/apps/imagi/project-manager/router'
-import marketingRoutes from '@/apps/imagi/marketing/router'
-import sellRoutes from '@/apps/imagi/sell/router'
-import operateRoutes from '@/apps/imagi/operate/router'
 import docsRoutes from '@/apps/docs/router'
 
 const router = createRouter({
@@ -18,9 +15,6 @@ const router = createRouter({
     ...paymentsRoutes,
     ...buildRoutes,
     ...projectManagerRoutes,
-    ...marketingRoutes,
-    ...sellRoutes,
-    ...operateRoutes,
     ...docsRoutes,
     // Anything no route matches gets a page that says so, not a blank screen.
     {
@@ -48,7 +42,7 @@ const router = createRouter({
  * Forty routes declare `meta.requiresAuth`, but the only thing enforcing it
  * used to be an onMounted check inside DashboardLayout — which just two of
  * those routes render inside. The rest either checked for themselves or, in the
- * case of the three tool workspaces, returned early from their loader and sat
+ * case of the old tool workspaces, returned early from their loader and sat
  * on an empty page forever. Now the flag means the same thing everywhere.
  *
  * The auth store reads its token from localStorage synchronously when it is

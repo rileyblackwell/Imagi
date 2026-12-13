@@ -95,8 +95,8 @@ def _parse_router(source):
         # Dynamic segments and catch-alls aren't directly addressable.
         if ':' in path or '*' in path:
             continue
-        # Stripe return pages (from the Sell payment templates) only make
-        # sense mid-checkout; don't offer them as navigable pages.
+        # Stripe checkout return pages only make sense mid-checkout; don't
+        # offer them as navigable pages.
         if 'CheckoutReturn' in source_ref:
             continue
         if path in seen:

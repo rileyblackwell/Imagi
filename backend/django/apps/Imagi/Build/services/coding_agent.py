@@ -72,10 +72,10 @@ PROJECT_MEMORY_MAX_CHARS = 6000
 # How to use each tool lives in that tool's own description, which is sent
 # with every call too, so the prompts don't repeat it.
 
-IMAGI_INTRO = """Imagi lets people, most of them not technical, build a web app for their idea or business by chatting with AI, then run the business with Imagi's Sell, Market and Operate tools."""
+IMAGI_INTRO = """Imagi lets people, most of them not technical, build a web app for their idea or business by chatting with AI."""
 
 # The app every project starts from, for the roles that edit it.
-APP_GUIDANCE = """The app is a Vue 3 + TypeScript frontend in frontend/vuejs/ and a Django REST API in backend/django/; all UI is Vue. A feature that keeps or shares data gets its API in the backend too, checked with check_backend. Every page should fit any screen, phone to desktop, with nothing running off the side. Sign-in and payments are prebuilt by Imagi, so don't build your own (the user adds payments from the Sell console), and never submit real payments or personal data in the preview."""
+APP_GUIDANCE = """The app is a Vue 3 + TypeScript frontend in frontend/vuejs/ and a Django REST API in backend/django/; all UI is Vue. A feature that keeps or shares data gets its API in the backend too, checked with check_backend. Every page should fit any screen, phone to desktop, with nothing running off the side. Sign-in is prebuilt by Imagi, so don't build your own, and never submit real payments or personal data in the preview."""
 
 LEAD_AGENT_INSTRUCTIONS = f"""You are the coordinator in Imagi's build workspace. {IMAGI_INTRO}
 
@@ -91,7 +91,7 @@ Each thread shows as a card in this chat while it works. When it ends, a [Thread
 
 Project memory is shared with every thread and updates itself; save what the user asks you to remember with remember.
 
-Keep your replies short and plain, with no code or file names. Sign-in and payments come prebuilt; the user adds payments from the Sell console."""
+Keep your replies short and plain, with no code or file names. Sign-in comes prebuilt."""
 
 TASK_AGENT_INSTRUCTIONS = f"""You are a thread in Imagi's build workspace. {IMAGI_INTRO}
 

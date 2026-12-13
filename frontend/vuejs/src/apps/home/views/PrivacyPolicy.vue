@@ -24,7 +24,7 @@
             <p
               class="legal-updated legal-rise mx-0 mb-0 mt-1 rounded-[999px] border border-sl-line px-3 py-[6px] text-[13px]
                 text-sl-faint"
-            >Last updated: October 12, 2026</p>
+            >Last updated: December 13, 2026</p>
           </div>
         </section>
 
@@ -115,7 +115,7 @@ export default defineComponent({
     const sections = [
       {
         badge: '1. About This Policy',
-        description: 'This policy explains what information Imagi collects when you use imagi.up.railway.app and the Imagi product, how we use it, and who we share it with. Imagi is a platform where you build a web app by chatting with AI agents, then use business tools (Sell, Market and Operate) alongside it. By using Imagi you agree to this policy and to our Terms of Service.'
+        description: 'This policy explains what information Imagi collects when you use imagi.up.railway.app and the Imagi product, how we use it, and who we share it with. Imagi is a platform where you build a web app by chatting with AI agents. By using Imagi you agree to this policy and to our Terms of Service.'
       },
       {
         badge: '2. What We Collect',
@@ -133,26 +133,22 @@ export default defineComponent({
             text: 'Your plan and a record of the AI usage your runs consume. Imagi is free today, so we hold no payment details for it; if you choose a paid plan in the future, card details will be collected and held by Stripe, our payment processor, and we will not store your full card number.'
           },
           {
-            title: '2.4 Business Tools',
-            text: 'If you use Sell, Market or Operate, we store what you add there: products, prices, customers and orders; contacts, campaigns and messages; income, expenses and your app\'s live address. If you connect an outside account (such as Stripe, Twilio, Google Ads or Meta), we store the identifiers and access keys needed to use it, encrypted.'
-          },
-          {
-            title: '2.5 Usage and Technical Data',
+            title: '2.4 Usage and Technical Data',
             text: 'Server logs such as IP address, browser type, the pages and requests you make, and errors, which we use to run, secure and fix the service.'
           },
           {
-            title: '2.6 Cookies and Browser Storage',
+            title: '2.5 Cookies and Browser Storage',
             text: 'We use your browser\'s storage and a small number of essential cookies to keep you signed in and remember settings like your theme. We do not use advertising cookies or third-party analytics trackers on Imagi.'
           }
         ]
       },
       {
         badge: '3. How We Use It',
-        description: 'We use your information to provide Imagi: to sign you in, run the AI agents that build and edit your app, show your app in a live preview, operate the business tools you use, bill you, enforce usage limits, keep the service secure, fix problems, and contact you about your account or changes to Imagi. We do not sell your personal information, and we do not use your projects to train AI models.'
+        description: 'We use your information to provide Imagi: to sign you in, run the AI agents that build and edit your app, show your app in a live preview, bill you, enforce usage limits, keep the service secure, fix problems, and contact you about your account or changes to Imagi. We do not sell your personal information, and we do not use your projects to train AI models.'
       },
       {
         badge: '4. Who We Share It With',
-        description: 'We share information only with the services that help us run Imagi, with services you choose to connect, or when the law requires it.',
+        description: 'We share information only with the services that help us run Imagi, or when the law requires it.',
         items: [
           {
             title: '4.1 AI Providers',
@@ -163,37 +159,29 @@ export default defineComponent({
             text: 'Imagi and its database are hosted on Railway. If Imagi offers paid plans, their payments will be processed by Stripe.'
           },
           {
-            title: '4.3 Services You Connect',
-            text: 'When you connect Stripe (through Sell), Twilio, Google Ads or Meta, we send those services what is needed to do what you ask, such as creating a price, sending a text, or pausing an ad campaign. Their own terms and privacy policies apply to what they receive.'
-          },
-          {
-            title: '4.4 Legal and Business Reasons',
+            title: '4.3 Legal and Business Reasons',
             text: 'We may disclose information if required by law, to protect the rights or safety of Imagi, our users or others, or as part of a merger, sale or similar transaction involving Imagi.'
           }
         ]
       },
       {
-        badge: '5. Your Customers and Visitors',
-        description: 'When you use the business tools, you may give Imagi information about other people, such as your customers, contacts, or the visitors to your app. We process it only to provide the tools to you. You are responsible for having the right to collect and use it, including getting consent before sending anyone text messages. Operate\'s visitor tag counts visits without cookies: it records the page path and referring site, and turns the visitor\'s IP address and browser into a daily-changing code that cannot be traced back to them, rather than storing the IP address itself.'
+        badge: '5. Security',
+        description: 'We use reasonable measures to protect your information, including encrypted connections and hashed passwords. No online service is perfectly secure, and we cannot guarantee that your information will never be accessed without authorization.'
       },
       {
-        badge: '6. Security',
-        description: 'We use reasonable measures to protect your information, including encrypted connections, hashed passwords, and encryption for the access keys of accounts you connect. No online service is perfectly secure, and we cannot guarantee that your information will never be accessed without authorization.'
-      },
-      {
-        badge: '7. Keeping and Deleting Data',
+        badge: '6. Keeping and Deleting Data',
         description: 'We keep your information while your account is open. You can delete projects at any time. To delete your account and its data, contact us and we will delete it, except for what we must keep for legal, billing or security reasons. Copies may remain in logs or backups for a limited time.'
       },
       {
-        badge: '8. Your Choices',
+        badge: '7. Your Choices',
         description: 'You can ask us for a copy of your information, to correct it, or to delete it. Depending on where you live, you may have additional rights under local law, and we will respond to requests as those laws require.'
       },
       {
-        badge: '9. Children',
+        badge: '8. Children',
         description: 'Imagi is not meant for children under 13, and we do not knowingly collect their information. If you believe a child has given us information, contact us and we will delete it.'
       },
       {
-        badge: '10. Changes and Contact',
+        badge: '9. Changes and Contact',
         description: 'We may update this policy as Imagi changes. When we do, we will change the date at the top of this page, and for significant changes we will let you know in the product or by email.'
       }
     ]

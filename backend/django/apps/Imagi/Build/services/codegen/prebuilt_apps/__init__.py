@@ -7,11 +7,6 @@ are scaffolded with it (see home.py). They used to be one app each, which read
 oddly in the workspace's page menu ('about' folder, one page in it) for no
 gain: they share a header, a footer and the navigation between them.
 
-Payment pages are intentionally not scaffolded here: users install them
-from the Sell workspace's template gallery (apps.Imagi.Sell.services
-.payment_templates), which drops in secure, Stripe-hosted checkout pages
-keyed to their project.
-
 All file paths returned are relative to the project's root, so they can be written
 with FileService.create_file as-is.
 """

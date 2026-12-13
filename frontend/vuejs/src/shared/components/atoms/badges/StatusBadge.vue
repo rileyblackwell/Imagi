@@ -1,14 +1,10 @@
 <!--
   StatusBadge.vue — the one status pill.
 
-  Sell, Market and Operate each had their own copy of this component, and all
-  three carried a byte-identical set of colour strings for what a status means:
-  emerald for "went well", red for "failed", blue for "in flight", amber for
-  "working on it", ink for "nothing has happened yet". Only the vocabulary
-  differed — orders are `paid`, campaigns are `delivered`, tasks are `done`.
-
-  So the mapping stays with the domain that owns the words, and the pill lives
-  here. Callers pass a tone, not a colour; see `statusTones` in shared/styles/ui.ts.
+  One set of colours for what a status means: emerald for "went well", red for
+  "failed", blue for "in flight", amber for "working on it", ink for "nothing
+  has happened yet". The mapping from a domain's own words to a tone stays with
+  that domain, and the pill lives here. Callers pass a tone, not a colour; see `statusTones` in shared/styles/ui.ts.
 -->
 <template>
   <span

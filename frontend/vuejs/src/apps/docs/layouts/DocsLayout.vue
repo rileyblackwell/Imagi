@@ -62,7 +62,6 @@ const route = useRoute()
 const navigationItems = [
   { name: 'Welcome', to: '/docs' },
   { name: 'Building with AI', to: '/docs/building' },
-  { name: 'Running Your Business', to: '/docs/running-your-business' },
   { name: 'Models & Reasoning', to: '/docs/models' },
   { name: 'Plans & Usage', to: '/docs/plans' }
 ]

@@ -42,27 +42,6 @@
       <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
     </template>
 
-    <!-- Marketing — megaphone -->
-    <template v-else-if="name === 'marketing'">
-      <path d="m3 11 18-5v12L3 14v-3z" />
-      <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
-    </template>
-
-    <!-- Sales — handshake / closing the deal -->
-    <template v-else-if="name === 'sales'">
-      <path d="m11 17 2 2a1 1 0 1 0 3-3" />
-      <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25H21" />
-      <path d="m21 3 1 11h-2" />
-      <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
-      <path d="M3 4h8" />
-    </template>
-
-    <!-- Finance — line chart -->
-    <template v-else-if="name === 'finance'">
-      <path d="M3 3v16a2 2 0 0 0 2 2h16" />
-      <path d="m19 9-5 5-4-4-3 3" />
-    </template>
-
     <!-- Founders — sprout / new growth -->
     <template v-else-if="name === 'founders'">
       <path d="M7 20h10" />
@@ -97,7 +76,7 @@ export default defineComponent({
   name: 'LineIcon',
   props: {
     // Semantic icon key:
-    //   design | chat | launch | marketing | sales | finance | founders | business | teams
+    //   design | chat | launch | founders | business | teams
     name: { type: String, required: true }
   }
 })

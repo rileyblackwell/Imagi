@@ -1,17 +1,13 @@
 <!--
-  ProjectHub.vue — a single project (business), and the four ways to work on it:
-    - Build   -> the AI app builder
-    - Sell    -> products, checkout, orders, customers
-    - Market  -> campaigns, audience, ads, inbox
-    - Operate -> finance, invoicing, tasks
+  ProjectHub.vue — a single project, and the modules to work on it with.
+  Today that is Build, the AI app builder.
 
   The modules are driven by utils/businessTools.ts. This view is the shell — it
   does not implement any of the tools themselves.
 
   Design: the Spotlight stage, same as the projects list it is reached from —
-  the project's name in an opener, then the modules in the product's two
-  halves: Build as one lit panel, and Sell / Market / Operate stacked beside it
-  as the tools that run the business.
+  the project's name in an opener, then Build as one lit panel. Any other
+  module added to businessTools.ts is stacked beside it as a row.
 -->
 <template>
   <div class="spotlight">
@@ -74,14 +70,15 @@
                   {{ project.name }}
                 </h1>
                 <p class="rise-item sl-lede !ml-0 !max-w-[620px] !text-[18px]" style="animation-delay: 120ms">
-                  {{ project.description || 'Build your app, and when you want it to become a business, run it from the same project. Pick a module to get started.' }}
+                  {{ project.description || 'Describe what you want and Imagi builds your app, with a live preview as it goes.' }}
                 </p>
               </div>
 
-              <!-- Modules, in the product's two halves: Build the product on
-                   the left, the tools that run the business on the right. -->
+              <!-- Modules: Build as the lit panel, and any other module stacked
+                   beside it. With Build alone it takes the column by itself. -->
               <div
-                class="rise-item mt-[clamp(40px,5vw,64px)] grid grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] gap-[22px] text-left max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:gap-[36px]"
+                class="rise-item mt-[clamp(40px,5vw,64px)] grid gap-[22px] text-left max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:gap-[36px]"
+                :class="otherTools.length ? 'grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]' : 'max-w-[760px] grid-cols-[minmax(0,1fr)]'"
                 style="animation-delay: 180ms"
               >
                 <section v-if="buildTool" class="hub-half flex min-w-0 flex-col" aria-labelledby="hub-half-build">
@@ -95,13 +92,13 @@
                     layout="feature"
                   />
                 </section>
-                <section class="hub-half flex min-w-0 flex-col" aria-labelledby="hub-half-run">
-                  <h2 id="hub-half-run" :class="HALF_LABEL">
-                    <b :class="HALF_NAME">Run</b><span>it as a business</span>
+                <section v-if="otherTools.length" class="hub-half flex min-w-0 flex-col" aria-labelledby="hub-half-more">
+                  <h2 id="hub-half-more" :class="HALF_LABEL">
+                    <b :class="HALF_NAME">More</b><span>tools for your project</span>
                   </h2>
                   <div class="flex flex-1 flex-col gap-[14px]">
                     <ToolCategoryCard
-                      v-for="tool in runTools"
+                      v-for="tool in otherTools"
                       :key="tool.id"
                       :tool="tool"
                       :project-slug="projectSlug"
@@ -137,15 +134,14 @@ const projectSlug = computed(() => props.projectName)
 
 // The opener's header, left-aligned rather than .sl-opener__inner's centre.
 const HEAD = 'sl-opener__inner mt-[clamp(28px,4vw,48px)] !items-start !text-left'
-// "Build — the app", "Run — it as a business": the homepage's two halves,
-// named on a hairline (::after) above each column.
+// "Build — the app": each column named on a hairline (::after) above it.
 const HALF_LABEL =
   "hub-half__label mb-[14px] ml-[4px] flex items-center gap-[12px] text-[13px] font-normal text-sl-faint after:h-px after:flex-1 after:bg-sl-line after:content-['']"
 const HALF_NAME = 'font-sl-display text-[15px] font-semibold tracking-[-0.01em] text-sl-text'
 
-// Build is the half that makes the product; every other module runs the business.
+// Build is the lit panel; any other module is a row beside it.
 const buildTool = businessTools.find(tool => tool.id === 'build')
-const runTools = businessTools.filter(tool => tool.id !== 'build')
+const otherTools = businessTools.filter(tool => tool.id !== 'build')
 const { project, isLoading } = useProjectFromSlug(projectSlug, 'the project hub')
 
 // --- Initial AI build status ---

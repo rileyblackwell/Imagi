@@ -1,15 +1,35 @@
 import { describe, it, expect } from 'vitest'
 import { mount, RouterLinkStub } from '@vue/test-utils'
 import ToolCategoryCard from '../organisms/hub/ToolCategoryCard.vue'
-import { businessTools } from '../../utils/businessTools'
+import { businessTools, type BusinessTool } from '../../utils/businessTools'
 
 /**
- * The hub's four modules. Three of them are always a link; Build is the one
- * that can be busy, because the agent is still writing the app the moment the
- * project is created — and while it is, the module must not be openable.
+ * The hub's modules. Build is the one that can be busy, because the agent is
+ * still writing the app the moment the project is created; any other module
+ * is always a plain link. Build is the only module today, so a fixture stands
+ * in for "any other module".
  */
+const notes: BusinessTool = {
+  id: 'notes',
+  slug: null,
+  name: 'Notes',
+  tagline: 'Keep notes on your app',
+  description: 'A place to keep notes.',
+  icon: 'fa-note-sticky',
+  lineIcon: 'design',
+  accent: 'blue',
+  status: 'available',
+  beta: true,
+  routeName: 'notes-overview',
+  features: [
+    { icon: 'fa-a', name: 'One', description: 'First.' },
+    { icon: 'fa-b', name: 'Two', description: 'Second.' },
+    { icon: 'fa-c', name: 'Three', description: 'Third.' },
+  ],
+}
+
 describe('ToolCategoryCard', () => {
-  const tool = (id: string) => businessTools.find(t => t.id === id)!
+  const tool = (id: string) => (id === 'notes' ? notes : businessTools.find(t => t.id === id)!)
 
   const mountWith = (props: object) =>
     mount(ToolCategoryCard, {
@@ -18,28 +38,26 @@ describe('ToolCategoryCard', () => {
     })
 
   it('names the module, says what it is for, and lists what it holds', () => {
-    const wrapper = mountWith({ tool: tool('sell') })
-    expect(wrapper.find('.sl-card__title').text()).toBe('Sell')
-    expect(wrapper.find('.sl-card__body').text()).toBe('Turn visitors into customers')
+    const wrapper = mountWith({ tool: tool('notes') })
+    expect(wrapper.find('.sl-card__title').text()).toBe('Notes')
+    expect(wrapper.find('.sl-card__body').text()).toBe('Keep notes on your app')
     expect(wrapper.findAll('.module__features li')).toHaveLength(3)
   })
 
-  it('marks Sell, Market and Operate as beta, and not Build', () => {
-    for (const id of ['sell', 'market', 'operate']) {
-      expect(mountWith({ tool: tool(id) }).text()).toContain('Beta')
-    }
+  it('marks a beta module as beta, and not Build', () => {
+    expect(mountWith({ tool: tool('notes') }).text()).toContain('Beta')
     expect(mountWith({ tool: tool('build') }).text()).not.toContain('Beta')
   })
 
   it('draws the same mark the home page uses for the same module', () => {
     // Both read from LineIcon's set — the hub's marks are not a second
     // vocabulary that can drift away from the one a visitor arrives with.
-    expect(mountWith({ tool: tool('operate') }).find('svg.line-icon').exists()).toBe(true)
+    expect(mountWith({ tool: tool('notes') }).find('svg.line-icon').exists()).toBe(true)
   })
 
   it('opens an available tool at its own workspace route', () => {
-    expect(mountWith({ tool: tool('market') }).findComponent(RouterLinkStub).props('to')).toEqual({
-      name: 'marketing-overview',
+    expect(mountWith({ tool: tool('notes') }).findComponent(RouterLinkStub).props('to')).toEqual({
+      name: 'notes-overview',
       params: { projectName: 'ticker-insights' },
     })
   })
@@ -70,14 +88,14 @@ describe('ToolCategoryCard', () => {
   )
 
   it('never shows another module as building', () => {
-    // Only the app is half-written during a build; the business tools around it
-    // are perfectly usable.
-    const wrapper = mountWith({ tool: tool('operate'), buildStatus: 'generating' })
+    // Only the app is half-written during a build; the tools around it are
+    // perfectly usable.
+    const wrapper = mountWith({ tool: tool('notes'), buildStatus: 'generating' })
     expect(wrapper.findComponent(RouterLinkStub).exists()).toBe(true)
     expect(wrapper.classes()).not.toContain('module--building')
   })
 
-  describe('as the Build half of the hub', () => {
+  describe('as the Build panel of the hub', () => {
     it('shows the workspace sketch, the capabilities and the one lit button', () => {
       const wrapper = mountWith({ tool: tool('build'), layout: 'feature' })
 
@@ -105,8 +123,8 @@ describe('ToolCategoryCard', () => {
     })
   })
 
-  it('draws a Run tool as a row by default', () => {
-    const wrapper = mountWith({ tool: tool('sell') })
+  it('draws any other module as a row by default', () => {
+    const wrapper = mountWith({ tool: tool('notes') })
     expect(wrapper.classes()).toContain('module--row')
     expect(wrapper.find('.module__window').exists()).toBe(false)
   })
