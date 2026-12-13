@@ -1,5 +1,9 @@
 <template>
   <div class="space-y-6">
+    <!-- Google first, then the hairline "or", then username and password -->
+    <GoogleSignInButton id="login-google" :disabled="authStore.loading || isSubmitting" />
+    <AuthDivider />
+
     <Form v-slot="{ submitCount }" class="space-y-5" @submit="onSubmit">
       <!-- Username input with premium styling -->
       <div class="relative group">
@@ -81,6 +85,8 @@ import { Form, Field } from 'vee-validate'
 import { useSignInForm } from '@/apps/auth/composables/useSignInForm'
 
 import {
+  GoogleSignInButton,
+  AuthDivider,
   PasswordInput,
   FormInput,
   GradientButton,

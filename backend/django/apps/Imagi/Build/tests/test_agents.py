@@ -29,6 +29,7 @@ from apps.Imagi.Build.api.views import (
     _project_has_running_conversation,
 )
 from apps.Imagi.Build.models import AgentCheckIn, AgentConversation, AgentMessage
+from apps.Imagi.ProjectManager.models import Project as PMProject
 from apps.Imagi.Build.services.base_agent import (
     CAPPED_NOTE_MAX_PAGES,
     LEAD_DISPATCH_FAILED_NOTE,
@@ -720,6 +721,8 @@ class AgentStreamEndpointTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='api', password='pw123456')
         self.url = reverse('agent_stream')
+        # agent_stream only runs on a project the caller owns.
+        self.project = PMProject.objects.create(id=1, user=self.user, name='Mine')
 
     def test_rejects_unauthenticated_request(self):
         resp = self.client.post(
@@ -769,6 +772,38 @@ class AgentStreamEndpointTests(TestCase):
         self.assertIn('detail', body)
         self.assertIsNotNone(body['resets_at'])
 
+    def test_refuses_a_run_on_another_users_project(self):
+        other = User.objects.create_user(username='other', password='pw123456')
+        theirs = PMProject.objects.create(user=other, name='Theirs')
+        token = Token.objects.create(user=self.user)
+        resp = self.client.post(
+            self.url, data=json.dumps({'message': 'hi', 'project_id': theirs.pk}),
+            content_type='application/json',
+            HTTP_AUTHORIZATION=f'Token {token.key}',
+        )
+        self.assertEqual(resp.status_code, 404)
+        self.assertFalse(AgentConversation.objects.filter(project_id=theirs.pk).exists())
+
+    def test_refuses_a_conversation_from_another_project_or_user(self):
+        other = User.objects.create_user(username='other', password='pw123456')
+        their_conv = AgentConversation.objects.create(
+            user=other, model_name='gpt-5.6-terra', project_id=1, kind='lead')
+        mine_elsewhere = PMProject.objects.create(user=self.user, name='Second')
+        my_other_conv = AgentConversation.objects.create(
+            user=self.user, model_name='gpt-5.6-terra',
+            project_id=mine_elsewhere.pk, kind='lead')
+        token = Token.objects.create(user=self.user)
+        for conv in (their_conv, my_other_conv):
+            with self.subTest(conversation=conv.pk):
+                resp = self.client.post(
+                    self.url,
+                    data=json.dumps({'message': 'hi', 'project_id': 1,
+                                     'conversation_id': conv.pk}),
+                    content_type='application/json',
+                    HTTP_AUTHORIZATION=f'Token {token.key}',
+                )
+                self.assertEqual(resp.status_code, 404)
+
 
 class ParallelRunCeilingTests(TestCase):
     """Subagents and the threads the user types in have separate budgets.
@@ -782,6 +817,7 @@ class ParallelRunCeilingTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='parallel', password='pw123456')
         self.token = Token.objects.create(user=self.user)
+        PMProject.objects.create(id=1, user=self.user, name='Parallel')
         self.url = reverse('agent_stream')
         self.lead = AgentConversation.objects.create(
             user=self.user, model_name='gpt-5.6-terra', project_id=1, kind='lead'

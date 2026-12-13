@@ -325,6 +325,14 @@ PAID_PLANS_CHECKOUT_ENABLED = os.environ.get('PAID_PLANS_CHECKOUT_ENABLED', 'fal
 STRIPE_ALLOW_LIVE_CHECKOUT = os.environ.get('STRIPE_ALLOW_LIVE_CHECKOUT', 'false').lower() == 'true'
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173')
 
+# Google sign-in. Off until a Google OAuth client exists and the flag is set:
+# the sign-in and register pages show the button either way, and say it isn't
+# set up yet while this is off. Turning it on is configuration, not code, once
+# the callback flow lands (see apps/Auth/google.py).
+GOOGLE_OAUTH_CLIENT_ID = os.environ.get('GOOGLE_OAUTH_CLIENT_ID', '')
+GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get('GOOGLE_OAUTH_CLIENT_SECRET', '')
+GOOGLE_SIGNIN_ENABLED = os.environ.get('GOOGLE_SIGNIN_ENABLED', 'false').lower() == 'true'
+
 
 # Products / Imagi builder
 #

@@ -282,6 +282,8 @@ class BusyGuardMatrixTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='matrix', password='pw123456')
         self.token = Token.objects.create(user=self.user)
+        # agent_stream only runs on a project the caller owns.
+        Project.objects.create(id=1, user=self.user, name='Matrix')
 
     def _conversation(self, kind='chat', **kwargs):
         return AgentConversation.objects.create(
