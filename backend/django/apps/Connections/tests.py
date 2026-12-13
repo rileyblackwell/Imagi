@@ -68,3 +68,49 @@ class AIAccountTests(_SignedIn):
         self.assertFalse(AIAccount.objects.filter(user=self.user).exists())
         self.assertTrue(AIAccount.objects.filter(user=self.other, provider='openai').exists())
 
+
+class ConnectorTests(_SignedIn):
+    def _add(self, **body):
+        data = {'name': 'Stripe', 'url': 'https://mcp.stripe.com'}
+        data.update(body)
+        return self.client.post(reverse('connections_api:connectors'), data, format='json')
+
+    def test_add_list_and_remove(self):
+        resp = self._add()
+        self.assertEqual(resp.status_code, 201)
+        cid = resp.json()['id']
+        rows = self.client.get(reverse('connections_api:connectors')).json()['connectors']
+        self.assertEqual([(r['name'], r['url']) for r in rows], [('Stripe', 'https://mcp.stripe.com')])
+        resp = self.client.delete(reverse('connections_api:connector-detail', args=[cid]))
+        self.assertEqual(resp.status_code, 204)
+        self.assertEqual(self.client.get(reverse('connections_api:connectors')).json()['connectors'], [])
+
+    def test_requires_https_and_a_name(self):
+        for body, field in (({'url': 'http://example.com'}, 'url'),
+                            ({'url': 'not a url'}, 'url'),
+                            ({'url': 'https://user:pw@example.com'}, 'url'),
+                            ({'name': '   '}, 'name')):
+            with self.subTest(body=body):
+                resp = self._add(**body)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn(field, resp.json())
+
+    def test_no_duplicates_and_a_cap(self):
+        self.assertEqual(self._add().status_code, 201)
+        self.assertEqual(self._add().status_code, 400)
+        from .models import Connector
+        for i in range(Connector.MAX_PER_USER - 1):
+            Connector.objects.create(user=self.user, name=f'C{i}', url=f'https://c{i}.example.com')
+        resp = self._add(url='https://one-more.example.com')
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('detail', resp.json())
+
+    def test_isolated_per_user(self):
+        from .models import Connector
+        theirs = Connector.objects.create(user=self.other, name='Theirs', url='https://theirs.example.com')
+        self.assertEqual(self.client.get(reverse('connections_api:connectors')).json()['connectors'], [])
+        resp = self.client.delete(reverse('connections_api:connector-detail', args=[theirs.pk]))
+        self.assertEqual(resp.status_code, 404)
+        self.assertTrue(Connector.objects.filter(pk=theirs.pk).exists())
+        # Someone else having the same address doesn't block you.
+        self.assertEqual(self._add(url='https://theirs.example.com').status_code, 201)

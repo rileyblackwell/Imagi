@@ -6,6 +6,7 @@
   (Imagi builds with your own ChatGPT or Gemini plan, so you don't pay twice),
   then one card per account, then the way on: one lit Continue to Imagi and a
   quiet Skip for now. Both remember the choice and go to the projects page.
+  Settings > AI accounts has the same cards for later.
 -->
 <template>
   <div class="spotlight ai-setup-page">
@@ -42,6 +43,13 @@
                 Skip for now
               </button>
             </div>
+            <p :class="note">
+              You can change this later in
+              <router-link
+                :to="{ name: 'settings', params: { section: 'ai-accounts' } }"
+                class="text-sl-text underline underline-offset-4 decoration-sl-line-strong hover:decoration-sl-text rounded-sm focus-ring"
+              >Settings</router-link>.
+            </p>
           </div>
         </div>
       </div>
@@ -56,7 +64,7 @@ import { DefaultLayout } from '@/shared/layouts'
 import { useAuthStore } from '@/shared/stores/auth'
 import AiAccountList from '../components/AiAccountList.vue'
 import { markAiSetupDone } from '../utils/aiSetup'
-import { litBtn, quietBtn } from '../styles'
+import { litBtn, quietBtn, note } from '../styles'
 
 defineOptions({ name: 'AiSetup' })
 
