@@ -51,6 +51,21 @@ describe('parseConnectedAccounts', () => {
     ])).toEqual(['chatgpt'])
   })
 
+  it("reads the Connect your AI page's answer", () => {
+    expect(parseConnectedAccounts({ accounts: [
+      { provider: 'openai', name: 'ChatGPT', connected: true, available: true },
+      { provider: 'gemini', name: 'Gemini', connected: false, available: false },
+    ] })).toEqual(['chatgpt'])
+  })
+
+  it('keeps every model on offer while no account is connected', () => {
+    expect(parseConnectedAccounts({ accounts: [
+      { provider: 'openai', connected: false },
+      { provider: 'gemini', connected: false },
+    ] })).toBeNull()
+    expect(parseConnectedAccounts([])).toBeNull()
+  })
+
   it('treats an answer it cannot read as unknown', () => {
     expect(parseConnectedAccounts({ detail: 'nope' })).toBeNull()
     expect(parseConnectedAccounts(null)).toBeNull()

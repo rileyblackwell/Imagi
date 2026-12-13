@@ -7,6 +7,10 @@
  * (no such endpoint yet, or a failed request). Null means "unknown", and the
  * menu then offers every model the server runs, so a missing answer never
  * leaves someone with an empty menu.
+ *
+ * While no account is connected the answer is null too: connecting isn't
+ * switched on for everyone yet, and Imagi still runs every model itself, so
+ * the menu keeps them all rather than leaving someone with nothing to pick.
  */
 import { defineStore } from 'pinia'
 import api from '@/shared/services/api'
@@ -22,7 +26,8 @@ interface AIAccountsState {
 
 /** The ids of connected accounts in a server answer, which may be a list or
  *  `{ accounts: [...] }`, each entry naming its account by `provider`, `id`
- *  or `account`. An entry with a status counts only when connected. */
+ *  or `account`. An entry with a status counts only when connected. None
+ *  connected reads as null (unknown), so every model stays on offer. */
 export function parseConnectedAccounts(data: unknown): AIAccountId[] | null {
   const list = Array.isArray(data)
     ? data
@@ -39,7 +44,7 @@ export function parseConnectedAccounts(data: unknown): AIAccountId[] | null {
     const id = toAccountId((entry as any).provider ?? (entry as any).account ?? (entry as any).id)
     if (id) ids.add(id)
   }
-  return [...ids]
+  return ids.size ? [...ids] : null
 }
 
 let inflight: Promise<void> | null = null
