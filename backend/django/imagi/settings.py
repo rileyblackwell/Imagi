@@ -320,6 +320,17 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 # Stripe / Payments
 STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
+# Empty means "not configured", never "verify with an empty key": the webhook
+# view and StripeService.verify_webhook_event both refuse to run without it,
+# and apps.Payments.apps.stripe_webhook_secret_check reports it at deploy time.
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
+# Paid plan checkout is off unless this is set, so the pricing page keeps its
+# "Coming soon" buttons until someone turns selling on for an environment.
+PAID_PLANS_CHECKOUT_ENABLED = os.environ.get('PAID_PLANS_CHECKOUT_ENABLED', 'false').lower() == 'true'
+# Even with checkout on, a live-mode secret key (sk_live_/rk_live_) is refused
+# unless this is also set: while paid plans are being tried out, only Stripe
+# test mode can take a payment.
+STRIPE_ALLOW_LIVE_CHECKOUT = os.environ.get('STRIPE_ALLOW_LIVE_CHECKOUT', 'false').lower() == 'true'
 # Signing secret of the platform webhook endpoint that receives events from
 # Sell's connected accounts (/api/v1/sell/webhooks/connect/).
 STRIPE_CONNECT_WEBHOOK_SECRET = os.environ.get('STRIPE_CONNECT_WEBHOOK_SECRET', '')
