@@ -7,6 +7,24 @@ import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
 import { useUsageStore } from '@/shared/stores/usage'
 import type { AgentInstance } from '@/apps/imagi/build/types/services'
 
+// The composer fetches usage when it mounts and as runs finish. There is no
+// server here, so give each store a quiet fetch (tests can still spy on it).
+vi.mock('@/shared/stores/usage', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/shared/stores/usage')>()
+  const quiet = new WeakSet<object>()
+  return {
+    ...real,
+    useUsageStore: (...args: Parameters<typeof real.useUsageStore>) => {
+      const store = real.useUsageStore(...args)
+      if (!quiet.has(store)) {
+        quiet.add(store)
+        store.fetchUsage = async () => {}
+      }
+      return store
+    },
+  }
+})
+
 vi.mock('@/apps/imagi/build/services/agentService', () => ({
   AgentService: { updateConversation: vi.fn(() => Promise.resolve({})) },
 }))
@@ -146,6 +164,8 @@ describe('ThreadComposer', () => {
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
     expect(wrapper.find('[data-testid="model-no-accounts"]').text()).toContain('No AI account is connected yet')
     expect(wrapper.findAll('#tune-panel button.model-row')).toHaveLength(0)
+  })
+
   it("shows the week's usage on the chip once it is known", async () => {
     const usage = useUsageStore()
     vi.spyOn(usage, 'fetchUsage').mockResolvedValue()

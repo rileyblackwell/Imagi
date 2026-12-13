@@ -28,6 +28,24 @@ const dictation = vi.hoisted(() => ({
   onTranscript: null as null | ((text: string) => void),
 }))
 
+// The composer fetches usage when it mounts and as runs finish. There is no
+// server here, so give each store a quiet fetch (tests can still spy on it).
+vi.mock('@/shared/stores/usage', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/shared/stores/usage')>()
+  const quiet = new WeakSet<object>()
+  return {
+    ...real,
+    useUsageStore: (...args: Parameters<typeof real.useUsageStore>) => {
+      const store = real.useUsageStore(...args)
+      if (!quiet.has(store)) {
+        quiet.add(store)
+        store.fetchUsage = async () => {}
+      }
+      return store
+    },
+  }
+})
+
 vi.mock('../../composables/useDictation', async () => {
   const { ref } = await import('vue')
   return {
