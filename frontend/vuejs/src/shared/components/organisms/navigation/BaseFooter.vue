@@ -10,7 +10,7 @@
       <div class="grid gap-10 pb-12 min-[900px]:grid-cols-[1.15fr_2fr] min-[900px]:gap-12">
         <div class="grid gap-[0.875rem] [align-content:start] justify-items-start">
           <ImagiLogo size="lg" />
-          <p class="m-0 max-w-[30ch] text-[15.5px] leading-[1.55] text-sl-muted">Build and run your business from one place.</p>
+          <p class="m-0 max-w-[30ch] text-[15.5px] leading-[1.55] text-sl-muted">The open source way to build websites and web apps.</p>
         </div>
 
         <nav class="grid grid-cols-2 gap-8 min-[560px]:grid-cols-3" aria-label="Footer">

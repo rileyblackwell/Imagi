@@ -24,7 +24,7 @@
             <p
               class="legal-updated legal-rise mx-0 mb-0 mt-1 rounded-[999px] border border-sl-line px-3 py-[6px] text-[13px]
                 text-sl-faint"
-            >Last updated: November 15, 2026</p>
+            >Last updated: December 13, 2026</p>
           </div>
         </section>
 
@@ -154,12 +154,20 @@ export default defineComponent({
         badge: '7. Plans and Payment',
         items: [
           {
-            title: '7.1 Free Plan',
-            text: 'Imagi currently has one plan, Free, and charges nothing to use it. It includes a set amount of AI usage each week, measured over a rolling 7 days; once that is used up, runs stop until some of it frees up. We may change this allowance later.'
+            title: '7.1 Plans',
+            text: 'Imagi has four plans: Free ($0), Hobby ($10 a month), Pro ($25 a month) and Max ($100 a month). Free lets you build apps with Imagi but does not include deploying them. Each paid plan lets you deploy a set number of apps (up to 3 on Hobby, up to 10 on Pro, and unlimited on Max) and includes compute each month to run them, up to the amount of the plan\'s price. Features may differ between plans.'
           },
           {
-            title: '7.2 Paid Plans',
-            text: 'We may offer paid plans in the future. We will update these terms before we do, and nothing will be charged to you unless you choose a paid plan.'
+            title: '7.2 Paid Plans Are Not Yet Available',
+            text: 'Paid plans and deploying from Imagi are not available yet, and nothing is charged today. Nothing will be charged to you unless you choose a paid plan. We will update these terms before paid plans go on sale.'
+          },
+          {
+            title: '7.3 Usage Limits',
+            text: 'Plans may include limits on AI usage and compute. When a limit is reached, runs or apps may stop until usage frees up or the next period begins. We may change plans, their prices and their limits, and we will update this page when we do.'
+          },
+          {
+            title: '7.4 Your Own AI Accounts',
+            text: 'We plan to let you connect AI accounts you hold with other providers. When you use one through Imagi, that provider\'s terms govern it, and you are responsible for following them and for any fees they charge.'
           }
         ]
       },

@@ -4,31 +4,59 @@
       <DocsPageHeader
         badge-text="PRICING"
         title="Plans & Usage"
-        description="Imagi is free. Here's what the one plan includes and how its weekly AI usage allowance works."
+        description="Imagi is free to build with and paid to deploy. Here are the four plans, and how AI usage works today."
       />
 
-      <!-- The plan -->
+      <!-- The plans -->
       <section class="mb-16">
         <h2 class="display display--section">
-          One Free Plan
+          Four Plans
         </h2>
         <p class="lede lede--section">
-          There is one plan, Free, and every account is on it. There are no paid plans and nothing to pay.
+          Building is free on every account. The paid plans are for putting your apps online, and each one includes its
+          price in compute to run them. Deploying from Imagi is still being built, so the paid plans aren't on sale yet
+          and nothing is charged today.
         </p>
         <div class="rule-cols rule-cols--2">
-          <DocsCard title="Free — $0">
-            <ul class="space-y-2 mt-1">
-              <li class="flex items-start gap-2.5"><span class="checklist__tick mt-2" aria-hidden="true"></span><span>$20 of AI usage a week, across every model</span></li>
-              <li class="flex items-start gap-2.5"><span class="checklist__tick mt-2" aria-hidden="true"></span><span>The full AI builder, with every model</span></li>
-              <li class="flex items-start gap-2.5"><span class="checklist__tick mt-2" aria-hidden="true"></span><span>Unlimited projects</span></li>
-              <li class="flex items-start gap-2.5"><span class="checklist__tick mt-2" aria-hidden="true"></span><span>Sell, Market and Operate (beta)</span></li>
+          <DocsCard
+            v-for="plan in plans"
+            :key="plan.name"
+            :title="plan.title"
+          >
+            <p class="mb-3">{{ plan.summary }}</p>
+            <ul class="space-y-2">
+              <li
+                v-for="item in plan.items"
+                :key="item"
+                class="flex items-start gap-2.5"
+              >
+                <span class="checklist__tick mt-2" aria-hidden="true"></span><span>{{ item }}</span>
+              </li>
             </ul>
           </DocsCard>
+        </div>
+        <p class="mt-8 text-[color:var(--ink-55)] text-lg leading-relaxed transition-colors duration-300">
+          The <router-link to="/pricing" class="text-sl-text font-medium border-b border-sl-line-strong hover:border-sl-coral pb-px transition-colors duration-200">pricing page</router-link>
+          compares the plans side by side.
+        </p>
+      </section>
+
+      <!-- AI usage -->
+      <section class="mb-16">
+        <h2 class="display display--section">
+          AI Usage Today
+        </h2>
+        <div class="rule-cols rule-cols--2">
           <DocsCard title="A weekly allowance">
-            Each account gets $20 of AI work a week, shared between the Anthropic and OpenAI models. It's a rolling
-            7 days: spend frees up as it ages past a week, so there's no fixed reset day. When the allowance runs out, a run
-            in progress stops with its progress saved, and new runs wait until some of it frees up. Agents keep working on
-            Imagi's servers after you close the workspace, and the allowance applies there too.
+            For now, each account gets $20 of AI work a week, shared between the Anthropic and OpenAI models. It's a
+            rolling 7 days: spend frees up as it ages past a week, so there's no fixed reset day. When the allowance runs
+            out, a run in progress stops with its progress saved, and new runs wait until some of it frees up. Agents keep
+            working on Imagi's servers after you close the workspace, and the allowance applies there too.
+          </DocsCard>
+          <DocsCard title="Your own AI accounts (coming soon)">
+            Soon you'll be able to connect the AI subscriptions you already pay for, like ChatGPT or Gemini, and build
+            with them instead of paying again at API prices. This isn't available yet, and which providers can be
+            connected will depend on each provider's own rules.
           </DocsCard>
         </div>
       </section>
@@ -87,4 +115,50 @@
 <script setup>
 import DocsLayout from '../layouts/DocsLayout.vue';
 import { DocsCard, DocsNavigationCard, DocsPageHeader } from '../components';
+
+// Kept in step with the plans on the pricing page (payments/views/PricingView.vue).
+const plans = [
+  {
+    name: 'Free',
+    title: 'Free — $0',
+    summary: 'Try things out. Available now.',
+    items: [
+      'The full AI builder, with every model',
+      '$20 of AI usage a week, for now',
+      'Unlimited projects',
+      'No deployments',
+    ],
+  },
+  {
+    name: 'Hobby',
+    title: 'Hobby — $10 a month (coming soon)',
+    summary: 'Enough to get going.',
+    items: [
+      'Deploy up to 3 apps',
+      'Up to $10 a month of compute to run them',
+      'The core features to get up and running',
+    ],
+  },
+  {
+    name: 'Pro',
+    title: 'Pro — $25 a month (coming soon)',
+    summary: 'For apps you’re growing.',
+    items: [
+      'Deploy up to 10 apps',
+      'Up to $25 a month of compute to run them',
+      'More features, with more added over time',
+    ],
+  },
+  {
+    name: 'Max',
+    title: 'Max — $100 a month (coming soon)',
+    summary: 'Everything Imagi offers.',
+    items: [
+      'Deploy unlimited apps',
+      'Up to $100 a month of compute to run them',
+      'The complete suite of Imagi features',
+      'Early access to new features',
+    ],
+  },
+];
 </script>

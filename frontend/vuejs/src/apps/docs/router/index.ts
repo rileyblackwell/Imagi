@@ -51,7 +51,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Plans & Usage',
-      description: 'How Imagi’s free plan and $20 rolling weekly AI usage allowance work with zero markup on provider pricing.'
+      description: 'Imagi’s four plans, Free, Hobby, Pro and Max: free to build, pay to deploy, plus how AI usage works today.'
     }
   }
 ]

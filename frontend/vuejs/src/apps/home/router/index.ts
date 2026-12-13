@@ -12,7 +12,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Home',
-      description: 'Go from idea to app to business. Describe what you want, and Imagi builds your web app while you watch alongside tools to sell, market, and operate.'
+      description: 'Imagi is an open-source AI app builder. Describe a website or web app and watch it get built, free. Bringing your own AI accounts and simple deploys are coming soon.'
     }
   },
   {
@@ -22,7 +22,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'About',
-      description: 'How Imagi takes an idea from a plain-language brief to a live Vue and Django web app with built-in tools to run your business.'
+      description: 'Why Imagi is open source, how it turns a plain-language brief into a real Vue and Django web app, and where it is headed: your own AI accounts and simple deploys.'
     }
   },
   {
@@ -42,7 +42,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Terms of Service',
-      description: 'Terms governing your use of Imagi, ownership of your generated code and content, connected services, and the free plan.'
+      description: 'Terms governing your use of Imagi, ownership of your generated code and content, connected services, and plans.'
     }
   }
 ]

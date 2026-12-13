@@ -19,6 +19,40 @@ describe('SubscriptionTierCard', () => {
     expect(wrapper.text()).toContain('Unlimited projects')
   })
 
+  it('can show another allowance, such as monthly compute', () => {
+    const wrapper = mount(SubscriptionTierCard, {
+      props: { name: 'Hobby', price: 10, limitLabel: 'Compute', limit: 'Up to $10 a month', features: ['Deploy up to 3 apps'] }
+    })
+    expect(wrapper.find('.tier__limits dt').text()).toBe('Compute')
+    expect(wrapper.find('.tier__limits dd').text()).toBe('Up to $10 a month')
+  })
+
+  it('leaves the allowance box out when a plan has none', () => {
+    const wrapper = mount(SubscriptionTierCard, { props: { name: 'Pro', price: 25, features: ['Details coming soon'] } })
+    expect(wrapper.find('.tier__limits').exists()).toBe(false)
+  })
+
+  it('shows a plan that is not on sale yet with a disabled button', async () => {
+    const wrapper = mount(SubscriptionTierCard, { props: { ...free, cta: 'Coming soon', disabled: true } })
+    const cta = wrapper.find('button.tier__cta')
+    expect(cta.attributes('disabled')).toBeDefined()
+    await cta.trigger('click')
+    expect(wrapper.emitted('start')).toBeUndefined()
+  })
+
+  it('shows a quiet status tag and a tagline on a plan that is not featured', () => {
+    const wrapper = mount(SubscriptionTierCard, { props: { ...free, badge: 'Available now', tagline: 'Try things out' } })
+    expect(wrapper.find('.tier__badge').text()).toBe('Available now')
+    expect(wrapper.find('.tier__flag').exists()).toBe(false)
+    expect(wrapper.find('.tier__tagline').text()).toBe('Try things out')
+  })
+
+  it('shows the flag, not the tag, on the featured plan', () => {
+    const wrapper = mount(SubscriptionTierCard, { props: { ...free, isPopular: true, flag: 'Recommended', badge: 'Available now' } })
+    expect(wrapper.find('.tier__flag').text()).toBe('Recommended')
+    expect(wrapper.find('.tier__badge').exists()).toBe(false)
+  })
+
   it('emits start from its button', async () => {
     const wrapper = mount(SubscriptionTierCard, { props: free })
     const cta = wrapper.find('button.tier__cta')

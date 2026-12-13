@@ -26,36 +26,45 @@ describe('About (Spotlight)', () => {
     expect(w.find('h1 .sl-run').text()).toBe('enough')
   })
 
-  it('walks through why, start, build, run and plans, in the homepage order', () => {
+  it('walks through why, start, build, what’s coming, the tools and the cost', () => {
     const w = wrapper()
     expect(w.findAll('h2').map((h) => h.text())).toEqual([
-      'Building the app shouldn’t be the hard part',
+      'App builders should be open and affordable',
       'From a brief to a first version',
       'How the workspace works',
-      'The business side, in the same project',
-      'What it costs, and what’s next'
+      'Where Imagi is headed',
+      'Tools for running it',
+      'What it costs today'
     ])
   })
 
-  it('names the first build, the workspace and the three tools', () => {
+  it('leads the why with open source and your own AI accounts', () => {
+    const rowTitles = wrapper().findAll('.about-row__title').map((t) => t.text())
+    expect(rowTitles.slice(0, 4)).toEqual(['Open source', 'Your AI, your plan', 'For everybody', 'Cheap to go live'])
+  })
+
+  it('names the first build, the workspace, the roadmap and the three tools', () => {
     const w = wrapper()
     const rowTitles = w.findAll('.about-row__title').map((t) => t.text())
     expect(rowTitles).toContain('The home page')
     expect(rowTitles).toContain('The coordinator')
     expect(rowTitles).toContain('Threads')
+    expect(rowTitles).toContain('Connect your AI accounts')
+    expect(rowTitles).toContain('Deploy in a few steps')
     expect(w.findAll('.sl-card__title').map((t) => t.text())).toEqual(['Sell', 'Market', 'Operate'])
   })
 
-  it('labels the run tools Beta and shows one workspace shot', () => {
+  it('labels deploying as coming soon, the tools as Beta, and shows one workspace shot', () => {
     const w = wrapper()
-    expect(w.find('.badge-stub').text()).toBe('Beta')
+    expect(w.findAll('.badge-stub').map((b) => b.text())).toEqual(['Coming soon', 'Beta'])
     expect(w.findAll('.shot-stub').map((s) => s.attributes('src'))).toEqual(['/product/build-workspace.webp'])
   })
 
-  it('never promises deploying', () => {
+  it('says plainly that deploying and your own AI accounts are not live yet', () => {
     const text = wrapper().text().toLowerCase()
-    expect(text).not.toMatch(/one-click deploy|put it online|deploy to/)
-    expect(text).toContain('publishing your app to the web from imagi isn’t available yet')
+    expect(text).not.toMatch(/one-click deploy|deploy now/)
+    expect(text).toContain('none of them is live yet')
+    expect(text).toContain('connecting your own ai accounts aren’t available yet')
   })
 
   it('closes on the Spotlight prompt, pointing at the docs', () => {

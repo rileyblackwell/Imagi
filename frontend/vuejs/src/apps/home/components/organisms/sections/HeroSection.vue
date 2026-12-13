@@ -2,7 +2,7 @@
   Hero — prompt first, under the spotlight.
 
   The call to action is the product's own first step: a box to describe the
-  business, lit from above like a command bar on a stage. While the visitor
+  app or site, lit from above like a command bar on a stage. While the visitor
   hasn't touched it, the placeholder types out an example. As soon as the
   visitor focuses or types, the demo stops and stays out of the way.
 
@@ -17,17 +17,17 @@
     <div class="sl-wrap sl-opener__inner">
       <p class="hero-item sl-eyebrow sl-pill" style="animation-delay: 0ms">
         <span class="sl-pip" aria-hidden="true"></span>
-        <span>The all-in-one business platform</span>
+        <span>Open source AI app builder</span>
       </p>
 
       <!-- mt is important: .sl-display zeroes the margin -->
       <h1 class="hero-item sl-display sl-h1 max-w-[13ch] !mt-[6px]" style="animation-delay: 60ms">
-        Build and <em class="hero-accent sl-run">run</em> your business
+        The <em class="hero-accent sl-run">open</em> way to build apps
       </h1>
 
       <p class="hero-item sl-lede hero-lede" style="animation-delay: 120ms">
-        Go from idea to app to business. Describe what you want, and Imagi builds it
-        while you watch.
+        Describe a website or web app, and Imagi builds it while you watch. Soon you&rsquo;ll
+        bring the AI accounts you already pay for, like ChatGPT or Gemini.
       </p>
 
       <div class="hero-item mt-[18px] w-full max-w-[760px] text-left" style="animation-delay: 180ms">
@@ -45,7 +45,7 @@
           text-sl-muted max-[560px]:flex-col max-[560px]:gap-3"
         style="animation-delay: 240ms"
       >
-        <span>Free to use. No card needed.</span>
+        <span>Free to build. No card needed.</span>
         <span class="h-1 w-1 rounded-[50%] bg-sl-faint max-[560px]:hidden" aria-hidden="true"></span>
         <button
           id="hero-see-how-it-works"
@@ -72,14 +72,15 @@
 import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import IdeaPrompt from '@/apps/home/components/molecules/IdeaPrompt.vue'
 
-// Businesses the placeholder types out while the box is untouched.
+// Ideas the placeholder types out while the box is untouched: a web app, a
+// simple site and a shop, so it's clear Imagi builds more than one kind.
 export const EXAMPLES = [
-  'A stock tracker for everyday investors, with AI-written weekly summaries, sold as a monthly subscription',
-  'A booking site for my dog-grooming studio, with a deposit at checkout and reminder emails',
+  'A stock tracker for everyday investors, with a watchlist and AI-written weekly summaries',
+  'A one-page site for my dog-grooming studio, with prices, photos and a booking form',
   'An online shop for small-batch hot sauce, with a monthly tasting box for subscribers'
 ]
 
-const IDLE_PLACEHOLDER = 'Describe the business you want to start…'
+const IDLE_PLACEHOLDER = 'Describe what you want to build…'
 const TYPE_MS = 32
 const HOLD_MS = 5200
 
@@ -96,9 +97,9 @@ export default defineComponent({
     const placeholder = computed(() => (demoOn.value ? typed.value : IDLE_PLACEHOLDER))
 
     const suggestions = [
-      { label: 'Online store', text: 'An online store that sells ' },
-      { label: 'Local service', text: 'A booking site for my ' },
-      { label: 'Subscription app', text: 'A subscription app that helps ' }
+      { label: 'Website', text: 'A simple website for my ' },
+      { label: 'Web app', text: 'A web app that helps ' },
+      { label: 'Online store', text: 'An online store that sells ' }
     ]
 
     const later = (fn, ms) => timers.push(setTimeout(fn, ms))

@@ -1,8 +1,8 @@
 <!--
   What Imagi is — the short answer, straight after the hero.
   Who it is for in one line, then the three facts worth knowing before you
-  start (free to try, how fast your app is built, who it is made for) on one hairline
-  row. The how comes after, in steps 01 to 03.
+  start (free to build, open source, who it is made for) on one hairline
+  row. Why it's different comes next, then the how in steps 01 to 03.
 -->
 <template>
   <section id="what-is-imagi" class="sl-sec scroll-mt-14">
@@ -11,12 +11,12 @@
         <p class="sl-eyebrow">What Imagi is</p>
         <h2 class="sl-display sl-h2">For anyone with an idea</h2>
         <p class="sl-lede">
-          You don&rsquo;t need to code, hire a developer or stitch a dozen tools together.
+          Imagi builds websites and web apps from a description, whether you code or not.
           If you can explain it, you can make it.
         </p>
       </div>
 
-      <!-- Three facts between two hairlines: two lit numbers and who it's for -->
+      <!-- Three facts between two hairlines: two lit values and who it's for -->
       <dl
         v-reveal="{ delay: 60 }"
         class="mx-0 mb-0 mt-[clamp(48px,6vw,72px)] grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)]
@@ -65,9 +65,9 @@ export default defineComponent({
     facts: {
       type: Array,
       default: () => [
-        { label: 'Price', value: 'Free', lit: true, caption: 'Free for everyone, with $20 of AI usage a week. No card needed.' },
-        { label: 'Your app is built in under', value: '5', unit: 'sec', lit: true, caption: 'From Create to your home page on screen. The other pages keep building in the background.' },
-        { label: 'Made for', value: 'Founders, small businesses and teams', caption: 'And anyone else with an idea worth trying.' }
+        { label: 'To build', value: 'Free', lit: true, caption: 'No card needed. Every account includes $20 of AI usage a week for now.' },
+        { label: 'Source code', value: 'Open', lit: true, caption: 'Imagi is open source under the MIT license, so you can read it, run it and help shape it.' },
+        { label: 'Made for', value: 'Everyone, technical or not', caption: 'Simple sites, full web apps and, later, mobile apps.' }
       ]
     }
   }

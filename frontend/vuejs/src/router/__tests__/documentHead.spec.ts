@@ -18,10 +18,10 @@ describe('applyRouteHead', () => {
       { title: 'Home', description: 'Home page summary.' },
       'home',
     )
-    expect(document.title).toBe('Imagi — Build and Run Your Business')
+    expect(document.title).toBe('Imagi — The Open Source AI App Builder')
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Home page summary.')
     expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
-      'Imagi — Build and Run Your Business',
+      'Imagi — The Open Source AI App Builder',
     )
     expect(document.querySelector('meta[name="twitter:description"]')?.getAttribute('content')).toBe(
       'Home page summary.',
@@ -40,7 +40,7 @@ describe('applyRouteHead', () => {
     applyRouteHead({ title: 'Documentation' }, 'docs')
     expect(document.title).toBe('Documentation — Imagi')
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain(
-      'all-in-one platform to build a web app with AI',
+      'open-source AI app builder',
     )
   })
 })
