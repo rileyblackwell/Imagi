@@ -1,9 +1,10 @@
 <!--
   ToolCategory.vue - Generic "coming soon" template for a business tool.
 
-  Drives the coming-soon pages (Sell / Operate) from utils/businessTools.ts.
-  It shows the category's purpose and a preview of the planned capabilities.
-  Tools with their own workspace (Build, Market) register static routes that
+  Drives the coming-soon page of any tool in utils/businessTools.ts marked
+  'coming-soon' (none today). It shows the category's purpose and a preview of
+  the planned capabilities. Tools with their own workspace (Build) register
+  static routes that
   take precedence over this view's :category param.
 
   Route: /imagi/project/:projectName/:category

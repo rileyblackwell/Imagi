@@ -21,8 +21,7 @@
           </p>
           <p>
             Building is free. Soon you'll be able to put your app online from Imagi on a paid plan, and connect the AI
-            accounts you already pay for, like ChatGPT or Gemini. Every project also comes with tools for running what you
-            build, such as taking payments and reaching customers, which are in beta.
+            accounts you already pay for, like ChatGPT or Gemini.
           </p>
         </div>
       </section>
@@ -37,7 +36,7 @@
             Describe a site or app in plain words and watch it get built. No coding or server setup needed.
           </DocsCard>
           <DocsCard title="Small Businesses & Creators">
-            Make the website or web app your business needs, then sell, market and keep an eye on it from the same project.
+            Make the website or web app your business needs, and keep improving it by chatting.
           </DocsCard>
           <DocsCard title="Developers">
             Imagi is open source, and the apps it builds use Vue.js and Django, so the code is yours to read, change and take anywhere.
@@ -67,11 +66,6 @@
             <span class="text-lg leading-relaxed"><strong class="ink-strong">Keep building by chatting</strong> — open the
               Build workspace and ask for changes; the preview updates as the agents work.</span>
           </li>
-          <li class="flex items-start gap-3">
-            <div class="checklist__tick mt-2.5" aria-hidden="true"></div>
-            <span class="text-lg leading-relaxed"><strong class="ink-strong">Run the business</strong> — the project's hub
-              links to Build and to the Sell, Market, and Operate workspaces, which are in beta.</span>
-          </li>
         </ul>
       </section>
 
@@ -81,25 +75,12 @@
           How Does Imagi Work?
         </h2>
         <p class="lede lede--section">
-          Imagi brings everything you need to build and run a business into one seamless platform. You start by
-          building your web app, then use built-in tools to operate and grow your business:
+          You build your app in the Build workspace:
         </p>
         <div class="rule-cols rule-cols--2">
           <DocsCard title="Build">
             Describe what you want in plain language and Imagi's AI agents generate the pages, styling, and logic
             for your product—refining it live in an interactive preview, with no coding or server setup required.
-          </DocsCard>
-          <DocsCard title="Sell">
-            Turn visitors into paying customers. Create a product catalog, share checkout links, and track orders
-            and customer relationships—payments powered by your own Stripe account.
-          </DocsCard>
-          <DocsCard title="Market">
-            Reach and engage your audience over text and voice with Twilio-powered campaigns, hold two-way
-            conversations in an inbox, and keep an eye on your Google and Meta ad campaigns in one place.
-          </DocsCard>
-          <DocsCard title="Operate">
-            One dashboard for running the business: whether your app is up and fast, who is visiting, and your
-            revenue, expenses, and profit.
           </DocsCard>
         </div>
       </section>
@@ -110,14 +91,10 @@
           Why Choose Imagi?
         </h2>
         <p class="lede lede--section">
-          Imagi is built on the principle that starting and running a business should be accessible to everyone,
-          not just those with technical teams and big budgets. Here's what sets us apart:
+          Imagi is built on the principle that making software should be accessible to everyone, not just those
+          with technical teams and big budgets. Here's what sets us apart:
         </p>
         <div class="rule-cols rule-cols--2">
-          <DocsCard title="Everything in One Place">
-            Build your product and run marketing, sales, and operations from a single platform. No more stitching
-            together a dozen separate subscriptions to keep your business running.
-          </DocsCard>
           <DocsCard title="Open Source">
             Imagi's own code is open source under the MIT License, so anyone can read it, run it and help improve it.
           </DocsCard>
@@ -173,11 +150,6 @@
             to="/docs/building"
             title="Building with AI"
             description="Create a project and build your app by chatting with Imagi's AI agents."
-          />
-          <DocsNavigationCard
-            to="/docs/running-your-business"
-            title="Running Your Business"
-            description="Sell, market, and operate your business with the built-in workspaces."
           />
           <DocsNavigationCard
             to="/docs/models"

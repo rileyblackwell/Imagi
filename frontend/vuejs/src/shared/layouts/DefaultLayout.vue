@@ -1,7 +1,7 @@
 <!-- The site's standard page frame: navbar, routed content, footer.
 
      Two navbars, because two kinds of page use this frame. Most of the site —
-     home, the project hub, and the Sell/Market/Operate workspaces — wants the
+     home, the docs and the project hub — wants the
      full bar with the Product menu, Pricing and the session controls. Sign-in
      and the payment pages want the bar reduced to the wordmark, so nothing
      competes with the one thing being asked of the visitor; those opt in with

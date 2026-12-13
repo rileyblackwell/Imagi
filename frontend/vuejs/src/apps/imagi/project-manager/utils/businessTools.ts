@@ -1,9 +1,9 @@
 /**
- * businessTools.ts - Configuration for the Imagi business workspace.
+ * businessTools.ts - Configuration for the modules on a project's hub page.
  *
- * Imagi lets users BUILD a business (create a web app with AI agents) and RUN
- * that business (tools for selling, marketing, and operations). This file is the
- * single source of truth for the categories shown on a project's hub page.
+ * Imagi lets users build a web app with AI agents. Build is the one module
+ * today; more tools can be added here later. This file is the single source of
+ * truth for the modules shown on a project's hub page.
  *
  * To add or change a workspace tool, edit the `businessTools` array below. The
  * hub cards, the coming-soon template pages, and routing all read from here.
@@ -44,10 +44,8 @@ export interface BusinessTool {
   /** Font Awesome icon class, e.g. "fa-wand-magic-sparkles". */
   icon: string
   /**
-   * The thin-stroke mark the hub draws, keyed to shared LineIcon's set. These
-   * are the same marks the home page uses to describe the same four modules, so
-   * a visitor meets Sell as the handshake on the way in and finds the handshake
-   * again on the hub.
+   * The thin-stroke mark the hub draws, keyed to shared LineIcon's set, so the
+   * hub and the home page describe a module with the same mark.
    */
   lineIcon: string
   accent: ToolAccent
@@ -64,11 +62,7 @@ export interface BusinessTool {
 }
 
 /**
- * The four pillars of the Imagi workspace, all live today (Sell, Market and
- * Operate in beta): "Build" (the AI
- * app builder), "Sell" (Stripe-powered products, checkout, orders, and
- * customers), "Market" (Twilio-powered campaigns, inbox, and audience), and
- * "Operate" (a dashboard for the live app and the business's money).
+ * The modules of the Imagi workspace. Today that is "Build", the AI app builder.
  */
 export const businessTools: BusinessTool[] = [
   {
@@ -87,62 +81,6 @@ export const businessTools: BusinessTool[] = [
       { icon: 'fa-comments', name: 'AI agents', description: 'Chat with agents that build and edit your app.' },
       { icon: 'fa-code', name: 'Live workspace', description: 'Generate and refine pages in real time.' },
       { icon: 'fa-eye', name: 'Instant preview', description: 'See your app update as you build.' },
-    ],
-  },
-  {
-    id: 'sell',
-    slug: 'sales',
-    name: 'Sell',
-    tagline: 'Turn visitors into customers',
-    description:
-      'Everything you need to sell your product or service — storefronts, checkout, orders, and customer relationships, all connected to the app you build.',
-    icon: 'fa-hand-holding-dollar',
-    lineIcon: 'sales',
-    accent: 'emerald',
-    status: 'available',
-    beta: true,
-    routeName: 'sell-overview',
-    features: [
-      { icon: 'fa-cart-shopping', name: 'Storefront & checkout', description: 'Sell products and take payments with Stripe.' },
-      { icon: 'fa-receipt', name: 'Orders', description: 'Track and fulfill customer orders.' },
-      { icon: 'fa-address-book', name: 'CRM', description: 'Manage leads and customer relationships.' },
-    ],
-  },
-  {
-    id: 'market',
-    slug: 'marketing',
-    name: 'Market',
-    tagline: 'Run campaigns',
-    description:
-      'Run campaigns that reach your customers: texts to your contacts through Twilio, and search ads on Google, with every campaign and its results in one place.',
-    icon: 'fa-bullhorn',
-    lineIcon: 'marketing',
-    accent: 'violet',
-    status: 'available',
-    beta: true,
-    routeName: 'marketing-overview',
-    features: [
-      { icon: 'fa-comment-sms', name: 'Text campaigns', description: 'Text your contacts, now or scheduled, through Twilio.' },
-      { icon: 'fa-magnifying-glass', name: 'Google search ads', description: 'Plan an ad, its keywords and a daily budget.' },
-      { icon: 'fa-inbox', name: 'Two-way inbox', description: 'Read and reply to customer texts in one thread.' },
-    ],
-  },
-  {
-    id: 'operate',
-    slug: 'operations',
-    name: 'Operate',
-    tagline: 'Run the business',
-    description:
-      'One dashboard for running the business: whether your app is up and fast, who is visiting, and your revenue, expenses and profit.',
-    icon: 'fa-briefcase',
-    lineIcon: 'finance',
-    accent: 'amber',
-    status: 'available',
-    beta: true,
-    routeName: 'operate-dashboard',
-    features: [
-      { icon: 'fa-signal', name: 'Your app', description: 'Uptime, response time, and visitors to your live app.' },
-      { icon: 'fa-sack-dollar', name: 'Your business', description: 'Revenue, expenses, and profit, month by month.' },
     ],
   },
 ]

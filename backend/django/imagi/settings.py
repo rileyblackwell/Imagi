@@ -60,17 +60,14 @@ if not SECRET_KEY:
         )
 
 # Rotating the key: set DJANGO_NEW_SECRET_KEY on both tiers and deploy. It
-# becomes SECRET_KEY at once, and the replaced key is kept as OLD_SECRET_KEY,
-# so rotating never needs anyone to read the current value back. OLD_SECRET_KEY
-# is deliberately not in SECRET_KEY_FALLBACKS: a rotated key may have leaked, so
-# nothing it signed (sessions, password resets) may verify. It only decrypts the
-# credentials users saved under it until reencrypt_secrets, run on boot, has
-# moved them to the new key (see imagi.encryption). Then set DJANGO_SECRET_KEY
-# to the new value and DJANGO_NEW_SECRET_KEY to empty.
-OLD_SECRET_KEY = ''
+# becomes SECRET_KEY at once, so rotating never needs anyone to read the
+# current value back. The replaced key is deliberately not kept in
+# SECRET_KEY_FALLBACKS: a rotated key may have leaked, so nothing it signed
+# (sessions, password resets) may verify. Then set DJANGO_SECRET_KEY to the new
+# value and DJANGO_NEW_SECRET_KEY to empty.
 _NEW_SECRET_KEY = os.environ.get('DJANGO_NEW_SECRET_KEY', '')
 if _NEW_SECRET_KEY and _NEW_SECRET_KEY != SECRET_KEY:
-    OLD_SECRET_KEY, SECRET_KEY = SECRET_KEY, _NEW_SECRET_KEY
+    SECRET_KEY = _NEW_SECRET_KEY
 
 ALLOWED_HOSTS = [
     h.strip()
@@ -105,9 +102,6 @@ INSTALLED_APPS = [
     'apps.Auth',
     'apps.Payments',
     'apps.Imagi.ProjectManager',
-    'apps.Imagi.Marketing',
-    'apps.Imagi.Sell',
-    'apps.Imagi.Operate',
     'apps.Imagi.Build',
 ]
 
@@ -269,8 +263,8 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 25,
     # Log unexpected errors and return a safe generic 500 (never leak str(exc)).
     'EXCEPTION_HANDLER': 'imagi.exception_handler.api_exception_handler',
-    # Rates for the throttles applied per view (apps.Auth.api.throttles,
-    # apps.Imagi.Sell.api.throttles). No DEFAULT_THROTTLE_CLASSES: only the
+    # Rates for the throttles applied per view (apps.Auth.api.throttles).
+    # No DEFAULT_THROTTLE_CLASSES: only the
     # endpoints an anonymous caller can abuse are limited, so authenticated
     # product traffic is untouched.
     'DEFAULT_THROTTLE_RATES': {
@@ -281,8 +275,6 @@ REST_FRAMEWORK = {
         # this as genuine sign-up traffic grows: once it trips it refuses every
         # registration until the window rolls. See apps/Auth/api/throttles.py.
         'auth_register_global': '120/hour',
-        'storefront_checkout': '30/hour',
-        'storefront_server': '600/minute',
     },
 }
 
@@ -331,9 +323,6 @@ PAID_PLANS_CHECKOUT_ENABLED = os.environ.get('PAID_PLANS_CHECKOUT_ENABLED', 'fal
 # unless this is also set: while paid plans are being tried out, only Stripe
 # test mode can take a payment.
 STRIPE_ALLOW_LIVE_CHECKOUT = os.environ.get('STRIPE_ALLOW_LIVE_CHECKOUT', 'false').lower() == 'true'
-# Signing secret of the platform webhook endpoint that receives events from
-# Sell's connected accounts (/api/v1/sell/webhooks/connect/).
-STRIPE_CONNECT_WEBHOOK_SECRET = os.environ.get('STRIPE_CONNECT_WEBHOOK_SECRET', '')
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173')
 
 
@@ -487,9 +476,7 @@ IMAGI_BUILDER = {
     # mini one: a dictated prompt is seconds long, so the latency gap is
     # nothing, and a misheard word in a build instruction costs a run.
     'TRANSCRIPTION_MODEL': 'gpt-4o-transcribe',
-    # Apps scaffolded into every new project. Payment pages are deliberately
-    # not scaffolded — the Sell workspace installs prebuilt, Stripe-hosted
-    # checkout pages on demand (apps.Imagi.Sell.services.payment_templates).
+    # Apps scaffolded into every new project.
     'DEFAULT_APPS': ['home', 'auth'],
 }
 
@@ -615,39 +602,6 @@ PREVIEW_MEMORY_BUDGET_MB = int(os.environ.get('PREVIEW_MEMORY_BUDGET_MB', '2048'
 # browser tool, and stops after this many idle seconds.
 PREVIEW_BROWSER_IDLE_TIMEOUT = int(os.environ.get('PREVIEW_BROWSER_IDLE_TIMEOUT', '120'))
 
-
-# Marketing / Twilio
-# Public base URL Twilio uses for webhooks (delivery status callbacks and
-# inbound messages), e.g. https://api.example.com — no trailing slash needed.
-# Falls back to the Railway public domain when deployed there. When empty,
-# campaigns still send, but delivery statuses only update via the manual
-# "sync" action and inbound messages can't be received.
-MARKETING_WEBHOOK_BASE_URL = os.environ.get('MARKETING_WEBHOOK_BASE_URL', '')
-if not MARKETING_WEBHOOK_BASE_URL and os.environ.get('RAILWAY_PUBLIC_DOMAIN'):
-    MARKETING_WEBHOOK_BASE_URL = f"https://{os.environ['RAILWAY_PUBLIC_DOMAIN']}"
-
-# Safety cap on recipients per campaign send (synchronous dispatch loop).
-MARKETING_MAX_CAMPAIGN_RECIPIENTS = int(
-    os.environ.get('MARKETING_MAX_CAMPAIGN_RECIPIENTS', '500')
-)
-
-
-# Sell / Stripe (per-project storefront checkout)
-# Public base URL Stripe uses for the per-project webhook endpoint, shown in
-# Sell settings so users can register it in their Stripe dashboard. Falls
-# back to the Marketing base (same host serves both). When empty, orders
-# still record — payment status updates via the manual "sync" action or the
-# success-page poll instead of webhooks.
-SELL_WEBHOOK_BASE_URL = os.environ.get('SELL_WEBHOOK_BASE_URL', MARKETING_WEBHOOK_BASE_URL)
-
-# Public base URL of this backend that the prebuilt payment pages (dropped
-# into generated user projects by the Sell workspace) call for their
-# storefront API. Baked into the generated code at install time. Falls back
-# to the webhook base, then to the local dev server.
-SELL_STOREFRONT_API_BASE = os.environ.get(
-    'SELL_STOREFRONT_API_BASE',
-    SELL_WEBHOOK_BASE_URL or 'http://localhost:8000',
-)
 
 # Django's default logging drops INFO, which is right for the app at large. The
 # one exception is 'imagi.timing': a line per preview start saying where its

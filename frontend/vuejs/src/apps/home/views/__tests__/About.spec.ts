@@ -7,7 +7,6 @@ const stubs = {
   ClosingSection: { props: ['title', 'secondaryButtonTo'], template: '<div class="closing-stub">{{ title }} {{ secondaryButtonTo }}</div>' },
   ProductShot: { props: ['src'], template: '<img class="shot-stub" :src="src" />' },
   StatusBadge: { props: ['label'], template: '<span class="badge-stub">{{ label }}</span>' },
-  LineIcon: true
 }
 const directives = { reveal: {} }
 
@@ -20,9 +19,9 @@ describe('About (Spotlight)', () => {
     expect(root.classList.contains('dark')).toBe(false)
   })
 
-  it('labels deploying as coming soon, the tools as Beta, and shows one workspace shot', () => {
+  it('labels deploying as coming soon and shows one workspace shot', () => {
     const w = wrapper()
-    expect(w.findAll('.badge-stub').map((b) => b.text())).toEqual(['Coming soon', 'Beta'])
+    expect(w.findAll('.badge-stub').map((b) => b.text())).toEqual(['Coming soon'])
     expect(w.findAll('.shot-stub').map((s) => s.attributes('src'))).toEqual(['/product/build-workspace.webp'])
   })
 

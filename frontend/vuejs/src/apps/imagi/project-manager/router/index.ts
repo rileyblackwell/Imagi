@@ -5,8 +5,8 @@ import ToolCategory from '../views/ToolCategory.vue'
 
 /**
  * Project-manager routes. This module is the central hub for creating and
- * managing Imagi projects and sits alongside the build / marketing / sell /
- * operate modules rather than inside any one of them.
+ * managing Imagi projects and sits alongside the build module rather than
+ * inside it.
  *
  * The paths stay under `/imagi` (not `/imagi/build`) because they were never
  * build-specific: the project library, the per-project hub, and the generic

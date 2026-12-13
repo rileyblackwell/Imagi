@@ -41,8 +41,7 @@ from apps.Imagi.Build.services.preview_service import child_env, sidecar_stem
 
 
 class DefaultAppsTests(TestCase):
-    """The default scaffold must not include the legacy payments app —
-    payment pages come from the Sell workspace's prebuilt templates."""
+    """The default scaffold must not include the legacy payments app."""
 
     def test_ensure_default_apps_skips_payments(self):
         user = User.objects.create_user(username='founder', password='testpass123')

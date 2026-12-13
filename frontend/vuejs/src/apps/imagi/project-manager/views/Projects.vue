@@ -16,8 +16,7 @@
   for people who are not technical, while a live preview of the app stays
   pinned on the right with the Create app button beneath it. Set the look is
   the starter design (components/molecules/brief/StarterDesign.vue): a style
-  and a colour scheme, drawn in the pinned preview. The copy is app-first: the
-  business tools come with the same project once someone wants them. The
+  and a colour scheme, drawn in the pinned preview. The copy is app-first. The
   projects you already have follow as a numbered list. The editorial markup is
   re-lit by the bridge in shared/styles/spotlight.css.
 -->

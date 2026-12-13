@@ -1,18 +1,16 @@
 <!--
   ToolCategoryCard.vue — one module on the project hub.
 
-  Renders a BusinessTool (Build / Sell / Market / Operate) as a Spotlight card,
-  in one of the two shapes the hub's "two halves" layout uses:
+  Renders a BusinessTool as a Spotlight card, in one of two shapes:
 
-    - feature: the Build half. A tall, lit-edged panel with a sketch of the
-      workspace (chat beside a page) and the one gradient button on the page.
-    - row:     a Run tool. A compact row — mark, name, tagline, capabilities
-      inline — with a round arrow that takes the light on hover.
+    - feature: Build. A tall, lit-edged panel with a sketch of the workspace
+      (chat beside a page) and the one gradient button on the page.
+    - row:     any other module. A compact row — mark, name, tagline,
+      capabilities inline — with a round arrow that takes the light on hover.
 
-  The same mark, title, tagline and capabilities the home page uses describe
-  each module, and the tool's own accent is deliberately left out: the stage
-  has one light, and four differently-coloured cards would read as decoration
-  rather than as navigation.
+  The tool's own accent is deliberately left out: the stage has one light, and
+  differently-coloured cards would read as decoration rather than as
+  navigation.
 -->
 <template>
   <router-link
@@ -147,7 +145,7 @@ const props = withDefaults(
     projectSlug: string
     /** The project's generation_status; drives the Build module's "AI building" state. */
     buildStatus?: 'pending' | 'generating' | 'completed' | 'failed' | null
-    /** 'feature' for the Build half of the hub, 'row' for each Run tool. */
+    /** 'feature' for Build on the hub, 'row' for any other module. */
     layout?: 'feature' | 'row'
   }>(),
   { layout: 'row', buildStatus: null }

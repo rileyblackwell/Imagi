@@ -48,7 +48,7 @@ class ProjectManagementService:
 
         # Hard delete the database row. This is authoritative: on success the
         # project disappears from every list. Deleting a project cascades into
-        # related rows in the Build/Sell/Operate/Marketing apps, so a missing
+        # related rows in the Build app, so a missing
         # table or column in the database (e.g. migrations not applied in
         # production) surfaces here — we log the real error and re-raise it
         # rather than masking why the delete failed.

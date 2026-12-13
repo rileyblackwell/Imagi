@@ -286,14 +286,14 @@
         </h2>
         <div class="rule-cols rule-cols--2">
           <DocsNavigationCard
-            to="/docs/running-your-business"
-            title="Running Your Business"
-            description="Once your app is built, sell, market, and operate your business from the same project."
-          />
-          <DocsNavigationCard
             to="/docs/models"
             title="Models & Reasoning"
             description="Learn how to pick the right model and reasoning effort for each build task."
+          />
+          <DocsNavigationCard
+            to="/docs/plans"
+            title="Plans & Usage"
+            description="See the four plans, from Free to Max, and how AI usage works today."
           />
         </div>
       </section>

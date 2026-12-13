@@ -11,7 +11,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Documentation',
-      description: 'Learn how Imagi helps you describe and build your web application with AI agents, then run it as a business.'
+      description: 'Learn how Imagi helps you describe and build your web application with AI agents.'
     }
   },
   {
@@ -22,16 +22,6 @@ const routes: RouteRecordRaw[] = [
       requiresAuth: false,
       title: 'Building with AI',
       description: 'Create a project, chat with the coordinator and parallel threads, preview changes live, and restore checkpoints.'
-    }
-  },
-  {
-    path: '/docs/running-your-business',
-    name: 'docs-running-your-business',
-    component: () => import('../views/DocsRunningYourBusiness.vue'),
-    meta: {
-      requiresAuth: false,
-      title: 'Running Your Business',
-      description: 'Use Sell, Market, and Operate inside your Imagi project to take Stripe payments, send campaigns, and monitor operations.'
     }
   },
   {

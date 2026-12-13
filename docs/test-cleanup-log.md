@@ -6,6 +6,40 @@ longer exists, repeats another test without adding a case, or checks nothing
 that can catch a bug (for example, only that fixed marketing copy renders).
 Tests that cover core behavior, base cases, edge cases and limits stay.
 
+## 2026-12-13, later: Sell, Marketing and Operate removed
+
+Before: frontend 676 tests, backend 1,180 (5 skipped). After: frontend 653,
+backend 1,026 (5 skipped). The three business tools were deleted, so their
+tests went with them; 2 backend tests were added for the migration that drops
+their tables.
+
+### Deleted feature (156 backend, 23 frontend)
+
+Backend:
+- `Imagi/Sell/tests.py`: all 75 tests (products, checkout, orders, Stripe
+  Connect settings, the storefront API and its webhook).
+- `Imagi/Marketing/tests.py`: all 37 tests (contacts, campaigns, Twilio
+  sending and inbox, ad connections).
+- `Imagi/Operate/tests.py`: all 37 tests (uptime checks, page views, ledger,
+  invoices, tasks).
+- `Imagi/Build/tests/test_reencrypt_secrets.py`: all 7 tests. The command
+  re-encrypted the tools' stored keys after a secret-key change; nothing
+  encrypted is left, so the command and `imagi/encryption.py` are gone too.
+
+Frontend:
+- `marketing/components/__tests__/GoogleAdPreview.spec.ts` (4) and
+  `marketing/stores/__tests__/marketing.spec.ts` (3).
+- `operate/views/__tests__/OperateDashboard.spec.ts` (4).
+- `sell/stores/__tests__/sell.spec.ts` (4) and `sell/utils/__tests__/ui.spec.ts` (2).
+- `shared/components/__tests__/ToolWorkspaceShell.spec.ts` (6): the frame the
+  three tools sat in, removed with them.
+
+Changed, not removed: `ToolCategoryCard.spec.ts` and `ProjectHub.spec.ts` now
+check Build plus a stand-in tool, since Build is the only module on the hub;
+`About.spec.ts` and `Legal.spec.ts` no longer expect the tools' Beta label,
+copy or Twilio; `test_migrate_locked.py` no longer expects the re-encrypt step
+at boot.
+
 ## 2026-12-13
 
 Before: frontend 702 tests, backend 1,191 (5 skipped). After: frontend 676,

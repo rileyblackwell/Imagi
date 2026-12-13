@@ -10,7 +10,7 @@
  *   editorial.css  the public pages' surface (home, docs, legal, auth,
  *                  pricing). Opted into with `class="editorial"` on a page
  *                  root. Also loaded globally from main.ts.
- *   ui.ts          the signed-in app's Tailwind class strings.
+ *   ui.ts          the status pill's tones.
  *   forms.ts       the one focus/border treatment for text fields.
  *   accents.ts     each business tool's identity colour.
  *
@@ -18,16 +18,7 @@
  * after themselves.
  */
 
-export {
-  ui,
-  accentUi,
-  toolUi,
-  focusRing,
-  disabledState,
-  statusTones,
-  type AccentUi,
-  type StatusTone,
-} from './ui'
+export { statusTones, type StatusTone } from './ui'
 
 export {
   accentClasses,

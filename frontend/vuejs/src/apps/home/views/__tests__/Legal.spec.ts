@@ -52,7 +52,7 @@ describe('Legal text matches how Imagi works today', () => {
 
   it('names the outside services that receive user data', () => {
     const privacy = text(PrivacyPolicy)
-    for (const provider of ['Anthropic', 'OpenAI', 'Stripe', 'Railway', 'Twilio']) {
+    for (const provider of ['Anthropic', 'OpenAI', 'Stripe', 'Railway']) {
       expect(privacy).toContain(provider)
     }
     expect(privacy).toContain('do not sell your personal information')
@@ -65,9 +65,8 @@ describe('Legal text matches how Imagi works today', () => {
     }
   })
 
-  it('does not promise publishing apps, and marks the business tools as beta', () => {
+  it('does not promise publishing apps', () => {
     const terms = text(TermsOfService)
-    expect(terms).toContain('publishing your app to the internet from Imagi is not available yet')
-    expect(terms).toContain('Sell, Market and Operate are in beta')
+    expect(terms).toContain('Publishing your app to the internet from Imagi is not available yet')
   })
 })

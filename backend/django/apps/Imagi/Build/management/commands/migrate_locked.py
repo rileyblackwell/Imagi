@@ -15,9 +15,6 @@ PostgreSQL a session advisory lock serializes them: the second tier blocks
 until the first finishes, then finds nothing left to apply. Other backends
 (SQLite in dev and tests) have one process and just migrate.
 
-Under the same lock it then runs reencrypt_secrets, which only does anything
-while DJANGO_SECRET_KEY is being rotated.
-
 Usage:
     python manage.py migrate_locked
 """
@@ -30,10 +27,6 @@ from django.db import connections, DEFAULT_DB_ALIAS
 MIGRATE_LOCK_KEY = 0x696D616769
 
 
-def run_boot_commands():
-    call_command('reencrypt_secrets')
-
-
 class Command(BaseCommand):
     help = "Run migrate while holding a lock that other tiers' migrate_locked waits on."
 
@@ -41,7 +34,6 @@ class Command(BaseCommand):
         connection = connections[DEFAULT_DB_ALIAS]
         if connection.vendor != 'postgresql':
             call_command('migrate', interactive=False)
-            run_boot_commands()
             return
 
         with connection.cursor() as cursor:
@@ -49,6 +41,5 @@ class Command(BaseCommand):
             cursor.execute('SELECT pg_advisory_lock(%s)', [MIGRATE_LOCK_KEY])
             try:
                 call_command('migrate', interactive=False)
-                run_boot_commands()
             finally:
                 cursor.execute('SELECT pg_advisory_unlock(%s)', [MIGRATE_LOCK_KEY])

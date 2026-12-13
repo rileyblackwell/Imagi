@@ -1,9 +1,7 @@
 """
 Service for creating Vue.js applications with proper structure.
 Also supports generating prebuilt default apps (home, auth) for both
-frontend and backend via codegen templates. Payment pages are not a
-default app — the Sell workspace installs them on demand as prebuilt,
-Stripe-hosted checkout pages.
+frontend and backend via codegen templates.
 """
 
 import logging

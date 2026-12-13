@@ -1,18 +1,9 @@
 /**
- * accents.ts — the identity colour of each business tool, in one place.
+ * accents.ts — the identity colour of each workspace tool, in one place.
  *
- * Build, Sell, Market and Operate each get an accent. It is the only colour
- * that varies between the four workspaces: the ink, the paper, the buttons,
- * the hairlines and the focus ring are identical everywhere (see ui.ts), and
- * the accent is what tells you which tool you are standing in.
- *
- * These used to live in three places that disagreed with each other. The
- * project hub declared Market as violet and Operate as amber; the Market
- * workspace styled itself blue and the Operate workspace orange — so a tool's
- * card and the tool it opened were different colours. The hub's declaration
- * wins, because it is the one a user sees first, and because blue is already
- * the app's chrome colour (focus rings, selection) and reads as "system"
- * rather than "Market".
+ * Each tool in project-manager's businessTools.ts names an accent, and the
+ * tool's "coming soon" page reads its colours from here. Build is blue today;
+ * the other colours are ready for tools added later.
  *
  * NOTE: every class name below is written out in full and never assembled from
  * fragments at runtime, so the Tailwind JIT compiler can see it in the source.

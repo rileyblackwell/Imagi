@@ -2160,3 +2160,47 @@ class HomePageModelFallbackTests(SimpleTestCase):
 
         self.assertEqual(seen['gpt-6.1-sol']().model, 'claude-opus-5-5')
         self.assertIsNone(seen['claude-opus-5-5'])
+
+
+class DropBusinessToolTablesMigrationTests(TransactionTestCase):
+    """Migration 0008 drops the tables the removed Sell, Marketing and Operate
+    apps left behind, and does nothing where they never existed."""
+
+    def _migration(self):
+        import importlib
+        return importlib.import_module(
+            'apps.Imagi.ProjectManager.migrations.0008_drop_business_tool_tables'
+        )
+
+    def _run(self):
+        from django.apps import apps as global_apps
+        from django.db import connection
+        module = self._migration()
+        with connection.schema_editor() as schema_editor:
+            module.drop_business_tool_tables(global_apps, schema_editor)
+
+    def test_drops_leftover_tables_and_their_records(self):
+        from django.contrib.contenttypes.models import ContentType
+        from django.db import connection
+        from django.db.migrations.recorder import MigrationRecorder
+
+        with connection.cursor() as cursor:
+            cursor.execute('CREATE TABLE "Sell_product" (id integer PRIMARY KEY)')
+            cursor.execute('CREATE TABLE "Operate_appmonitor" (id integer PRIMARY KEY)')
+        MigrationRecorder.Migration.objects.create(app='Sell', name='0001_initial')
+        ContentType.objects.create(app_label='Marketing', model='campaign')
+
+        self._run()
+
+        tables = set(connection.introspection.table_names())
+        self.assertNotIn('Sell_product', tables)
+        self.assertNotIn('Operate_appmonitor', tables)
+        self.assertIn('ProjectManager_project', tables)
+        self.assertFalse(MigrationRecorder.Migration.objects.filter(app='Sell').exists())
+        self.assertFalse(ContentType.objects.filter(app_label='Marketing').exists())
+
+    def test_does_nothing_where_the_apps_never_were(self):
+        from django.db import connection
+        before = set(connection.introspection.table_names())
+        self._run()
+        self.assertEqual(set(connection.introspection.table_names()), before)

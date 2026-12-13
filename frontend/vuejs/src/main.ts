@@ -12,7 +12,7 @@ import 'tailwindcss/tailwind.css'
 
 // Material and motion the whole site shares: the crisp-card shadow ladder, the
 // film grain, the page-load rise, and the surface variable focus rings offset
-// against. Unscoped on purpose — a card in the Sell workspace and a card on the
+// against. Unscoped on purpose — a card in the project hub and a card on the
 // pricing page are meant to cast the same shadow.
 import '@/shared/styles/tokens.css'
 

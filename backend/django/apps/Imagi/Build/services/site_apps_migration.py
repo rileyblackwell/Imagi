@@ -34,9 +34,8 @@ APPS_SUBDIR = os.path.join('frontend', 'vuejs', 'src', 'apps')
 HOME_APP = 'home'
 
 # App directories that hold what is really a page of the home site. Named
-# rather than guessed: 'store' and 'pricing' are the Sell workspace's
-# prebuilt checkout apps and 'auth' is the sign-in app, none of which belong
-# to the marketing front even though they are equally small.
+# rather than guessed: apps such as 'store', 'pricing' and 'auth' (the sign-in
+# app) don't belong to the public front even though they are equally small.
 SITE_APP_NAMES = frozenset({
     'about', 'aboutus', 'about-us', 'about_us',
     'contact', 'contactus', 'contact-us', 'contact_us',

@@ -38,8 +38,8 @@ SITE_PAGES_PATH = f'{HOME_APP}/site-pages.ts'
 ROUTER_PATH = f'{HOME_APP}/router/index.ts'
 VIEWS_INDEX_PATH = f'{HOME_APP}/views/index.ts'
 
-# Paths other parts of the app own: the prebuilt sign-in pages, and the
-# prebuilt Sell pages a founder installs later. A planned page never takes one.
+# Paths a planned page never takes: the prebuilt sign-in pages, and the
+# account and checkout paths an app may need later.
 RESERVED_SLUGS = frozenset({
     'home', 'index', 'auth', 'signin', 'sign-in', 'login', 'log-in', 'logout',
     'signup', 'sign-up', 'register', 'account', 'profile', 'api', 'admin',

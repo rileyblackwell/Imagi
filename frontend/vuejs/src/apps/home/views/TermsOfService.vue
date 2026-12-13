@@ -65,7 +65,7 @@
 
         <ClosingSection
           title="Ready to start?"
-          description="Describe what you want to build, and have a working web app the same afternoon — with the tools to market, sell and run it in the same project."
+          description="Describe what you want to build, and have a working web app the same afternoon."
           primary-button-text="Start building"
           secondary-button-text="Privacy Policy"
           secondary-button-to="/privacy"
@@ -119,7 +119,7 @@ export default defineComponent({
       },
       {
         badge: '2. The Service',
-        description: 'Imagi lets you build a web app by chatting with AI agents that write its code and show it in a live preview, and offers business tools, Sell, Market and Operate, to help run what you build. Sell, Market and Operate are in beta, and publishing your app to the internet from Imagi is not available yet. We are actively developing Imagi, so features may change, be added or be removed at any time.'
+        description: 'Imagi lets you build a web app by chatting with AI agents that write its code and show it in a live preview. Publishing your app to the internet from Imagi is not available yet. We are actively developing Imagi, so features may change, be added or be removed at any time.'
       },
       {
         badge: '3. Your Account',
@@ -138,7 +138,7 @@ export default defineComponent({
           },
           {
             title: '4.3 Imagi Is Open Source',
-            text: 'Imagi\'s source code is open source under the MIT License, and that license governs your use of the code itself. These terms cover your use of the hosted Imagi service. Prebuilt pieces Imagi adds to your project, such as sign-in and payment pages, are yours to use in that project. If you send us feedback, we may use it freely.'
+            text: 'Imagi\'s source code is open source under the MIT License, and that license governs your use of the code itself. These terms cover your use of the hosted Imagi service. Prebuilt pieces Imagi adds to your project, such as sign-in pages, are yours to use in that project. If you send us feedback, we may use it freely.'
           }
         ]
       },
@@ -148,7 +148,7 @@ export default defineComponent({
       },
       {
         badge: '6. Connected Services',
-        description: 'Some features work through outside services you connect, such as Stripe for taking payments in Sell, Twilio for texts, and Google Ads or Meta for advertising. Your use of those services is governed by their own terms. You are responsible for any fees they charge, including ad spend on accounts you connect, and for your dealings with your own customers. Imagi is not a party to sales you make.'
+        description: 'Some features may work through outside services you connect. Your use of those services is governed by their own terms. You are responsible for any fees they charge, and for your dealings with your own customers. Imagi is not a party to sales you make.'
       },
       {
         badge: '7. Plans and Payment',

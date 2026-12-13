@@ -20,29 +20,24 @@ vi.mock('@/shared/layouts', () => ({
 import ProjectHub from '../ProjectHub.vue'
 
 /**
- * The hub lays the modules out in the product's two halves: Build the app,
- * and the three tools that run it as a business.
+ * Build is the one module today, so the hub shows it alone: no empty second
+ * column waiting for tools that aren't there.
  */
 describe('ProjectHub', () => {
-  it('puts Build in its own half and Sell, Market and Operate under Run', async () => {
+  it('shows Build as the only module, in a column of its own', async () => {
     const wrapper = mount(ProjectHub, {
       props: { projectName: 'ticker-insights' },
       global: { stubs: { RouterLink: RouterLinkStub } },
     })
     await flushPromises()
 
-    const [build, run] = wrapper.findAll('.hub-half')
+    const halves = wrapper.findAll('.hub-half')
+    expect(halves).toHaveLength(1)
+    const [build] = halves
     expect(build.find('.hub-half__label').text()).toContain('Build')
     expect(build.find('.hub-half__label').text()).toContain('the app')
     expect(build.findAll('.module--feature .sl-card__title').map(t => t.text())).toEqual(['Build'])
-
-    expect(run.find('.hub-half__label').text()).toContain('Run')
-    expect(run.find('.hub-half__label').text()).toContain('it as a business')
-    expect(run.findAll('.module--row .sl-card__title').map(t => t.text())).toEqual([
-      'Sell',
-      'Market',
-      'Operate',
-    ])
+    expect(wrapper.findAll('.module--row')).toHaveLength(0)
     wrapper.unmount()
   })
 })
