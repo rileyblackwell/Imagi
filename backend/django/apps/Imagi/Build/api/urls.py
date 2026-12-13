@@ -46,6 +46,7 @@ from .views import (
     project_schedule,
     project_memory_view,
     project_memory_undo,
+    project_deploy,
 )
 
 builder_patterns = [
@@ -82,6 +83,9 @@ builder_patterns = [
 
     # App creation endpoint
     path('<int:project_id>/apps/create/', CreateAppView.as_view(), name='api-create-app'),
+
+    # One-click deploy: put the app online and get its address back.
+    path('<int:project_id>/deploy/', project_deploy, name='api-project-deploy'),
 ]
 
 agents_patterns = [

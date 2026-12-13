@@ -13,6 +13,13 @@ vi.mock('../../../../services/livePreviewService', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../../../services/livePreviewService')>()
   return { ...real, LivePreviewService: { start, status, logs, action, mode: vi.fn() } }
 })
+vi.mock('../../../../services/deployService', () => ({
+  DeployService: {
+    status: vi.fn(() => Promise.resolve({ available: false, message: null, siteName: 'demo', deployment: null })),
+    start: vi.fn(),
+  },
+  DeployUnavailableError: class extends Error {},
+}))
 vi.mock('../../../../services/previewService', () => ({
   PreviewService: { pages },
 }))

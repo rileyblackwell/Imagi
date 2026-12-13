@@ -320,6 +320,13 @@ STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
 # Paid plan checkout is off unless this is set, so the pricing page keeps its
 # "Coming soon" buttons until someone turns selling on for an environment.
 PAID_PLANS_CHECKOUT_ENABLED = os.environ.get('PAID_PLANS_CHECKOUT_ENABLED', 'false').lower() == 'true'
+
+# One-click deploy (Build/services/deploy_service.py). Off until Railway is
+# set up for Imagi: the Deploy button then says it's coming soon and nothing
+# is created. All three must be set to switch it on.
+ONE_CLICK_DEPLOY_ENABLED = os.environ.get('ONE_CLICK_DEPLOY_ENABLED', 'false').lower() == 'true'
+RAILWAY_DEPLOY_TOKEN = os.environ.get('RAILWAY_DEPLOY_TOKEN', '')
+RAILWAY_DEPLOY_WORKSPACE_ID = os.environ.get('RAILWAY_DEPLOY_WORKSPACE_ID', '')
 # Even with checkout on, a live-mode secret key (sk_live_/rk_live_) is refused
 # unless this is also set: while paid plans are being tried out, only Stripe
 # test mode can take a payment.

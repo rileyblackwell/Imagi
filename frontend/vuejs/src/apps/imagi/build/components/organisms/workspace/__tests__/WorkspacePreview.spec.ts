@@ -10,6 +10,13 @@ const { start, frame, sendInput, pages, resize, backdrop } = vi.hoisted(() => ({
   resize: vi.fn(),
 }))
 
+vi.mock('../../../../services/deployService', () => ({
+  DeployService: {
+    status: vi.fn(() => Promise.resolve({ available: false, message: null, siteName: 'demo', deployment: null })),
+    start: vi.fn(),
+  },
+  DeployUnavailableError: class extends Error {},
+}))
 vi.mock('../../../../services/previewService', () => ({
   PreviewService: { start, frame, sendInput, pages, resize, backdrop, navigate: vi.fn() },
   PreviewNotRunningError: class extends Error {},
