@@ -1,20 +1,29 @@
 <!--
-  ModelChoice.vue — the model, as a family toggle over one segmented choice.
+  ModelChoice.vue — the model, as an AI account toggle over one segmented choice.
 
-  The workspace settings' model control: Anthropic or OpenAI on top, then
-  that family's lineup faster → smarter, each with its tier under its name,
-  the chosen one lifted. The toggle only changes which family is shown.
+  The workspace settings' model control: the person's connected AI accounts
+  (ChatGPT, Gemini, ...) on top, then that account's lineup faster → smarter,
+  each with its tier under its name, the chosen one lifted. The toggle only
+  changes which account is shown, and is left out when there is only one.
 -->
 <template>
   <div>
     <ChoiceSegments
-      :options="FAMILIES"
-      :model-value="family"
-      :label="`${label} family`"
-      @update:model-value="id => (family = id as Family)"
+      v-if="accounts.length > 1"
+      :options="accounts"
+      :model-value="account"
+      :label="`${label} AI account`"
+      @update:model-value="id => (account = id as AIAccountId)"
     />
+    <p
+      v-else-if="accounts.length === 0"
+      class="text-[11px] leading-[1.45] text-ink/60 dark:text-white/[0.55]"
+    >
+      No AI account is connected yet. Connect ChatGPT or another AI account to choose a model.
+    </p>
     <ChoiceSegments
-      class="mt-2"
+      v-if="accounts.length > 0"
+      :class="{ 'mt-2': accounts.length > 1 }"
       :options="models"
       :model-value="modelValue"
       :label="label"
@@ -24,9 +33,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useAgentStore } from '../../../stores/agentStore'
-import { AI_MODELS, modelProvider } from '../../../types/services'
+import { useAIAccountsStore } from '../../../stores/aiAccountsStore'
+import { AI_MODELS } from '../../../types/services'
+import { accountForModel, offeredAccounts, type AIAccountId } from '../../../utils/aiAccounts'
 import ChoiceSegments from './ChoiceSegments.vue'
 
 const props = defineProps<{
@@ -38,15 +49,25 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'update:modelValue', id: string): void }>()
 
 const store = useAgentStore()
+const aiAccounts = useAIAccountsStore()
+onMounted(() => { void aiAccounts.fetchConnected() })
 
-type Family = 'anthropic' | 'openai'
-const FAMILIES = [
-  { id: 'anthropic', name: 'Anthropic' },
-  { id: 'openai', name: 'OpenAI' },
-]
-// Opens on the family of the model in use, and follows it when it changes.
-const family = ref<Family>(modelProvider(props.modelValue))
-watch(() => props.modelValue, id => { family.value = modelProvider(id) })
+const lineup = computed(() => store.availableModels.length > 0 ? store.availableModels : AI_MODELS)
+// Only the accounts the person has connected (every account with models
+// while that is unknown).
+const accounts = computed(() => offeredAccounts(lineup.value, aiAccounts.connected))
+
+/** The account of the chosen model, or the first offered one. */
+function accountOf(id: string | null): AIAccountId | null {
+  const own = accountForModel(lineup.value.find(m => m.id === id))
+  return own && accounts.value.some(a => a.id === own) ? own : accounts.value[0]?.id ?? null
+}
+// Opens on the account of the model in use, and follows it when it changes.
+const account = ref<AIAccountId | null>(accountOf(props.modelValue))
+watch(() => props.modelValue, id => { account.value = accountOf(id) })
+watch(accounts, list => {
+  if (!list.some(a => a.id === account.value)) account.value = accountOf(props.modelValue)
+})
 
 // Faster → smarter within each family, the order the composer's model menu uses.
 const RANK: Record<string, number> = {
@@ -75,11 +96,10 @@ function shortName(name: string): string {
   return name.replace(/^(?:GPT\s*\d+(?:\.\d+)?|Claude)\s*/i, '').trim() || name
 }
 
-const models = computed(() => {
-  const lineup = store.availableModels.length > 0 ? store.availableModels : AI_MODELS
-  return [...lineup]
-    .filter(m => m.id in RANK && modelProvider(m.id) === family.value)
-    .sort((a, b) => RANK[a.id]! - RANK[b.id]!)
+const models = computed(() =>
+  [...lineup.value]
+    .filter(m => /^(gpt|claude|gemini)-/.test(m.id) && accountForModel(m) === account.value)
+    .sort((a, b) => (RANK[a.id] ?? 99) - (RANK[b.id] ?? 99))
     .map(m => ({ id: m.id, name: shortName(m.name), sub: TIERS[m.id] ?? '' }))
-})
+)
 </script>

@@ -38,7 +38,7 @@
     id="tune-panel"
     ref="tunePanel"
     role="group"
-    aria-label="Model and reasoning"
+    aria-label="Model and thinking"
     :class="['absolute bottom-full left-2 right-2 mb-1.5 z-50 overflow-hidden', POPOVER]"
     @keydown.escape.stop.prevent="closeTune"
   >
@@ -49,36 +49,54 @@
         <span id="tune-model-heading" class="text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:text-white/50">
           Model
         </span>
-        <!-- Which family's models the list shows. Switching it only changes
-             the list; picking a model is what changes the conversation. -->
+        <!-- Which connected AI account's models the list shows: ChatGPT,
+             Gemini, and so on, only the ones the person has connected.
+             Switching it only changes the list; picking a model is what
+             changes the conversation. With a single account there is
+             nothing to switch, so its name stands alone. -->
         <div
+          v-if="accounts.length > 1"
           role="radiogroup"
-          aria-label="Model family"
+          aria-label="AI account"
           class="inline-flex rounded-full bg-ink/[0.06] p-0.5 dark:bg-white/[0.07]"
-          data-testid="model-family-toggle"
-          @keydown="onFamilyKeydown"
+          data-testid="model-account-toggle"
+          @keydown="onAccountKeydown"
         >
           <button
-            v-for="f in MODEL_FAMILIES"
+            v-for="f in accounts"
             :key="f.id"
-            ref="familyButtons"
+            ref="accountButtons"
             type="button"
             role="radio"
-            :aria-checked="f.id === family"
-            :tabindex="f.id === family ? 0 : -1"
+            :aria-checked="f.id === account"
+            :tabindex="f.id === account ? 0 : -1"
             :class="[
               'cursor-pointer rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold leading-[1.125rem] [border:0] ![outline:none]',
               '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
               'hover:text-ink focus-visible:shadow-iw-focus dark:hover:text-white/[0.92] dark:focus-visible:shadow-iw-focus',
-              f.id === family
+              f.id === account
                 ? 'bg-white text-ink [box-shadow:0_1px_2px_rgba(19,26,44,0.12)] dark:bg-white/[0.14] dark:text-white/95 dark:[box-shadow:none]'
                 : 'bg-transparent text-ink/60 dark:text-white/55',
             ]"
-            :data-testid="`model-family-${f.id}`"
-            @click="family = f.id"
+            :data-testid="`model-account-${f.id}`"
+            @click="account = f.id"
           >{{ f.name }}</button>
         </div>
+        <span
+          v-else-if="accounts.length === 1"
+          class="text-[0.6875rem] font-semibold text-ink/70 dark:text-white/70"
+          data-testid="model-account-single"
+        >{{ accounts[0]!.name }}</span>
       </div>
+      <!-- Connected accounts are known and none has models to offer: say
+           what to do rather than show an empty list. -->
+      <p
+        v-if="accounts.length === 0"
+        class="px-3 py-3 text-[0.75rem] leading-snug text-ink/65 dark:text-white/60"
+        data-testid="model-no-accounts"
+      >
+        No AI account is connected yet. Connect ChatGPT or another AI account to choose a model.
+      </p>
       <div
         role="radiogroup"
         aria-labelledby="tune-model-heading"
@@ -86,7 +104,7 @@
         @keydown="onModelKeydown"
       >
         <button
-          v-for="(m, i) in familyModels"
+          v-for="(m, i) in accountModels"
           :key="m.id"
           ref="modelRows"
           type="button"
@@ -114,7 +132,7 @@
 
       <div class="flex items-center justify-between gap-2 border-y border-y-iw-hairline px-3 py-2">
         <span id="tune-effort-heading" class="text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:text-white/50">
-          Reasoning effort
+          Thinking
         </span>
       </div>
       <div class="flex items-center gap-3 px-3 pt-3 pb-2">
@@ -158,7 +176,7 @@
       <!-- What more reasoning costs. The opacities here clear 4.5:1 for 10px
            text over the glass. -->
       <p id="tune-effort-note" :class="['px-3 pt-1 pb-3', TUNE_NOTE, 'text-ink/55 dark:text-white/50']">
-        More reasoning helps with difficult problems but costs more per run. Medium is the default.
+        More thinking helps with hard problems, but takes longer and uses more of your plan. Medium is the default.
       </p>
 
       <!-- OpenAI's faster tiers. Only an OpenAI model has them, so the
@@ -431,8 +449,8 @@
           <div ref="tuneRoot" class="min-w-0">
             <button
               type="button"
-              title="Model and reasoning"
-              aria-label="Model and reasoning"
+              title="Model and thinking"
+              aria-label="Model and thinking"
               aria-controls="tune-panel"
               :aria-expanded="tuneOpen"
               :disabled="!instance"
@@ -523,6 +541,8 @@ import { useAgentStore } from '../../../stores/agentStore'
 // resolves to nothing, which would leave the popovers transparent.
 import '../../../styles/workspace.css'
 import { useUsageStore, formatResetTime } from '@/shared/stores/usage'
+import { useAIAccountsStore } from '../../../stores/aiAccountsStore'
+import { accountForModel, offeredAccounts, type AIAccountId } from '../../../utils/aiAccounts'
 import { isBuiltInInput, useDictation } from '../../../composables/useDictation'
 import type { AIModel } from '../../../types/index'
 import type { AgentInstance, ReasoningEffort, ReasoningEffortOption, ServiceTier } from '../../../types/services'
@@ -729,9 +749,9 @@ const usageMeters = computed(() => {
 })
 
 // The models offered in the composer, one per tier. SELECTABLE_MODEL_PATTERN
-// admits whole families (GPT and Claude), so a new model the catalog adds
-// shows up without another edit here.
-const SELECTABLE_MODEL_PATTERN = /^(gpt|claude)-/
+// admits whole families (GPT, Claude and Gemini), so a new model the catalog
+// adds shows up without another edit here.
+const SELECTABLE_MODEL_PATTERN = /^(gpt|claude|gemini)-/
 const modelOptions = computed<AIModel[]>(() => {
   const available = (store.availableModels || []).filter(model =>
     SELECTABLE_MODEL_PATTERN.test(model.id)
@@ -739,16 +759,32 @@ const modelOptions = computed<AIModel[]>(() => {
   return available.length > 0 ? available : AI_MODELS
 })
 
-// The menu shows one family at a time, Anthropic's or OpenAI's, picked by
-// the toggle in its head. It opens on the family of the model in use.
-const MODEL_FAMILIES = [
-  { id: 'anthropic', name: 'Anthropic' },
-  { id: 'openai', name: 'OpenAI' },
-] as const
-type ModelFamily = (typeof MODEL_FAMILIES)[number]['id']
-const currentProvider = computed<ModelFamily>(() => modelProvider(instance.value?.selectedModelId))
-const family = ref<ModelFamily>(currentProvider.value)
-const familyButtons = ref<HTMLButtonElement[]>([])
+// The menu shows one connected AI account's models at a time (ChatGPT's,
+// Gemini's, ...), picked by the toggle in its head. Only accounts the person
+// has connected appear; while that is unknown, every account the server has
+// models for does. It opens on the account of the model in use.
+const aiAccounts = useAIAccountsStore()
+onMounted(() => { void aiAccounts.fetchConnected() })
+const accounts = computed(() => offeredAccounts(modelOptions.value, aiAccounts.connected))
+const currentProvider = computed(() => modelProvider(instance.value?.selectedModelId))
+/** The account of the model in use, or the first offered account when that
+ *  model's account isn't offered (not connected). */
+const currentAccount = computed<AIAccountId | null>(() => {
+  // A model the menu doesn't offer sits on the default, as the chip does.
+  const models = modelOptions.value
+  const selected = models.find(m => m.id === instance.value?.selectedModelId)
+    ?? models.find(m => m.default) ?? models[0]
+  const own = accountForModel(selected)
+  if (own && accounts.value.some(a => a.id === own)) return own
+  return accounts.value[0]?.id ?? null
+})
+const account = ref<AIAccountId | null>(currentAccount.value)
+const accountButtons = ref<HTMLButtonElement[]>([])
+// When the connected accounts arrive (or change) and the one shown is no
+// longer offered, show the model in use's account instead.
+watch(accounts, list => {
+  if (!list.some(a => a.id === account.value)) account.value = currentAccount.value
+})
 
 const effortOptions = computed<ReasoningEffortOption[]>(() =>
   reasoningEffortsForModel(instance.value?.selectedModelId)
@@ -772,8 +808,8 @@ const orderedModels = computed<AIModel[]>(() =>
     (a, b) => (MODEL_RANK[a.id] ?? 99) - (MODEL_RANK[b.id] ?? 99)
   )
 )
-const familyModels = computed<AIModel[]>(() =>
-  orderedModels.value.filter(m => modelProvider(m.id) === family.value)
+const accountModels = computed<AIModel[]>(() =>
+  orderedModels.value.filter(m => account.value !== null && accountForModel(m) === account.value)
 )
 // The model in use. A conversation on a model the menu does not offer shows
 // the default rather than an arbitrary end of the lineup.
@@ -784,10 +820,10 @@ const currentModel = computed<AIModel | null>(() => {
     ?? models[0]
     ?? null
 })
-// Where the model in use sits in the family shown; -1 when it is in the
-// other family, so nothing here is checked.
+// Where the model in use sits in the account shown; -1 when it belongs to
+// another account, so nothing here is checked.
 const modelIndex = computed(() =>
-  familyModels.value.findIndex(m => m.id === currentModel.value?.id)
+  accountModels.value.findIndex(m => m.id === currentModel.value?.id)
 )
 
 /** The distinctive part of the model name for the chip
@@ -905,20 +941,20 @@ function radioStep(key: string, current: number, count: number, upIsMore: boolea
 // Focus follows the choice, since the chosen option is its group's one tab
 // stop.
 function onModelKeydown(e: KeyboardEvent) {
-  const target = radioStep(e.key, modelIndex.value, familyModels.value.length, false)
+  const target = radioStep(e.key, modelIndex.value, accountModels.value.length, false)
   if (target === null || !instance.value) return
   e.preventDefault()
-  pickModel(familyModels.value[target]!.id)
+  pickModel(accountModels.value[target]!.id)
   void nextTick(() => modelRows.value[target]?.focus())
 }
 
-function onFamilyKeydown(e: KeyboardEvent) {
-  const current = MODEL_FAMILIES.findIndex(f => f.id === family.value)
-  const target = radioStep(e.key, current, MODEL_FAMILIES.length, false)
+function onAccountKeydown(e: KeyboardEvent) {
+  const current = accounts.value.findIndex(f => f.id === account.value)
+  const target = radioStep(e.key, current, accounts.value.length, false)
   if (target === null) return
   e.preventDefault()
-  family.value = MODEL_FAMILIES[target]!.id
-  void nextTick(() => familyButtons.value[target]?.focus())
+  account.value = accounts.value[target]!.id
+  void nextTick(() => accountButtons.value[target]?.focus())
 }
 
 function onSpeedKeydown(e: KeyboardEvent) {
@@ -950,10 +986,10 @@ function closeTune() {
 }
 
 watch(tuneOpen, open => {
-  // The menu opens on the model in use, in its family, with focus on it so
+  // The menu opens on the model in use, in its account, with focus on it so
   // the arrows work straight away.
   if (open) {
-    family.value = currentProvider.value
+    account.value = currentAccount.value
     void nextTick(() => modelRows.value[Math.max(modelIndex.value, 0)]?.focus())
   } else effortPreview.value = null
 })

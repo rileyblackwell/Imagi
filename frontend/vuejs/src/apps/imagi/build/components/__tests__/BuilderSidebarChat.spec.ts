@@ -166,7 +166,7 @@ async function typePrompt(wrapper: ReturnType<typeof mountWith>, text: string) {
 /** The model + reasoning chip, the menu it opens, and the two radio groups
  *  inside it: the model list and the reasoning-effort bars. */
 function tuneChip(wrapper: ReturnType<typeof mountWith>) {
-  return wrapper.find('button[aria-label="Model and reasoning"]')
+  return wrapper.find('button[aria-label="Model and thinking"]')
 }
 function tunePanel(wrapper: ReturnType<typeof mountWith>) {
   return wrapper.find('#tune-panel')
@@ -213,7 +213,7 @@ describe('BuilderSidebarChat dictation', () => {
   it('offers model and reasoning as one chip that opens a model list and an effort meter', async () => {
     wrapper = mountWith()
     const chips = wrapper.findAll('button.control-chip').map(c => c.attributes('aria-label'))
-    expect(chips).toEqual(['Model and reasoning', 'Usage limits'])
+    expect(chips).toEqual(['Model and thinking', 'Usage limits'])
     const chip = tuneChip(wrapper)
     expect(chip.text()).toBe('Opus 5.5 · Medium')
     expect(chip.attributes('aria-controls')).toBe('tune-panel')
@@ -223,7 +223,7 @@ describe('BuilderSidebarChat dictation', () => {
     await openTune(wrapper)
     expect(chip.attributes('aria-expanded')).toBe('true')
     expect(tunePanel(wrapper).attributes('role')).toBe('group')
-    expect(tunePanel(wrapper).attributes('aria-label')).toBe('Model and reasoning')
+    expect(tunePanel(wrapper).attributes('aria-label')).toBe('Model and thinking')
 
     // The model list: four tiers, faster → smarter, each with its tag and
     // what it is for, the one in use checked and focused on open.
@@ -256,7 +256,7 @@ describe('BuilderSidebarChat dictation', () => {
     expect(readout(wrapper)).toBe('Medium')
     expect(effortGroup(wrapper).attributes('aria-describedby')).toBe('tune-effort-note')
     expect(wrapper.find('#tune-effort-note').text()).toBe(
-      "More reasoning helps with difficult problems but costs more per run. Medium is the default."
+      "More thinking helps with hard problems, but takes longer and uses more of your plan. Medium is the default."
     )
 
     // Clicking hands the change to the workspace, and the menu follows it.

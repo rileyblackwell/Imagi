@@ -58,11 +58,11 @@
               </div>
 
               <div class="py-3.5 border-t border-t-iw-hairline">
-                <p class="text-[13px] font-semibold text-ink/[0.92] dark:text-white/[0.92]">Effort</p>
-                <p class="mt-0.5 text-[11px] leading-[1.45] text-ink/60 dark:text-white/[0.55]">How hard a thread thinks before it acts. Higher is slower and costs more.</p>
+                <p class="text-[13px] font-semibold text-ink/[0.92] dark:text-white/[0.92]">Thinking</p>
+                <p class="mt-0.5 text-[11px] leading-[1.45] text-ink/60 dark:text-white/[0.55]">How much a thread thinks before it acts. More thinking is slower and uses more of your plan.</p>
                 <EffortChoice
                   class="mt-2"
-                  label="Thread effort"
+                  label="Thread thinking"
                   :model-value="store.threadEffort"
                   @update:model-value="store.setThreadEffort"
                 />

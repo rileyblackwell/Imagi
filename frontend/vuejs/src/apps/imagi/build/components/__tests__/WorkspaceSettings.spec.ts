@@ -82,11 +82,11 @@ describe('WorkspaceSettings', () => {
     const [family, model, effort, ...rest] = groups()
     expect(rest).toHaveLength(0)
     expect(panel()?.textContent).not.toContain('Coordinator')
-    expect(family!.getAttribute('aria-label')).toBe('Thread model family')
-    expect(checked(family!)).toBe('Anthropic')
+    expect(family!.getAttribute('aria-label')).toBe('Thread model AI account')
+    expect(checked(family!)).toBe('Claude')
     expect(model!.getAttribute('aria-label')).toBe('Thread model')
     expect(checked(model!)).toBe('Opus 5.5')
-    expect(effort!.getAttribute('aria-label')).toBe('Thread effort')
+    expect(effort!.getAttribute('aria-label')).toBe('Thread thinking')
     expect(checked(effort!)).toBe('Medium')
   })
 
@@ -104,9 +104,9 @@ describe('WorkspaceSettings', () => {
     expect(AgentService.updateConversation).toHaveBeenCalledWith(1, { thread_reasoning_effort: 'high' })
   })
 
-  it('shows the OpenAI lineup behind the family toggle', async () => {
+  it('shows the ChatGPT lineup behind the AI account toggle', async () => {
     const store = await openWith([agent('lead1', 'lead', 'claude-opus-5-5')])
-    option(groups()[0]!, 'OpenAI').click()
+    option(groups()[0]!, 'ChatGPT').click()
     await nextTick()
     const model = groups()[1]!
     expect([...model.querySelectorAll('[role="radio"]')].map(b => b.querySelector('.choice-segments__name')?.textContent))
