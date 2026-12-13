@@ -1,17 +1,20 @@
 import type { RouteRecordRaw } from 'vue-router'
 import Projects from '../views/Projects.vue'
-import ProjectHub from '../views/ProjectHub.vue'
-import ToolCategory from '../views/ToolCategory.vue'
 
 /**
- * Project-manager routes. This module is the central hub for creating and
- * managing Imagi projects and sits alongside the build module rather than
- * inside it.
+ * Project-manager routes: the projects page, step 2 of Imagi's three steps
+ * (Connect your AI, Projects, Workspace). Opening a project goes straight to
+ * its workspace (build module).
  *
- * The paths stay under `/imagi` (not `/imagi/build`) because they were never
- * build-specific: the project library, the per-project hub, and the generic
- * coming-soon tool template are shared entry points into every module.
+ * The old per-project hub addresses (/imagi/project/<name>, and the tool pages
+ * under it) now forward to that project's workspace so saved links keep
+ * working. businessTools.ts stays for tools that may come later.
  */
+const toWorkspace = (to: { params: Record<string, string | string[]> }) => ({
+  name: 'builder-workspace',
+  params: { projectName: String(to.params.projectName) },
+})
+
 const routes: RouteRecordRaw[] = [
   {
     path: '/imagi',
@@ -30,27 +33,12 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/imagi/project/:projectName',
     name: 'project-hub',
-    component: ProjectHub,
-    props: route => ({
-      projectName: String(route.params.projectName)
-    }),
-    meta: {
-      requiresAuth: true,
-      title: 'Project Workspace'
-    }
+    redirect: toWorkspace
   },
   {
     path: '/imagi/project/:projectName/:category',
     name: 'project-tool',
-    component: ToolCategory,
-    props: route => ({
-      projectName: String(route.params.projectName),
-      category: String(route.params.category)
-    }),
-    meta: {
-      requiresAuth: true,
-      title: 'Business Tools'
-    }
+    redirect: toWorkspace
   }
 ]
 

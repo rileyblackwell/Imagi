@@ -5,7 +5,7 @@
   1. Creating new projects
   2. Deleting existing projects
   3. Listing all user projects
-  4. Navigating to the project hub
+  4. Opening a project in its workspace
 
   It should NOT be responsible for:
   - Project file editing (handled by the build workspace)
@@ -17,8 +17,13 @@
   pinned on the right with the Create app button beneath it. Set the look is
   the starter design (components/molecules/brief/StarterDesign.vue): a style
   and a colour scheme, drawn in the pinned preview. The copy is app-first. The
-  projects you already have follow as a numbered list. The editorial markup is
-  re-lit by the bridge in shared/styles/spotlight.css.
+  projects you already have follow as a numbered list; opening one goes
+  straight to its workspace. The editorial markup is re-lit by the bridge in
+  shared/styles/spotlight.css.
+
+  This is step 2 of 3 (Connect your AI, Projects, Workspace). While the
+  server says no AI account is connected, a quiet note above the form points
+  back to step 1. It never blocks the page.
 -->
 <template>
   <div class="spotlight">
@@ -78,6 +83,24 @@
           </section>
 
           <template v-else>
+            <!-- Step 1 still open: a quiet way back to Connect your AI -->
+            <div v-if="noAiAccount" class="sl-wrap pt-6">
+              <div
+                class="ai-nudge flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-sl-line bg-sl-surface px-5 py-4"
+                role="note"
+              >
+                <p class="m-0 text-[0.9375rem] leading-[1.5] text-sl-text">
+                  Connect ChatGPT or Gemini so Imagi can build with your own plan.
+                </p>
+                <router-link
+                  id="projects-connect-ai"
+                  :to="{ name: 'ai-setup' }"
+                  class="inline-flex items-center justify-center h-10 px-5 rounded-full border border-sl-line-strong bg-sl-chip-bg text-sl-text text-[0.9375rem] font-semibold whitespace-nowrap
+                    [transition:background-color_0.2s_ease,border-color_0.2s_ease] hover:bg-sl-chip-bg-hover hover:border-sl-text focus-ring"
+                >Connect an account</router-link>
+              </div>
+            </div>
+
             <form id="create-project" novalidate @submit.prevent="createProject">
               <!-- The name first: the page's headline, typed into directly,
                    and not one of the numbered steps. -->
@@ -447,6 +470,7 @@ import { takePendingIdea } from '@/apps/home/utils/pendingIdea'
 import StarterDesign from '../components/molecules/brief/StarterDesign.vue'
 import StarterPreview from '../components/molecules/brief/StarterPreview.vue'
 import { useUsageStore } from '@/shared/stores/usage'
+import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
 import {
   emptyDesign,
   designIsSet,
@@ -488,6 +512,10 @@ const MIN_DETAILS_LENGTH = 20
 // instead of a create that the server would refuse. The server still enforces
 // the limit; this only says so before the form is sent.
 const usageStore = useUsageStore()
+// Step 1 of the flow. Only a definite "none connected" from the server shows
+// the note; unknown (null) shows nothing.
+const aiAccounts = useAIAccountsStore()
+const noAiAccount = computed(() => Array.isArray(aiAccounts.connected) && aiAccounts.connected.length === 0)
 const atProjectLimit = computed(() =>
   Array.isArray(projectStore.projects) &&
   !usageStore.canCreateProject(projectStore.projects.length)
@@ -871,6 +899,7 @@ onMounted(async () => {
   // until they come back signed in, since the form only renders for them.
   if (authStore.isAuthenticated) {
     void usageStore.fetchUsage()
+    void aiAccounts.fetchConnected(true)
     const idea = takePendingIdea()
     if (idea && !newProjectDescription.value) {
       newProjectDescription.value = idea

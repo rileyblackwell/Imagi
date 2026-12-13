@@ -30,7 +30,7 @@ describe('the AI accounts setup screen guard', () => {
   })
 
   it('leaves other pages, and visitors, alone', () => {
-    for (const name of ['project-hub', 'settings', 'ai-setup', 'home']) {
+    for (const name of ['builder-workspace', 'settings', 'ai-setup', 'home']) {
       expect(aiSetupRedirect({ name }, signedIn)).toBeNull()
     }
     expect(aiSetupRedirect({ name: 'projects' }, { isAuthenticated: false, user: null })).toBeNull()

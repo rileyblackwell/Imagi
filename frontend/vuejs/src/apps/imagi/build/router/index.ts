@@ -16,7 +16,7 @@ const routes: RouteRecordRaw[] = [
     }),
     meta: {
       requiresAuth: true,
-      title: 'App Builder'
+      title: 'Workspace'
     }
   }
 ]
