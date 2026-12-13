@@ -1,7 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 
 /**
- * The first-time screen for connecting AI accounts.
+ * Settings, and the first-time screen for connecting AI accounts.
  *
  * `/imagi/connect` sits under /imagi because it is the way into the product:
  * the router guard (see utils/aiSetup.ts) sends people there before the
@@ -16,6 +16,16 @@ const routes: RouteRecordRaw[] = [
       requiresAuth: true,
       title: 'Connect your AI accounts',
       description: 'Connect your ChatGPT or Gemini plan so Imagi can build with it.'
+    }
+  },
+  {
+    path: '/settings/:section?',
+    name: 'settings',
+    component: () => import('../views/Settings.vue'),
+    meta: {
+      requiresAuth: true,
+      title: 'Settings',
+      description: 'Your Imagi profile, appearance, AI accounts, connectors, plan and password.'
     }
   }
 ]

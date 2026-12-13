@@ -5,11 +5,11 @@
   <div
     class="inline-flex p-[3px] rounded-full border border-[color:var(--sl-line-strong,rgba(127,127,127,0.25))] bg-[color:var(--sl-chip-bg,rgba(127,127,127,0.06))]"
     role="group"
-    aria-label="Theme"
+    :aria-label="label"
   >
     <button
       v-for="option in options"
-      :id="`theme-toggle-${option.value}`"
+      :id="`${idPrefix}-${option.value}`"
       :key="option.value"
       type="button"
       class="py-[5px] px-[13px] [border:0] rounded-full text-[12.5px] font-semibold cursor-pointer
@@ -32,6 +32,17 @@ import { computed } from 'vue'
 import { useThemeStore } from '@/shared/stores/theme'
 
 type Theme = 'light' | 'dark' | 'system'
+
+withDefaults(
+  defineProps<{
+    /** Each button's id is `<idPrefix>-<theme>`; a second switch on the page
+     *  (Settings > Appearance, beside the footer's) needs its own prefix. */
+    idPrefix?: string
+    /** The group's accessible name. */
+    label?: string
+  }>(),
+  { idPrefix: 'theme-toggle', label: 'Theme' }
+)
 
 const themeStore = useThemeStore()
 

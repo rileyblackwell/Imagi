@@ -4,7 +4,7 @@
 
      Visitors get the wordmark and one ink Sign in pill, at every width.
      Signed in, the Product menu (Imagi, to the projects page) and Pricing sit
-     centred in the bar, and a quiet Sign out sits on the right. Docs and About
+     centred in the bar, and quiet Settings and Sign out links sit on the right. Docs and About
      are in the footer. The page you are on is set in full ink. The coral light
      stays with the page. Below md the signed-in links fold into a Menu sheet.
 
@@ -66,7 +66,13 @@
     <template #right>
       <div class="spotlight !bg-transparent flex items-center gap-3">
         <template v-if="isAuthenticated">
-          <div class="hidden md:flex">
+          <div class="hidden md:flex items-center gap-1">
+            <router-link
+              id="site-nav-settings"
+              :to="{ name: 'settings' }"
+              :class="[navLink, isActive('/settings') ? 'is-active text-sl-text font-semibold' : 'text-sl-muted font-medium']"
+              :aria-current="isActive('/settings') ? 'page' : undefined"
+            >Settings</router-link>
             <button id="site-nav-signout" type="button" :class="[navLink, 'text-sl-muted font-medium']" @click="handleLogout">Sign out</button>
           </div>
 
@@ -117,6 +123,17 @@
             :class="[sheetLink, isActive('/payments') ? 'is-active text-sl-text' : 'text-sl-muted hover:text-sl-text']"
           >
             Pricing
+          </router-link>
+        </div>
+
+        <div class="grid gap-[2px] pt-3 pb-[0.85rem] border-b border-b-sl-line">
+          <p class="mb-1 text-[11px] font-semibold tracking-[0.16em] uppercase text-sl-muted">Account</p>
+          <router-link
+            id="site-nav-sheet-settings"
+            :to="{ name: 'settings' }"
+            :class="[sheetLink, isActive('/settings') ? 'is-active text-sl-text' : 'text-sl-muted hover:text-sl-text']"
+          >
+            Settings
           </router-link>
         </div>
 

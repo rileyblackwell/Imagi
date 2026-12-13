@@ -53,6 +53,7 @@ describe('AiSetup (connect your AI accounts)', () => {
     expect(w.findAll('.sl-btn-lit')).toHaveLength(1)
     expect(w.find('#ai-setup-continue').text()).toBe('Continue to Imagi')
     expect(w.find('#ai-setup-skip').text()).toBe('Skip for now')
+    expect(w.text()).toContain('Settings')
     for (const word of ['MCP', 'OAuth', 'API', 'token', 'SSO']) expect(w.text()).not.toContain(word)
   })
 

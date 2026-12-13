@@ -23,7 +23,7 @@ const stubs = {
 /**
  * Visitors get the wordmark and one ink Sign in pill, at every width. Signed
  * in, the Product menu and Pricing sit centred in the bar (Docs and About live
- * in the footer) with a quiet Sign out on the right. The current page reads in
+ * in the footer) with quiet Settings and Sign out links on the right. The current page reads in
  * full ink, and below md the signed-in links fold into a Menu sheet.
  */
 describe('SiteNavbar', () => {
@@ -44,6 +44,26 @@ describe('SiteNavbar', () => {
     expect(w.find('a[href="/auth/register"]').exists()).toBe(false)
     expect(w.find('button[aria-haspopup="true"]').exists()).toBe(false)
     expect(w.find('button[aria-controls="site-nav-sheet"]').exists()).toBe(false)
+    expect(w.find('a[href="/named/settings"]').exists()).toBe(false)
+  })
+
+  it('puts Settings on the right, before Sign out, once signed in', () => {
+    auth.isAuthenticated = true
+    const w = mountBar()
+    const settings = w.find('#site-nav-settings')
+    expect(settings.text()).toBe('Settings')
+    expect(settings.attributes('href')).toBe('/named/settings')
+    const right = settings.element.parentElement!
+    const labels = Array.from(right.children).map((el) => el.textContent?.trim())
+    expect(labels).toEqual(['Settings', 'Sign out'])
+  })
+
+  it('marks Settings as the current page on any settings section', () => {
+    auth.isAuthenticated = true
+    route.path = '/settings/connectors'
+    const settings = mountBar().find('#site-nav-settings')
+    expect(settings.classes()).toContain('is-active')
+    expect(settings.attributes('aria-current')).toBe('page')
   })
 
   it('centres Product and Pricing once signed in, with Sign out on the right', async () => {
@@ -91,11 +111,12 @@ describe('SiteNavbar', () => {
     await menuBtn.trigger('click')
     expect(menuBtn.attributes('aria-expanded')).toBe('true')
     const sheet = w.find('#site-nav-sheet')
-    for (const label of ['Imagi', 'Pricing', 'Sign out']) {
+    for (const label of ['Imagi', 'Pricing', 'Settings', 'Sign out']) {
       expect(sheet.text()).toContain(label)
     }
     expect(sheet.text()).not.toContain('Docs')
     expect(sheet.text()).not.toContain('Sign in')
+    expect(sheet.find('a[href="/named/settings"]').text()).toBe('Settings')
 
     route.path = '/payments/pricing'
     route.fullPath = '/payments/pricing'
