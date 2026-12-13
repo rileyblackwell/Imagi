@@ -83,7 +83,7 @@ class DualStackStartTests(SimpleTestCase):
         # before this test existed.
         service = self._service()
         with patch.object(service, '_start_django_backend', return_value=None), \
-                patch.object(service, '_start_vuejs_frontend', return_value=None), \
+                patch.object(service, '_start_vite_frontend', return_value=None), \
                 patch.object(service, '_save_port_state'), \
                 patch.object(preview_service.time, 'sleep') as sleep:
             result = service._start_dual_stack_preview('/fe', '/be')
@@ -93,7 +93,7 @@ class DualStackStartTests(SimpleTestCase):
     def test_a_frontend_that_fails_takes_the_backend_down_with_it(self):
         service = self._service()
         with patch.object(service, '_start_django_backend', return_value=None), \
-                patch.object(service, '_start_vuejs_frontend', return_value='vite exploded'), \
+                patch.object(service, '_start_vite_frontend', return_value='vite exploded'), \
                 patch.object(service, '_stop_django_backend') as stop_backend:
             with self.assertRaisesRegex(Exception, 'vite exploded'):
                 service._start_dual_stack_preview('/fe', '/be')
@@ -116,7 +116,7 @@ class DualStackStartTests(SimpleTestCase):
 
         with patch.object(service, '_find_available_port_excluding', return_value=8081), \
                 patch.object(service, '_start_django_backend', side_effect=start_django) as django, \
-                patch.object(service, '_start_vuejs_frontend', side_effect=start_vite), \
+                patch.object(service, '_start_vite_frontend', side_effect=start_vite), \
                 patch.object(service, '_save_port_state'):
             result = service._start_dual_stack_preview('/fe', '/be')
         self.assertTrue(result['success'])
@@ -127,8 +127,8 @@ class DualStackStartTests(SimpleTestCase):
     def test_a_backend_that_fails_takes_the_frontend_down_with_it(self):
         service = self._service()
         with patch.object(service, '_start_django_backend', return_value='no settings'), \
-                patch.object(service, '_start_vuejs_frontend', return_value=None), \
-                patch.object(service, '_stop_vuejs_frontend') as stop_frontend:
+                patch.object(service, '_start_vite_frontend', return_value=None), \
+                patch.object(service, '_stop_vite_frontend') as stop_frontend:
             with self.assertRaisesRegex(Exception, 'no settings'):
                 service._start_dual_stack_preview('/fe', '/be')
         stop_frontend.assert_called_once()

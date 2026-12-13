@@ -33,7 +33,7 @@ Each subagent owns exactly one file (PAGE_BRIEFS below), which is what makes
 the parallelism safe on both ends. A self-contained file cannot reference a
 component its author never got around to writing, so a run stopped by the clock
 still merges; and because no two agents write the same path, the three worktree
-merges never conflict. Everything else a web app needs — the Vue and Django
+merges never conflict. Everything else a web app needs — the React and Django
 scaffolding, the auth app, and each page's route — is already on disk before
 this runs, so no agent has to create the file that would make its own page
 reachable.
@@ -128,17 +128,17 @@ PAGE_BRIEFS = (
     PageBrief(
         slug='home',
         title='Home page',
-        view_path='frontend/vuejs/src/apps/home/views/HomeView.vue',
+        view_path='frontend/react/src/apps/home/views/HomeView.tsx',
         route='/',
         summary='the landing page — the first thing anyone sees',
         requirements="""Build the landing page's content: a hero that says plainly what this business does and for whom, two well-differentiated content sections (what it offers, how it works, proof or testimonials — whichever two this business actually needs), and a closing call to action.
 
-The sign-in pages are prebuilt at '/auth/signin' and '/auth/register', and the shared header already links to both. Make the hero's primary call to action a <router-link> to '/auth/register' worded for this business ("Start your free trial", "Book a table"). Keep that path exact. Do NOT open, restyle, or modify anything under 'frontend/vuejs/src/apps/auth/'.""",
+The sign-in pages are prebuilt at '/auth/signin' and '/auth/register', and the shared header already links to both. Make the hero's primary call to action a <Link> (from 'react-router') to '/auth/register' worded for this business ("Start your free trial", "Book a table"). Keep that path exact. Do NOT open, restyle, or modify anything under 'frontend/react/src/apps/auth/'.""",
     ),
     PageBrief(
         slug='about',
         title='About page',
-        view_path='frontend/vuejs/src/apps/home/views/AboutView.vue',
+        view_path='frontend/react/src/apps/home/views/AboutView.tsx',
         route='/about',
         summary='the about page — who is behind this business and why it exists',
         requirements="""Build the about page's content: an opening that states what the business stands for, then the story of why it exists, how it works or what it believes, the people or craft behind it, and a few concrete numbers or milestones if they fit — written as this specific business would, concrete and grounded. Close with a call to action pointing at '/contact'. Do not import the auth store.""",
@@ -146,10 +146,10 @@ The sign-in pages are prebuilt at '/auth/signin' and '/auth/register', and the s
     PageBrief(
         slug='contact',
         title='Contact page',
-        view_path='frontend/vuejs/src/apps/home/views/ContactView.vue',
+        view_path='frontend/react/src/apps/home/views/ContactView.tsx',
         route='/contact',
         summary='the contact page — how a customer reaches this business',
-        requirements="""Build the contact page's content: a short line on what to get in touch about, a contact form (name, email, message, plus any field this business needs) laid out properly, and the other ways to reach the business (email, phone, location or hours) alongside it. The form is presentational only: bind it to local `ref`s and on submit show an inline "thanks, we'll be in touch" confirmation; do NOT post it anywhere and do not add a backend endpoint. Do not import the auth store.""",
+        requirements="""Build the contact page's content: a short line on what to get in touch about, a contact form (name, email, message, plus any field this business needs) laid out properly, and the other ways to reach the business (email, phone, location or hours) alongside it. The form is presentational only: keep its values in local state (useState) and on submit show an inline "thanks, we'll be in touch" confirmation; do NOT post it anywhere and do not add a backend endpoint. Do not import the auth store.""",
     ),
 )
 
@@ -273,7 +273,7 @@ Rewrite '{page.view_path}' (routed at '{page.route}'), and no other file. Your s
 
 {page.requirements}"""
     if current_view.strip():
-        prompt += f"\n\nThe file as it stands now (no need to read it):\n```vue\n{current_view.strip()}\n```"
+        prompt += f"\n\nThe file as it stands now (no need to read it):\n```tsx\n{current_view.strip()}\n```"
     return prompt
 
 
@@ -327,17 +327,16 @@ def build_repair_prompt(problems, router_problems=(), auth_problems=(), sfc_prob
             "An app's router module no longer hands its routes to the project's "
             "root router, which means every page 404s — including the home page:"
             f"\n\n{describe_router_contract_problems(router_problems)}\n\n"
-            "Restore the contract: the app's 'router/index.ts' must import its "
+            "Restore the contract: the app's 'router/index.tsx' must import its "
             "view components and export a plain routes array, like\n"
-            "    import type { RouteRecordRaw } from 'vue-router'\n"
-            "    import HomeView from '../views/HomeView.vue'\n"
-            "    const routes: RouteRecordRaw[] = [\n"
-            "      { path: '/', name: 'home-view', component: HomeView }\n"
+            "    import type { RouteObject } from 'react-router'\n"
+            "    import HomeView from '../views/HomeView'\n"
+            "    export const routes: RouteObject[] = [\n"
+            "      { path: '/', id: 'home-view', element: <HomeView /> }\n"
             "    ]\n"
-            "    export { routes }\n"
-            "Do NOT call createRouter or createWebHistory in an app router — "
-            "'frontend/vuejs/src/router' already does that and globs up every "
-            "app's routes."
+            "Do NOT call createBrowserRouter or render a <RouterProvider> in an "
+            "app router — 'frontend/react/src/router' already does that and "
+            "globs up every app's routes."
         )
 
     if auth_problems:
@@ -346,10 +345,10 @@ def build_repair_prompt(problems, router_problems=(), auth_problems=(), sfc_prob
             "sign-in and register pages, so there is now no way into them:"
             f"\n\n{describe_auth_link_problems(auth_problems)}\n\n"
             "Add them back to the page you wrote, styled to match it: a "
-            "'Sign in' <router-link> to '/auth/signin' in the header, and a "
-            "create-account <router-link> to '/auth/register' as the header's "
+            "'Sign in' <Link> to '/auth/signin' in the header, and a "
+            "create-account <Link> to '/auth/register' as the header's "
             "and the hero's call to action (word it for this business). Keep "
-            "both paths exact, and leave 'frontend/vuejs/src/apps/auth/' "
+            "both paths exact, and leave 'frontend/react/src/apps/auth/' "
             "itself untouched — those pages already work."
         )
 
@@ -372,7 +371,7 @@ def start_home_page_early(project) -> bool:
     """
     from apps.Imagi.Build.services import head_start
     from apps.Imagi.Build.services.base_agent import ANTHROPIC_API_KEY
-    from apps.Imagi.Build.services.codegen.prebuilt_apps.home import HOME_VIEW_VUE
+    from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import HOME_VIEW_TSX
 
     if not ANTHROPIC_API_KEY:
         return False
@@ -384,7 +383,7 @@ def start_home_page_early(project) -> bool:
     prompt = build_initial_prompt(
         project.name, project.description, getattr(project, 'design_preferences', ''), home,
         app_details=getattr(project, 'app_details', ''),
-        current_view=HOME_VIEW_VUE,
+        current_view=HOME_VIEW_TSX,
     )
     sent = head_start.begin(project.pk, model, service_tier, prompt)
     if sent and builder.get('INITIAL_BUILD_QUICK_HOME', True):
@@ -400,7 +399,7 @@ def start_home_page_early(project) -> bool:
 
 
 # The site's shared look (colours, corners, fonts), which every page uses.
-THEME_PATH = 'frontend/vuejs/src/apps/home/styles/theme.css'
+THEME_PATH = 'frontend/react/src/apps/home/styles/theme.css'
 
 # The quick home page's words, asked for at Create (quick_home), by project.
 _quick_copy = {}
@@ -459,7 +458,8 @@ def _land_quick_home(project_id, project_name, project_path, home_landed, landed
     first. Writes straight into the project the preview serves; the full
     page's merge goes over it.
     """
-    from apps.Imagi.Build.services.codegen.prebuilt_apps.home import HOME_VIEW_VUE, THEME_CSS
+    from apps.Imagi.Build.services.codegen.prebuilt_apps.home import THEME_CSS
+    from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import HOME_VIEW_TSX
     from apps.Imagi.Build.services.version_control_service import canonical_repo_lock
     from ..models import Project
     from . import quick_home
@@ -506,7 +506,7 @@ def _land_quick_home(project_id, project_name, project_path, home_landed, landed
             logger.warning("No quick home page for project %s: %s", project_id, e)
             return
         set_theme(hero)
-        if not put_up(hero, lambda current: current == HOME_VIEW_VUE):
+        if not put_up(hero, lambda current: current == HOME_VIEW_TSX):
             return
         Project.objects.filter(pk=project_id).update(
             generation_status='completed', last_generated_at=timezone.now(),

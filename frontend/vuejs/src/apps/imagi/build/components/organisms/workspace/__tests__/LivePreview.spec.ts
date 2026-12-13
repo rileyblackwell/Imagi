@@ -142,6 +142,13 @@ describe('LivePreview', () => {
     expect(wrapper.find('[data-testid=building-veil]').exists()).toBe(false)
   })
 
+  it('opens when a React home page is hot-swapped in', async () => {
+    await wrapper.setProps({ building: true })
+    await settle()
+    await fromApp({ type: 'hmr', files: ['/src/apps/home/views/HomeView.tsx?t=1'] })
+    expect(wrapper.find('[data-testid=building-veil]').exists()).toBe(false)
+  })
+
   it("doesn't let a status poll sent before the app started stop it", async () => {
     wrapper.unmount()
     let started!: (s: typeof SESSION) => void

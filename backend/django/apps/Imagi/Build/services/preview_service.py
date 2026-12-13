@@ -18,7 +18,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from django.conf import settings
 
-from . import sandbox
+from . import frontend_stack, sandbox
 from .safe_paths import UnsafePathError, resolve_within
 
 logger = logging.getLogger(__name__)
@@ -354,7 +354,7 @@ class PreviewService:
         """(backend_path, frontend_path) of a dual-stack project."""
         return (
             os.path.join(self.project.project_path, 'backend', 'django'),
-            os.path.join(self.project.project_path, 'frontend', 'vuejs'),
+            frontend_stack.frontend_path(self.project.project_path),
         )
 
     def start_preview(self, live=None, progress=None):
@@ -389,7 +389,8 @@ class PreviewService:
             sandbox.prepare_tree_recursive(self.project.project_path)
 
             # Check if project has the new dual-stack structure
-            frontend_path = os.path.join(self.project.project_path, 'frontend', 'vuejs')
+            # frontend/react in a new project, frontend/vuejs in an older one.
+            frontend_path = frontend_stack.frontend_path(self.project.project_path)
             backend_path = os.path.join(self.project.project_path, 'backend', 'django')
 
             logger.info(f"Frontend path: {frontend_path} (exists: {os.path.exists(frontend_path)})")
@@ -427,8 +428,8 @@ class PreviewService:
             raise Exception(f"Project scaffold repair failed: {e}")
 
     def _start_dual_stack_preview(self, frontend_path, backend_path, progress=None):
-        """Start both VueJS frontend and Django backend servers."""
-        logger.info("Starting dual-stack preview (VueJS + Django)")
+        """Start both the Vite frontend (React, or Vue in older projects) and the Django backend."""
+        logger.info("Starting dual-stack preview (Vite + Django)")
         self.progress = progress
 
         # Django and Vite don't depend on each other to boot — Vite only needs
@@ -441,7 +442,7 @@ class PreviewService:
         # renders without the API, and runserver (about two seconds of
         # imports) finishes booting behind it.
         with ThreadPoolExecutor(max_workers=1, thread_name_prefix='preview-vite') as pool:
-            frontend_future = pool.submit(self._start_vuejs_frontend, frontend_path)
+            frontend_future = pool.submit(self._start_vite_frontend, frontend_path)
             backend_error = self._start_django_backend(
                 backend_path, port=self.backend_port, wait=self.live is None,
             )
@@ -449,12 +450,12 @@ class PreviewService:
 
         if backend_error:
             if not frontend_error:
-                self._stop_vuejs_frontend(port=self.frontend_port)
+                self._stop_vite_frontend(port=self.frontend_port)
             raise Exception(f"Django backend failed to start: {backend_error}")
         if frontend_error:
             # If frontend fails, stop the backend
             self._stop_django_backend(port=self.backend_port)
-            raise Exception(f"VueJS frontend failed to start: {frontend_error}")
+            raise Exception(f"Frontend failed to start: {frontend_error}")
 
         self._save_port_state()
 
@@ -482,7 +483,7 @@ class PreviewService:
     def start_frontend(self, frontend_path, live):
         """Start Vite alone, in live mode. Returns None or error text."""
         self.live = live
-        return self._start_vuejs_frontend(frontend_path)
+        return self._start_vite_frontend(frontend_path)
 
     def _report(self, stage, state, detail=''):
         if self.progress:
@@ -795,10 +796,10 @@ class PreviewService:
         head = [vite_bin] if os.path.exists(vite_bin) else [npm, 'exec', '--', 'vite']
         return head + ['--config', wrapper, '--strictPort'] + port_args
 
-    def _start_vuejs_frontend(self, frontend_path):
-        """Start VueJS frontend server. Returns None on success, error text on failure."""
+    def _start_vite_frontend(self, frontend_path):
+        """Start the Vite frontend server. Returns None on success, error text on failure."""
         try:
-            logger.info(f"Attempting to start VueJS frontend in: {frontend_path}")
+            logger.info(f"Attempting to start the frontend in: {frontend_path}")
 
             package_json = os.path.join(frontend_path, 'package.json')
             if not os.path.exists(package_json):
@@ -820,7 +821,7 @@ class PreviewService:
 
             # Find available port for frontend (avoiding conflict with Imagi itself on 5173)
             self.frontend_port = self._find_available_port_excluding(5174, 5200, exclude_ports=[5173])
-            logger.info(f"Starting VueJS frontend on port {self.frontend_port}")
+            logger.info(f"Starting the frontend on port {self.frontend_port}")
 
             # VITE_BACKEND_URL points the generated app's /api proxy at its
             # own Django backend rather than the default.
@@ -846,19 +847,19 @@ class PreviewService:
             with open(self.frontend_pid_file, 'w') as f:
                 f.write(str(process.pid))
 
-            logger.info(f"VueJS frontend started with PID {process.pid}")
+            logger.info(f"frontend started with PID {process.pid}")
 
             # Wait for Vite to listen — as long as that takes and no longer.
             try:
                 exit_code = wait_for_listener(process, self.frontend_port, VITE_LISTEN_TIMEOUT)
             except TimeoutError as e:
                 output = self._read_log_tail(self.frontend_log_file)
-                logger.error(f"VueJS frontend never started listening: {e}")
+                logger.error(f"frontend never started listening: {e}")
                 self._report('vite', 'failed', output)
                 return f"Vite did not start listening within {VITE_LISTEN_TIMEOUT}s: {output}"
             if exit_code is not None:
                 output = self._read_log_tail(self.frontend_log_file)
-                logger.error(f"VueJS frontend process terminated unexpectedly (code {exit_code}): {output}")
+                logger.error(f"frontend process terminated unexpectedly (code {exit_code}): {output}")
                 self._report('vite', 'failed', output)
                 return f"process exited with code {exit_code}: {output}"
 
@@ -866,7 +867,7 @@ class PreviewService:
             return None
 
         except Exception as e:
-            logger.error(f"Error starting VueJS frontend: {e}")
+            logger.error(f"Error starting frontend: {e}")
             import traceback
             logger.error(f"Stack trace: {traceback.format_exc()}")
             self._report('vite', 'failed', str(e))
@@ -1086,7 +1087,7 @@ class PreviewService:
                 remove_route(port_state['live_token'])
 
             # Stop frontend server
-            if self._stop_vuejs_frontend(port=port_state.get('frontend_port')):
+            if self._stop_vite_frontend(port=port_state.get('frontend_port')):
                 success_messages.append("Frontend server stopped")
 
             # Stop backend server
@@ -1151,8 +1152,8 @@ class PreviewService:
             if profile_dir:
                 shutil.rmtree(profile_dir, ignore_errors=True)
 
-    def _stop_vuejs_frontend(self, port=None):
-        """Stop VueJS frontend server."""
+    def _stop_vite_frontend(self, port=None):
+        """Stop the Vite frontend server."""
         try:
             stopped = self._kill_from_pid_file(self.frontend_pid_file)
             if port:

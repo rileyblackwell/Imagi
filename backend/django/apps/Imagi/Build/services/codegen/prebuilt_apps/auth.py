@@ -11,10 +11,12 @@ they land in the project, so they can be read, diffed and tested like any
 other code. They come in three kinds (protected_paths holds the build agents
 to this):
 
-* The flow itself — the Django API (``backend/django/apps/auth``) and the Vue
-  stores, services, composables, validation and types. These are copies of
-  Imagi's own auth module, and the template tests keep them identical to it,
-  so a fix to Imagi's auth reaches new projects in the same change. The only
+* The flow itself — the Django API (``backend/django/apps/auth``) and the
+  frontend stores, services, hooks (composables on Vue), validation and
+  types. The Vue ones are copies of Imagi's own auth module, and the template
+  tests keep them identical to it, so a fix to Imagi's auth reaches new
+  projects in the same change; the React ones are a faithful port of the
+  same flow (same API calls, same rules, same messages). The only
   deviation is ``apps.py``, which declares ``label = 'user_auth'``: the app
   lives at ``apps.auth``, whose default label collides with
   ``django.contrib.auth`` (Imagi avoids that with its capitalized
@@ -27,6 +29,11 @@ to this):
   only auth files an agent may change: after the first build lands the home
   page, a thread rewrites them so the pages match the business's site
   (ProjectManager.services.auth_restyle_service).
+
+There are two frontends: ``frontend/react`` for new projects (every project
+Imagi creates now is a React + Django app) and ``frontend/vuejs`` for projects
+made before that switch, which still need their auth repaired or rescaffolded.
+A project gets only the one matching its stack.
 
 The frontend relies on the project scaffold that ProjectCreationService always
 writes: ``@/shared/services/api`` (axios client with token + CSRF
@@ -47,6 +54,7 @@ DEFAULT_BUSINESS_NAME = 'Your Business'
 _EXT_TYPES = {
     '.py': 'python',
     '.ts': 'typescript',
+    '.tsx': 'typescript',
     '.vue': 'vue',
     '.css': 'css',
 }
@@ -67,11 +75,17 @@ def template_files() -> Dict[str, str]:
     return files
 
 
-def auth_app_files(project_name: str | None = None) -> List[Dict[str, str]]:
-    """Generate the auth app files (frontend + backend) for a new project."""
+def auth_app_files(project_name: str | None = None, stack: str = 'react') -> List[Dict[str, str]]:
+    """Generate the auth app files (frontend + backend) for a project.
+
+    ``stack`` picks the frontend: 'react' (every new project) or 'vuejs'.
+    """
     name = (project_name or '').strip() or DEFAULT_BUSINESS_NAME
+    frontend_prefix = f'frontend/{stack}/'
     files = []
     for path, content in template_files().items():
+        if path.startswith('frontend/') and not path.startswith(frontend_prefix):
+            continue
         if path.endswith('/brand.ts'):
             # json.dumps gives a valid, fully escaped TypeScript string literal.
             content = content.replace(BUSINESS_NAME_PLACEHOLDER, json.dumps(name))

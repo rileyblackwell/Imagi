@@ -1,13 +1,17 @@
 """
 Shared scaffold helpers for prebuilt app templates.
-Generates common frontend (Vue) and backend (Django) file structures.
+Generates common frontend (React, or Vue for older projects) and backend
+(Django) file structures.
 """
 from __future__ import annotations
 
+import json
 from typing import Dict, List
 
 
-def _frontend_scaffold(app_name: str, cap_name: str, welcome: str) -> List[Dict[str, str]]:
+def _frontend_scaffold(app_name: str, cap_name: str, welcome: str, stack: str = 'react') -> List[Dict[str, str]]:
+    if stack == 'react':
+        return _react_frontend_scaffold(app_name, cap_name, welcome)
     return [
         {
             'name': f'frontend/vuejs/src/apps/{app_name}/index.ts',
@@ -97,6 +101,111 @@ export const use{cap_name}Store = defineStore('{app_name}', () => {{
             'name': f"frontend/vuejs/src/apps/{app_name}/views/index.ts",
             'type': 'typescript',
             'content': f"export {{ default as {cap_name}View }} from './{cap_name}View.vue'\n",
+        },
+    ]
+
+
+def _react_frontend_scaffold(app_name: str, cap_name: str, welcome: str) -> List[Dict[str, str]]:
+    """One React app: a page, its route, a small store and component folders.
+
+    The same layout as the Vue scaffold, so the build agents' conventions hold
+    on both: pages in views/, routes exported as `routes` from
+    router/index.tsx (picked up by src/router/index.tsx automatically).
+    """
+    base = f'frontend/react/src/apps/{app_name}'
+    # json.dumps gives a fully escaped string literal, safe inside JSX braces.
+    welcome_js = json.dumps(welcome)
+    return [
+        {
+            'name': f'{base}/index.ts',
+            'type': 'typescript',
+            'content': f"""// {cap_name} app entry point
+export * from './router'
+export * from './stores'
+export * from './components'
+export * from './views'
+""",
+        },
+        {
+            'name': f'{base}/router/index.tsx',
+            'type': 'typescript',
+            'content': f"""import type {{ RouteObject }} from 'react-router'
+import {cap_name}View from '../views/{cap_name}View'
+
+const routes: RouteObject[] = [
+  {{
+    path: '/{app_name}',
+    id: '{app_name}-view',
+    element: <{cap_name}View />,
+    handle: {{ requiresAuth: false, title: '{cap_name}' }}
+  }}
+]
+
+export {{ routes }}
+""",
+        },
+        {
+            'name': f'{base}/stores/index.ts',
+            'type': 'typescript',
+            'content': f"export * from './{app_name}'\n",
+        },
+        {
+            'name': f'{base}/stores/{app_name}.ts',
+            'type': 'typescript',
+            'content': f"""import {{ create }} from 'zustand'
+
+interface {cap_name}State {{
+  loading: boolean
+  setLoading: (v: boolean) => void
+}}
+
+export const use{cap_name}Store = create<{cap_name}State>((set) => ({{
+  loading: false,
+  setLoading: (v) => set({{ loading: v }}),
+}}))
+""",
+        },
+        {
+            'name': f'{base}/components/index.ts',
+            'type': 'typescript',
+            'content': "export * from './atoms'\nexport * from './molecules'\nexport * from './organisms'\n",
+        },
+        {
+            'name': f'{base}/components/atoms/index.ts',
+            'type': 'typescript',
+            'content': '// atoms\nexport {}\n',
+        },
+        {
+            'name': f'{base}/components/molecules/index.ts',
+            'type': 'typescript',
+            'content': '// molecules\nexport {}\n',
+        },
+        {
+            'name': f'{base}/components/organisms/index.ts',
+            'type': 'typescript',
+            'content': '// organisms\nexport {}\n',
+        },
+        {
+            'name': f'{base}/views/{cap_name}View.tsx',
+            'type': 'typescript',
+            'content': f"""export default function {cap_name}View() {{
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-16">
+          <h1 className="text-5xl font-bold text-gray-900 mb-6">{cap_name} App</h1>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">{{{welcome_js}}}</p>
+        </div>
+      </div>
+    </div>
+  )
+}}
+""",
+        },
+        {
+            'name': f'{base}/views/index.ts',
+            'type': 'typescript',
+            'content': f"export {{ default as {cap_name}View }} from './{cap_name}View'\n",
         },
     ]
 

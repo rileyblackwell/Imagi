@@ -82,7 +82,7 @@ export const STREAM_DROPPED = 'stream_dropped'
  * it — or null when the file is not one of their pages.
  *
  * Only the app's own views answer to a name a person would recognise
- * (`HomeView.vue` is their home page). Everything else — config, wiring, a
+ * (`HomeView.tsx`, or `HomeView.vue` in an older project, is their home page). Everything else — config, wiring, a
  * shared piece used in three places — has no honest one-word translation, so
  * it gets none, and its step says what happened without naming the file.
  */
@@ -90,8 +90,8 @@ function pageFrom(args?: Record<string, string>): string | null {
   const path = args?.path || args?.file_path || ''
   const file = path.split('/').filter(Boolean).pop() || ''
   // Lazy on the stem so the optional "View" is peeled off when it is there:
-  // HomeView.vue and Home.vue are both the home page.
-  const vue = /^([A-Za-z][A-Za-z0-9]*?)(View)?\.vue$/.exec(file)
+  // HomeView.tsx and Home.vue are both the home page.
+  const vue = /^([A-Za-z][A-Za-z0-9]*?)(View)?\.(?:vue|tsx)$/.exec(file)
   if (!vue) return null
   // Either mark of a page: the name says so, or it lives among the views.
   if (!vue[2] && !path.includes('/views/')) return null

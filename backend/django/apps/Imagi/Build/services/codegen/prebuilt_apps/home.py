@@ -1,6 +1,7 @@
 """
 Home app prebuilt template.
-Generates frontend (Vue) and backend (Django) files for the home app.
+Generates frontend (React, or Vue for projects made before the switch) and
+backend (Django) files for the home app. The React files are in home_react.py.
 
 The home app owns the site's three public pages — home ('/'), about ('/about')
 and contact ('/contact'). They live together because they are one thing: the
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 from typing import Dict, List
 
+from . import home_react
 from .shared import _frontend_scaffold, _backend_scaffold
 
 
@@ -353,13 +355,15 @@ export const sitePages: SitePage[] = [
 """
 
 
-def home_app_files() -> List[Dict[str, str]]:
+def home_app_files(stack: str = 'react') -> List[Dict[str, str]]:
     app_name = 'home'
     cap = 'Home'
     welcome = 'Welcome to your project home app.'
     files: List[Dict[str, str]] = []
-    files += _frontend_scaffold(app_name, cap, welcome)
+    files += _frontend_scaffold(app_name, cap, welcome, stack)
     files += _backend_scaffold(app_name, cap)
+    if stack == 'react':
+        return _react_overrides(files)
     views_dir = f'frontend/vuejs/src/apps/{app_name}/views'
     for f in files:
         # Serve all three public pages, not the generic single '/home' route
@@ -400,6 +404,56 @@ def home_app_files() -> List[Dict[str, str]]:
             'name': f'{views_dir}/ContactView.vue',
             'type': 'vue',
             'content': CONTACT_VIEW_VUE,
+        },
+    ]
+    return files
+
+
+def _react_overrides(files: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    """The React home app: the same pages, layout, theme and page list."""
+    base = 'frontend/react/src/apps/home'
+    views_dir = f'{base}/views'
+    for f in files:
+        if f['name'] == f'{base}/router/index.tsx':
+            f['content'] = home_react.HOME_ROUTER_TSX
+        elif f['name'] == f'{views_dir}/HomeView.tsx':
+            f['content'] = home_react.HOME_VIEW_TSX
+        elif f['name'] == f'{views_dir}/index.ts':
+            f['content'] = home_react.HOME_VIEWS_INDEX_TS
+    files += [
+        {
+            # The header, navigation and footer every page renders inside.
+            'name': f'{base}/layouts/SiteLayout.tsx',
+            'type': 'typescript',
+            'content': home_react.SITE_LAYOUT_TSX,
+        },
+        {
+            'name': f'{base}/styles/site-layout.css',
+            'type': 'css',
+            'content': home_react.SITE_LAYOUT_CSS,
+        },
+        {
+            # The site's shared colours, corners and fonts.
+            'name': f'{base}/styles/theme.css',
+            'type': 'css',
+            'content': THEME_CSS,
+        },
+        {
+            # The navigation list the first build's pages render; the build
+            # rewrites it as pages are planned and finish (initial_page_plan).
+            'name': f'{base}/site-pages.ts',
+            'type': 'typescript',
+            'content': SITE_PAGES_TS,
+        },
+        {
+            'name': f'{views_dir}/AboutView.tsx',
+            'type': 'typescript',
+            'content': home_react.ABOUT_VIEW_TSX,
+        },
+        {
+            'name': f'{views_dir}/ContactView.tsx',
+            'type': 'typescript',
+            'content': home_react.CONTACT_VIEW_TSX,
         },
     ]
     return files

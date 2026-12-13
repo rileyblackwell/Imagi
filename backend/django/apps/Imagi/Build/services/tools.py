@@ -154,10 +154,13 @@ class PlanStep(TypedDict):
 # ---------------------------------------------------------------------------
 
 def _is_dual_stack(project) -> bool:
-    """Check if project has both frontend/vuejs and backend/django directories."""
+    """Check if project has a frontend (frontend/react, or frontend/vuejs in
+    older projects) and a backend/django directory."""
+    from . import frontend_stack
+
     pp = project.project_path
     return (
-        os.path.isdir(os.path.join(pp, 'frontend', 'vuejs'))
+        os.path.isdir(frontend_stack.frontend_path(pp))
         and os.path.isdir(os.path.join(pp, 'backend', 'django'))
     )
 
@@ -165,7 +168,8 @@ def _is_dual_stack(project) -> bool:
 def normalize_file_path(project, file_path: str) -> str:
     """Normalize a file path for dual-stack projects.
 
-    The LLM may omit the 'frontend/vuejs/' or 'backend/django/' prefix.
+    The LLM may omit the 'frontend/react/' (or, in older projects,
+    'frontend/vuejs/') or 'backend/django/' prefix.
     This function detects that and adds the correct prefix so files are
     written to the location that the project scanners actually see.
     """
@@ -180,7 +184,8 @@ def normalize_file_path(project, file_path: str) -> str:
 
     ext = os.path.splitext(file_path)[1].lower()
     if any(file_path.startswith(p) for p in _FRONTEND_PATH_PREFIXES) or ext in _FRONTEND_EXTENSIONS:
-        normalized = f'frontend/vuejs/{file_path}'
+        from . import frontend_stack
+        normalized = f'{frontend_stack.frontend_dir(project.project_path)}/{file_path}'
         logger.info(f"Path normalized (frontend): '{file_path}' -> '{normalized}'")
         return normalized
 
@@ -295,10 +300,11 @@ def _live_start(ctx, file_path: str):
 
 
 def _compile_problems(ctx, file_path: str) -> list:
-    """Errors Vite would hit compiling the component just written (.vue)."""
-    if not str(file_path).endswith('.vue'):
+    """Errors Vite would hit compiling the file just written (.tsx, .ts, .jsx, .vue)."""
+    from .frontend_integrity import COMPILED_EXTENSIONS, find_sfc_problems
+
+    if not str(file_path).endswith(COMPILED_EXTENSIONS):
         return []
-    from .frontend_integrity import find_sfc_problems
 
     root = getattr(ctx, 'effective_project_path', None) or getattr(ctx, 'project_path', None)
     try:
@@ -325,7 +331,7 @@ def _live_finish(ctx, file_path: str, before, result: dict) -> str:
         # one with an error page and a console full of failed imports.
         result['compile_errors'] = problems
         result['instruction'] = (
-            "This component doesn't compile, so the app can't show it. Fix "
+            "This file doesn't compile, so the app can't show it. Fix "
             "these errors in it now, before anything else."
         )
         if mark is not None:
@@ -554,7 +560,7 @@ def grep_impl(
 def glob_impl(project, pattern: str, max_results: int = GLOB_MAX_RESULTS) -> dict:
     """Find project files whose relative path matches a glob pattern.
 
-    Supports '**' for recursive matching (e.g. 'frontend/**/*.vue', '*.py').
+    Supports '**' for recursive matching (e.g. 'frontend/**/*.tsx', '*.py').
     """
     project_root = os.path.realpath(project.project_path)
     # fnmatch has no native '**'; translate it to match any path segment run.
@@ -1225,7 +1231,7 @@ def glob_files(ctx: RunContextWrapper, pattern: str) -> str:
 
     Args:
         pattern: Glob pattern matched against project-relative paths. Supports '**'
-            for recursive matching (e.g. 'frontend/**/*.vue', '**/router/index.ts', '*.py').
+            for recursive matching (e.g. 'frontend/**/*.tsx', '**/router/index.tsx', '*.py').
     """
     try:
         project = _get_project(ctx.context)
@@ -1242,9 +1248,9 @@ def grep_files(ctx: RunContextWrapper, pattern: str, path: str = "", include: st
     Use this to find where something is defined or referenced before reading whole files.
 
     Args:
-        pattern: Regular expression to search for (e.g. 'createRouter', 'class\\s+\\w+View').
-        path: Optional project-relative directory or file to limit the search (e.g. 'frontend/vuejs/src').
-        include: Optional glob to filter which files are searched (e.g. '*.vue', '*.py').
+        pattern: Regular expression to search for (e.g. 'createBrowserRouter', 'function\\s+\\w+View').
+        path: Optional project-relative directory or file to limit the search (e.g. 'frontend/react/src').
+        include: Optional glob to filter which files are searched (e.g. '*.tsx', '*.py').
     """
     try:
         project = _get_project(ctx.context)
@@ -1265,7 +1271,7 @@ def read_file(ctx: RunContextWrapper, file_path: str, offset: int = 1, limit: in
     When copying text for edit_file, strip the leading line numbers and tab.
 
     Args:
-        file_path: The relative path to the file within the project (e.g. 'frontend/vuejs/src/App.vue').
+        file_path: The relative path to the file within the project (e.g. 'frontend/react/src/main.tsx').
         offset: 1-based line number to start reading from (default 1).
         limit: Maximum number of lines to return (default 2000).
     """
@@ -1342,7 +1348,7 @@ def create_file(ctx: RunContextWrapper, file_path: str, content: str) -> str:
     """Create a new file in the user's project.
 
     Args:
-        file_path: The relative path for the new file within the project (e.g. 'frontend/vuejs/src/components/MyComponent.vue').
+        file_path: The relative path for the new file within the project (e.g. 'frontend/react/src/components/MyComponent.tsx').
         content: The content for the new file.
     """
     try:
@@ -1397,7 +1403,7 @@ def delete_file(ctx: RunContextWrapper, file_path: str) -> str:
     """Delete a file from the user's project.
 
     Args:
-        file_path: The relative path to the file within the project (e.g. 'frontend/vuejs/src/components/OldComponent.vue').
+        file_path: The relative path to the file within the project (e.g. 'frontend/react/src/components/OldComponent.tsx').
     """
     try:
         with _one_write_at_a_time(ctx.context):
@@ -1424,7 +1430,7 @@ def create_directory(ctx: RunContextWrapper, dir_path: str) -> str:
     """Create a new directory in the user's project.
 
     Args:
-        dir_path: The relative path for the new directory within the project (e.g. 'frontend/vuejs/src/components/NewFeature').
+        dir_path: The relative path for the new directory within the project (e.g. 'frontend/react/src/components/NewFeature').
     """
     try:
         project = _get_project(ctx.context)
@@ -1443,7 +1449,7 @@ def delete_directory(ctx: RunContextWrapper, dir_path: str) -> str:
     """Delete a directory from the user's project. This will recursively delete the directory and all its contents.
 
     Args:
-        dir_path: The relative path to the directory within the project (e.g. 'frontend/vuejs/src/components/OldFeature').
+        dir_path: The relative path to the directory within the project (e.g. 'frontend/react/src/components/OldFeature').
     """
     try:
         with _one_write_at_a_time(ctx.context):
@@ -1469,7 +1475,7 @@ def update_plan(ctx: RunContextWrapper, steps: List[PlanStep]) -> str:
 
     The reader is a business owner, not an engineer: write each step as one short
     plain line about what will be different in their app — "Give the home page a
-    warmer look", never "Refactor HomeView.vue hero" — and plan outcomes, not
+    warmer look", never "Refactor HomeView.tsx hero" — and plan outcomes, not
     your own process ("Read the file" is not a step).
 
     Args:

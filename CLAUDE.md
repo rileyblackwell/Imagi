@@ -4,8 +4,13 @@
 
 Imagi is an open source AI app builder. Each website or web app lives as a
 project, and the **Build** workspace is where an agent writes the project's web
-application from a chat conversation — scaffolding and editing a real Vue 3 +
-Django codebase and showing it in a live preview. Each project's hub
+application from a chat conversation — scaffolding and editing a real React +
+Django codebase and showing it in a live preview. Every new project is a React
+(Vite, React Router, Zustand, Tailwind) frontend in `frontend/react/` plus a
+Django backend in `backend/django/`; projects made before the switch keep their
+Vue frontend in `frontend/vuejs/`, and the pipeline detects which one a project
+has (`apps/Imagi/Build/services/frontend_stack.py`). Imagi's own frontend is
+still Vue 3. Each project's hub
 (`project-manager`) links to Build, and is where any future tools would sit.
 
 ## Test logins

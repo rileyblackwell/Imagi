@@ -1,17 +1,18 @@
 """
-Derive the navigable pages of a generated project from its Vue routers.
+Derive the navigable pages of a generated project from its app routers.
 
 The workspace preview shows an app/page menu. It used to guess route paths
 from view-component filenames, which breaks as soon as a router maps a view
 somewhere unconventional. This service reads each app's actual
-``router/index.ts`` from the project's working copy instead, so the menu
+``router/index.tsx`` (``router/index.ts`` in an older Vue project) from
+the project's working copy instead, so the menu
 always reflects the routes the running app really serves.
 
 The router files are TypeScript, but the generated (and agent-edited) ones
 are formulaic enough that a small brace-depth scanner recovers the route
 tree without a real parser: ``path:`` entries nested more deeply than a
 previous entry are children and get joined onto their parent's path, exactly
-as vue-router does.
+as React Router and vue-router both do.
 """
 
 import logging
@@ -20,27 +21,36 @@ import re
 
 logger = logging.getLogger(__name__)
 
-APPS_SUBDIR = os.path.join('frontend', 'vuejs', 'src', 'apps')
+from . import frontend_stack
 
 _TOKEN_RE = re.compile(
     r"(?P<open>\{)"
     r"|(?P<close>\})"
     r"|path:\s*(?P<pq>['\"])(?P<path>[^'\"]*)(?P=pq)"
     r"|component:\s*(?P<component>[^,\n}]+)"
+    r"|element:\s*<(?P<element>\w+)"
 )
 _IMPORT_RE = re.compile(r"import\s+(\w+)\s+from\s+['\"]([^'\"]+)['\"]")
 
 
 def list_app_pages(project):
     """Return [{name, title, pages: [{title, path}]}] for every app with routes."""
-    apps_root = os.path.join(project.project_path or '', APPS_SUBDIR)
+    project_path = project.project_path or ''
+    apps_root = os.path.join(project_path, frontend_stack.apps_rel(project_path))
     if not os.path.isdir(apps_root):
         return []
 
     apps = []
     for app_name in sorted(os.listdir(apps_root)):
-        router_file = os.path.join(apps_root, app_name, 'router', 'index.ts')
-        if not os.path.isfile(router_file):
+        router_file = next(
+            (
+                os.path.join(apps_root, app_name, 'router', name)
+                for name in ('index.tsx', 'index.ts')
+                if os.path.isfile(os.path.join(apps_root, app_name, 'router', name))
+            ),
+            None,
+        )
+        if router_file is None:
             continue
         try:
             with open(router_file, 'r', encoding='utf-8') as f:
@@ -78,8 +88,10 @@ def _parse_router(source):
             full = _join_paths(parent, token.group('path'))
             stack.append((depth, full))
             entries.append({'path': full, 'component': None})
-        elif token.group('component') and entries and entries[-1]['component'] is None:
-            entries[-1]['component'] = token.group('component').strip()
+        elif entries and entries[-1]['component'] is None and (
+            token.group('component') or token.group('element')
+        ):
+            entries[-1]['component'] = (token.group('component') or token.group('element')).strip()
 
     pages = []
     seen = set()
@@ -107,7 +119,7 @@ def _parse_router(source):
 
 
 def _join_paths(parent, child):
-    """Join a nested route path onto its parent the way vue-router does."""
+    """Join a nested route path onto its parent the way the routers do."""
     if child.startswith('/'):
         return child or '/'
     if not child:

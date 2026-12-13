@@ -54,10 +54,29 @@ class DefaultAppsTests(TestCase):
         result = CreateAppService(user=user).ensure_default_apps(project_id=str(project.id))
         self.assertTrue(result['success'])
 
-        apps_dir = os.path.join(project_root, 'frontend', 'vuejs', 'src', 'apps')
+        apps_dir = os.path.join(project_root, 'frontend', 'react', 'src', 'apps')
         self.assertTrue(os.path.isdir(os.path.join(apps_dir, 'home')))
         self.assertTrue(os.path.isdir(os.path.join(apps_dir, 'auth')))
         self.assertFalse(os.path.isdir(os.path.join(apps_dir, 'payments')))
+        self.assertTrue(os.path.isfile(os.path.join(apps_dir, 'home', 'views', 'HomeView.tsx')))
+        self.assertFalse(os.path.isdir(os.path.join(project_root, 'frontend', 'vuejs')))
+
+    def test_an_older_vue_project_keeps_getting_vue_apps(self):
+        user = User.objects.create_user(username='vuefounder', password='testpass123')
+        project_root = tempfile.mkdtemp(prefix='builder_default_apps_vue_')
+        self.addCleanup(lambda: shutil.rmtree(project_root, ignore_errors=True))
+        os.makedirs(os.path.join(project_root, 'frontend', 'vuejs', 'src'))
+        project = PMProject.objects.create(
+            user=user, name='Older Project', project_path=project_root
+        )
+
+        result = CreateAppService(user=user).ensure_default_apps(project_id=str(project.id))
+        self.assertTrue(result['success'])
+
+        apps_dir = os.path.join(project_root, 'frontend', 'vuejs', 'src', 'apps')
+        self.assertTrue(os.path.isfile(os.path.join(apps_dir, 'home', 'views', 'HomeView.vue')))
+        self.assertTrue(os.path.isfile(os.path.join(apps_dir, 'auth', 'views', 'Login.vue')))
+        self.assertFalse(os.path.isdir(os.path.join(project_root, 'frontend', 'react')))
 
 
 class BuilderAPITests(APITestCase):

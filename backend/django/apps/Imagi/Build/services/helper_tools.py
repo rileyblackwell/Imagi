@@ -70,7 +70,7 @@ QUESTION_MAX_CHARS = 2000
 
 WEB_SEARCH_SYSTEM = """You research the web for an AI agent that builds apps for small businesses. Answer its question briefly with the facts, numbers and details it asked for, current as of today, and say when sources disagree or you found nothing."""
 
-EXPLORE_INSTRUCTIONS = """You explore a web app's codebase, read-only, for another agent. Answer its question briefly: the relevant files, what they do, and the key lines quoted with line numbers. The app is a Vue 3 frontend in frontend/vuejs/ and a Django backend in backend/django/. Say when something doesn't exist."""
+EXPLORE_INSTRUCTIONS = """You explore a web app's codebase, read-only, for another agent. Answer its question briefly: the relevant files, what they do, and the key lines quoted with line numbers. The app is a React frontend in frontend/react/ (an older project may have a Vue 3 frontend in frontend/vuejs/ instead) and a Django backend in backend/django/. Say when something doesn't exist."""
 
 
 def _clip(text: str, limit: int) -> str:

@@ -62,11 +62,11 @@ class HeadStartTests(SimpleTestCase):
         # The early request is built from these constants before the project's
         # files exist; the run reads the same text back off disk.
         from apps.Imagi.Build.services.codegen.prebuilt_apps.home import (
-            HOME_VIEW_VUE,
             SITE_PAGES_TS,
             home_app_files,
         )
+        from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import HOME_VIEW_TSX
 
         files = {f['name']: f['content'] for f in home_app_files()}
-        self.assertEqual(files['frontend/vuejs/src/apps/home/views/HomeView.vue'], HOME_VIEW_VUE)
-        self.assertEqual(files['frontend/vuejs/src/apps/home/site-pages.ts'], SITE_PAGES_TS)
+        self.assertEqual(files['frontend/react/src/apps/home/views/HomeView.tsx'], HOME_VIEW_TSX)
+        self.assertEqual(files['frontend/react/src/apps/home/site-pages.ts'], SITE_PAGES_TS)

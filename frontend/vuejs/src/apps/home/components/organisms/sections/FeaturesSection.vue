@@ -72,7 +72,7 @@ export default defineComponent({
           title: 'Just say what you want',
           description: 'Ask for a page, a feature or a fix in plain words. The coordinator turns it into a plan and checks with you when something is yours to decide.',
           icon: 'chat',
-          highlights: ['Plain-language requests', 'Questions you answer in a tap', 'Real Vue and Django code']
+          highlights: ['Plain-language requests', 'Questions you answer in a tap', 'Real React and Django code']
         },
         {
           title: 'Threads do the work',

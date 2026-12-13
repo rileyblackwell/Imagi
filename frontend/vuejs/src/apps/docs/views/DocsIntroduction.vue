@@ -39,7 +39,7 @@
             Make the website or web app your business needs, and keep improving it by chatting.
           </DocsCard>
           <DocsCard title="Developers">
-            Imagi is open source, and the apps it builds use Vue.js and Django, so the code is yours to read, change and take anywhere.
+            Imagi is open source, and the apps it builds use React and Django, so the code is yours to read, change and take anywhere.
           </DocsCard>
         </div>
       </section>
@@ -107,7 +107,7 @@
             API prices.
           </DocsCard>
           <DocsCard title="Room to Grow">
-            As your business scales, your app grows with you. Imagi builds it with Vue.js and Django—standard,
+            As your business scales, your app grows with you. Imagi builds it with React and Django—standard,
             widely used open-source frameworks, not a proprietary format.
           </DocsCard>
         </div>

@@ -13,10 +13,44 @@ import json
 # VueJS Frontend Templates
 # =============================
 
-def vite_config() -> str:
+def vite_config(stack: str = 'vuejs') -> str:
+    """The generated frontend's vite.config.ts, for a React or Vue frontend."""
+    react = stack == 'react'
+    plugin_import = (
+        "import react from '@vitejs/plugin-react'\n" if react
+        else "import vue from '@vitejs/plugin-vue'\n"
+    )
+    plugin_call = "    react(),\n" if react else "    vue(),\n"
+    extensions = (
+        "['.ts', '.tsx', '.js', '.jsx', '.json']" if react
+        else "['.ts', '.js', '.vue', '.json']"
+    )
+    ui_chunk = (
+        "          if (id.includes('node_modules/@headlessui/react') || \n"
+        "              id.includes('node_modules/@heroicons/react')) {\n"
+        if react else
+        "          if (id.includes('node_modules/@headlessui/vue') || \n"
+        "              id.includes('node_modules/@heroicons/vue')) {\n"
+    )
+    framework_chunk = (
+        "          // React ecosystem libraries\n"
+        "          if (id.includes('node_modules/react') || \n"
+        "              id.includes('node_modules/react-dom') || \n"
+        "              id.includes('node_modules/react-router') || \n"
+        "              id.includes('node_modules/zustand')) {\n"
+        "            return 'vendor-react';\n"
+        "          }\n\n"
+        if react else
+        "          // Vue ecosystem libraries\n"
+        "          if (id.includes('node_modules/vue') || \n"
+        "              id.includes('node_modules/vue-router') || \n"
+        "              id.includes('node_modules/pinia')) {\n"
+        "            return 'vendor-vue';\n"
+        "          }\n\n"
+    )
     return (
         "import { defineConfig } from 'vite'\n"
-        "import vue from '@vitejs/plugin-vue'\n"
+        + plugin_import +
         "import path from 'path'\n"
         "import type { ViteDevServer } from 'vite'\n\n"
         "\n"
@@ -51,7 +85,7 @@ def vite_config() -> str:
         "  // cache would let concurrent dev servers clobber each other.\n"
         "  cacheDir: path.resolve(__dirname, '.vite-cache'),\n"
         "  plugins: [\n"
-        "    vue(),\n"
+        + plugin_call +
         "    // Handle missing pattern SVG references\n"
         "    {\n"
         "      name: 'resolve-svg-patterns',\n"
@@ -128,7 +162,7 @@ def vite_config() -> str:
         "    alias: {\n"
         "      '@': path.resolve(__dirname, './src'),\n"
         "    },\n"
-        "    extensions: ['.ts', '.js', '.vue', '.json'] // Prioritize TypeScript files\n"
+        "    extensions: " + extensions + " // Prioritize TypeScript files\n"
         "  },\n"
         "  build: {\n"
         "    target: 'esnext',\n"
@@ -142,16 +176,10 @@ def vite_config() -> str:
         "            return 'builder-services';\n"
         "          }\n\n"
         "          // Handle UI library chunks only if they're actually imported\n"
-        "          if (id.includes('node_modules/@headlessui/vue') || \n"
-        "              id.includes('node_modules/@heroicons/vue')) {\n"
+        + ui_chunk +
         "            return 'vendor-ui';\n"
         "          }\n\n"
-        "          // Vue ecosystem libraries\n"
-        "          if (id.includes('node_modules/vue') || \n"
-        "              id.includes('node_modules/vue-router') || \n"
-        "              id.includes('node_modules/pinia')) {\n"
-        "            return 'vendor-vue';\n"
-        "          }\n\n"
+        + framework_chunk +
         "          // Shared utilities\n"
         "          if (id.includes('/shared/utils/')) {\n"
         "            return 'shared-utils';\n"
@@ -1079,7 +1107,8 @@ def create_vuejs_src_files(frontend_path: str, project_name: str, project_descri
 # Dev Scripts
 # =============================
 
-def start_dev_sh() -> str:
+def start_dev_sh(stack: str = 'vuejs') -> str:
+    label = 'React' if stack == 'react' else 'Vue'
     return (
         "#!/bin/bash\n"
         "# Development startup script for dual-stack application\n\n"
@@ -1094,9 +1123,9 @@ def start_dev_sh() -> str:
         "# Set up signal handling\n"
         "trap cleanup SIGINT SIGTERM\n\n"
         "# Check if npm dependencies are installed\n"
-        "if [ ! -d \"frontend/vuejs/node_modules\" ]; then\n"
+        f"if [ ! -d \"frontend/{stack}/node_modules\" ]; then\n"
         "    echo \"📦 Installing frontend dependencies...\"\n"
-        "    cd frontend/vuejs && npm install && cd ../..\n"
+        f"    cd frontend/{stack} && npm install && cd ../..\n"
         "fi\n\n"
         "# Ports 8080/5174 keep this app clear of the main Imagi dev servers (8000/5173)\n"
         "BACKEND_PORT=\"${BACKEND_PORT:-8080}\"\n"
@@ -1107,10 +1136,10 @@ def start_dev_sh() -> str:
         "DJANGO_PID=$!\n\n"
         "# Wait a moment for Django to start\n"
         "sleep 3\n\n"
-        "# Start Vue frontend  \n"
-        "echo \"⚡ Starting Vue frontend on port $FRONTEND_PORT...\"\n"
-        "cd frontend/vuejs && VITE_BACKEND_URL=\"http://localhost:$BACKEND_PORT\" npm run dev -- --port \"$FRONTEND_PORT\" &\n"
-        "VUE_PID=$!\n\n"
+        f"# Start {label} frontend  \n"
+        f"echo \"⚡ Starting {label} frontend on port $FRONTEND_PORT...\"\n"
+        f"cd frontend/{stack} && VITE_BACKEND_URL=\"http://localhost:$BACKEND_PORT\" npm run dev -- --port \"$FRONTEND_PORT\" &\n"
+        "FRONTEND_PID=$!\n\n"
         "echo \"\"\n"
         "echo \"✅ Development servers started!\"\n"
         "echo \"🌐 Frontend: http://localhost:$FRONTEND_PORT\"\n"
@@ -1249,7 +1278,10 @@ def fullstack_gitignore() -> str:
     )
 
 
-def fullstack_readme(project_name: str, project_description: str | None) -> str:
+def fullstack_readme(project_name: str, project_description: str | None, stack: str = 'vuejs') -> str:
+    if stack == 'react':
+        from . import react_templates
+        return react_templates.readme(project_name, project_description)
     return (
         f"# {project_name}\n\n"
         f"{project_description or 'A full-stack web application with VueJS frontend and Django backend.'}\n\n"

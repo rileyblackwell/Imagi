@@ -222,87 +222,115 @@ def render(name: str, copy: Dict) -> str:
     }
     accent = _colour(copy.get('accent'), '#2563eb')
     # json.dumps output is a valid TypeScript literal; '</' is split so the
-    # text can never close the SFC's script block.
+    # text can never read as a closing tag.
     literal = json.dumps(content, ensure_ascii=False, indent=2).replace('</', '<\\/')
     return QUICK_HOME_TEMPLATE.replace('__CONTENT__', literal).replace(
         '__ACCENT__', accent
     ).replace('__MARKER__', QUICK_HOME_MARKER)
 
 
-QUICK_HOME_TEMPLATE = """<!-- __MARKER__: a first version of this page; the full one replaces it. -->
-<template>
-  <div>
-      <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 text-center">
-        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-balance max-w-4xl mx-auto">{{ content.headline }}</h1>
-        <p class="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto">{{ content.subheadline }}</p>
-        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <router-link
-            to="/auth/register"
-            class="px-8 py-4 rounded-xl text-white font-semibold shadow-lg hover:opacity-90 transition"
-            :style="{ backgroundColor: accent }"
-          >{{ content.cta }}</router-link>
-          <router-link to="/auth/signin" class="px-8 py-4 rounded-xl border border-slate-300 font-semibold hover:bg-white/60 transition">
-            Sign in
-          </router-link>
-        </div>
-      </section>
+QUICK_HOME_TEMPLATE = """// __MARKER__: a first version of this page; the full one replaces it.
+import { useEffect } from 'react'
+import { Link } from 'react-router'
 
-      <section v-if="content.features.length" class="bg-white/70 border-y border-slate-200/70">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <h2 class="text-2xl sm:text-3xl font-bold text-center">{{ content.featuresTitle }}</h2>
-          <div class="mt-10 grid gap-6 sm:grid-cols-3">
-            <div v-for="item in content.features" :key="item.title" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-              <div class="h-10 w-10 rounded-xl mb-4" :style="{ backgroundColor: accent, opacity: 0.15 }"></div>
-              <h3 class="text-lg font-semibold">{{ item.title }}</h3>
-              <p class="mt-2 text-slate-600">{{ item.body }}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+interface Item {
+  title: string
+  body: string
+}
 
-      <section v-if="content.steps.length" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h2 class="text-2xl sm:text-3xl font-bold text-center">{{ content.stepsTitle }}</h2>
-        <ol class="mt-10 grid gap-6 sm:grid-cols-3">
-          <li v-for="(step, i) in content.steps" :key="step.title" class="flex gap-4">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white font-bold" :style="{ backgroundColor: accent }">{{ i + 1 }}</span>
-            <div>
-              <h3 class="font-semibold">{{ step.title }}</h3>
-              <p class="mt-1 text-slate-600">{{ step.body }}</p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <section v-if="content.closingHeadline" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div class="rounded-3xl px-8 py-14 text-center text-white" :style="{ backgroundColor: accent }">
-          <h2 class="text-3xl font-bold">{{ content.closingHeadline }}</h2>
-          <p class="mt-4 text-lg opacity-90 max-w-2xl mx-auto">{{ content.closingBody }}</p>
-          <router-link to="/auth/register" class="mt-8 inline-block px-8 py-4 rounded-xl bg-white font-semibold text-slate-900 hover:opacity-90">
-            {{ content.cta }}
-          </router-link>
-        </div>
-      </section>
-  </div>
-</template>
-
-<script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+interface Content {
+  name: string
+  headline: string
+  subheadline: string
+  cta: string
+  featuresTitle: string
+  features: Item[]
+  stepsTitle: string
+  steps: Item[]
+  closingHeadline: string
+  closingBody: string
+}
 
 const accent = '__ACCENT__'
-const content = __CONTENT__
+const content: Content = __CONTENT__
 
-// Reload once the full page has been written over this one.
-let timer: number | undefined
-onMounted(() => {
-  timer = window.setInterval(async () => {
-    try {
-      const source = await (await fetch(import.meta.url.split('?')[0], { cache: 'no-store' })).text()
-      if (!source.includes('__MARKER__')) window.location.reload()
-    } catch {
-      // Offline for a moment; try again on the next tick.
-    }
-  }, 1500)
-})
-onBeforeUnmount(() => window.clearInterval(timer))
-</script>
+export default function HomeView() {
+  // Reload once the full page has been written over this one.
+  useEffect(() => {
+    const timer = window.setInterval(async () => {
+      try {
+        const source = await (await fetch(import.meta.url.split('?')[0], { cache: 'no-store' })).text()
+        if (!source.includes('__MARKER__')) window.location.reload()
+      } catch {
+        // Offline for a moment; try again on the next tick.
+      }
+    }, 1500)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return (
+    <div>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 text-center">
+        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-balance max-w-4xl mx-auto">{content.headline}</h1>
+        <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto">{content.subheadline}</p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <Link
+            to="/auth/register"
+            className="px-8 py-4 rounded-xl text-white font-semibold shadow-lg hover:opacity-90 transition"
+            style={{ backgroundColor: accent }}
+          >{content.cta}</Link>
+          <Link to="/auth/signin" className="px-8 py-4 rounded-xl border border-slate-300 font-semibold hover:bg-white/60 transition">
+            Sign in
+          </Link>
+        </div>
+      </section>
+
+      {content.features.length > 0 && (
+        <section className="bg-white/70 border-y border-slate-200/70">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <h2 className="text-2xl sm:text-3xl font-bold text-center">{content.featuresTitle}</h2>
+            <div className="mt-10 grid gap-6 sm:grid-cols-3">
+              {content.features.map((item) => (
+                <div key={item.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                  <div className="h-10 w-10 rounded-xl mb-4" style={{ backgroundColor: accent, opacity: 0.15 }}></div>
+                  <h3 className="text-lg font-semibold">{item.title}</h3>
+                  <p className="mt-2 text-slate-600">{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {content.steps.length > 0 && (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center">{content.stepsTitle}</h2>
+          <ol className="mt-10 grid gap-6 sm:grid-cols-3">
+            {content.steps.map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white font-bold" style={{ backgroundColor: accent }}>{i + 1}</span>
+                <div>
+                  <h3 className="font-semibold">{step.title}</h3>
+                  <p className="mt-1 text-slate-600">{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {content.closingHeadline && (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <div className="rounded-3xl px-8 py-14 text-center text-white" style={{ backgroundColor: accent }}>
+            <h2 className="text-3xl font-bold">{content.closingHeadline}</h2>
+            <p className="mt-4 text-lg opacity-90 max-w-2xl mx-auto">{content.closingBody}</p>
+            <Link to="/auth/register" className="mt-8 inline-block px-8 py-4 rounded-xl bg-white font-semibold text-slate-900 hover:opacity-90">
+              {content.cta}
+            </Link>
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
 """

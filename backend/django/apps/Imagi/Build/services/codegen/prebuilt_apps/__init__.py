@@ -1,6 +1,7 @@
 """
 Prebuilt app templates for Imagi Builder.
-Generates both frontend (Vue) and backend (Django) files for default apps: home, auth.
+Generates both frontend (React, or Vue for projects made before the switch to
+React) and backend (Django) files for default apps: home, auth.
 
 The public pages — home, about and contact — all belong to the 'home' app and
 are scaffolded with it (see home.py). They used to be one app each, which read
@@ -28,6 +29,7 @@ def generate_prebuilt_app_files(
     app_name: str,
     app_description: str | None = None,
     project_name: str | None = None,
+    stack: str = 'react',
 ) -> List[Dict[str, str]]:
     key = (app_name or '').lower()
     func = PREBUILT_MAP.get(key)
@@ -35,8 +37,8 @@ def generate_prebuilt_app_files(
         return []
     if key == 'auth':
         # The auth pages carry the business's name in their header.
-        return func(project_name)
-    return func()
+        return func(project_name, stack)
+    return func(stack)
 
 
 __all__ = [

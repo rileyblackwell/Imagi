@@ -64,7 +64,7 @@ What it does (from the founder):
         brief += f"\n\nThe pages being built now:\n{_page_lines(pages)}"
     brief += f"""
 
-Work out what the app must store and do on the server for these pages to really work (for example bookings, orders or messages from a form) and build it in backend/django: a Django app per area under apps/, with models, migrations, serializers, the business logic in services, and views. Mount each app's API under /api/v1/<app>/ in api/v1/url.py and add the app to INSTALLED_APPS. Check it with check_backend. Then write a typed client for each API in frontend/vuejs/src/apps/<app>/services/, on the shared client '{API_CLIENT}', which already sends the signed-in user's token.
+Work out what the app must store and do on the server for these pages to really work (for example bookings, orders or messages from a form) and build it in backend/django: a Django app per area under apps/, with models, migrations, serializers, the business logic in services, and views. Mount each app's API under /api/v1/<app>/ in api/v1/url.py and add the app to INSTALLED_APPS. Check it with check_backend. Then write a typed client for each API in frontend/react/src/apps/<app>/services/, on the shared client '{API_CLIENT}', which already sends the signed-in user's token.
 
 Sign-in and registration are prebuilt, front and back (/api/v1/auth/), and can't be changed. Use request.user, and require sign-in for anything that belongs to a user.
 

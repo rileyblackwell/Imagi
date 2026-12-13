@@ -3,12 +3,14 @@ Service for creating files in projects.
 """
 
 import os
+import re
 import uuid
 import logging
 from datetime import datetime
 from rest_framework.exceptions import ValidationError, NotFound
 from apps.Imagi.ProjectManager.models import Project
 from .safe_paths import resolve_safe
+from . import frontend_stack
 
 logger = logging.getLogger(__name__)
 
@@ -65,10 +67,14 @@ class CreateFileService:
             return None
     
     def _is_dual_stack_project(self, project_path):
-        """Check if this is a dual-stack project (has frontend/vuejs and backend/django directories)."""
-        frontend_vuejs_path = os.path.join(project_path, 'frontend', 'vuejs')
+        """Check if this is a dual-stack project (a frontend/react, or for older
+        projects frontend/vuejs, directory plus backend/django)."""
+        has_frontend = any(
+            os.path.exists(os.path.join(project_path, rel))
+            for rel in frontend_stack.all_frontend_dirs()
+        )
         backend_django_path = os.path.join(project_path, 'backend', 'django')
-        return os.path.exists(frontend_vuejs_path) and os.path.exists(backend_django_path)
+        return has_frontend and os.path.exists(backend_django_path)
     
     def _get_file_type(self, file_path):
         """Get the type of a file based on its extension."""
@@ -83,7 +89,8 @@ class CreateFileService:
             '.md': 'markdown',
             '.txt': 'text',
             '.vue': 'vue',
-            '.ts': 'typescript'
+            '.ts': 'typescript',
+            '.tsx': 'typescript',
         }
         
         return type_mapping.get(ext, 'unknown')
@@ -185,6 +192,36 @@ const emit = defineEmits<{{
 }}
 </style>
 '''
+        elif file_type == 'typescript' and file_path.endswith('.tsx'):
+            # A React component (or page, under views/).
+            file_name = os.path.splitext(os.path.basename(file_path))[0]
+            component = re.sub(r'[^0-9A-Za-z_]', '', file_name) or 'Component'
+            if not component[0].isalpha():
+                component = f'Component{component}'
+            if '/views/' in file_path:
+                return f'''export default function {component}() {{
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-6">{component}</h1>
+        <div className="bg-white rounded-lg shadow p-6">
+          <p className="text-gray-600">Welcome to {component}</p>
+        </div>
+      </div>
+    </div>
+  )
+}}
+'''
+            return f'''import type {{ ReactNode }} from 'react'
+
+interface {component}Props {{
+  children?: ReactNode
+}}
+
+export default function {component}({{ children }}: {component}Props) {{
+  return <div className="{component.lower()}-component">{{children}}</div>
+}}
+'''
         elif file_type == 'typescript':
             return '// TypeScript file\n\nexport {}\n'
         elif file_type == 'javascript':
@@ -204,6 +241,8 @@ const emit = defineEmits<{{
             
             # Check if this is a dual-stack project
             is_dual_stack = self._is_dual_stack_project(project_path)
+            # Where UI files go: frontend/react, or frontend/vuejs in older projects.
+            frontend_dir = frontend_stack.frontend_dir(project_path)
             
             # Extract file data
             if isinstance(file_data, dict):
@@ -222,27 +261,27 @@ const emit = defineEmits<{{
                 else:
                     # Determine directory based on file type and project structure.
                     # Dual-stack projects have no Django templates/static — all
-                    # UI files belong to the Vue frontend.
+                    # UI files belong to the frontend.
                     if not any(name.startswith(prefix) for prefix in ['templates/', 'static/', 'backend/', 'frontend/']):
                         if file_type == 'html':
                             if is_dual_stack:
-                                file_path = f"frontend/vuejs/public/{name}"
+                                file_path = f"{frontend_dir}/public/{name}"
                             else:
                                 file_path = f"templates/{name}"
                         elif file_type == 'css':
                             if is_dual_stack:
-                                file_path = f"frontend/vuejs/src/assets/css/{name}"
+                                file_path = f"{frontend_dir}/src/assets/css/{name}"
                             else:
                                 file_path = f"static/css/{name}"
                         elif file_type == 'javascript':
                             if is_dual_stack:
-                                file_path = f"frontend/vuejs/src/{name}"
+                                file_path = f"{frontend_dir}/src/{name}"
                             else:
                                 file_path = f"static/{name}"
                         elif file_type in ['vue', 'typescript']:
-                            # For Vue.js files, if no path prefix, assume frontend/vuejs/src/
+                            # For frontend code, if no path prefix, assume frontend/<stack>/src/
                             if is_dual_stack:
-                                file_path = f"frontend/vuejs/src/{name}"
+                                file_path = f"{frontend_dir}/src/{name}"
                             else:
                                 file_path = name
                         else:
@@ -252,9 +291,9 @@ const emit = defineEmits<{{
                     
                     # Ensure CSS files are in the correct location
                     if file_type == 'css':
-                        if is_dual_stack and not file_path.startswith('frontend/vuejs/'):
+                        if is_dual_stack and not file_path.startswith(f'{frontend_dir}/'):
                             file_name = os.path.basename(file_path)
-                            file_path = f"frontend/vuejs/src/assets/css/{file_name}"
+                            file_path = f"{frontend_dir}/src/assets/css/{file_name}"
                         elif not is_dual_stack and not file_path.startswith('static/css/'):
                             file_name = os.path.basename(file_path)
                             file_path = f"static/css/{file_name}"

@@ -674,7 +674,7 @@ class InitialBuildServiceTests(TransactionTestCase):
         self.assertEqual([m.role for m in messages], ['user', 'assistant'])
         self.assertIn('Beanline', messages[0].content)
         # The founder reads it as their own message, so no page brief rides in it.
-        self.assertNotIn('HomeView.vue', messages[0].content)
+        self.assertNotIn('HomeView.tsx', messages[0].content)
         self.assertNotIn('subagent', messages[1].content)
         self.assertEqual(
             messages[1].metadata['dispatched_tasks'],
@@ -798,7 +798,7 @@ class InitialBuildServiceTests(TransactionTestCase):
         from apps.Imagi.ProjectManager.services import initial_build_service
 
         router_problem = [{
-            'file': 'frontend/vuejs/src/apps/home/router/index.ts',
+            'file': 'frontend/react/src/apps/home/router/index.tsx',
             'detail': "calls createRouter(), but an app router must only export a 'routes' array",
         }]
         with patch(
@@ -811,7 +811,7 @@ class InitialBuildServiceTests(TransactionTestCase):
         repair_prompt = calls[1]['user_input']
         self.assertIn('router/index.ts', repair_prompt)
         self.assertIn('createRouter', repair_prompt)
-        self.assertIn('export { routes }', repair_prompt)
+        self.assertIn('export const routes', repair_prompt)
         self.project.refresh_from_db()
         self.assertEqual(self.project.generation_status, 'completed')
 
@@ -1216,7 +1216,7 @@ class ParallelInitialBuildTests(TransactionTestCase):
         # home's links are whole and an early click says "still generating".
         self.assertEqual([p.slug for p in listed], ['home', 'menu', 'visit-us'])
         self.assertIn("'/menu'", calls['menu'][0]['user_input'])
-        self.assertIn('VisitUsView.vue', calls['visit-us'][0]['user_input'])
+        self.assertIn('VisitUsView.tsx', calls['visit-us'][0]['user_input'])
         settle.assert_not_called()
 
     def test_a_page_that_could_not_be_built_leaves_the_navigation(self):
@@ -1260,8 +1260,8 @@ class ParallelInitialBuildTests(TransactionTestCase):
             # page must hold no database lock the home page's merge needs.
             slug = next(
                 name for name, view in (
-                    ('home', 'HomeView.vue'), ('about', 'AboutView.vue'),
-                    ('contact', 'ContactView.vue'),
+                    ('home', 'HomeView.tsx'), ('about', 'AboutView.tsx'),
+                    ('contact', 'ContactView.tsx'),
                 ) if view in kwargs['user_input']
             )
             if slug != 'home':
@@ -1411,7 +1411,7 @@ class ScaffoldWiringTests(TestCase):
         cls.project = Project.objects.create(
             user=cls.user, name='Wiring Check', description=VALID_DESCRIPTION
         )
-        with patch.object(ProjectCreationService, '_install_vuejs_dependencies'):
+        with patch.object(ProjectCreationService, '_install_frontend_dependencies'):
             cls.project = ProjectCreationService(cls.user).create_project(cls.project)
         cls.backend_root = os.path.join(cls.project.project_path, 'backend', 'django')
 
@@ -1463,9 +1463,9 @@ class ScaffoldWiringTests(TestCase):
                 os.path.isfile(view), f'{page.slug} view missing: {page.view_path}'
             )
             app_dir = os.path.dirname(os.path.dirname(view))
-            router = self._read(app_dir, 'router', 'index.ts')
+            router = self._read(app_dir, 'router', 'index.tsx')
             self.assertIn(f"path: '{page.route}'", router)
-            self.assertIn('export { routes }', router)
+            self.assertRegex(router, r'export (const routes|\{ routes \})')
 
     def test_public_pages_all_live_in_the_home_app(self):
         # home, about and contact are one thing — the marketing front of the
@@ -1474,13 +1474,13 @@ class ScaffoldWiringTests(TestCase):
         # page menu, which is what the folder/page nameplate now shows.
         views = os.path.join(
             self.project.project_path,
-            'frontend', 'vuejs', 'src', 'apps', 'home', 'views',
+            'frontend', 'react', 'src', 'apps', 'home', 'views',
         )
-        for view in ('HomeView.vue', 'AboutView.vue', 'ContactView.vue'):
+        for view in ('HomeView.tsx', 'AboutView.tsx', 'ContactView.tsx'):
             self.assertTrue(os.path.isfile(os.path.join(views, view)), view)
 
         frontend_apps = os.path.join(
-            self.project.project_path, 'frontend', 'vuejs', 'src', 'apps'
+            self.project.project_path, 'frontend', 'react', 'src', 'apps'
         )
         for app in ('about', 'contact'):
             self.assertFalse(os.path.isdir(os.path.join(frontend_apps, app)))
@@ -1535,14 +1535,29 @@ class ScaffoldWiringTests(TestCase):
         # The sign-in and register endpoints enforce CSRF, and Django compares
         # a POST's Origin with the Host it receives. Rewriting Host to the
         # backend's port would fail every sign-in in the preview.
-        vite = self._read(self.project.project_path, 'frontend', 'vuejs', 'vite.config.ts')
+        vite = self._read(self.project.project_path, 'frontend', 'react', 'vite.config.ts')
         self.assertIn('changeOrigin: false', vite)
         self.assertNotIn('changeOrigin: true', vite)
+
+    def test_a_new_project_is_a_react_and_django_app(self):
+        # Every new project gets the React frontend; frontend/vuejs is only
+        # in projects made before the switch.
+        frontend = os.path.join(self.project.project_path, 'frontend')
+        self.assertEqual(os.listdir(frontend), ['react'])
+        package = json.loads(self._read(frontend, 'react', 'package.json'))
+        self.assertIn('react', package['dependencies'])
+        self.assertIn('react-router', package['dependencies'])
+        self.assertNotIn('vue', package['dependencies'])
+        vite = self._read(frontend, 'react', 'vite.config.ts')
+        self.assertIn('@vitejs/plugin-react', vite)
+        self.assertIn('src="/src/main.tsx"', self._read(frontend, 'react', 'index.html'))
+        self.assertIn('frontend/react', self._read(self.project.project_path, 'start-dev.sh'))
+        self.assertIn('React', self._read(self.project.project_path, 'README.md'))
 
     def test_the_auth_pages_carry_the_business_name(self):
         brand = self._read(
             self.project.project_path,
-            'frontend', 'vuejs', 'src', 'apps', 'auth', 'brand.ts',
+            'frontend', 'react', 'src', 'apps', 'auth', 'brand.ts',
         )
         self.assertIn('"Wiring Check"', brand)
         self.assertNotIn('__BUSINESS_NAME__', brand)
@@ -1552,7 +1567,7 @@ class ScaffoldWiringTests(TestCase):
         # files for debugging and rehydration.
         paths = set(self.project.files.values_list('path', flat=True))
         self.assertIn('backend/django/apps/auth/api/urls.py', paths)
-        self.assertIn('frontend/vuejs/src/apps/home/views/HomeView.vue', paths)
+        self.assertIn('frontend/react/src/apps/home/views/HomeView.tsx', paths)
 
 
 class ProjectNameValidationTests(APITestCase):
@@ -1719,7 +1734,7 @@ class InitialPagePlanTests(SimpleTestCase):
             self._raw('blank', requirements=''),
         ])
         self.assertEqual([p.slug for p in pages], ['menu', 'our-story'])
-        self.assertEqual(pages[1].view_path, 'frontend/vuejs/src/apps/home/views/OurStoryView.vue')
+        self.assertEqual(pages[1].view_path, 'frontend/react/src/apps/home/views/OurStoryView.tsx')
         self.assertEqual(pages[1].route, '/our-story')
         # Only home carries the sign-in wiring.
         self.assertIn('do not import the auth store', pages[0].requirements)
@@ -1784,13 +1799,13 @@ class InitialPagePlanTests(SimpleTestCase):
         self.addCleanup(shutil.rmtree, root, True)
         views = os.path.join(root, initial_page_plan.HOME_APP, 'views')
         os.makedirs(views)
-        for name in ('HomeView.vue', 'AboutView.vue', 'ContactView.vue'):
-            with open(os.path.join(views, name), 'w') as f:
-                f.write('<template><div /></template>\n')
+        for name in ('HomeView', 'AboutView', 'ContactView'):
+            with open(os.path.join(views, f'{name}.tsx'), 'w') as f:
+                f.write(f'export default function {name}() {{ return <div /> }}\n')
         layouts = os.path.join(root, initial_page_plan.HOME_APP, 'layouts')
         os.makedirs(layouts)
-        with open(os.path.join(layouts, 'SiteLayout.vue'), 'w') as f:
-            f.write('<template><router-view /></template>\n')
+        with open(os.path.join(layouts, 'SiteLayout.tsx'), 'w') as f:
+            f.write("import { Outlet } from 'react-router'\nexport default function SiteLayout() { return <Outlet /> }\n")
         subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
         subprocess.run(['git', '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit',
                         '--allow-empty', '-qm', 'init'], cwd=root, check=True)
@@ -1801,12 +1816,12 @@ class InitialPagePlanTests(SimpleTestCase):
 
         router = open(os.path.join(root, initial_page_plan.ROUTER_PATH)).read()
         # Every page nests under the shared layout.
-        self.assertIn("component: SiteLayout", router)
+        self.assertIn("element: <SiteLayout />", router)
         for page in plan:
             self.assertIn(f'path: "{page.route}"', router)
             self.assertTrue(os.path.isfile(os.path.join(root, page.view_path)))
         # Scaffold pages the plan left out are gone, not left unrouted.
-        self.assertFalse(os.path.exists(os.path.join(views, 'AboutView.vue')))
+        self.assertFalse(os.path.exists(os.path.join(views, 'AboutView.tsx')))
         nav = open(os.path.join(root, initial_page_plan.SITE_PAGES_PATH)).read()
         self.assertIn('"/"', nav)
         self.assertNotIn('/menu', nav)
@@ -1874,18 +1889,19 @@ class QuickHomeTests(TransactionTestCase):
 
     def setUp(self):
         import tempfile
-        from apps.Imagi.Build.services.codegen.prebuilt_apps.home import HOME_VIEW_VUE, THEME_CSS
+        from apps.Imagi.Build.services.codegen.prebuilt_apps.home import THEME_CSS
+        from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import HOME_VIEW_TSX
 
         _wait_out_sqlite_table_locks(self)
         self.user = User.objects.create_user(username='owner', password='pw123456')
         self.root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.root, True)
-        src = os.path.join(self.root, 'frontend', 'vuejs', 'src', 'apps')
+        src = os.path.join(self.root, 'frontend', 'react', 'src', 'apps')
         os.makedirs(os.path.join(src, 'auth'))
         os.makedirs(os.path.join(src, 'home', 'views'))
-        self.view = os.path.join(src, 'home', 'views', 'HomeView.vue')
+        self.view = os.path.join(src, 'home', 'views', 'HomeView.tsx')
         with open(self.view, 'w') as f:
-            f.write(HOME_VIEW_VUE)
+            f.write(HOME_VIEW_TSX)
         os.makedirs(os.path.join(src, 'home', 'styles'))
         self.theme = os.path.join(src, 'home', 'styles', 'theme.css')
         with open(self.theme, 'w') as f:
@@ -1928,7 +1944,7 @@ class QuickHomeTests(TransactionTestCase):
 
     def test_it_stays_down_once_the_full_page_is_there(self):
         with open(self.view, 'w') as f:
-            f.write('<template><p>The full page</p></template>')
+            f.write('export default function HomeView() { return <p>The full page</p> }')
         self.assertEqual(self._land(), {})
         with open(self.view) as f:
             self.assertIn('The full page', f.read())
@@ -1957,8 +1973,8 @@ class QuickHomeTests(TransactionTestCase):
         self.copy.full.set_result(dict(self.COPY))
         self.ibs._quick_copy[self.project.pk] = self.copy
         with open(self.view, 'w') as f:
-            from apps.Imagi.Build.services.codegen.prebuilt_apps.home import HOME_VIEW_VUE
-            f.write(HOME_VIEW_VUE)
+            from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import HOME_VIEW_TSX
+            f.write(HOME_VIEW_TSX)
         self._land()
         with open(self.view) as f:
             self.assertIn('Why us', f.read())
@@ -2024,22 +2040,23 @@ class StarterPagesFitAnyScreenTests(SimpleTestCase):
     pane: the header folds into a menu instead of running off the side."""
 
     def test_the_shared_header_folds_its_links_into_a_menu(self):
-        from apps.Imagi.Build.services.codegen.prebuilt_apps.home import SITE_LAYOUT_VUE as page
+        from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import SITE_LAYOUT_TSX as page
 
         self.assertIn('aria-label="Menu"', page)
         self.assertIn('hidden lg:flex', page)
-        self.assertIn('v-if="menuOpen" class="site-menu lg:hidden', page)
+        self.assertIn('{menuOpen && (', page)
+        self.assertIn('className="site-menu lg:hidden', page)
         # Every way in is in the folded menu too.
-        menu = page[page.index('v-if="menuOpen"'):page.index('</nav>')]
+        menu = page[page.index('{menuOpen && ('):page.index('</nav>')]
         self.assertIn('/auth/register', menu)
         self.assertIn('/auth/signin', menu)
 
     def test_the_starter_homes_leave_the_header_to_the_layout(self):
-        from apps.Imagi.Build.services.codegen.prebuilt_apps.home import HOME_VIEW_VUE
+        from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import HOME_VIEW_TSX
         from apps.Imagi.ProjectManager.services import quick_home
 
         quick = quick_home.render('Puddle Lane', {'headline': 'Clean clothes'})
-        for name, page in (('scaffold home', HOME_VIEW_VUE), ('quick home', quick)):
+        for name, page in (('scaffold home', HOME_VIEW_TSX), ('quick home', quick)):
             with self.subTest(page=name):
                 self.assertNotIn('<header', page)
                 self.assertNotIn('<footer', page)
@@ -2054,7 +2071,7 @@ class FirstBuildPagesThatDoNotCompileTests(SimpleTestCase):
     """A first-build page Vite can't compile never reaches the app: it was
     the "Invalid end tag" errors a new project opened onto."""
 
-    VIEW = 'frontend/vuejs/src/apps/home/views/HomeView.vue'
+    VIEW = 'frontend/react/src/apps/home/views/HomeView.tsx'
 
     def setUp(self):
         self.worktree = tempfile.mkdtemp(prefix='imagi-wt-')
@@ -2064,9 +2081,9 @@ class FirstBuildPagesThatDoNotCompileTests(SimpleTestCase):
         os.makedirs(os.path.join(self.worktree, os.path.dirname(self.VIEW)))
         os.makedirs(os.path.join(self.project, os.path.dirname(self.VIEW)))
         with open(os.path.join(self.worktree, self.VIEW), 'w') as f:
-            f.write('<template>\n  <section>\n  </div>\n</template>\n')
+            f.write('export default function HomeView() {\n  return (\n    <section>\n    </div>\n  )\n}\n')
         with open(os.path.join(self.project, self.VIEW), 'w') as f:
-            f.write('<template><p>quick page</p></template>\n')
+            f.write('export default function HomeView() { return <p>quick page</p> }\n')
 
     def test_the_home_page_does_not_land_early_while_it_does_not_compile(self):
         from types import SimpleNamespace
@@ -2079,7 +2096,7 @@ class FirstBuildPagesThatDoNotCompileTests(SimpleTestCase):
             'apps.Imagi.Build.services.frontend_integrity.find_auth_link_problems', return_value=[],
         ), patch(
             'apps.Imagi.Build.services.frontend_integrity.find_sfc_problems',
-            return_value=[{'file': self.VIEW, 'error': 'Invalid end tag. (line 3)'}],
+            return_value=[{'file': self.VIEW, 'error': 'Unexpected closing "div" tag does not match opening "section" tag (line 4)'}],
         ) as check:
             landed = initial_build_service._land_page_early(1, self.project, context, self.VIEW)
 

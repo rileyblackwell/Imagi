@@ -90,7 +90,8 @@ class ProjectDirectoriesView(APIView):
     This endpoint restores backward compatibility for the frontend, which first
     queries `/api/v1/builder/<project_id>/directories/` to render the workspace tree.
     It uses the Builder FileService to list files. For dual-stack projects, only
-    VueJS frontend files are returned (frontend/vuejs), including `src/apps`.
+    frontend files are returned (frontend/react, or frontend/vuejs in older
+    projects), including `src/apps`.
     """
     permission_classes = [IsAuthenticated]
 
@@ -344,7 +345,7 @@ class PreviewPrewarmView(APIView):
 
 
 class ProjectPagesView(BrowserPreviewBaseView):
-    """List the project's navigable pages, read from its actual Vue routers.
+    """List the project's navigable pages, read from its actual app routers.
 
     Powers the preview's app/page menu; parsing the generated router files
     keeps the menu truthful even when routes don't follow the default
@@ -712,7 +713,7 @@ class CreateFileView(APIView):
                         file_data['type'] = 'markdown'
                     elif ext == '.vue':
                         file_data['type'] = 'vue'
-                    elif ext == '.ts':
+                    elif ext in ('.ts', '.tsx'):
                         file_data['type'] = 'typescript'
                     else:
                         file_data['type'] = 'text'
@@ -916,7 +917,7 @@ class VersionControlResetView(APIView):
 
 @method_decorator(never_cache, name='dispatch')
 class CreateAppView(APIView):
-    """Create a new Vue.js app with complete structure."""
+    """Create a new app (React, or Vue in older projects) with complete structure."""
     permission_classes = [IsAuthenticated]
 
     def get_project(self, project_id):

@@ -680,7 +680,7 @@ class _PreviewSession:
             except BrowserActionError:
                 pass
             time.sleep(0.1)
-        time.sleep(0.2)  # a Vue app renders just after load
+        time.sleep(0.2)  # the app renders just after load
 
     def act(self, body, acknowledgement):
         """Run an input action; report where the page ended up.

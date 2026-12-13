@@ -61,7 +61,7 @@ export default defineComponent({
           title: 'Open source',
           description: 'Imagi’s code is public under the MIT license. See how it works, run it yourself, or help build what comes next.',
           icon: 'teams',
-          highlights: ['MIT licensed', 'Code on GitHub', 'Real Vue and Django underneath'],
+          highlights: ['MIT licensed', 'Code on GitHub', 'Real React and Django underneath'],
           soon: false
         },
         {

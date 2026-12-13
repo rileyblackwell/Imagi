@@ -407,3 +407,100 @@ class SfcCompileCheckTests(TestCase):
         self._write(self.VIEW, '<template></div></template>')
         with patch.object(frontend_integrity, '_find_compiler', return_value=None):
             self.assertEqual(frontend_integrity.find_sfc_problems(self.root, [self.VIEW]), [])
+
+
+def _esbuild_available():
+    import shutil as _shutil
+    from apps.Imagi.Build.services.frontend_integrity import _ESBUILD_PACKAGE, _find_compiler
+
+    return bool(_shutil.which('node') and _find_compiler([], _ESBUILD_PACKAGE))
+
+
+class ReactCompileCheckTests(TestCase):
+    """esbuild over a React project's files, as Vite would run it."""
+
+    VIEW = 'frontend/react/src/apps/home/views/ContactView.tsx'
+
+    def setUp(self):
+        if not _esbuild_available():
+            self.skipTest('node and esbuild are not installed')
+        self.root = tempfile.mkdtemp(prefix='imagi-tsx-')
+        self.addCleanup(shutil.rmtree, self.root, True)
+
+    def _write(self, rel, content):
+        path = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w') as f:
+            f.write(content)
+
+    def test_a_mismatched_closing_tag_is_caught_with_its_line(self):
+        from apps.Imagi.Build.services.frontend_integrity import find_sfc_problems
+
+        self._write(self.VIEW, (
+            'export default function ContactView() {\n'
+            '  return (\n    <section>\n      <p>Hi</p>\n    </div>\n  )\n}\n'
+        ))
+        problems = find_sfc_problems(self.root, [self.VIEW])
+        self.assertEqual([p['file'] for p in problems], [self.VIEW])
+        self.assertIn('(line 5)', problems[0]['error'])
+
+    def test_a_sound_component_passes(self):
+        from apps.Imagi.Build.services.frontend_integrity import find_sfc_problems
+
+        self._write(self.VIEW, (
+            "import { useState } from 'react'\nimport { Link } from 'react-router'\n\n"
+            'export default function ContactView() {\n'
+            "  const [sent, setSent] = useState<boolean>(false)\n"
+            '  return (\n    <main className="p-4">\n'
+            '      {sent ? <p>Thanks</p> : <button onClick={() => setSent(true)}>Send</button>}\n'
+            '      <Link to="/">Home</Link>\n    </main>\n  )\n}\n'
+        ))
+        self._write('frontend/react/src/apps/home/types.d.ts', 'declare const x: number\n')
+        self.assertEqual(find_sfc_problems(self.root), [])
+
+    def test_typescript_files_are_checked_too(self):
+        from apps.Imagi.Build.services.frontend_integrity import find_sfc_problems
+
+        self._write('frontend/react/src/shared/config.ts', 'export const a = ;\n')
+        self.assertEqual(
+            [p['file'] for p in find_sfc_problems(self.root)],
+            ['frontend/react/src/shared/config.ts'],
+        )
+
+
+class ReactRouterContractTests(TestCase):
+    """The router contract in a React project: router/index.tsx exports routes."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix='imagi-react-router-')
+        self.src = os.path.join(self.root, 'frontend', 'react', 'src')
+        os.makedirs(self.src)
+        self.addCleanup(shutil.rmtree, self.root, True)
+
+    def _write(self, rel_path, content):
+        path = os.path.join(self.src, rel_path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w') as f:
+            f.write(content)
+
+    def test_the_scaffolded_react_router_is_accepted(self):
+        from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import HOME_ROUTER_TSX
+
+        self._write('apps/home/router/index.tsx', HOME_ROUTER_TSX)
+        self.assertEqual(find_router_contract_problems(self.root), [])
+
+    def test_an_app_router_that_creates_a_browser_router_is_reported(self):
+        self._write(
+            'apps/home/router/index.tsx',
+            "import { createBrowserRouter } from 'react-router'\n"
+            "import HomeView from '../views/HomeView'\n"
+            "export default createBrowserRouter([{ path: '/', element: <HomeView /> }])\n",
+        )
+        problems = find_router_contract_problems(self.root)
+        self.assertEqual([p['file'] for p in problems], ['frontend/react/src/apps/home/router/index.tsx'])
+        self.assertIn('createBrowserRouter', problems[0]['detail'])
+        self.assertIn('frontend/react/src/router', problems[0]['detail'])
+
+    def test_an_app_router_without_a_routes_export_is_reported(self):
+        self._write('apps/home/router/index.tsx', "export const pages = []\n")
+        self.assertEqual(len(find_router_contract_problems(self.root)), 1)

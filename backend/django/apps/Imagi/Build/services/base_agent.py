@@ -733,14 +733,15 @@ def extract_usage(result, model_id: str) -> Optional[Dict[str, Any]]:
 def _page_name(path: str) -> str:
     """The user-facing name of the page a file belongs to, if it is one.
 
-    'frontend/vuejs/src/apps/home/views/ContactUsView.vue' → 'Contact Us'.
-    Anything that is not a page view — a route table, a model, config — has no
-    name the user would recognize, so it returns ''.
+    'frontend/react/src/apps/home/views/ContactUsView.tsx' → 'Contact Us'
+    (and the same for a .vue page in an older project). Anything that is not a
+    page view — a route table, a model, config — has no name the user would
+    recognize, so it returns ''.
     """
     normalized = path.replace('\\', '/')
-    if '/views/' not in normalized or not normalized.endswith('.vue'):
+    if '/views/' not in normalized or not normalized.endswith(('.vue', '.tsx')):
         return ''
-    stem = normalized.rsplit('/', 1)[-1][: -len('.vue')]
+    stem = normalized.rsplit('/', 1)[-1].rsplit('.', 1)[0]
     for suffix in ('View', 'Page'):
         if stem.endswith(suffix) and len(stem) > len(suffix):
             stem = stem[: -len(suffix)]
@@ -2210,7 +2211,8 @@ class ImagiAgentService:
         """App router modules in the task's worktree that broke their contract.
 
         An app router that stops exporting its ``routes`` array — most often by
-        being rewritten as a standalone ``createRouter(...)`` — compiles and
+        being rewritten as a standalone router (``createBrowserRouter(...)``, or
+        ``createRouter(...)`` on Vue) — compiles and
         type-checks cleanly, then resolves to no routes at all, so every page
         including the home page 404s. Nothing downstream would catch it, which
         is exactly why it is gated here. Best-effort, like the import check: an
