@@ -45,7 +45,7 @@ AUDIO_EXTENSIONS = {
 # word list rather than a sentence on purpose: given a near-silent clip, a
 # transcription model tends to continue whatever prose it was primed with.
 TRANSCRIPTION_PROMPT = (
-    'Imagi, Vue, Django, Stripe, Railway, API, OAuth, webhook, checkout, '
+    'Imagi, React, Vue, Django, Stripe, Railway, API, OAuth, webhook, checkout, '
     'navbar, footer, hero, CTA, homepage, subagent, deploy.'
 )
 

@@ -42,6 +42,18 @@
         </div>
         <div class="callout mt-8">
           <h3 class="callout__title">
+            What every new project is
+          </h3>
+          <p class="callout__body">
+            Every app Imagi builds is a React and Django app: React for the pages your customers see, and Django for
+            the server that stores your data and runs your app's logic. Both are free, widely used and open source, so
+            the code is yours to read, change and take anywhere. For now every new project uses this same pairing,
+            which keeps things simple; more options may come later. Projects made before this change keep the setup
+            they were built with, and keep working as they are.
+          </p>
+        </div>
+        <div class="callout mt-8">
+          <h3 class="callout__title">
             Sign-in comes built in
           </h3>
           <p class="callout__body">

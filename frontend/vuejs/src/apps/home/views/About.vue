@@ -225,7 +225,7 @@ export default defineComponent({
     const principles = [
       { title: 'Open source', body: 'Imagi’s code is public under the MIT license. Read it, run it yourself or help build it.' },
       { title: 'Your AI, your plan', body: 'Soon you’ll connect AI accounts like ChatGPT or Gemini and build on the plan you already have.' },
-      { title: 'For everybody', body: 'Technical or not. Requests are plain words, and every app is a real Vue and Django codebase.' },
+      { title: 'For everybody', body: 'Technical or not. Requests are plain words, and every app is a real React and Django codebase.' },
       { title: 'Cheap to go live', body: 'Building is free. Deploying is coming, hosted on Railway, on simple plans.' }
     ]
 

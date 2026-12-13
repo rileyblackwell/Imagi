@@ -705,7 +705,7 @@ class LivePreviewService:
                 self.servers._stop_django_backend(port=ports.get('backend_port'))
                 error = self.servers.start_backend(backend_path, config, port=ports.get('backend_port'))
             else:
-                self.servers._stop_vuejs_frontend(port=ports.get('frontend_port'))
+                self.servers._stop_vite_frontend(port=ports.get('frontend_port'))
                 error = self.servers.start_frontend(frontend_path, config)
                 write_route(token, self.servers.frontend_port, self.servers.backend_port)
             self.servers._save_port_state()

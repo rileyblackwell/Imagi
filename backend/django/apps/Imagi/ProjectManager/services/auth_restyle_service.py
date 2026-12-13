@@ -30,8 +30,9 @@ logger = logging.getLogger(__name__)
 TASK_TITLE = 'Restyle sign-in pages'
 TASK_GOAL = 'Make your sign-in and register pages match the rest of your site.'
 
-HOME_VIEW_PATH = 'frontend/vuejs/src/apps/home/views/HomeView.vue'
-THEME_PATH = 'frontend/vuejs/src/apps/home/styles/theme.css'
+# The restyle only runs after a first build, so on a new (React) project.
+HOME_VIEW_PATH = 'frontend/react/src/apps/home/views/HomeView.tsx'
+THEME_PATH = 'frontend/react/src/apps/home/styles/theme.css'
 
 
 def build_restyle_brief(name: str, description: str, design_preferences: str = '') -> str:
@@ -47,7 +48,7 @@ You may change exactly two files, and you should rewrite both:
 - '{stylesheet}' decides everything about how the auth pages look. Start with the tokens on .auth-theme; restyle any rule below them as you need, but keep every class name, because the pages' markup uses all of them. Plain CSS only: no @apply, and no url() to images, since the project has none. If the home page loads a web font, you may @import the same one at the top. Keep it accessible: readable contrast and a visible focus style on inputs and buttons.
 - '{brand}' holds the business name and each page's title and subtitle. Keep its shape and keys; rewrite the copy in the home page's voice.
 
-Everything else under 'frontend/vuejs/src/apps/auth/' and 'backend/django/apps/auth/' is the sign-in flow Imagi maintains. The file tools refuse to change it, so do not try, and do not touch any other file.
+Everything else under 'frontend/react/src/apps/auth/' and 'backend/django/apps/auth/' is the sign-in flow Imagi maintains. The file tools refuse to change it, so do not try, and do not touch any other file.
 
 Business name: {name}
 

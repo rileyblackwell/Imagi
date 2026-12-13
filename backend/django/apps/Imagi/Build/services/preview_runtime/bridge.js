@@ -108,7 +108,7 @@
   }
   function isNoise(u) {
     // Vite's own module and HMR traffic is not the app's network activity.
-    return /\/(@vite|@id|@fs|node_modules|src)\//.test(u) || /\.(vue|ts|js|css)(\?|$)/.test(u)
+    return /\/(@vite|@id|@fs|node_modules|src)\//.test(u) || /\.(vue|tsx?|jsx?|css)(\?|$)/.test(u)
   }
   var nextId = 1
   if (window.fetch) {
@@ -154,7 +154,30 @@
   // -- element picker -----------------------------------------------------
   var picking = false
   var box = null
+  function reactFiber(el) {
+    for (var node = el; node; node = node.parentElement) {
+      for (var key in node) {
+        if (key.indexOf('__reactFiber$') === 0) return node[key]
+      }
+    }
+    return null
+  }
+  function reactComponentInfo(fiber) {
+    // React apps: walk up the fiber tree, naming the function components.
+    var chain = []
+    while (fiber && chain.length < 6) {
+      var type = fiber.type
+      if (typeof type === 'function') {
+        var name = type.displayName || type.name || ''
+        if (name && chain[chain.length - 1] !== name) chain.push(name)
+      }
+      fiber = fiber.return
+    }
+    return { component: chain[0] || '', chain: chain, file: '' }
+  }
   function componentInfo(el) {
+    var fiber = reactFiber(el)
+    if (fiber) return reactComponentInfo(fiber)
     var node = el
     while (node && !node.__vueParentComponent) node = node.parentElement
     var inst = node && node.__vueParentComponent
@@ -235,7 +258,12 @@
     if (typeof p !== 'string' || p.charAt(0) !== '/' || p.charAt(1) === '/' || p.indexOf('\\') !== -1) return
     var r = router()
     if (r) r.push(p).catch(function () {})
-    else location.assign(BASE + p)
+    else if (document.getElementById('root') && reactFiber(document.getElementById('root').firstElementChild)) {
+      // React Router follows the browser's history, so a push plus a
+      // popstate moves it without a full reload.
+      history.pushState(null, '', BASE + p)
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    } else location.assign(BASE + p)
   }
 
   window.addEventListener('message', function (e) {

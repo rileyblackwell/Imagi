@@ -9,6 +9,7 @@ from datetime import datetime
 from rest_framework.exceptions import ValidationError, NotFound
 from apps.Imagi.ProjectManager.models import Project
 from .safe_paths import resolve_safe
+from . import frontend_stack
 
 logger = logging.getLogger(__name__)
 
@@ -77,19 +78,21 @@ class ViewFileService:
             '.md': 'markdown',
             '.txt': 'text',
             '.vue': 'vue',
-            '.ts': 'typescript'
+            '.ts': 'typescript',
+            '.tsx': 'typescript',
         }
         
         return type_mapping.get(ext, 'unknown')
     
     def _is_dual_stack_project(self, project_path):
-        """Check if this is a dual-stack project (has frontend/vuejs and backend/django directories)."""
-        frontend_vuejs_path = os.path.join(project_path, 'frontend', 'vuejs')
+        """Check if this is a dual-stack project (a frontend/react, or for older
+        projects frontend/vuejs, directory plus backend/django)."""
+        frontend = frontend_stack.frontend_path(project_path)
         backend_django_path = os.path.join(project_path, 'backend', 'django')
-        return os.path.exists(frontend_vuejs_path) and os.path.exists(backend_django_path)
+        return os.path.exists(frontend) and os.path.exists(backend_django_path)
     
     def list_files(self, project_id=None):
-        """List all files in the project - for dual-stack projects, only show VueJS frontend files."""
+        """List all files in the project - for dual-stack projects, only show frontend files."""
         try:
             project_path = self.get_project_path(project_id)
             
@@ -99,12 +102,12 @@ class ViewFileService:
                 return []
             
             # Check if this is a dual-stack project
-            frontend_path = os.path.join(project_path, 'frontend', 'vuejs')
+            frontend_path = frontend_stack.frontend_path(project_path)
             backend_path = os.path.join(project_path, 'backend', 'django')
             
             if os.path.exists(frontend_path) and os.path.exists(backend_path):
-                # This is a dual-stack project - only show VueJS frontend files
-                return self._list_vuejs_files(frontend_path, project_path)
+                # This is a dual-stack project - only show frontend files
+                return self._list_frontend_files(frontend_path, project_path)
             else:
                 # This is a legacy single Django project - show all relevant files
                 return self._list_legacy_files(project_path)
@@ -113,11 +116,11 @@ class ViewFileService:
             logger.error(f"Error listing files: {str(e)}")
             raise
 
-    def _list_vuejs_files(self, frontend_path, project_root):
-        """List only VueJS frontend files for the sidebar."""
+    def _list_frontend_files(self, frontend_path, project_root):
+        """List only frontend files (React, or Vue in older projects) for the sidebar."""
         files = []
         
-        # Define VueJS-specific directories and files we want to show
+        # Frontend directories and files we want to show
         vuejs_directories = [
             'src/components',
             'src/views', 
@@ -128,11 +131,11 @@ class ViewFileService:
             'src/apps'  # include app modules so they appear in the workspace
         ]
         
-        # VueJS-relevant file extensions
-        vuejs_extensions = ['.vue', '.ts', '.js', '.css', '.json']
+        # Frontend file extensions
+        vuejs_extensions = ['.vue', '.ts', '.tsx', '.js', '.jsx', '.css', '.json']
         
         # Always include main entry files
-        main_files = ['src/main.ts', 'src/App.vue', 'package.json', 'vite.config.ts']
+        main_files = ['src/main.ts', 'src/main.tsx', 'src/App.vue', 'package.json', 'vite.config.ts']
         
         for root, dirs, filenames in os.walk(frontend_path):
             rel_root = os.path.relpath(root, frontend_path)
@@ -170,7 +173,9 @@ class ViewFileService:
                     file_id = str(uuid.uuid4())
                     
                     # Create relative path from project root for consistency
-                    project_rel_path = os.path.join('frontend', 'vuejs', rel_path)
+                    project_rel_path = os.path.join(
+                        os.path.relpath(frontend_path, project_root), rel_path
+                    ).replace(os.sep, '/')
                     
                     files.append({
                         'id': file_id,
@@ -286,7 +291,7 @@ class ViewFileService:
         Returns a nested dict suitable for JSON serialisation.  Example::
 
             {
-              "frontend/vuejs/src/apps/home": {
+              "frontend/react/src/apps/home": {
                 "dirs": ["components", "router", "stores", "views"],
                 "files": ["index.ts"]
               },

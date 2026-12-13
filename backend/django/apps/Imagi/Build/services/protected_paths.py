@@ -18,33 +18,43 @@ from __future__ import annotations
 
 import posixpath
 
-AUTH_FRONTEND_DIR = 'frontend/vuejs/src/apps/auth'
+# New projects are React (frontend/react); older ones are Vue (frontend/vuejs).
+# Both carry the same prebuilt auth, so both are protected the same way.
+AUTH_FRONTEND_DIRS = {
+    'react': 'frontend/react/src/apps/auth',
+    'vuejs': 'frontend/vuejs/src/apps/auth',
+}
+AUTH_FRONTEND_DIR = AUTH_FRONTEND_DIRS['react']
 AUTH_BACKEND_DIR = 'backend/django/apps/auth'
 
-# The auth files an agent may rewrite: how the pages look and what they say.
-AUTH_RESTYLE_PATHS = (
-    f'{AUTH_FRONTEND_DIR}/styles/auth.css',
-    f'{AUTH_FRONTEND_DIR}/brand.ts',
-)
 
-# Everything under these is maintained by Imagi, apart from the paths above.
-PROTECTED_DIRS = (
-    AUTH_FRONTEND_DIR, AUTH_BACKEND_DIR,
-)
-OPEN_PATHS = AUTH_RESTYLE_PATHS
+def restyle_paths(stack: str = 'react') -> tuple:
+    """The auth files an agent may rewrite in a project on ``stack``: how the
+    pages look and what they say."""
+    directory = AUTH_FRONTEND_DIRS.get(stack, AUTH_FRONTEND_DIR)
+    return (f'{directory}/styles/auth.css', f'{directory}/brand.ts')
+
+
+# The open auth files of a new (React) project.
+AUTH_RESTYLE_PATHS = restyle_paths('react')
+
+# Everything under these is maintained by Imagi, apart from the open paths.
+PROTECTED_DIRS = (*AUTH_FRONTEND_DIRS.values(), AUTH_BACKEND_DIR)
+OPEN_PATHS = tuple(p for stack in AUTH_FRONTEND_DIRS for p in restyle_paths(stack))
 
 # The scaffold's shared auth plumbing: token storage and the API client that
 # attaches the token and the CSRF header to every request.
-PROTECTED_FILES = (
-    'frontend/vuejs/src/shared/stores/auth.ts',
-    'frontend/vuejs/src/shared/services/api.ts',
+PROTECTED_FILES = tuple(
+    f'frontend/{stack}/src/shared/{name}'
+    for stack in AUTH_FRONTEND_DIRS
+    for name in ('stores/auth.ts', 'services/api.ts')
 )
 
 REFUSAL = (
     "'{path}' is part of the project's prebuilt sign-in and registration, which "
     "Imagi maintains so it stays secure; agents cannot change it. To change how "
     "the sign-in and register pages look, edit "
-    f"'{AUTH_RESTYLE_PATHS[0]}' (every visual style) or '{AUTH_RESTYLE_PATHS[1]}' "
+    "'{stylesheet}' (every visual style) or '{brand}' "
     "(the business name and page copy). Anything else about sign-in is not "
     "available yet: tell the user plainly instead of working around it."
 )
@@ -80,7 +90,7 @@ def is_protected_directory(path: str) -> bool:
     """Whether deleting this directory would delete protected files.
 
     True for the protected directories, anything inside them, and any
-    ancestor of them (deleting 'frontend/vuejs/src/apps' takes auth with it).
+    ancestor of them (deleting 'frontend/react/src/apps' takes auth with it).
     """
     p = _normalize(path).lower()
     if not p:
@@ -91,4 +101,7 @@ def is_protected_directory(path: str) -> bool:
 
 
 def refusal(path: str) -> str:
-    return REFUSAL.format(path=_normalize(path))
+    normalized = _normalize(path)
+    stack = 'vuejs' if normalized.lower().startswith('frontend/vuejs/') else 'react'
+    stylesheet, brand = restyle_paths(stack)
+    return REFUSAL.format(path=normalized, stylesheet=stylesheet, brand=brand)

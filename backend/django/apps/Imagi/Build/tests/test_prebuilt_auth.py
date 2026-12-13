@@ -35,8 +35,10 @@ from apps.Imagi.Build.services.codegen.prebuilt_apps.auth import (
 )
 from apps.Imagi.Build.services.protected_paths import (
     AUTH_RESTYLE_PATHS,
+    OPEN_PATHS,
     is_protected_directory,
     is_protected_path,
+    restyle_paths,
 )
 
 BACKEND_ROOT = settings.BASE_DIR
@@ -44,7 +46,10 @@ REPO_ROOT = os.path.dirname(os.path.dirname(BACKEND_ROOT))
 IMAGI_FRONTEND_AUTH = os.path.join(REPO_ROOT, 'frontend', 'vuejs', 'src', 'apps', 'auth')
 IMAGI_BACKEND_AUTH = os.path.join(BACKEND_ROOT, 'apps', 'Auth')
 
+# The Vue template mirrors Imagi's own (Vue) auth file for file; the React
+# template, which every new project gets, is a port of the same flow.
 TEMPLATE_FRONTEND = 'frontend/vuejs/src/apps/auth/'
+REACT_FRONTEND = 'frontend/react/src/apps/auth/'
 TEMPLATE_BACKEND = 'backend/django/apps/auth/'
 
 # The flow itself: copies of Imagi's auth module, kept identical.
@@ -131,26 +136,44 @@ class TemplateOutputTests(SimpleTestCase):
     """What auth_app_files hands the scaffold."""
 
     def test_every_template_file_is_generated(self):
-        generated = {f['name'] for f in auth_app_files('Beanline')}
-        self.assertEqual(generated, set(template_files()))
+        # A new project gets the React pages; an older one keeps the Vue ones.
+        everything = set(template_files())
+        react = {f['name'] for f in auth_app_files('Beanline')}
+        vue = {f['name'] for f in auth_app_files('Beanline', stack='vuejs')}
+        self.assertEqual(react, {p for p in everything if not p.startswith('frontend/vuejs/')})
+        self.assertEqual(vue, {p for p in everything if not p.startswith('frontend/react/')})
+        self.assertIn(REACT_FRONTEND + 'views/Login.tsx', react)
 
     def test_the_business_name_is_stamped_as_a_safe_string_literal(self):
-        files = {f['name']: f['content'] for f in auth_app_files("Joe's \"Best\" Pizza")}
-        brand = files[TEMPLATE_FRONTEND + 'brand.ts']
-        self.assertIn('name: "Joe\'s \\"Best\\" Pizza"', brand)
-        self.assertNotIn('__BUSINESS_NAME__', brand)
+        for stack, frontend in (('react', REACT_FRONTEND), ('vuejs', TEMPLATE_FRONTEND)):
+            files = {
+                f['name']: f['content']
+                for f in auth_app_files("Joe's \"Best\" Pizza", stack=stack)
+            }
+            brand = files[frontend + 'brand.ts']
+            with self.subTest(stack=stack):
+                self.assertIn('name: "Joe\'s \\"Best\\" Pizza"', brand)
+                self.assertNotIn('__BUSINESS_NAME__', brand)
 
     def test_a_missing_name_falls_back_to_a_neutral_one(self):
         files = {f['name']: f['content'] for f in auth_app_files(None)}
-        self.assertIn('name: "Your Business"', files[TEMPLATE_FRONTEND + 'brand.ts'])
+        self.assertIn('name: "Your Business"', files[REACT_FRONTEND + 'brand.ts'])
 
     def test_the_prebuilt_map_passes_the_project_name_through(self):
         files = {f['name']: f['content'] for f in generate_prebuilt_app_files('auth', None, 'Beanline')}
-        self.assertIn('"Beanline"', files[TEMPLATE_FRONTEND + 'brand.ts'])
+        self.assertIn('"Beanline"', files[REACT_FRONTEND + 'brand.ts'])
+
+    def test_both_stacks_share_one_brand_and_stylesheet(self):
+        # The copy and the look are the same files in either stack, so a
+        # restyle reads the same whichever one a project has.
+        files = template_files()
+        for rel in ('brand.ts', 'styles/auth.css', 'types/auth.ts', 'types/form.ts', 'utils/redirect.ts'):
+            with self.subTest(file=rel):
+                self.assertEqual(files[REACT_FRONTEND + rel], files[TEMPLATE_FRONTEND + rel])
 
     def test_no_imagi_branding_or_design_tokens_leak_into_projects(self):
         for path, content in template_files().items():
-            if not path.endswith(('.vue', '.css')):
+            if not path.endswith(('.vue', '.tsx', '.css')):
                 continue
             with self.subTest(file=path):
                 # Comments may say who maintains the file; the pages may not.
@@ -201,22 +224,65 @@ class StylesheetContractTests(SimpleTestCase):
         self.assertIn("import '../styles/auth.css'", layout)
 
     def test_the_restyle_paths_are_real_template_files(self):
-        for path in AUTH_RESTYLE_PATHS:
+        for path in OPEN_PATHS:
             self.assertIn(path, template_files())
+
+
+class ReactStylesheetContractTests(SimpleTestCase):
+    """The same contract for the React pages every new project gets."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        files = template_files()
+        cls.css = files[REACT_FRONTEND + 'styles/auth.css']
+        cls.markup = {
+            path: content for path, content in files.items()
+            if path.startswith(REACT_FRONTEND) and path.endswith('.tsx')
+        }
+
+    def test_markup_uses_only_classes_the_stylesheet_defines(self):
+        defined = set(re.findall(r'\.(auth-[a-z0-9-]+)', self.css))
+        self.assertTrue(self.markup)
+        for path, content in self.markup.items():
+            used = set()
+            for attr in re.findall(r'className="([^"]*)"', content):
+                used.update(attr.split())
+            for expr in re.findall(r'className=\{([^}]*)\}', content):
+                used.update(re.findall(r'(auth-[a-z0-9-]+)', expr))
+            with self.subTest(file=path):
+                self.assertEqual(used - defined - {'sr-only'}, set())
+
+    def test_markup_has_no_inline_styles(self):
+        for path, content in self.markup.items():
+            with self.subTest(file=path):
+                self.assertNotIn('style=', content)
+
+    def test_the_layout_loads_the_stylesheet(self):
+        layout = self.markup[REACT_FRONTEND + 'layouts/AuthLayout.tsx']
+        self.assertIn("import '../styles/auth.css'", layout)
 
 
 class ProtectedPathTests(SimpleTestCase):
     def test_every_template_file_but_the_look_is_protected(self):
         for path in template_files():
             with self.subTest(path=path):
-                self.assertEqual(is_protected_path(path), path not in AUTH_RESTYLE_PATHS)
+                self.assertEqual(is_protected_path(path), path not in OPEN_PATHS)
+
+    def test_each_stack_keeps_its_own_look_open(self):
+        self.assertEqual(AUTH_RESTYLE_PATHS, restyle_paths('react'))
+        self.assertTrue(all(p.startswith(REACT_FRONTEND) for p in AUTH_RESTYLE_PATHS))
+        self.assertTrue(all(p.startswith(TEMPLATE_FRONTEND) for p in restyle_paths('vuejs')))
 
     def test_the_shared_auth_plumbing_is_protected(self):
-        self.assertTrue(is_protected_path('frontend/vuejs/src/shared/stores/auth.ts'))
-        self.assertTrue(is_protected_path('frontend/vuejs/src/shared/services/api.ts'))
+        for stack in ('react', 'vuejs'):
+            with self.subTest(stack=stack):
+                self.assertTrue(is_protected_path(f'frontend/{stack}/src/shared/stores/auth.ts'))
+                self.assertTrue(is_protected_path(f'frontend/{stack}/src/shared/services/api.ts'))
 
     def test_new_files_inside_auth_are_protected_too(self):
         self.assertTrue(is_protected_path('frontend/vuejs/src/apps/auth/views/Bypass.vue'))
+        self.assertTrue(is_protected_path('frontend/react/src/apps/auth/views/Bypass.tsx'))
         self.assertTrue(is_protected_path('backend/django/apps/auth/api/backdoor.py'))
 
     def test_path_tricks_do_not_get_past(self):
@@ -225,6 +291,8 @@ class ProtectedPathTests(SimpleTestCase):
             'frontend/vuejs/src/apps/home/../auth/services/api.ts',
             'frontend\\vuejs\\src\\apps\\auth\\services\\api.ts',
             'Frontend/VueJS/src/apps/Auth/services/api.ts',
+            'Frontend/React/src/apps/Auth/services/api.ts',
+            'frontend/react/src/apps/home/../auth/stores/index.ts',
             'backend/django/apps/auth/./api/views.py',
         ):
             with self.subTest(path=path):
@@ -235,6 +303,8 @@ class ProtectedPathTests(SimpleTestCase):
             'frontend/vuejs/src/apps/home/views/HomeView.vue',
             'frontend/vuejs/src/apps/authors/views/Index.vue',
             'frontend/vuejs/src/shared/stores/cart.ts',
+            'frontend/react/src/apps/home/views/HomeView.tsx',
+            'frontend/react/src/shared/stores/cart.ts',
             'backend/django/apps/authors/models.py',
         ):
             with self.subTest(path=path):
@@ -245,6 +315,8 @@ class ProtectedPathTests(SimpleTestCase):
             'frontend/vuejs/src/apps/auth',
             'frontend/vuejs/src/apps/auth/styles',
             'frontend/vuejs/src/apps',
+            'frontend/react/src/apps',
+            'frontend/react/src/apps/auth',
             'backend/django/apps',
             'frontend',
             '',
@@ -271,7 +343,7 @@ class ProtectedToolTests(TransactionTestCase):
             os.makedirs(os.path.dirname(full), exist_ok=True)
             with open(full, 'w', encoding='utf-8') as out:
                 out.write(f['content'])
-        self.api_ts = 'frontend/vuejs/src/apps/auth/services/api.ts'
+        self.api_ts = 'frontend/react/src/apps/auth/services/api.ts'
         self.original = _read(os.path.join(self.root, self.api_ts))
 
     def _invoke(self, tool, **args):
@@ -306,7 +378,7 @@ class ProtectedToolTests(TransactionTestCase):
         self._assert_refused(self._invoke(
             create_file, file_path='backend/django/apps/auth/api/extra.py', content='x',
         ))
-        self._assert_refused(self._invoke(delete_directory, dir_path='frontend/vuejs/src/apps'))
+        self._assert_refused(self._invoke(delete_directory, dir_path='frontend/react/src/apps'))
 
         self.assertEqual(_read(os.path.join(self.root, self.api_ts)), self.original)
         self.assertFalse(os.path.exists(

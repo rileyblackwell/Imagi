@@ -1,5 +1,6 @@
 """
-Static integrity checks for a generated project's Vue frontend.
+Static integrity checks for a generated project's frontend: React (every
+project Imagi creates now) or Vue (projects made before the switch).
 
 Two failure modes are caught here, both of which take an app down while
 compiling perfectly well, so neither a type-check nor ``vite build`` finds
@@ -13,13 +14,14 @@ them:
    route referencing a component it did not get around to creating. The same
    applies to a template ``src`` naming an image that does not exist.
 
-2. A broken app-router contract. Each app owns a ``router/index.ts`` that
-   exports a ``routes`` array, and the project's root router globs those up
-   into one route table. An agent that rewrites an app's router module as a
-   standalone ``createRouter(...)`` breaks that contract silently and
-   catastrophically: vue-router accepts the resulting value without
-   complaint and resolves to NO routes at all, so every URL — including the
-   home page — falls through to the 404 page.
+2. A broken app-router contract. Each app owns a ``router/index.tsx``
+   (``router/index.ts`` on Vue) that exports a ``routes`` array, and the
+   project's root router globs those up into one route table. An agent that
+   rewrites an app's router module as a standalone router
+   (``createBrowserRouter(...)``, or ``createRouter(...)`` on Vue) breaks that
+   contract silently and catastrophically: the app resolves to NO routes at
+   all, so every URL — including the home page — falls through to the 404
+   page.
 
 3. Auth pages nothing links to. Every project is created with working
    sign-in and register pages and a home page linking to both; a first build
@@ -29,11 +31,12 @@ them:
    a repair run, and the caller decides what an unrepaired one is worth.
 
 4. Components that don't compile. A model's page with one stray ``</div>``
-   reaches Vite as an "Invalid end tag" internal server error, the route's
-   module fails to import, and the founder's console fills with errors the
-   moment the page lands. find_sfc_problems runs Vue's own SFC compiler
-   (the one Vite uses) over the files, so such a page is caught, and handed
-   back to the agent that wrote it, before it gets that far.
+   reaches Vite as an internal server error, the route's module fails to
+   import, and the founder's console fills with errors the moment the page
+   lands. find_sfc_problems runs the compiler Vite itself uses over the files
+   (esbuild for React/TypeScript files, Vue's SFC compiler for .vue files),
+   so such a page is caught, and handed back to the agent that wrote it,
+   before it gets that far.
 
 Every scan runs without booting anything, so a run's output can be checked
 before it reaches the tree the preview serves. They are deliberately
@@ -48,9 +51,19 @@ import re
 import shutil
 import subprocess
 
+from . import frontend_stack
+
 logger = logging.getLogger(__name__)
 
-FRONTEND_SRC = os.path.join('frontend', 'vuejs', 'src')
+
+def _frontend_root_rel(root):
+    """'frontend/react' (or 'frontend/vuejs' for an older project), OS form."""
+    return os.path.join('frontend', frontend_stack.stack_of(root))
+
+
+def _frontend_src(root):
+    """Absolute src directory of the frontend of the tree at ``root``."""
+    return os.path.join(root or '', _frontend_root_rel(root), 'src')
 
 # Files whose import graph Vite serves.
 SCANNED_EXTENSIONS = ('.vue', '.ts', '.tsx', '.js', '.jsx', '.mjs')
@@ -92,8 +105,6 @@ _LOCAL_PREFIXES = ('@/', './', '../')
 # the frontend's public/ directory, then its root. Generated projects ship no
 # public/ directory at all, so these are the most common way an agent invents
 # an asset that was never created.
-_PUBLIC_DIR = os.path.join('frontend', 'vuejs', 'public')
-_FRONTEND_ROOT = os.path.join('frontend', 'vuejs')
 
 # References that are not a path into this project: real URLs, protocol-
 # relative URLs, inline data, and template placeholders.
@@ -125,9 +136,10 @@ def _candidate_targets(spec, source_file, src_root, root):
         # Root-absolute: public/ first (Vite serves it at the root), then the
         # frontend root itself.
         relative = spec.lstrip('/')
+        frontend_root = os.path.join(root, _frontend_root_rel(root))
         return [
-            os.path.join(root, _PUBLIC_DIR, relative),
-            os.path.join(root, _FRONTEND_ROOT, relative),
+            os.path.join(frontend_root, 'public', relative),
+            os.path.join(frontend_root, relative),
         ]
     return [os.path.normpath(os.path.join(os.path.dirname(source_file), spec))]
 
@@ -173,7 +185,7 @@ def find_unresolved_imports(root):
         An unreadable or absent frontend yields [] — this check exists to catch
         broken references, not to police project layout.
     """
-    src_root = os.path.join(root or '', FRONTEND_SRC)
+    src_root = _frontend_src(root)
     if not os.path.isdir(src_root):
         return []
 
@@ -229,8 +241,11 @@ _ROUTES_EXPORT_RE = re.compile(
 )
 
 # The specific rewrite that breaks the contract: an app router that builds its
-# own Router instead of exporting route records.
-_CREATE_ROUTER_RE = re.compile(r"\bcreateRouter\s*\(")
+# own Router instead of exporting route records (vue-router's createRouter, or
+# React Router's createBrowserRouter and friends).
+_CREATE_ROUTER_RE = re.compile(
+    r"\b(?P<call>createRouter|create(?:Browser|Hash|Memory|Static)Router)\s*\("
+)
 
 
 def find_router_contract_problems(root):
@@ -245,9 +260,10 @@ def find_router_contract_problems(root):
         A project with no apps directory yields [] — this check reports a broken
         contract, it does not require one to exist.
     """
-    apps_root = os.path.join(root or '', FRONTEND_SRC, 'apps')
+    apps_root = os.path.join(_frontend_src(root), 'apps')
     if not os.path.isdir(apps_root):
         return []
+    root_router = f"{frontend_stack.frontend_dir(root)}/src/router"
 
     problems = []
     for app_name in sorted(os.listdir(apps_root)):
@@ -256,7 +272,7 @@ def find_router_contract_problems(root):
             continue
         for filename in sorted(os.listdir(router_dir)):
             if not filename.startswith('index.') or not filename.endswith(
-                ('.ts', '.js')
+                ('.ts', '.tsx', '.js', '.jsx')
             ):
                 continue
             path = os.path.join(router_dir, filename)
@@ -268,13 +284,14 @@ def find_router_contract_problems(root):
                 continue
 
             relative = os.path.relpath(path, root).replace(os.sep, '/')
-            if _CREATE_ROUTER_RE.search(source):
+            created = _CREATE_ROUTER_RE.search(source)
+            if created:
                 problems.append({
                     'file': relative,
                     'detail': (
-                        "calls createRouter(), but an app router must only "
+                        f"calls {created.group('call')}(), but an app router must only "
                         "export a 'routes' array — the project's root router "
-                        "(frontend/vuejs/src/router) is the one that creates "
+                        f"({root_router}) is the one that creates "
                         "the router. As written, the app contributes no routes "
                         "at all and every page 404s"
                     ),
@@ -330,7 +347,7 @@ def find_auth_link_problems(root, app_name=LANDING_APP):
         without an auth app, or without that landing app, yields [] — this
         reports a link that was lost, it does not require one to exist.
     """
-    src_root = os.path.join(root or '', FRONTEND_SRC)
+    src_root = _frontend_src(root)
     auth_app = os.path.join(src_root, 'apps', 'auth')
     app_root = os.path.join(src_root, 'apps', app_name)
     if not os.path.isdir(auth_app) or not os.path.isdir(app_root):
@@ -366,29 +383,40 @@ def describe_auth_link_problems(problems):
 
 
 # ---------------------------------------------------------------------------
-# Vue SFC compile check
+# Compile check (esbuild for React/TypeScript, Vue's SFC compiler for .vue)
 # ---------------------------------------------------------------------------
 
 SFC_CHECK_SCRIPT = os.path.join(os.path.dirname(__file__), 'preview_runtime', 'sfc_check.mjs')
+TSX_CHECK_SCRIPT = os.path.join(os.path.dirname(__file__), 'preview_runtime', 'tsx_check.mjs')
 SFC_CHECK_TIMEOUT_S = 20
 _COMPILER_PACKAGE = os.path.join('@vue', 'compiler-sfc', 'package.json')
-_compiler_node_modules = None
+_ESBUILD_PACKAGE = os.path.join('esbuild', 'package.json')
+_compiler_node_modules = {}
+
+# Files each checker compiles.
+_SFC_EXTENSIONS = ('.vue',)
+_SCRIPT_EXTENSIONS = ('.tsx', '.jsx', '.ts')
+COMPILED_EXTENSIONS = _SFC_EXTENSIONS + _SCRIPT_EXTENSIONS
 
 
-def _has_compiler(node_modules):
-    return bool(node_modules) and os.path.isfile(os.path.join(node_modules, _COMPILER_PACKAGE))
+def _has_compiler(node_modules, package=_COMPILER_PACKAGE):
+    return bool(node_modules) and os.path.isfile(os.path.join(node_modules, package))
 
 
-def _find_compiler(roots):
-    """A node_modules holding Vue's SFC compiler: the project's own first,
-    then the shared dependency store, then Imagi's own frontend."""
-    global _compiler_node_modules
+def _find_compiler(roots, package=_COMPILER_PACKAGE):
+    """A node_modules holding ``package`` (Vue's SFC compiler by default, or
+    esbuild): the project's own first, then the shared dependency store, then
+    Imagi's own frontend."""
     for root in roots:
-        candidate = os.path.join(root or '', 'frontend', 'vuejs', 'node_modules')
-        if root and _has_compiler(candidate):
-            return candidate
-    if _has_compiler(_compiler_node_modules):
-        return _compiler_node_modules
+        if not root:
+            continue
+        for rel in frontend_stack.all_frontend_dirs():
+            candidate = os.path.join(root, rel, 'node_modules')
+            if _has_compiler(candidate, package):
+                return candidate
+    cached = _compiler_node_modules.get(package)
+    if _has_compiler(cached, package):
+        return cached
     candidates = []
     try:
         from .frontend_dependencies import store_root
@@ -406,20 +434,48 @@ def _find_compiler(roots):
     except Exception:  # pragma: no cover - best effort
         pass
     for candidate in candidates:
-        if _has_compiler(candidate):
-            _compiler_node_modules = candidate
+        if _has_compiler(candidate, package):
+            _compiler_node_modules[package] = candidate
             return candidate
     return None
 
 
-def find_sfc_problems(root, paths=None, fallback_roots=()):
-    """Vue components under ``root`` that Vite would fail to compile.
+def _run_checker(script, node_modules, files, label):
+    """Run one of the preview_runtime checkers; [] when it can't run."""
+    node = shutil.which('node')
+    if not node or not node_modules:
+        logger.info("Skipping the %s compile check: no node or compiler found", label)
+        return []
+    try:
+        result = subprocess.run(
+            [node, script, node_modules],
+            input=json.dumps({'files': files}),
+            capture_output=True, text=True, timeout=SFC_CHECK_TIMEOUT_S,
+        )
+        report = json.loads(result.stdout or '{}')
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        logger.warning("Could not run the %s compile check: %s", label, e)
+        return []
+    if not report.get('ok'):
+        logger.warning("%s compile check unavailable: %s", label, report.get('error'))
+        return []
+    return [
+        {'file': p.get('file', ''), 'error': str(p.get('error', ''))[:300]}
+        for p in report.get('problems') or []
+    ]
 
+
+def find_sfc_problems(root, paths=None, fallback_roots=()):
+    """Components under ``root`` that Vite would fail to compile.
+
+    Checks a React project's files (.tsx, .jsx, .ts under frontend/react)
+    with esbuild and Vue single-file components (.vue) with Vue's compiler,
+    as Vite does.
     ``paths`` (project-relative) narrows the check to those files; without
-    it every component under the frontend's src is checked. Non-.vue paths
-    and missing files are skipped. Like the other scans this is
-    conservative: when the compiler can't be found or run it reports no
-    problems rather than blocking work that may well be fine.
+    it every such file under the frontend's src is checked. Other paths and
+    missing files are skipped. Like the other scans this is conservative:
+    when a compiler can't be found or run it reports no problems rather than
+    blocking work that may well be fine.
 
     Returns:
         list[dict]: ``{'file': <project-relative path>, 'error': <message>}``.
@@ -427,44 +483,42 @@ def find_sfc_problems(root, paths=None, fallback_roots=()):
     if not root or not os.path.isdir(root):
         return []
     if paths is None:
-        src_root = os.path.join(root, FRONTEND_SRC)
+        src_root = _frontend_src(root)
         paths = [
             os.path.relpath(f, root) for f in _iter_source_files(src_root)
-            if f.endswith('.vue')
+            if f.endswith(COMPILED_EXTENSIONS)
         ]
-    files = []
+    sfc_files, script_files = [], []
     for rel in paths:
-        if not str(rel).endswith('.vue'):
+        rel = str(rel)
+        if not rel.endswith(COMPILED_EXTENSIONS) or rel.endswith('.d.ts'):
+            continue
+        is_sfc = rel.endswith(_SFC_EXTENSIONS)
+        # Script files are checked in a React frontend only; an older Vue
+        # project keeps the check it always had, on its components alone.
+        if not is_sfc and not rel.replace(os.sep, '/').startswith('frontend/react/'):
             continue
         try:
             with open(os.path.join(root, rel), encoding='utf-8') as f:
-                files.append({'path': rel, 'source': f.read()})
+                entry = {'path': rel, 'source': f.read()}
         except OSError:
             continue
-    if not files:
-        return []
-    node = shutil.which('node')
-    node_modules = _find_compiler([root, *fallback_roots])
-    if not node or not node_modules:
-        logger.info("Skipping the Vue compile check: no node or compiler found")
-        return []
-    try:
-        result = subprocess.run(
-            [node, SFC_CHECK_SCRIPT, node_modules],
-            input=json.dumps({'files': files}),
-            capture_output=True, text=True, timeout=SFC_CHECK_TIMEOUT_S,
+        (sfc_files if is_sfc else script_files).append(entry)
+    roots = [root, *fallback_roots]
+    problems = []
+    if script_files:
+        problems += _run_checker(
+            TSX_CHECK_SCRIPT, _find_compiler(roots, _ESBUILD_PACKAGE), script_files, 'script',
         )
-        report = json.loads(result.stdout or '{}')
-    except (OSError, subprocess.SubprocessError, ValueError) as e:
-        logger.warning("Could not run the Vue compile check: %s", e)
-        return []
-    if not report.get('ok'):
-        logger.warning("Vue compile check unavailable: %s", report.get('error'))
-        return []
-    return [
-        {'file': p.get('file', ''), 'error': str(p.get('error', ''))[:300]}
-        for p in report.get('problems') or []
-    ]
+    if sfc_files:
+        problems += _run_checker(
+            SFC_CHECK_SCRIPT, _find_compiler(roots, _COMPILER_PACKAGE), sfc_files, 'Vue',
+        )
+    return problems
+
+
+# The same check, by a name that doesn't suggest Vue.
+find_compile_problems = find_sfc_problems
 
 
 def describe_sfc_problems(problems):

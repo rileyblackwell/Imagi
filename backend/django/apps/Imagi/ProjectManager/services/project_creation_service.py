@@ -10,7 +10,9 @@ from django.conf import settings
 from rest_framework.exceptions import ValidationError
 from ..models import Project
 from django.utils import timezone
+from .codegen import react_templates
 from .codegen import templates as tpl
+from apps.Imagi.Build.services import frontend_stack
 from apps.Imagi.Build.services.create_app_service import CreateAppService
 
 logger = logging.getLogger(__name__)
@@ -110,7 +112,7 @@ class ProjectCreationService:
         return sanitized
 
     def _create_project_files(self, project):
-        """Create a new full-stack project with VueJS frontend and Django backend"""
+        """Create a new full-stack project: a React frontend and a Django backend."""
         # First, deactivate any existing active projects with the same name
         existing_projects = Project.objects.filter(
             user=self.user,
@@ -132,7 +134,8 @@ class ProjectCreationService:
             os.makedirs(project_path, exist_ok=True)
             
             # Create frontend and backend directories
-            frontend_path = os.path.join(project_path, 'frontend', 'vuejs')
+            # New projects are always React + Django apps.
+            frontend_path = os.path.join(project_path, frontend_stack.frontend_rel(frontend_stack.REACT))
             backend_path = os.path.join(project_path, 'backend', 'django')
             os.makedirs(frontend_path, exist_ok=True)
             os.makedirs(backend_path, exist_ok=True)
@@ -141,8 +144,8 @@ class ProjectCreationService:
             # Frontend apps directory will be created under src/ by the templates scaffolder
             os.makedirs(os.path.join(backend_path, 'apps'), exist_ok=True)
             
-            # Create VueJS frontend
-            self._create_vuejs_frontend(frontend_path, project.name, project.description)
+            # Create the React frontend
+            self._create_react_frontend(frontend_path, project.name, project.description)
             
             # Create Django backend
             self._create_django_backend(backend_path, unique_name, project.name, project.description)
@@ -182,7 +185,9 @@ class ProjectCreationService:
         if not project_path or not os.path.exists(project_path):
             raise ValueError(f"Project path does not exist: {project_path}")
 
-        frontend_path = os.path.join(project_path, 'frontend', 'vuejs')
+        # Projects made before the switch to React keep their Vue frontend.
+        stack = frontend_stack.stack_of(project_path)
+        frontend_path = os.path.join(project_path, frontend_stack.frontend_rel(stack))
         backend_path = os.path.join(project_path, 'backend', 'django')
         repaired = []
 
@@ -190,7 +195,10 @@ class ProjectCreationService:
         if not os.path.exists(os.path.join(frontend_path, 'package.json')):
             logger.info(f"Repairing missing frontend scaffold at: {frontend_path}")
             os.makedirs(frontend_path, exist_ok=True)
-            tpl.create_vuejs_frontend_files(frontend_path, project.name, project.description)
+            if stack == frontend_stack.VUE:
+                tpl.create_vuejs_frontend_files(frontend_path, project.name, project.description)
+            else:
+                react_templates.create_react_frontend_files(frontend_path, project.name, project.description)
             repaired.append('frontend scaffold')
 
         # Backend: manage.py is the marker for the Django scaffold.
@@ -222,17 +230,17 @@ class ProjectCreationService:
                 continue
             app_service._register_backend_app(project.project_path, entry)
 
-    def _create_vuejs_frontend(self, frontend_path, project_name, project_description):
-        """Create VueJS frontend by delegating to templates module and install deps."""
-        logger.info(f"Creating VueJS frontend at: {frontend_path}")
-        tpl.create_vuejs_frontend_files(frontend_path, project_name, project_description)
+    def _create_react_frontend(self, frontend_path, project_name, project_description):
+        """Create the React frontend from the templates module and install deps."""
+        logger.info(f"Creating React frontend at: {frontend_path}")
+        react_templates.create_react_frontend_files(frontend_path, project_name, project_description)
         # Install npm dependencies in background
-        self._install_vuejs_dependencies(frontend_path)
+        self._install_frontend_dependencies(frontend_path)
     
     
     
-    def _install_vuejs_dependencies(self, frontend_path):
-        """Provision npm dependencies for a generated VueJS frontend in background.
+    def _install_frontend_dependencies(self, frontend_path):
+        """Provision npm dependencies for a generated frontend in background.
 
         Prefers linking the frontend's ``node_modules`` at the shared,
         content-addressed dependency store (instant once warm, no duplication,
@@ -312,7 +320,7 @@ class ProjectCreationService:
             ], check=True)
         
         # The backend is API-only: no Django templates/ or static/ scaffolding —
-        # all UI lives in the Vue frontend. Keep media/ for file uploads.
+        # all UI lives in the frontend. Keep media/ for file uploads.
         media_dir = os.path.join(backend_path, 'media')
         os.makedirs(media_dir, exist_ok=True)
         with open(os.path.join(media_dir, '.gitkeep'), 'w') as f:
@@ -385,7 +393,9 @@ class ProjectCreationService:
         
         # Create README.md
         with open(os.path.join(project_path, 'README.md'), 'w') as f:
-            f.write(tpl.fullstack_readme(project_name, project_description))
+            f.write(tpl.fullstack_readme(
+                project_name, project_description, frontend_stack.stack_of(project_path)
+            ))
         
         # Create development scripts
         self._create_development_scripts(project_path)
@@ -428,7 +438,7 @@ class ProjectCreationService:
         
         # Create start-dev.sh script for Unix-like systems
         with open(os.path.join(project_path, 'start-dev.sh'), 'w') as f:
-            f.write(tpl.start_dev_sh())
+            f.write(tpl.start_dev_sh(frontend_stack.stack_of(project_path)))
         
         # Make script executable
         try:
@@ -467,7 +477,7 @@ class ProjectCreationService:
             settings_content = settings_content.replace(current_middleware, updated_middleware)
         
         # No TEMPLATES DIRS or STATICFILES_DIRS overrides: the backend serves
-        # JSON only (all UI is the Vue frontend), so Django's defaults —
+        # JSON only (all UI is the frontend), so Django's defaults —
         # which cover the admin — are enough.
 
         # Add CORS and REST Framework settings. Django's default settings.py
@@ -512,7 +522,7 @@ class ProjectCreationService:
         )
 
         # Root URL returns JSON from the sibling views.py (API-only backend;
-        # the UI is the Vue frontend served by Vite).
+        # the UI is the frontend served by Vite).
         if 'from . import views' not in urls_content:
             urls_content = urls_content.replace(
                 'from django.contrib import admin',
@@ -636,12 +646,16 @@ class ProjectCreationService:
                 logger.warning(f"Creating project directory: {project_path}")
                 os.makedirs(project_path, exist_ok=True)
             
-            # Check for dual-stack structure (frontend/vuejs and backend/django)
-            frontend_vuejs_path = os.path.join(project_path, 'frontend', 'vuejs')
+            # Check for dual-stack structure (frontend/react or, for older
+            # projects, frontend/vuejs, plus backend/django)
             backend_django_path = os.path.join(project_path, 'backend', 'django')
-            
+            has_frontend = any(
+                os.path.exists(os.path.join(project_path, rel))
+                for rel in frontend_stack.all_frontend_dirs()
+            )
+
             # Check if this is a dual-stack project
-            is_dual_stack = os.path.exists(frontend_vuejs_path) and os.path.exists(backend_django_path)
+            is_dual_stack = has_frontend and os.path.exists(backend_django_path)
             
             if is_dual_stack:
                 logger.info(f"Dual-stack project structure detected for {project_name}")
@@ -663,7 +677,7 @@ class ProjectCreationService:
                     return False
                 
                 # API-only backend: no templates/ or static/ directories are
-                # required — all UI lives in the Vue frontend.
+                # required — all UI lives in the frontend.
 
                 # Clean up any Django directories that may exist in root
                 self._cleanup_root_django_dirs(project_path)

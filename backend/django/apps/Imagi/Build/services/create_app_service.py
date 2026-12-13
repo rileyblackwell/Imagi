@@ -1,5 +1,7 @@
 """
-Service for creating Vue.js applications with proper structure.
+Service for creating apps (a React frontend app plus a Django backend app,
+or a Vue frontend app in projects made before the switch to React) with
+proper structure.
 Also supports generating prebuilt default apps (home, auth) for both
 frontend and backend via codegen templates.
 """
@@ -13,6 +15,8 @@ from rest_framework.exceptions import ValidationError, NotFound
 from apps.Imagi.ProjectManager.models import Project
 from .create_file_service import CreateFileService
 from .codegen.prebuilt_apps import generate_prebuilt_app_files
+from .codegen.prebuilt_apps.shared import _frontend_scaffold
+from . import frontend_stack
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +46,7 @@ class CreateAppService:
     
     def create_app_from_gallery(self, app_name: str, app_description: str = "", project_id: str = None) -> Dict[str, Any]:
         """
-        Create a new Vue.js app with complete structure (equivalent to handleCreateAppFromGallery).
+        Create a new app with complete structure (equivalent to handleCreateAppFromGallery).
         
         Args:
             app_name: Name of the app (must be lowercase, alphanumeric, start with letter)
@@ -72,16 +76,18 @@ class CreateAppService:
             cap = app_name.replace('_', '').replace('-', '').capitalize()
             app_welcome = app_description.strip() if app_description and app_description.strip() else f'Welcome to the {app_name} app.'
 
+            stack = self._stack(project_id)
+
             # If this is a default app, use prebuilt codegen (includes backend + frontend)
             if app_name in DEFAULT_APPS:
                 files_to_create = generate_prebuilt_app_files(
-                    app_name, app_description, self._project_name(project_id)
+                    app_name, app_description, self._project_name(project_id), stack
                 )
                 # Fallback to generic if codegen returns nothing for some reason
                 if not files_to_create:
-                    files_to_create = self._generate_app_files(app_name, cap, app_welcome)
+                    files_to_create = self._generate_app_files(app_name, cap, app_welcome, stack)
             else:
-                files_to_create = self._generate_app_files(app_name, cap, app_welcome)
+                files_to_create = self._generate_app_files(app_name, cap, app_welcome, stack)
             
             created_files = []
             for file_data in files_to_create:
@@ -116,6 +122,14 @@ class CreateAppService:
                 'message': f'Failed to create app: {str(e)}'
             }
     
+    def _stack(self, project_id=None) -> str:
+        """The project's frontend stack: 'react', or 'vuejs' for older projects."""
+        try:
+            project_path = self.file_service.get_project_path(project_id)
+        except Exception:
+            project_path = None
+        return frontend_stack.stack_of(project_path)
+
     def _project_name(self, project_id=None):
         """The project's display name, or None when it cannot be resolved."""
         project = self.project
@@ -143,7 +157,8 @@ class CreateAppService:
             
             # Determine existing frontend and backend apps separately
             project_path = self.file_service.get_project_path(project_id)
-            frontend_apps_dir = os.path.join(project_path or '', 'frontend', 'vuejs', 'src', 'apps')
+            stack = frontend_stack.stack_of(project_path)
+            frontend_apps_dir = os.path.join(project_path or '', frontend_stack.frontend_rel(stack), 'src', 'apps')
             backend_apps_dir = os.path.join(project_path or '', 'backend', 'django', 'apps')
 
             def has_frontend(app: str) -> bool:
@@ -195,7 +210,7 @@ class CreateAppService:
                 try:
                     # Generate all files and filter to backend paths only
                     all_files = generate_prebuilt_app_files(
-                        app_name, f"Default {app_name} application", self._project_name(project_id)
+                        app_name, f"Default {app_name} application", self._project_name(project_id), stack
                     )
                     backend_files = [f for f in all_files if str(f.get('name', '')).startswith('backend/')]
                     created = 0
@@ -235,108 +250,24 @@ class CreateAppService:
                 'message': f'Failed to ensure default apps: {str(e)}'
             }
 
-    def _generate_app_files(self, app_name: str, cap_name: str, app_welcome: str) -> List[Dict[str, str]]:
+    def _generate_app_files(self, app_name: str, cap_name: str, app_welcome: str, stack: str = 'react') -> List[Dict[str, str]]:
         """
         Generate the file structure for a new app.
-        Creates both frontend (Vue) and minimal backend (Django) scaffolding so that
-        every app consistently exists in `frontend/vuejs/src/apps/<app>/` and
+        Creates both frontend and minimal backend (Django) scaffolding so that
+        every app consistently exists in `frontend/<stack>/src/apps/<app>/`
+        (React for new projects, Vue for older ones) and
         `backend/django/apps/<app>/`.
-        
+
         Args:
             app_name: Lowercase app name
             cap_name: Capitalized app name
             app_welcome: Welcome message for the app
-            
+            stack: 'react' or 'vuejs'
+
         Returns:
             List of file data dictionaries
         """
-        files: List[Dict[str, str]] = [
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/index.ts',
-                'type': 'typescript',
-                'content': f'// {cap_name} app entry point\nexport * from \'./router\'\nexport * from \'./stores\'\nexport * from \'./components\'\nexport * from \'./views\'\n'
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/router/index.ts',
-                'type': 'typescript',
-                'content': f'''import type {{ RouteRecordRaw }} from 'vue-router'
-
-import {cap_name}View from '../views/{cap_name}View.vue'
-
-const routes: RouteRecordRaw[] = [
-  {{
-    path: '/{app_name}',
-    name: '{app_name}-view',
-    component: {cap_name}View,
-    meta: {{ requiresAuth: false, title: '{cap_name}' }}
-  }}
-]
-
-export {{ routes }}
-'''
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/stores/index.ts',
-                'type': 'typescript',
-                'content': f'export * from \'./{app_name}\'\n'
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/stores/{app_name}.ts',
-                'type': 'typescript',
-                'content': f'''import {{ defineStore }} from 'pinia'
-import {{ ref }} from 'vue'
-
-export const use{cap_name}Store = defineStore('{app_name}', () => {{
-  const loading = ref(false)
-  const setLoading = (v: boolean) => (loading.value = v)
-  return {{ loading, setLoading }}
-}})
-'''
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/components/index.ts',
-                'type': 'typescript',
-                'content': 'export * from \'./atoms\'\nexport * from \'./molecules\'\nexport * from \'./organisms\'\n'
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/components/atoms/index.ts',
-                'type': 'typescript',
-                'content': '// atoms\nexport {}\n'
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/components/molecules/index.ts',
-                'type': 'typescript',
-                'content': '// molecules\nexport {}\n'
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/components/organisms/index.ts',
-                'type': 'typescript',
-                'content': '// organisms\nexport {}\n'
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/views/{cap_name}View.vue',
-                'type': 'vue',
-                'content': f'''<template>
-  <div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16">
-        <h1 class="text-5xl font-bold text-gray-900 mb-6">{cap_name} App</h1>
-        <p class="text-xl text-gray-600 max-w-3xl mx-auto">{app_welcome}</p>
-      </div>
-    </div>
-  </div>
-</template>
-
-<script setup lang="ts">
-</script>
-'''
-            },
-            {
-                'name': f'frontend/vuejs/src/apps/{app_name}/views/index.ts',
-                'type': 'typescript',
-                'content': f"export {{ default as {cap_name}View }} from './{cap_name}View.vue'\n"
-            },
-        ]
+        files: List[Dict[str, str]] = _frontend_scaffold(app_name, cap_name, app_welcome, stack)
 
         # Minimal backend scaffold for any app (not only defaults)
         app_module = f"apps.{app_name}"

@@ -33,9 +33,11 @@ MAX_PAGES = 20
 # What the plan aims for; the model may go lower for a very small business.
 TARGET_PAGES = (5, 20)
 
-HOME_APP = 'frontend/vuejs/src/apps/home'
+# New projects are React and Django apps (frontend/react); the first build
+# only ever runs on a new project.
+HOME_APP = 'frontend/react/src/apps/home'
 SITE_PAGES_PATH = f'{HOME_APP}/site-pages.ts'
-ROUTER_PATH = f'{HOME_APP}/router/index.ts'
+ROUTER_PATH = f'{HOME_APP}/router/index.tsx'
 VIEWS_INDEX_PATH = f'{HOME_APP}/views/index.ts'
 
 # Paths a planned page never takes: the prebuilt sign-in pages, and the
@@ -85,7 +87,7 @@ def view_name(slug: str) -> str:
 
 
 def view_path(slug: str) -> str:
-    return f'{HOME_APP}/views/{view_name(slug)}.vue'
+    return f'{HOME_APP}/views/{view_name(slug)}.tsx'
 
 
 def _plan_prompt(name, description, app_details='', design_preferences='') -> str:
@@ -228,43 +230,43 @@ def router_ts(pages: Iterable) -> str:
     """The home router: every page nested under the shared SiteLayout."""
     pages = list(pages)
     imports = '\n'.join(
-        f"import {view_name(p.slug) if p.slug != 'home' else 'HomeView'} from "
-        f"'../views/{os.path.basename(p.view_path)}'"
+        f"import {_component(p)} from '../views/{_component(p)}'"
         for p in pages
     )
     routes = ',\n'.join(
         f"""      {{
         path: {json.dumps(p.route)},
-        name: '{p.slug}-view',
-        component: {os.path.splitext(os.path.basename(p.view_path))[0]},
-        meta: {{ requiresAuth: false, title: {json.dumps(_label(p))} }}
+        id: '{p.slug}-view',
+        element: <{_component(p)} />,
+        handle: {{ requiresAuth: false, title: {json.dumps(_label(p))} }},
       }}"""
         for p in pages
     )
-    return f"""import type {{ RouteRecordRaw }} from 'vue-router'
-import SiteLayout from '../layouts/SiteLayout.vue'
+    return f"""import type {{ RouteObject }} from 'react-router'
+import SiteLayout from '../layouts/SiteLayout'
 {imports}
 
 // Every page renders inside SiteLayout, which holds the shared header,
 // navigation and footer.
-const routes: RouteRecordRaw[] = [
+export const routes: RouteObject[] = [
   {{
-    path: '/',
-    component: SiteLayout,
+    element: <SiteLayout />,
     children: [
 {routes}
-    ]
-  }}
+    ],
+  }},
 ]
-
-export {{ routes }}
 """
+
+
+def _component(page) -> str:
+    """A page's component name, from its view file: 'HomeView'."""
+    return os.path.splitext(os.path.basename(page.view_path))[0]
 
 
 def views_index_ts(pages: Iterable) -> str:
     return ''.join(
-        f"export {{ default as {os.path.splitext(os.path.basename(p.view_path))[0]} }} "
-        f"from './{os.path.basename(p.view_path)}'\n"
+        f"export {{ default as {_component(p)} }} from './{_component(p)}'\n"
         for p in pages
     )
 
@@ -274,8 +276,8 @@ PLACEHOLDER_MARKER = 'imagi-page-placeholder'
 
 
 def _template_text(text: str) -> str:
-    """A page label as literal template text: HTML-escaped, and with no
-    ``{{`` for Vue to read as an interpolation."""
+    """A page label as literal JSX text: HTML-escaped, and with no braces
+    for JSX to read as an expression."""
     return html.escape(text, quote=False).replace('{', '&#123;').replace('}', '&#125;')
 
 
@@ -288,47 +290,49 @@ def placeholder_view(page) -> str:
     turns up even where the dev server's hot reload can't reach the browser.
     """
     label = _template_text(_label(page))
-    return f"""<template>
-  <section class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center" data-{PLACEHOLDER_MARKER}>
-    <div class="mx-auto mb-6 h-10 w-10 rounded-full border-4 animate-spin" style="border-color: var(--site-border); border-top-color: var(--site-accent)" aria-hidden="true"></div>
-    <h1 class="text-3xl font-bold mb-3" style="font-family: var(--site-font-heading)">{label} is still being generated</h1>
-    <p class="text-lg" style="color: var(--site-muted)">This page is still being built. It will appear here on its own as soon as it's ready.</p>
-    <router-link to="/" class="inline-block mt-8 text-sm font-medium underline">Back to the home page</router-link>
-  </section>
-</template>
+    component = _component(page)
+    return f"""import {{ useEffect }} from 'react'
+import {{ Link }} from 'react-router'
 
-<script setup lang="ts">
-import {{ onBeforeUnmount, onMounted }} from 'vue'
+// {PLACEHOLDER_MARKER}: Imagi's stand-in until this page is built.
+export default function {component}() {{
+  // Reload once the real page has been written over this one.
+  useEffect(() => {{
+    const timer = window.setInterval(async () => {{
+      try {{
+        const source = await (await fetch(import.meta.url.split('?')[0], {{ cache: 'no-store' }})).text()
+        if (!source.includes('{PLACEHOLDER_MARKER}')) window.location.reload()
+      }} catch {{
+        // Offline for a moment; try again on the next tick.
+      }}
+    }}, 3000)
+    return () => window.clearInterval(timer)
+  }}, [])
 
-// Reload once the real page has been written over this one.
-let timer: number | undefined
-onMounted(() => {{
-  timer = window.setInterval(async () => {{
-    try {{
-      const source = await (await fetch(import.meta.url.split('?')[0], {{ cache: 'no-store' }})).text()
-      if (!source.includes('{PLACEHOLDER_MARKER}')) window.location.reload()
-    }} catch {{
-      // Offline for a moment; try again on the next tick.
-    }}
-  }}, 3000)
-}})
-onBeforeUnmount(() => window.clearInterval(timer))
-</script>
+  return (
+    <section className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center" data-{PLACEHOLDER_MARKER}>
+      <div className="mx-auto mb-6 h-10 w-10 rounded-full border-4 animate-spin" style={{{{ borderColor: 'var(--site-border)', borderTopColor: 'var(--site-accent)' }}}} aria-hidden="true"></div>
+      <h1 className="text-3xl font-bold mb-3" style={{{{ fontFamily: 'var(--site-font-heading)' }}}}>{label} is still being generated</h1>
+      <p className="text-lg" style={{{{ color: 'var(--site-muted)' }}}}>This page is still being built. It will appear here on its own as soon as it's ready.</p>
+      <Link to="/" className="inline-block mt-8 text-sm font-medium underline">Back to the home page</Link>
+    </section>
+  )
+}}
 """
 
 
 def unbuilt_view(page) -> str:
     """What a planned page shows when its thread could not build it."""
     label = _template_text(_label(page))
-    return f"""<template>
-  <section class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-    <h1 class="text-3xl font-bold mb-3" style="font-family: var(--site-font-heading)">{label}</h1>
-    <p class="text-lg" style="color: var(--site-muted)">This page isn't built yet.</p>
-  </section>
-</template>
-
-<script setup lang="ts">
-</script>
+    component = _component(page)
+    return f"""export default function {component}() {{
+  return (
+    <section className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+      <h1 className="text-3xl font-bold mb-3" style={{{{ fontFamily: 'var(--site-font-heading)' }}}}>{label}</h1>
+      <p className="text-lg" style={{{{ color: 'var(--site-muted)' }}}}>This page isn't built yet.</p>
+    </section>
+  )
+}}
 """
 
 
@@ -378,7 +382,7 @@ def scaffold_pages(project_path: str, pages: List, ready: List) -> bool:
     remove = [
         f'{HOME_APP}/views/{filename}'
         for filename in (os.listdir(views_dir) if os.path.isdir(views_dir) else [])
-        if filename.endswith('View.vue')
+        if filename.endswith('View.tsx')
         and os.path.normpath(f'{HOME_APP}/views/{filename}') not in planned
     ]
     files = {

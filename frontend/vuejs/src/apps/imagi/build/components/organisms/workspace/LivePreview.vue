@@ -1174,10 +1174,13 @@ watch(appReady, (ready) => {
 // The home page landing in a frame that's already open: Vite hot-swaps it in
 // place, which is quicker than the build's status catching up and the frame
 // reloading. With the veil down, that status change has nothing left to do.
-const HOME_VIEW = '/src/apps/home/views/HomeView.vue'
+// New projects are React (HomeView.tsx); older ones are Vue (HomeView.vue).
+const HOME_VIEWS = ['/src/apps/home/views/HomeView.tsx', '/src/apps/home/views/HomeView.vue']
 function homeArrived(files: unknown) {
   if (!buildVeil.value || !Array.isArray(files)) return
-  if (files.some((f) => typeof f === 'string' && (f.split('?')[0] ?? '').endsWith(HOME_VIEW))) {
+  const isHome = (f: unknown) =>
+    typeof f === 'string' && HOME_VIEWS.some((view) => (f.split('?')[0] ?? '').endsWith(view))
+  if (files.some(isHome)) {
     buildVeil.value = false
   }
 }

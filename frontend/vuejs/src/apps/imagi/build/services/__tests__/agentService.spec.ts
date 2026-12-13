@@ -295,6 +295,8 @@ describe('labelForTool', () => {
   it.each([
     // A page of their app can be named, so it is.
     ['read_file', { path: 'frontend/src/apps/home/views/HomeView.vue' }, 'Looked at your home page'],
+    ['read_file', { path: 'frontend/react/src/apps/home/views/HomeView.tsx' }, 'Looked at your home page'],
+    ['edit_file', { path: 'frontend/react/src/apps/home/views/OpeningHoursView.tsx' }, 'Updated your opening hours page'],
     ['edit_file', { path: 'src/views/ContactView.vue' }, 'Updated your contact page'],
     ['create_file', { path: 'src/views/PricingView.vue' }, 'Built your pricing page'],
     // Multi-word view names read as words, not as their file name.
