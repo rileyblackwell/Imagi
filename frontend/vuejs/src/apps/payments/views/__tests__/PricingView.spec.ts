@@ -1,9 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 
 const push = vi.fn()
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
+
+// The backend's answer on whether checkout is on. Off (unreachable) unless a
+// test says otherwise, so the default page sells nothing.
+const api = vi.hoisted(() => ({
+  getPlansConfig: vi.fn(),
+  createCheckoutSession: vi.fn(),
+  changePlan: vi.fn(),
+}))
+vi.mock('../../services/payment_service', () => ({
+  default: function PaymentService() { return api },
+}))
+
+const auth = vi.hoisted(() => ({ isAuthenticated: false }))
+vi.mock('@/shared/stores/auth', () => ({ useAuthStore: () => auth }))
 
 import PricingView from '../PricingView.vue'
 
@@ -15,6 +29,10 @@ describe('PricingView (free to build, pay to deploy)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     push.mockClear()
+    auth.isAuthenticated = false
+    api.getPlansConfig.mockReset().mockRejectedValue(new Error('offline'))
+    api.createCheckoutSession.mockReset()
+    api.changePlan.mockReset()
   })
 
   const wrapper = () => mount(PricingView, { global: { stubs } })
@@ -102,5 +120,73 @@ describe('PricingView (free to build, pay to deploy)', () => {
     const w = wrapper()
     expect(w.findAll('h2').map((h) => h.text())).toEqual(['Plans', 'Compare plans', 'Building is free', 'You pay to go live'])
     expect(w.find('h3.tier__name').text()).toBe('Free')
+  })
+
+  describe('with test-mode checkout switched on', () => {
+    beforeEach(() => {
+      api.getPlansConfig.mockResolvedValue({ plans: [], checkout: { enabled: true, test_mode: true } })
+    })
+
+    const ready = async () => {
+      const w = wrapper()
+      await flushPromises()
+      return w
+    }
+
+    it('turns each paid card into a working Choose button and flags test mode', async () => {
+      const w = await ready()
+      const ctas = w.findAll('.tier').slice(1).map((c) => c.find('button.tier__cta'))
+      expect(ctas.map((b) => b.text())).toEqual(['Choose Hobby', 'Choose Pro', 'Choose Max'])
+      for (const b of ctas) expect(b.attributes('disabled')).toBeUndefined()
+      expect(w.find('[data-testid="pricing-test-mode"]').text()).toContain('Test mode')
+      expect(w.text()).not.toContain('nothing is charged today')
+    })
+
+    it('sends a signed-out visitor to sign in before checkout', async () => {
+      const w = await ready()
+      await w.find('button#pricing-hobby').trigger('click')
+      expect(push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/payments/pricing' } })
+      expect(api.createCheckoutSession).not.toHaveBeenCalled()
+    })
+
+    it("opens Stripe Checkout for the plan's price", async () => {
+      auth.isAuthenticated = true
+      api.createCheckoutSession.mockResolvedValue({ session_id: 'cs_test_1', checkout_url: 'https://checkout.stripe.com/c/pay/cs_test_1' })
+      const assign = vi.fn()
+      const original = window.location
+      Object.defineProperty(window, 'location', { configurable: true, value: { ...original, assign } })
+      try {
+        const w = await ready()
+        await w.find('button#pricing-pro').trigger('click')
+        await flushPromises()
+        expect(api.createCheckoutSession).toHaveBeenCalledWith({ lookup_key: 'pro_monthly' })
+        expect(assign).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/cs_test_1')
+      } finally {
+        Object.defineProperty(window, 'location', { configurable: true, value: original })
+      }
+    })
+
+    it('moves a subscriber to the new plan in place after they confirm', async () => {
+      auth.isAuthenticated = true
+      api.createCheckoutSession.mockRejectedValue(Object.assign(new Error('exists'), { code: 'subscription_exists' }))
+      api.changePlan.mockResolvedValue({ status: 'updated', plan: 'max' })
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+      const w = await ready()
+      await w.find('button#pricing-max').trigger('click')
+      await flushPromises()
+      expect(confirm).toHaveBeenCalled()
+      expect(api.changePlan).toHaveBeenCalledWith('max_monthly')
+      expect(push).toHaveBeenCalledWith({ path: '/payments/success', query: { changed: 'max' } })
+      confirm.mockRestore()
+    })
+
+    it('shows the error when checkout cannot be opened', async () => {
+      auth.isAuthenticated = true
+      api.createCheckoutSession.mockRejectedValue(new Error("Paid plans aren't on sale yet."))
+      const w = await ready()
+      await w.find('button#pricing-hobby').trigger('click')
+      await flushPromises()
+      expect(w.find('[data-testid="pricing-checkout-error"]').text()).toBe("Paid plans aren't on sale yet.")
+    })
   })
 })

@@ -4,19 +4,24 @@ import type {
   TransactionsResponse,
   TransactionFilter,
   PaymentMethod,
+  PaymentData,
+  SessionResponse,
+  SessionStatus,
+  PlansConfig,
   ErrorMessages
 } from '../types'
 
 /**
  * Billing API client.
  *
- * Imagi sells nothing: Free is the only plan, so there is no balance, no
- * credits and no subscription checkout. Usage is metered against Free's
- * weekly allowance and read from GET /v1/payments/usage/ by the usage store.
+ * Only subscriptions are sold, so there is no balance to read, no credits to
+ * check or deduct, and no one-time purchase flow. Usage is metered against
+ * the plan allowance and read from GET /v1/payments/usage/ by the usage store.
  */
 interface IPaymentService {
   apiUrl: string;
   getTransactions(filters?: TransactionFilter): Promise<TransactionsResponse>;
+  createCheckoutSession(data: PaymentData): Promise<SessionResponse>;
 }
 
 class PaymentService implements IPaymentService {
@@ -88,7 +93,77 @@ class PaymentService implements IPaymentService {
   }
 
   /**
+   * The plan registry and whether checkout is on here (public).
+   */
+  async getPlansConfig(): Promise<PlansConfig> {
+    try {
+      const response = await api.get('/v1/payments/plans/')
+      return response.data
+    } catch (error) {
+      throw this.handleError(error as Error)
+    }
+  }
+
+  /**
    * Create a subscription checkout session for a plan's Stripe lookup_key
+   */
+  async createCheckoutSession(data: PaymentData): Promise<SessionResponse> {
+    try {
+      const response = await api.post('/v1/payments/create-checkout-session/', {
+        lookup_key: data.lookup_key,
+        success_url: data.success_url || window.location.origin + '/payments/success',
+        cancel_url: data.cancel_url || window.location.origin + '/payments/cancel'
+      })
+      return response.data
+    } catch (error) {
+      throw this.handleError(error as Error)
+    }
+  }
+
+  /**
+   * Move an existing subscriber to another paid plan. The subscription they
+   * already have is changed in place (never a second checkout), and Stripe
+   * charges or credits the prorated difference.
+   */
+  async changePlan(lookupKey: string): Promise<{ status: string; plan: string }> {
+    try {
+      const response = await api.post('/v1/payments/change-plan/', { lookup_key: lookupKey })
+      return response.data
+    } catch (error) {
+      throw this.handleError(error as Error)
+    }
+  }
+
+  /**
+   * Create a Stripe Billing Portal session for subscription management
+   */
+  async createPortalSession(returnUrl?: string): Promise<{ url: string }> {
+    try {
+      const response = await api.post('/v1/payments/create-portal-session/', {
+        return_url: returnUrl || window.location.origin + '/payments/pricing'
+      })
+      return response.data
+    } catch (error) {
+      throw this.handleError(error as Error)
+    }
+  }
+
+  /**
+   * Get checkout session status
+   */
+  async getSessionStatus(sessionId: string): Promise<SessionStatus> {
+    try {
+      const response = await api.get('/v1/payments/session-status/', {
+        params: { session_id: sessionId }
+      })
+      return response.data
+    } catch (error) {
+      throw this.handleError(error as Error)
+    }
+  }
+
+  /**
+   * Handle API errors with better messaging
    */
   handleError(error: AxiosError | Error): Error {
     // If it's an axios error with a response
@@ -98,7 +173,9 @@ class PaymentService implements IPaymentService {
 
       // Try to get a meaningful error message
       const message = data?.message || data?.error || this.getErrorMessageByStatus(status)
-      return new Error(message)
+      // Keep the backend's error code (e.g. subscription_exists) so callers
+      // can act on it rather than on the wording.
+      return Object.assign(new Error(message), { code: data?.code, status })
     }
 
     // If it's a network error or other non-response error

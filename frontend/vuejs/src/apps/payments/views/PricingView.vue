@@ -5,8 +5,9 @@
   and three paid deploy plans that aren't on sale yet, with Pro standing in
   the light as the recommended one. A comparison table follows the cards. Building is free;
   the paid plans add deploying and a monthly compute allowance for running
-  what you deploy. The paid cards keep a disabled "Coming soon" button: there
-  is no checkout, and nothing here touches Stripe. Then how building and
+  what you deploy. The paid cards keep a disabled "Coming soon" button unless
+  the backend says checkout is on (GET /v1/payments/plans/), in which case
+  they open Stripe Checkout for the plan's price. Then how building and
   deploying are paid for. Light and dark come from shared/styles/spotlight.css;
   the editorial wrapper keeps the shared button and checklist markup, re-lit by
   its bridge.
@@ -29,7 +30,14 @@
           </h1>
           <p class="sl-lede pricing-rise">
             Build as much as you like for free. When you&rsquo;re ready to put an app online,
-            pick a plan that fits. Paid plans are coming soon, so everything is free for now.
+            pick a plan that fits.<template v-if="!checkoutEnabled"> Paid plans are coming soon, so everything is free for now.</template>
+          </p>
+          <p
+            v-if="checkoutEnabled && checkoutTestMode"
+            class="sl-eyebrow sl-pill pricing-rise mx-auto mt-5"
+            data-testid="pricing-test-mode"
+          >
+            <span>Test mode: no real charges</span>
           </p>
         </div>
       </section>
@@ -47,7 +55,7 @@
             :key="plan.name"
             :name="plan.name"
             :price="plan.price"
-            :cta="plan.cta"
+            :cta="ctaFor(plan)"
             :cta-id="plan.ctaId"
             :limit-label="plan.limitLabel"
             :limit="plan.limit"
@@ -56,11 +64,20 @@
             :flag="plan.flag"
             :badge="plan.badge"
             :tagline="plan.tagline"
-            :disabled="plan.comingSoon"
-            @start="startBuilding"
+            :disabled="isDisabled(plan)"
+            @start="choosePlan(plan)"
           />
         </div>
-        <p class="mx-auto mb-0 mt-8 max-w-[640px] text-center text-[15px] text-sl-muted text-pretty">
+        <p
+          v-if="checkoutError"
+          role="alert"
+          class="mx-auto mb-0 mt-8 max-w-[640px] text-center text-[15px] text-sl-bad text-pretty"
+          data-testid="pricing-checkout-error"
+        >{{ checkoutError }}</p>
+        <p
+          v-else-if="!checkoutEnabled"
+          class="mx-auto mb-0 mt-8 max-w-[640px] text-center text-[15px] text-sl-muted text-pretty"
+        >
           Paid plans aren&rsquo;t on sale yet, and nothing is charged today. Plans and limits may
           change before they launch.
         </p>
@@ -128,24 +145,27 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/shared/stores/auth'
+import PaymentService from '../services/payment_service'
 import PaymentLayout from '../layouts/PaymentLayout.vue'
 import SubscriptionTierCard from '../components/molecules/cards/SubscriptionTierCard/SubscriptionTierCard.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
 
-// Free mirrors the backend's only live plan (Payments' services/plans.py):
-// $20 a week of metered usage, no project limit. The paid deploy plans exist
-// only on this page for now: no backend plan, no Stripe price, no checkout.
-// Each paid plan includes its own price in monthly compute for deployments,
-// and features step up by plan: Max gets them all plus early access.
-// `id` is the key Stripe prices will be looked up by once checkout is wired.
+// These mirror the backend plan registry (Payments' services/plans.py): Free
+// has $20 a week of metered usage and no project limit; each paid plan
+// includes its own price in monthly compute for deployments, and features
+// step up by plan: Max gets them all plus early access. `lookupKey` is the
+// Stripe price lookup_key checkout buys (the backend maps it back to the
+// plan). `comingSoon` holds while the backend reports checkout off.
 // `compare` feeds the comparison table under the cards.
 const plans = [
   {
     id: 'free',
+    lookupKey: undefined as string | undefined,
     name: 'Free',
     price: 0,
     tagline: 'Try things out',
@@ -167,6 +187,7 @@ const plans = [
   },
   {
     id: 'hobby',
+    lookupKey: 'hobby_monthly',
     name: 'Hobby',
     price: 10,
     tagline: 'Get up and going',
@@ -187,6 +208,7 @@ const plans = [
   },
   {
     id: 'pro',
+    lookupKey: 'pro_monthly',
     name: 'Pro',
     price: 25,
     tagline: 'For apps you’re growing',
@@ -207,6 +229,7 @@ const plans = [
   },
   {
     id: 'max',
+    lookupKey: 'max_monthly',
     name: 'Max',
     price: 100,
     tagline: 'Everything Imagi offers',
@@ -253,9 +276,86 @@ const howItWorks = [
   },
 ]
 
-// Nothing to buy yet: new visitors sign up, signed-in users go into the app.
+const paymentService = new PaymentService()
+
+// Whether the backend will sell the paid plans here, and in which Stripe
+// mode. Until it answers (or if it can't be reached) the paid cards stay
+// "Coming soon".
+const checkoutEnabled = ref(false)
+const checkoutTestMode = ref(false)
+const checkoutError = ref('')
+const pendingPlan = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    const config = await paymentService.getPlansConfig()
+    checkoutEnabled.value = config.checkout.enabled === true
+    checkoutTestMode.value = config.checkout.test_mode === true
+  } catch {
+    checkoutEnabled.value = false
+  }
+})
+
+function isPaid(plan: Plan) {
+  return Boolean(plan.lookupKey)
+}
+
+function isDisabled(plan: Plan) {
+  if (!isPaid(plan)) return false
+  return !checkoutEnabled.value || pendingPlan.value !== null
+}
+
+function ctaFor(plan: Plan) {
+  if (!isPaid(plan)) return plan.cta
+  if (!checkoutEnabled.value) return 'Coming soon'
+  if (pendingPlan.value === plan.id) return 'Opening checkout…'
+  return `Choose ${plan.name}`
+}
+
+// Free: new visitors sign up, signed-in users go into the app.
 function startBuilding() {
   router.push(authStore.isAuthenticated ? { path: '/' } : { path: '/auth/register' })
+}
+
+// A paid plan: sign in first, then Stripe Checkout. Someone already paying
+// moves to the new plan on the subscription they have, after confirming,
+// since Stripe charges the prorated difference straight away.
+async function choosePlan(plan: Plan) {
+  if (!isPaid(plan)) {
+    startBuilding()
+    return
+  }
+  if (!checkoutEnabled.value || pendingPlan.value) return
+  if (!authStore.isAuthenticated) {
+    router.push({ name: 'login', query: { redirect: '/payments/pricing' } })
+    return
+  }
+  checkoutError.value = ''
+  pendingPlan.value = plan.id
+  try {
+    const session = await paymentService.createCheckoutSession({ lookup_key: plan.lookupKey as string })
+    window.location.assign(session.checkout_url)
+    return
+  } catch (err: any) {
+    if (err?.code === 'subscription_exists') {
+      const ok = window.confirm(
+        `Switch to ${plan.name} at $${plan.price} a month? Stripe charges or credits the difference for the rest of this month.`
+      )
+      if (ok) {
+        try {
+          await paymentService.changePlan(plan.lookupKey as string)
+          router.push({ path: '/payments/success', query: { changed: plan.id } })
+          return
+        } catch (changeErr: any) {
+          checkoutError.value = changeErr?.message || "Your plan couldn't be changed."
+        }
+      }
+    } else {
+      checkoutError.value = err?.message || "Checkout couldn't be opened. Please try again."
+    }
+  } finally {
+    pendingPlan.value = null
+  }
 }
 </script>
 
