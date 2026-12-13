@@ -200,6 +200,9 @@
         </button>
       </div>
 
+      <!-- One-click deploy: put the app online and get its address. -->
+      <DeployButton :project-id="projectId" />
+
       <!-- Loading ribbon along the toolbar's lower edge. -->
       <div
         v-if="loadingPage"
@@ -371,6 +374,7 @@
 </template>
 
 <script setup lang="ts">
+import DeployButton from '../../molecules/deploy/DeployButton.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import PreviewDrawer, { type DrawerTab, type LogLine } from './PreviewDrawer.vue'
 import { PreviewService, type PreviewApp } from '../../../services/previewService'

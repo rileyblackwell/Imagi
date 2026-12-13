@@ -541,3 +541,46 @@ class ProjectMemoryChange(models.Model):
 
     def __str__(self):
         return f"Memory change {self.id} by {self.author} for project {self.project_id}"
+
+
+class Deployment(models.Model):
+    """A project's one-click deploy: the app put online at its own address.
+
+    One row per project, kept up to date by deploy_service as the app goes
+    online again. Which hosting provider does the work (Railway first) lives
+    behind deploy_service's provider hook; this row only records what the
+    workspace shows: the site name, where it stands, and the address once
+    it's live.
+    """
+
+    STATUS_CHOICES = (
+        ('deploying', 'Deploying'),
+        ('live', 'Live'),
+        ('failed', 'Failed'),
+    )
+
+    project = models.OneToOneField(
+        'ProjectManager.Project',
+        on_delete=models.CASCADE,
+        related_name='deployment',
+    )
+    user = models.ForeignKey(
+        get_user_model(),
+        on_delete=models.CASCADE,
+        related_name='deployments',
+    )
+    site_name = models.SlugField(max_length=40, unique=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default='deploying')
+    url = models.URLField(blank=True, default='')
+    # Plain words for the person when it fails; never a raw provider error.
+    message = models.CharField(max_length=255, blank=True, default='')
+    # The provider's own ids (service, deployment), for the provider alone.
+    provider = models.CharField(max_length=32, blank=True, default='')
+    provider_ref = models.JSONField(blank=True, default=dict)
+    started_at = models.DateTimeField(null=True, blank=True)
+    live_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.site_name} ({self.status})'

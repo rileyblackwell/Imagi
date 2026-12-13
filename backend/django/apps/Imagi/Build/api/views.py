@@ -76,6 +76,7 @@ from ..services.version_control_service import (
     VersionControlService,
 )
 from ..services.create_app_service import CreateAppService
+from ..services import deploy_service
 
 logger = logging.getLogger(__name__)
 
@@ -2419,3 +2420,33 @@ def project_memory_undo(request, change_id):
     return Response(
         project_memory.workspace_view(request.user, change.project_id), status=status.HTTP_200_OK,
     )
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def project_deploy(request, project_id):
+    """One-click deploy for a project the caller owns.
+
+    GET says whether deploying is switched on, the site name it will use and
+    where the last deploy stands. POST starts a deploy (an optional
+    ``site_name`` picks the name); while deploying is off it answers 409 with
+    a plain message and creates nothing.
+    """
+    project = get_object_or_404(PMProject, id=project_id, user=request.user, is_active=True)
+    if request.method == 'GET':
+        return Response(deploy_service.deploy_status(project), status=status.HTTP_200_OK)
+    site_name = request.data.get('site_name')
+    if site_name is not None and not isinstance(site_name, str):
+        return create_error_response('site_name must be text', status.HTTP_400_BAD_REQUEST)
+    try:
+        deployment = deploy_service.start_deploy(project, request.user, site_name or None)
+    except deploy_service.DeployNotAvailable as e:
+        return Response({'error': str(e), 'available': False}, status=status.HTTP_409_CONFLICT)
+    except ValueError as e:
+        return create_error_response(str(e), status.HTTP_400_BAD_REQUEST)
+    except deploy_service.DeployError as e:
+        return Response(
+            {'error': str(e), 'deployment': deploy_service.deploy_status(project)['deployment']},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+    return Response({'available': True, 'deployment': deployment}, status=status.HTTP_202_ACCEPTED)

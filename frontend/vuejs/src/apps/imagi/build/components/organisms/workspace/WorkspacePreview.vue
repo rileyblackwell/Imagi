@@ -181,6 +181,9 @@
           >{{ returnCount }}</span>
         </button>
 
+        <!-- One-click deploy: put the app online and get its address. -->
+        <DeployButton :project-id="projectId" />
+
         <!-- Loading ribbon: a travelling sliver of the coral-to-amber light
              along the dock's lower edge while the session is starting or a
              navigation is in flight. -->
@@ -426,6 +429,7 @@
 </template>
 
 <script setup lang="ts">
+import DeployButton from '../../molecules/deploy/DeployButton.vue'
 import { ref, shallowRef, watch, computed, onMounted, onBeforeUnmount } from 'vue'
 import {
   PreviewService,
