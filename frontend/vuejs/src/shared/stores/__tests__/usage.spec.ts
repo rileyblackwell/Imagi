@@ -102,6 +102,33 @@ describe('usage store plan perks', () => {
     apiMock.get.mockReset()
   })
 
+  it("maps this week's usage by AI account", async () => {
+    apiMock.get.mockResolvedValue({
+      data: {
+        plan: { id: 'free', name: 'Free' },
+        windows: { weekly: { used_usd: 1, limit_usd: 20, resets_at: null } },
+        by_account: [
+          { account: 'chatgpt', name: 'ChatGPT', replies: 12, share_percent: 80 },
+          { account: 'claude', name: 'Claude', replies: 3, share_percent: null },
+          { bogus: true },
+        ],
+      },
+    })
+    const store = useUsageStore()
+    await store.fetchUsage()
+    expect(store.byAccount).toEqual([
+      { account: 'chatgpt', name: 'ChatGPT', replies: 12, sharePercent: 80 },
+      { account: 'claude', name: 'Claude', replies: 3, sharePercent: null },
+    ])
+  })
+
+  it('has no account breakdown when the server sends none', async () => {
+    apiMock.get.mockResolvedValue({ data: { plan: { id: 'free', name: 'Free' } } })
+    const store = useUsageStore()
+    await store.fetchUsage()
+    expect(store.byAccount).toEqual([])
+  })
+
   it('maps the project limit and early access', async () => {
     apiMock.get.mockResolvedValue({
       data: { plan: { id: 'max_5x', name: 'Max (5x)', max_active_projects: null, early_access: true } },
