@@ -19,17 +19,13 @@ const stubs = {
 }
 
 describe('Home (Spotlight)', () => {
-  it('renders the page, navbar and footer included, on the Spotlight stage', () => {
+  it('renders the page, navbar and footer included, on the Spotlight stage, following the site theme', () => {
+    // The light and dark palettes both live in spotlight.css, keyed off the
+    // `.dark` class the theme store puts on <html>, so the page never forces dark.
     const root = mount(Home, { global: { stubs } }).element as HTMLElement
     expect(root.classList.contains('spotlight')).toBe(true)
-    expect(root.querySelector('.layout')).not.toBeNull()
-  })
-
-  it('follows the site theme instead of forcing dark', () => {
-    // The light and dark palettes both live in spotlight.css, keyed off the
-    // `.dark` class the theme store puts on <html>.
-    const root = mount(Home, { global: { stubs } }).element as HTMLElement
     expect(root.classList.contains('dark')).toBe(false)
+    expect(root.querySelector('.layout')).not.toBeNull()
   })
 
   it('no longer shows the business tools section', () => {

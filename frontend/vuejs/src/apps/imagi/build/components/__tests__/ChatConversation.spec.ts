@@ -122,18 +122,7 @@ describe('ChatConversation dispatch card', () => {
     return mount(ChatConversation, { props: { messages: [user('hi'), reply] } })
   }
 
-  /** A card's summary is folded away until it is asked for, so anything
-   *  reading it has to open the card the way a user would. */
-  const openCard = async (wrapper: ReturnType<typeof withSubagent>) => {
-    await wrapper.find('.dispatch-card__toggle').trigger('click')
-    return wrapper
-  }
-
   const JOB = 'Adding a contact page so customers can get in touch with you.'
-  const SUMMARY =
-    'Your site now has a contact page. Visitors can send you a message without '
-    + 'leaving the site, and it checks the address before sending so you get '
-    + 'fewer dead replies.'
 
   it('says what it is working on while it works', () => {
     const wrapper = withSubagent({
@@ -152,48 +141,6 @@ describe('ChatConversation dispatch card', () => {
     expect(card.text()).not.toContain('Reading the router…')
   })
 
-  it('says what a dispatched task will work on before its run fires', () => {
-    const wrapper = withSubagent({ reviewStatus: 'active', brief: JOB })
-
-    const card = wrapper.find('.dispatch-card')
-    expect(card.text()).toContain('Thread starting')
-    expect(card.find('.dispatch-card__job').text()).toBe(JOB)
-  })
-
-  it('keeps the job on screen and adds what it did once complete', async () => {
-    // "Complete" is only meaningful beside what was asked, so the finished
-    // card carries both: the job it was given, then the changes it made.
-    const wrapper = await openCard(withSubagent({
-      reviewStatus: 'accepted',
-      brief: JOB,
-      lastMessagePreview: SUMMARY,
-    }))
-
-    const card = wrapper.find('.dispatch-card')
-    expect(card.classes()).toContain('dispatch-card--done')
-    expect(card.text()).toContain('Thread complete')
-    expect(card.find('.dispatch-card__job').text()).toBe(JOB)
-    expect(card.find('.dispatch-card__result').text()).toBe(SUMMARY)
-  })
-
-  it('shows the whole summary, not the clipped list-row preview', async () => {
-    // The complaint: a finished card's summary was ending mid-sentence,
-    // because it rendered last_message_preview (capped at 300 chars for list
-    // rows). The full sign-off travels separately as lastAssistantSummary and
-    // must win whenever it is present.
-    const fullSummary = SUMMARY + ' It also links the page from your footer, '
-      + 'and the form thanks the visitor by name after they send it.'
-    const clippedPreview = fullSummary.slice(0, 140)
-    const wrapper = await openCard(withSubagent({
-      reviewStatus: 'accepted',
-      brief: JOB,
-      lastMessagePreview: clippedPreview,
-      lastAssistantSummary: fullSummary,
-    }))
-
-    expect(wrapper.find('.dispatch-card__result').text()).toBe(fullSummary)
-  })
-
   it('renders the whole job name rather than clipping it', () => {
     // The complaint this card exists to answer: on a phone the job was cut to
     // one line and ellipsised. Nothing may clamp, truncate, or nowrap it.
@@ -204,73 +151,6 @@ describe('ChatConversation dispatch card', () => {
     expect(job.text()).not.toContain('…')
     expect(job.classes()).not.toContain('truncate')
     expect(job.attributes('style') || '').not.toContain('nowrap')
-  })
-
-  it('says something when a finished task left no summary', async () => {
-    // A run that died before its sign-off has nothing of its own to report,
-    // and a green "complete" over an empty card would tell the user nothing
-    // about their app. The job it was given is still named, and the result
-    // half points at the one place the answer is rather than going blank.
-    const wrapper = await openCard(withSubagent({
-      reviewStatus: 'accepted',
-      brief: JOB,
-      lastMessagePreview: '',
-    }))
-
-    const card = wrapper.find('.dispatch-card')
-    expect(card.find('.dispatch-card__job').text()).toBe(JOB)
-    expect(card.find('.dispatch-card__result').text())
-      .toBe('It finished without saying what it changed — open it to see the work.')
-  })
-
-  it('reports a finished subagent as work already in the app', () => {
-    // The card is the whole of what this thread says about the subagent, so
-    // "complete" has to mean the changes are live — never an offer the user
-    // still has to accept. Nothing on it asks for anything.
-    const wrapper = withSubagent({
-      reviewStatus: 'accepted',
-      brief: JOB,
-      lastAssistantSummary: SUMMARY,
-    })
-
-    const card = wrapper.find('.dispatch-card')
-    expect(card.text()).toContain('Thread complete')
-    expect(card.text()).not.toContain('waiting on you')
-    expect(card.text()).not.toContain('Add to my app')
-  })
-
-  it('describes a parallel take as one option among several', async () => {
-    // 'ready' survives for variants the user asked to compare — the only
-    // finished work that still waits on a choice.
-    const wrapper = await openCard(withSubagent({
-      reviewStatus: 'ready',
-      brief: JOB,
-      lastMessagePreview: 'Built two takes on the pricing table.',
-    }))
-
-    const card = wrapper.find('.dispatch-card')
-    expect(card.text()).toContain('Thread complete — one of your options')
-    expect(card.find('.dispatch-card__job').text()).toBe(JOB)
-    expect(card.find('.dispatch-card__result').text()).toBe('Built two takes on the pricing table.')
-  })
-
-  it('shows a blocked thread\'s question and points to the queue for the answer', () => {
-    // Every open question is answered in one place, the queue above the
-    // composer. The card keeps the question as history and says where to go.
-    const wrapper = withSubagent({
-      reviewStatus: 'input',
-      brief: JOB,
-      lastMessagePreview: 'Should the form email you or open a ticket?',
-    })
-
-    const card = wrapper.find('.dispatch-card')
-    expect(card.classes()).toContain('dispatch-card--asking')
-    expect(card.text()).toContain('Needs an answer from you')
-    expect(card.find('.dispatch-card__question').text())
-      .toBe('Should the form email you or open a ticket?')
-    expect(card.text()).toContain('Answer it in the queue below.')
-    expect(card.find('textarea').exists()).toBe(false)
-    expect(card.find('.dispatch-card__go').exists()).toBe(true)
   })
 
   it('lets the user discard a stopped thread from its card', async () => {

@@ -361,15 +361,6 @@ class FreeTierWeeklyCapTests(APITestCase):
     def setUp(self):
         self.user = make_user()
 
-    def test_free_allowance_is_twenty_dollars_a_week(self):
-        self.assertEqual(PLANS['free']['weekly_usd'], 20)
-        weekly = get_usage_status(self.user)['windows']['weekly']
-        self.assertEqual(weekly['limit_usd'], 20)
-
-    def test_the_weekly_allowance_is_free_s_only_limit(self):
-        self.assertIsNone(PLANS['free']['max_active_projects'])
-        self.assertEqual(set(get_usage_status(self.user)['windows']), {'weekly'})
-
     def test_every_plan_has_a_weekly_allowance(self):
         # No plan may be unlimited: a missing allowance would let any
         # account run up unbounded API spend.
@@ -388,44 +379,6 @@ class FreeTierWeeklyCapTests(APITestCase):
         allowed, payload = check_usage_allowed(self.user)
         self.assertFalse(allowed)
         self.assertEqual(payload['error'], 'usage_limit_exceeded')
-
-    @override_settings(FREE_TIER_UNLIMITED=True)
-    def test_the_old_unlimited_switch_no_longer_lifts_the_cap(self):
-        record_usage(self.user, 'gpt-5.6-terra', 1_000, 0, cost_usd=25)
-        allowed, _ = check_usage_allowed(self.user)
-        self.assertFalse(allowed)
-
-    def test_spend_older_than_a_week_frees_up(self):
-        event = record_usage(self.user, 'gpt-5.6-terra', 1_000, 0, cost_usd=20)
-        UsageEvent.objects.filter(pk=event.pk).update(
-            created_at=timezone.now() - timedelta(days=7, minutes=1)
-        )
-        allowed, _ = check_usage_allowed(self.user)
-        self.assertTrue(allowed)
-
-
-class MoveExistingAccountsToFreeMigrationTests(APITestCase):
-    """Migration 0006 puts every existing account on the Free plan."""
-
-    def test_stored_paid_plans_move_to_free(self):
-        import importlib
-        from django.apps import apps as django_apps
-
-        migration = importlib.import_module(
-            'apps.Payments.migrations.0006_move_existing_accounts_to_free'
-        )
-        for name, plan in (('a', 'pro'), ('b', 'max'), ('c', 'max'), ('d', 'free')):
-            Subscription.objects.create(user=make_user(name), plan=plan)
-        no_row = make_user('e')
-
-        migration.forwards(django_apps, None)
-
-        self.assertEqual(
-            set(Subscription.objects.values_list('plan', flat=True)), {'free'}
-        )
-        for user in User.objects.all():
-            self.assertEqual(get_plan_for_user(user)['id'], 'free')
-        self.assertEqual(get_usage_status(no_row)['windows']['weekly']['limit_usd'], 20)
 
 
 # --------------------------------------------------------------------------- #

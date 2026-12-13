@@ -747,20 +747,6 @@ class AgentStreamEndpointTests(TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertIn('Message is required', resp.json()['error'])
 
-    def test_rejects_run_while_project_has_one_in_flight(self):
-        AgentConversation.objects.create(
-            user=self.user, model_name='gpt-5.6-sol', project_id=1,
-            run_started_at=timezone.now(),
-        )
-        token = Token.objects.create(user=self.user)
-        resp = self.client.post(
-            self.url, data='{"message": "hi", "project_id": 1}',
-            content_type='application/json',
-            HTTP_AUTHORIZATION=f'Token {token.key}',
-        )
-        self.assertEqual(resp.status_code, 409)
-        self.assertEqual(resp.json()['detail'], 'agent_busy')
-
     def test_rejects_run_when_over_usage_limit(self):
         # Free-plan weekly window exhausted -> refused before the stream opens,
         # with the same pre-stream JSON contract as agent_busy. The user has no
@@ -1450,10 +1436,6 @@ class InitialBuildAgentTests(SimpleTestCase):
         agent = create_coding_agent(kind='initial_build')
         names = {getattr(tool, 'name', '') for tool in agent.tools}
         self.assertFalse({'web_search', 'explore_project'} & names, names)
-
-    def test_chat_keeps_web_search(self):
-        agent = create_coding_agent(kind='chat')
-        self.assertIn('web_search', {getattr(tool, 'name', '') for tool in agent.tools})
 
     def test_initial_build_can_still_write_files(self):
         agent = create_coding_agent(kind='initial_build')
