@@ -3,6 +3,12 @@ import { reactive } from 'vue'
 
 const auth = vi.hoisted(() => ({ isAuthenticated: false, user: null as null | { id: number; username: string } }))
 vi.mock('@/shared/stores/auth', () => ({ useAuthStore: () => reactive(auth) }))
+// Which AI accounts the server says are connected (null: it hasn't said).
+const accounts = vi.hoisted(() => ({
+  connected: null as null | string[],
+  fetchConnected: async () => {},
+}))
+vi.mock('@/apps/imagi/build/stores/aiAccountsStore', () => ({ useAIAccountsStore: () => accounts }))
 
 // jsdom has no scrolling; the router's scrollBehavior calls it.
 window.scrollTo = (() => {}) as typeof window.scrollTo
@@ -18,6 +24,7 @@ describe('router: AI accounts setup comes before the projects page', () => {
     localStorage.clear()
     auth.isAuthenticated = false
     auth.user = null
+    accounts.connected = null
     await router.push('/about')
   })
 
@@ -42,6 +49,23 @@ describe('router: AI accounts setup comes before the projects page', () => {
     localStorage.setItem('imagi:ai-setup-done:3', 'true')
     await router.push('/imagi/projects')
     expect(router.currentRoute.value.name).toBe('projects')
+  })
+
+  it('goes straight to projects for someone who already connected an AI account, on any browser', async () => {
+    auth.isAuthenticated = true
+    auth.user = { id: 3, username: 'ada' }
+    accounts.connected = ['chatgpt']
+    await router.push('/imagi/projects')
+    expect(router.currentRoute.value.name).toBe('projects')
+    expect(localStorage.getItem('imagi:ai-setup-done:3')).toBe('true')
+  })
+
+  it('keeps the setup screen reachable on purpose', async () => {
+    auth.isAuthenticated = true
+    auth.user = { id: 3, username: 'ada' }
+    accounts.connected = ['chatgpt']
+    await router.push('/imagi/connect')
+    expect(router.currentRoute.value.name).toBe('ai-setup')
   })
 
   it('still sends visitors to sign in first', async () => {
