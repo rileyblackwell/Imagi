@@ -29,6 +29,8 @@ export interface AIModel {
   type?: 'openai' | 'anthropic';
   backend_model?: string;
   api_version?: 'chat' | 'messages' | 'responses'; // Different API versions: chat = OpenAI chat completions, messages = Anthropic messages, responses = OpenAI responses
+  /** Shown in the model menu as coming soon, and can't be picked yet. */
+  preview?: boolean;
 }
 
 /**
@@ -203,6 +205,36 @@ export const AI_MODELS: AIModel[] = [
     api_version: 'responses'
   }
 ];
+
+// Gemini's lineup, shown in the model menu so people can see what's coming.
+// The server can't run them yet (Gemini can't be connected), so they are
+// marked `preview` and the menu won't let anyone pick one. Once the backend
+// registry serves Gemini, drop the flag and let the server's list carry them.
+export const PREVIEW_MODELS: AIModel[] = [
+  {
+    id: 'gemini-flash',
+    name: 'Gemini Flash',
+    provider: 'google',
+    features: ['chat', 'code', 'analysis'],
+    default: false,
+    description: 'Google | Gemini Flash — fast and inexpensive, good for everyday edits',
+    preview: true,
+  },
+  {
+    id: 'gemini-pro',
+    name: 'Gemini Pro',
+    provider: 'google',
+    features: ['chat', 'code', 'analysis'],
+    default: false,
+    description: "Google | Gemini Pro — Google's most capable model, for harder work",
+    preview: true,
+  },
+];
+
+/** Whether a model is only shown as coming soon. */
+export function isPreviewModel(id?: string | null): boolean {
+  return !!id && PREVIEW_MODELS.some(m => m.id === id)
+}
 
 /** Which family serves a model. Unknown ids read as Anthropic, the default
  *  model's provider. */

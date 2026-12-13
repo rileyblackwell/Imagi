@@ -1,6 +1,6 @@
-<!-- Settings > Plan: which plan you're on and this week's usage, when the
-     server reports them (GET /v1/payments/usage/, via the usage store), and
-     the way to the pricing page. Nothing is assumed when the plan isn't
+<!-- Settings > Plan: which plan you're on, when the server reports it
+     (GET /v1/payments/usage/, via the usage store), what that plan gives you,
+     and the way to the pricing page. Nothing is assumed when the plan isn't
      known: the card then only points to the plans. -->
 <template>
   <SettingsSection id="settings-plan" title="Plan" lede="What you're on, and what each plan includes.">
@@ -13,7 +13,7 @@
       <div v-else-if="usage.plan" class="plan-current">
         <p class="m-0 text-[0.875rem] text-sl-muted">Your plan</p>
         <p class="m-0 mt-1 font-sl-display text-[1.5rem] font-bold tracking-[-0.02em] text-sl-text">{{ usage.plan.name }}</p>
-        <p v-if="weeklyLine" class="mt-2" :class="note">{{ weeklyLine }}</p>
+        <p v-if="planLine" class="mt-2" :class="note" data-testid="plan-line">{{ planLine }}</p>
       </div>
 
       <p v-else class="m-0 text-[0.9375rem] text-sl-text">See plans and what each one includes.</p>
@@ -27,18 +27,26 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { useUsageStore, formatUsd, formatResetTime } from '@/shared/stores/usage'
+import { useUsageStore } from '@/shared/stores/usage'
 import SettingsSection from './SettingsSection.vue'
 import { card, outlineBtn, note } from '../styles'
 
 const usage = useUsageStore()
 
-const weeklyLine = computed(() => {
-  const w = usage.weekly
-  if (!w || w.usedUsd === null || w.limitUsd === null) return ''
-  const reset = formatResetTime(w.resetsAt)
-  const base = `${formatUsd(w.usedUsd)} of ${formatUsd(w.limitUsd)} of AI use this week.`
-  return reset ? `${base} More frees up from ${reset}.` : base
+// One plain line per plan, kept in step with the pricing page
+// (payments/views/PricingView.vue). Building always uses the AI account the
+// person connects, so no plan mentions an AI allowance.
+const PLAN_LINES: Record<string, string> = {
+  free: 'Free to build with your own AI account. Upgrade to put your apps online.',
+  hobby: '$10 a month. Put up to 3 apps online.',
+  pro: '$25 a month. Put up to 10 apps online.',
+  max: '$100 a month. Put as many apps online as you like, with early access to new features.',
+}
+
+const planLine = computed(() => {
+  const id = usage.plan?.id?.toLowerCase() ?? ''
+  const key = Object.keys(PLAN_LINES).find((k) => id === k || id.startsWith(k + '_'))
+  return key ? PLAN_LINES[key] : ''
 })
 
 onMounted(() => {

@@ -44,14 +44,14 @@
       <!-- AI usage -->
       <section class="mb-16">
         <h2 class="display display--section">
-          AI Usage Today
+          AI Usage
         </h2>
         <div class="rule-cols rule-cols--2">
-          <DocsCard title="A weekly allowance">
-            For now, each account gets $20 of AI work a week, shared between the Anthropic and OpenAI models. It's a
-            rolling 7 days: spend frees up as it ages past a week, so there's no fixed reset day. When the allowance runs
-            out, a run in progress stops with its progress saved, and new runs wait until some of it frees up. Agents keep
-            working on Imagi's servers after you close the workspace, and the allowance applies there too.
+          <DocsCard title="Your AI, your plan">
+            Imagi builds with the AI account you connect, like ChatGPT or Gemini, so we never bill you for AI. The usage
+            meter in the workspace shows how much you've used this week. If you reach a limit, a run in progress stops
+            with its progress saved, and you can pick up again once more frees up. Agents keep working on Imagi's servers
+            after you close the workspace.
           </DocsCard>
           <DocsCard title="Your own AI accounts (coming soon)">
             Soon you'll be able to connect the AI subscriptions you already pay for, like ChatGPT or Gemini, and build
@@ -124,7 +124,7 @@ const plans = [
     summary: 'Try things out. Available now.',
     items: [
       'The full AI builder, with every model',
-      '$20 of AI usage a week, for now',
+      'Builds with the AI account you connect',
       'Unlimited projects',
       'No deployments',
     ],

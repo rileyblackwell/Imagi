@@ -111,8 +111,9 @@
           role="radio"
           :aria-checked="i === modelIndex"
           :tabindex="i === Math.max(modelIndex, 0) ? 0 : -1"
-          :disabled="!instance"
-          :class="['model-row', MENU_ROW, i === modelIndex ? MENU_ROW_ON : 'bg-transparent']"
+          :disabled="!instance || isPreviewModel(m.id)"
+          :class="['model-row', MENU_ROW, i === modelIndex ? MENU_ROW_ON : 'bg-transparent', { 'opacity-60': isPreviewModel(m.id) }]"
+          :data-testid="`model-row-${m.id}`"
           @click="pickModel(m.id)"
         >
           <span class="min-w-0 flex-1">
@@ -129,6 +130,13 @@
           ></i>
         </button>
       </div>
+      <p
+        v-if="accountComingSoon"
+        class="px-3 pb-3 text-[0.75rem] leading-snug text-ink/65 dark:text-white/60"
+        data-testid="model-coming-soon"
+      >
+        {{ accounts.find(a => a.id === account)?.name ?? 'These' }} models are coming soon. You can pick them once you can connect {{ accounts.find(a => a.id === account)?.name ?? 'this account' }}.
+      </p>
 
       <div class="flex items-center justify-between gap-2 border-y border-y-iw-hairline px-3 py-2">
         <span id="tune-effort-heading" class="text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:text-white/50">
@@ -583,6 +591,8 @@ import type { AIModel } from '../../../types/index'
 import type { AgentInstance, ReasoningEffort, ReasoningEffortOption, ServiceTier } from '../../../types/services'
 import {
   AI_MODELS,
+  PREVIEW_MODELS,
+  isPreviewModel,
   SERVICE_TIERS,
   modelProvider,
   reasoningEffortsForModel,
@@ -828,7 +838,9 @@ const modelOptions = computed<AIModel[]>(() => {
   const available = (store.availableModels || []).filter(model =>
     SELECTABLE_MODEL_PATTERN.test(model.id)
   )
-  return available.length > 0 ? available : AI_MODELS
+  const base = available.length > 0 ? available : AI_MODELS
+  // Gemini's lineup rides along as coming soon until the server serves it.
+  return [...base, ...PREVIEW_MODELS.filter(p => !base.some(m => m.id === p.id))]
 })
 
 // The menu shows one connected AI account's models at a time (ChatGPT's,
@@ -874,6 +886,8 @@ const MODEL_RANK: Record<string, number> = {
   'gpt-6.1-terra': 11,
   'gpt-6.1-sol': 12,
   'gpt-6-astra': 13,
+  'gemini-flash': 20,
+  'gemini-pro': 21,
 }
 const orderedModels = computed<AIModel[]>(() =>
   [...modelOptions.value].sort(
@@ -903,7 +917,7 @@ const modelIndex = computed(() =>
 function modelShortName(id?: string | null): string {
   const model = orderedModels.value.find(m => m.id === id) ?? currentModel.value
   if (!model) return 'Model'
-  return model.name.replace(/^(?:GPT\s*\d+(?:\.\d+)?|Claude)\s*/i, '').trim() || model.name
+  return model.name.replace(/^(?:GPT\s*\d+(?:\.\d+)?|Claude|Gemini)\s*/i, '').trim() || model.name
 }
 
 // What each tier is for, shown under its name in the menu. Static: the models endpoint
@@ -917,6 +931,8 @@ const MODEL_BLURBS: Record<string, string> = {
   'gpt-6.1-terra': "Quick and capable at half Sol's price, strong at agent work.",
   'gpt-6.1-sol': 'Near-Astra intelligence at a fifth of the price.',
   'gpt-6-astra': "OpenAI's most capable model, for the hardest work.",
+  'gemini-flash': 'Fast and inexpensive, good for everyday edits.',
+  'gemini-pro': "Google's most capable model, for harder work.",
 }
 const modelBlurb = (id: string) =>
   MODEL_BLURBS[id] ?? orderedModels.value.find(m => m.id === id)?.description ?? ''
@@ -943,7 +959,11 @@ const MODEL_TIERS: Record<string, string> = {
   'gpt-6.1-sol': 'Balanced',
   'gpt-6-astra': 'Frontier',
 }
-const modelTier = (id: string) => MODEL_TIERS[id] ?? ''
+const modelTier = (id: string) => (isPreviewModel(id) ? 'Coming soon' : MODEL_TIERS[id] ?? '')
+/** The account shown has only coming-soon models (Gemini, for now). */
+const accountComingSoon = computed(
+  () => accountModels.value.length > 0 && accountModels.value.every(m => isPreviewModel(m.id))
+)
 
 // --- Speed (OpenAI's service tiers) ---
 
@@ -975,6 +995,7 @@ const tuneLabel = computed(
 )
 
 function pickModel(id: string) {
+  if (isPreviewModel(id)) return
   if (id !== instance.value?.selectedModelId) void handleModelSelect(id)
 }
 
@@ -1016,6 +1037,7 @@ function onModelKeydown(e: KeyboardEvent) {
   const target = radioStep(e.key, modelIndex.value, accountModels.value.length, false)
   if (target === null || !instance.value) return
   e.preventDefault()
+  if (isPreviewModel(accountModels.value[target]!.id)) return
   pickModel(accountModels.value[target]!.id)
   void nextTick(() => modelRows.value[target]?.focus())
 }

@@ -158,6 +158,22 @@ describe('ThreadComposer', () => {
     expect(wrapper.find('[data-testid="model-account-claude"]').attributes('aria-checked')).toBe('true')
   })
 
+  it('shows Gemini models as coming soon, and does not let them be picked', async () => {
+    const { store, wrapper } = mountFor(makeThread())
+    const setModel = vi.spyOn(store, 'setInstanceModel').mockImplementation(() => {})
+    await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    const toggle = wrapper.find('[data-testid="model-account-toggle"]')
+    expect(toggle.findAll('button').map(b => b.text())).toEqual(['ChatGPT', 'Claude', 'Gemini'])
+    await wrapper.find('[data-testid="model-account-gemini"]').trigger('click')
+    const rows = wrapper.findAll('#tune-panel button.model-row')
+    expect(rows.map(r => r.text().split(' ')[0])).toEqual(['Flash', 'Pro'])
+    expect(rows.every(r => r.text().includes('Coming soon'))).toBe(true)
+    expect(rows.every(r => r.attributes('disabled') !== undefined)).toBe(true)
+    expect(wrapper.find('[data-testid="model-coming-soon"]').text()).toContain('Gemini models are coming soon')
+    await rows[1]!.trigger('click')
+    expect(setModel).not.toHaveBeenCalled()
+  })
+
   it('says what to do when no AI account is connected', async () => {
     useAIAccountsStore().$patch({ connected: [], loaded: true })
     const { wrapper } = mountFor(makeThread())
