@@ -4,6 +4,7 @@ Threads check a project's Django backend before trying it (backend_check).
 
 import json
 import os
+import re
 import shutil
 import tempfile
 from unittest.mock import patch
@@ -45,11 +46,17 @@ class BackendCheckTests(SimpleTestCase):
         settings_path = os.path.join(self.backend, 'site_20261016', 'settings.py')
         with open(settings_path) as f:
             settings = f.read()
+        # startproject formats its files with black when black is on PATH
+        # (double quotes) and leaves Django's single quotes otherwise, as on CI.
+        settings, added = re.subn(
+            r'''(["'])django\.contrib\.staticfiles\1,''',
+            lambda m: f'{m.group(0)}\n    {m.group(1)}apps.shop{m.group(1)},',
+            settings,
+            count=1,
+        )
+        self.assertEqual(added, 1, 'apps.shop was not added to INSTALLED_APPS')
         with open(settings_path, 'w') as f:
-            f.write(settings.replace(
-                '"django.contrib.staticfiles",',
-                '"django.contrib.staticfiles",\n    "apps.shop",',
-            ))
+            f.write(settings)
 
     def _write(self, relative, content):
         path = os.path.join(self.backend, relative)

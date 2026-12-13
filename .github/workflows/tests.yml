@@ -1,0 +1,92 @@
+name: Tests
+
+# Runs the frontend (Vitest + vue-tsc) and backend (Django) test suites on
+# every pull request and on every push to main. Standard GitHub-hosted runners
+# are free for public repositories.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or PR cancels the run still going for it.
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend tests and type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend/vuejs
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/vuejs/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Unit tests
+        run: npm test
+
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend/django
+    env:
+      # Dummy value: settings refuse to load without a key when DEBUG is off.
+      # Tests never use real secrets, and settings strip AI keys under `test`.
+      DJANGO_SECRET_KEY: ci-test-only-not-a-real-secret
+      # No DATABASE_URL, so tests use SQLite, as they do in local development.
+      PIPENV_VERBOSITY: -1
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pipenv
+          cache-dependency-path: backend/django/Pipfile.lock
+
+      # Some Build tests compile Vue files with the frontend's own
+      # @vue/compiler-sfc and skip without it, so install the frontend too.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/vuejs/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend/vuejs
+        run: npm ci --no-audit --no-fund
+
+      - name: Install pipenv
+        run: pip install pipenv
+
+      - name: Install dependencies
+        run: pipenv install --deploy
+
+      # Some Build tests create git repos and commit; runners have no identity.
+      - name: Configure git identity
+        run: |
+          git config --global user.name "Imagi CI"
+          git config --global user.email "ci@example.invalid"
+
+      - name: Django tests
+        run: pipenv run python manage.py test
