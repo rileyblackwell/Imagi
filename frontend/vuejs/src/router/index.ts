@@ -7,7 +7,8 @@ import buildRoutes from '@/apps/imagi/build/router'
 import projectManagerRoutes from '@/apps/imagi/project-manager/router'
 import docsRoutes from '@/apps/docs/router'
 import settingsRoutes from '@/apps/settings/router'
-import { aiSetupRedirect } from '@/apps/settings/utils/aiSetup'
+import { resolveAiSetupRedirect } from '@/apps/settings/utils/aiSetup'
+import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -51,13 +52,19 @@ const router = createRouter({
  * The auth store reads its token from localStorage synchronously when it is
  * created, so `isAuthenticated` is already correct on the first navigation.
  */
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   if (!to.meta.requiresAuth) return true
   const auth = useAuthStore()
   if (!auth.isAuthenticated) return { name: 'login', query: { redirect: to.fullPath } }
   // On the way into the product, the "Connect your AI accounts" screen comes
-  // first until it has been continued past once (apps/settings/utils/aiSetup).
-  return aiSetupRedirect(to, auth) ?? true
+  // first, unless they have already connected an AI account or have continued
+  // past it once (apps/settings/utils/aiSetup).
+  const redirect = await resolveAiSetupRedirect(to, auth, async () => {
+    const accounts = useAIAccountsStore()
+    await accounts.fetchConnected()
+    return Array.isArray(accounts.connected) && accounts.connected.length > 0
+  })
+  return redirect ?? true
 })
 
 import { applyRouteHead } from './documentHead'
