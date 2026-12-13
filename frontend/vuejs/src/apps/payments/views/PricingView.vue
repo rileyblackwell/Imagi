@@ -96,7 +96,7 @@ const authStore = useAuthStore()
 // Free mirrors the backend's only live plan (Payments' services/plans.py):
 // $20 a week of metered usage, no project limit. The paid deploy plans exist
 // only on this page for now: no backend plan, no Stripe price, no checkout.
-// The $25 and $100 plans' contents aren't decided yet.
+// Each paid plan includes its own price in monthly compute for deployments.
 const plans = [
   {
     name: 'Free',
@@ -116,14 +116,14 @@ const plans = [
     comingSoon: false,
   },
   {
-    name: 'Starter',
+    name: 'Plus',
     price: 10,
     cta: 'Coming soon',
-    ctaId: 'pricing-starter',
+    ctaId: 'pricing-plus',
     limitLabel: 'Compute',
     limit: 'Up to $10 a month',
     features: [
-      'Deploy up to 5 apps',
+      'Deploy up to 3 apps',
       'Up to $10 a month of compute to run them',
       'Full access to Imagi features',
     ],
@@ -135,16 +135,28 @@ const plans = [
     price: 25,
     cta: 'Coming soon',
     ctaId: 'pricing-pro',
-    features: ['More apps and more compute', 'Full access to Imagi features', 'Details coming soon'],
+    limitLabel: 'Compute',
+    limit: 'Up to $25 a month',
+    features: [
+      'Deploy up to 10 apps',
+      'Up to $25 a month of compute to run them',
+      'Full access to Imagi features',
+    ],
     featured: false,
     comingSoon: true,
   },
   {
-    name: 'Scale',
+    name: 'Max',
     price: 100,
     cta: 'Coming soon',
-    ctaId: 'pricing-scale',
-    features: ['The most apps and compute', 'Full access to Imagi features', 'Details coming soon'],
+    ctaId: 'pricing-max',
+    limitLabel: 'Compute',
+    limit: 'Up to $100 a month',
+    features: [
+      'Deploy unlimited apps',
+      'Up to $100 a month of compute to run them',
+      'Full access to Imagi features',
+    ],
     featured: false,
     comingSoon: true,
   },

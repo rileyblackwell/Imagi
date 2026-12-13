@@ -21,16 +21,21 @@ describe('PricingView (free to build, pay to deploy)', () => {
 
   it('shows four plans: Free, then the $10, $25 and $100 deploy plans', () => {
     const w = wrapper()
-    expect(w.findAll('.tier__name').map((n) => n.text())).toEqual(['Free', 'Starter', 'Pro', 'Scale'])
+    expect(w.findAll('.tier__name').map((n) => n.text())).toEqual(['Free', 'Plus', 'Pro', 'Max'])
     const text = w.text()
     for (const price of ['$0', '$10', '$25', '$100']) expect(text).toContain(price)
   })
 
-  it('gives the $10 plan its three bullets', () => {
-    const starter = wrapper().findAll('.tier')[1]
-    expect(starter.text()).toContain('Deploy up to 5 apps')
-    expect(starter.text()).toContain('Up to $10 a month of compute to run them')
-    expect(starter.text()).toContain('Full access to Imagi features')
+  it('gives each paid plan its apps, its compute and full access', () => {
+    const [, plus, pro, max] = wrapper().findAll('.tier')
+    expect(plus.text()).toContain('Deploy up to 3 apps')
+    expect(plus.text()).toContain('Up to $10 a month of compute to run them')
+    expect(pro.text()).toContain('Deploy up to 10 apps')
+    expect(pro.text()).toContain('Up to $25 a month of compute to run them')
+    expect(max.text()).toContain('Deploy unlimited apps')
+    expect(max.text()).toContain('Up to $100 a month of compute to run them')
+    for (const card of [plus, pro, max]) expect(card.text()).toContain('Full access to Imagi features')
+    expect(wrapper().text()).not.toContain('Details coming soon')
   })
 
   it('keeps Free usable today, with no deployments', () => {

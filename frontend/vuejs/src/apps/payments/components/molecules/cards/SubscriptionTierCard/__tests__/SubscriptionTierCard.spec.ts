@@ -21,7 +21,7 @@ describe('SubscriptionTierCard', () => {
 
   it('can show another allowance, such as monthly compute', () => {
     const wrapper = mount(SubscriptionTierCard, {
-      props: { name: 'Starter', price: 10, limitLabel: 'Compute', limit: 'Up to $10 a month', features: ['Deploy up to 5 apps'] }
+      props: { name: 'Plus', price: 10, limitLabel: 'Compute', limit: 'Up to $10 a month', features: ['Deploy up to 3 apps'] }
     })
     expect(wrapper.find('.tier__limits dt').text()).toBe('Compute')
     expect(wrapper.find('.tier__limits dd').text()).toBe('Up to $10 a month')
