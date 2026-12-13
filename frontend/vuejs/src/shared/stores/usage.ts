@@ -41,10 +41,22 @@ export interface UsagePlanLimits {
   weeklyUsd: number | null
 }
 
+/** This week's usage on one connected AI account (ChatGPT, Claude, ...). */
+export interface AccountUsage {
+  account: string
+  name: string
+  /** Replies (agent runs) this week on the account */
+  replies: number
+  /** The account's part of this week's usage, 0-100; null = unknown */
+  sharePercent: number | null
+}
+
 interface UsageState {
   plan: UsagePlan | null
   plans: UsagePlanLimits[]
   weekly: UsageWindow | null
+  /** This week's usage by AI account, busiest first */
+  byAccount: AccountUsage[]
   loading: boolean
   error: string | null
 }
@@ -93,6 +105,7 @@ export const useUsageStore = defineStore('usage', {
     plan: null,
     plans: [],
     weekly: null,
+    byAccount: [],
     loading: false,
     error: null,
   }),
@@ -149,6 +162,16 @@ export const useUsageStore = defineStore('usage', {
             }))
           : []
         this.weekly = toWindow(data.windows?.weekly)
+        this.byAccount = Array.isArray(data.by_account)
+          ? data.by_account
+              .filter((r: any) => r && typeof r.name === 'string')
+              .map((r: any): AccountUsage => ({
+                account: String(r.account ?? r.name),
+                name: r.name,
+                replies: toNumber(r.replies) ?? 0,
+                sharePercent: toNumber(r.share_percent),
+              }))
+          : []
       } catch (error: any) {
         console.error('Error fetching usage status:', error)
         this.error = error?.message || 'Failed to fetch usage'

@@ -305,6 +305,47 @@ class UsageWindowTests(APITestCase):
         self.assertEqual(windows['weekly']['used_usd'], 0)
 
 
+class UsageByAccountTests(APITestCase):
+    """This week's usage split by AI account, for the workspace."""
+
+    def setUp(self):
+        self.user = make_user()
+
+    def test_empty_without_usage(self):
+        self.assertEqual(get_usage_status(self.user)['by_account'], [])
+
+    def test_groups_runs_by_account_busiest_first(self):
+        record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.30)
+        record_usage(self.user, 'gpt-6-luna:fast', 1000, 0, cost_usd=0.30)
+        record_usage(self.user, 'claude-opus-5-5', 1000, 0, cost_usd=0.20)
+        rows = get_usage_status(self.user)['by_account']
+        self.assertEqual(rows, [
+            {'account': 'chatgpt', 'name': 'ChatGPT', 'replies': 2, 'share_percent': 75},
+            {'account': 'claude', 'name': 'Claude', 'replies': 1, 'share_percent': 25},
+        ])
+
+    def test_only_this_week_and_only_this_user(self):
+        old = record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=1.0)
+        UsageEvent.objects.filter(pk=old.pk).update(
+            created_at=timezone.now() - timedelta(days=8)
+        )
+        record_usage(make_user('other'), 'claude-opus-5-5', 1000, 0, cost_usd=1.0)
+        record_usage(self.user, 'claude-opus-5-5', 1000, 0, cost_usd=0.5)
+        rows = get_usage_status(self.user)['by_account']
+        self.assertEqual([(r['account'], r['replies']) for r in rows], [('claude', 1)])
+
+    def test_unknown_models_are_left_out(self):
+        record_usage(self.user, 'mystery-model', 1000, 0, cost_usd=0.5)
+        self.assertEqual(get_usage_status(self.user)['by_account'], [])
+
+    def test_usage_endpoint_includes_it(self):
+        record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.1)
+        self.client.force_authenticate(self.user)
+        response = self.client.get(reverse('api-usage-status'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['by_account'][0]['name'], 'ChatGPT')
+
+
 class FallbackRateTests(APITestCase):
     def test_fallback_is_the_priciest_model(self):
         # An unpriced run must never meter cheaper than any real model.

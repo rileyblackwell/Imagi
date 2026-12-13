@@ -4,7 +4,26 @@ import { setActivePinia, createPinia } from 'pinia'
 import ThreadComposer from '../ThreadComposer.vue'
 import { useAgentStore } from '@/apps/imagi/build/stores/agentStore'
 import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
+import { useUsageStore } from '@/shared/stores/usage'
 import type { AgentInstance } from '@/apps/imagi/build/types/services'
+
+// The composer fetches usage when it mounts and as runs finish. There is no
+// server here, so give each store a quiet fetch (tests can still spy on it).
+vi.mock('@/shared/stores/usage', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/shared/stores/usage')>()
+  const quiet = new WeakSet<object>()
+  return {
+    ...real,
+    useUsageStore: (...args: Parameters<typeof real.useUsageStore>) => {
+      const store = real.useUsageStore(...args)
+      if (!quiet.has(store)) {
+        quiet.add(store)
+        store.fetchUsage = async () => {}
+      }
+      return store
+    },
+  }
+})
 
 vi.mock('@/apps/imagi/build/services/agentService', () => ({
   AgentService: { updateConversation: vi.fn(() => Promise.resolve({})) },
@@ -145,6 +164,44 @@ describe('ThreadComposer', () => {
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
     expect(wrapper.find('[data-testid="model-no-accounts"]').text()).toContain('No AI account is connected yet')
     expect(wrapper.findAll('#tune-panel button.model-row')).toHaveLength(0)
+  })
+
+  it("shows the week's usage on the chip once it is known", async () => {
+    const usage = useUsageStore()
+    vi.spyOn(usage, 'fetchUsage').mockResolvedValue()
+    const { wrapper } = mountFor(makeThread())
+    expect(wrapper.find('[data-testid="usage-chip-text"]').text()).toBe('Usage')
+    usage.weekly = { usedUsd: 3, limitUsd: 20, resetsAt: null }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="usage-chip-text"]').text()).toBe('15% used')
+  })
+
+  it('lists where the week went by AI account', async () => {
+    const usage = useUsageStore()
+    vi.spyOn(usage, 'fetchUsage').mockResolvedValue()
+    usage.byAccount = [
+      { account: 'chatgpt', name: 'ChatGPT', replies: 12, sharePercent: 80 },
+      { account: 'claude', name: 'Claude', replies: 1, sharePercent: 20 },
+    ]
+    const { wrapper } = mountFor(makeThread())
+    await wrapper.find('button[aria-label="Usage limits"]').trigger('click')
+    const rows = wrapper.findAll('[data-testid="usage-account-row"]').map(r => r.text())
+    expect(rows[0]).toContain('ChatGPT')
+    expect(rows[0]).toContain('12 replies · 80%')
+    expect(rows[1]).toContain('1 reply · 20%')
+  })
+
+  it('refreshes usage when the last run finishes', async () => {
+    vi.useFakeTimers()
+    const usage = useUsageStore()
+    const fetch = vi.spyOn(usage, 'fetchUsage').mockResolvedValue()
+    const { store } = mountFor(makeThread({ isProcessing: true }))
+    fetch.mockClear()
+    store.instances[0]!.isProcessing = false
+    await Promise.resolve()
+    vi.advanceTimersByTime(2000)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
   })
 
   it('offers Fast and Ultrafast on an OpenAI model, with what they cost', async () => {

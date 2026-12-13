@@ -291,6 +291,39 @@
           </p>
         </div>
       </div>
+      <!-- Where this week's usage went, one row per AI account, busiest
+           first. Kept up to date as runs finish. -->
+      <div
+        v-if="usageStore.byAccount.length > 0"
+        class="border-t border-t-iw-hairline px-3 py-2.5"
+        data-testid="usage-by-account"
+      >
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-ink/40 dark:text-white/40">
+          This week by AI account
+        </p>
+        <div
+          v-for="row in usageStore.byAccount"
+          :key="row.account"
+          class="mt-2"
+          data-testid="usage-account-row"
+        >
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-[11px] font-medium text-ink/80 dark:text-white/80">{{ row.name }}</span>
+            <span class="text-[11px] tabular-nums text-ink/60 dark:text-white/60">
+              {{ row.replies }} {{ row.replies === 1 ? 'reply' : 'replies' }}<template v-if="row.sharePercent !== null"> · {{ row.sharePercent }}%</template>
+            </span>
+          </div>
+          <div
+            v-if="row.sharePercent !== null"
+            class="relative mt-1 h-1 overflow-hidden rounded-full bg-ink/10 dark:bg-white/[0.12]"
+          >
+            <div
+              class="absolute inset-y-0 left-0 rounded-full bg-ink/45 [transition:width_var(--iw-dur-4)_var(--iw-ease-out)] dark:bg-white/50"
+              :style="{ width: `${row.sharePercent}%` }"
+            ></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   </Transition>
@@ -477,7 +510,9 @@
               @click="toggleUsage"
             >
               <i class="fas fa-gauge-high shrink-0 text-[0.6875rem] opacity-75"></i>
-              <span class="truncate">Usage</span>
+              <!-- The week's usage at a glance, kept current as runs finish;
+                   just "Usage" while it is unknown (never 0%). -->
+              <span class="truncate" data-testid="usage-chip-text">{{ usageChipText }}</span>
             </button>
           </div>
         </div>
@@ -717,6 +752,43 @@ function toggleTune() {
   closeControlPanels()
   tuneOpen.value = next
 }
+
+/** The usage chip: "12% used" once the week's usage is known. */
+const usageChipText = computed(() =>
+  usageStore.weeklyPercent !== null ? `${usageStore.weeklyPercent}% used` : 'Usage'
+)
+
+// Usage as you go: load it with the composer, refresh it a moment after the
+// last run in the workspace finishes (coordinator or thread; the delay lets
+// the server record the run first), and every half minute while runs go on.
+const anyRunning = computed(() => store.instances.some(i => i.isProcessing))
+// Both composers (coordinator and thread) can be mounted at once, so a
+// refresh already on its way is not asked for twice.
+const refreshUsage = () => { if (!usageStore.loading) void usageStore.fetchUsage() }
+let usagePoll: ReturnType<typeof setInterval> | null = null
+let usageSettle: ReturnType<typeof setTimeout> | null = null
+function stopUsagePoll() {
+  if (usagePoll) clearInterval(usagePoll)
+  usagePoll = null
+}
+watch(anyRunning, (running, was) => {
+  if (running) {
+    if (!usagePoll) usagePoll = setInterval(refreshUsage, 30_000)
+  } else {
+    stopUsagePoll()
+    if (was) {
+      if (usageSettle) clearTimeout(usageSettle)
+      usageSettle = setTimeout(refreshUsage, 1500)
+    }
+  }
+})
+onMounted(() => {
+  if (!usageStore.weekly) refreshUsage()
+})
+onBeforeUnmount(() => {
+  stopUsagePoll()
+  if (usageSettle) clearTimeout(usageSettle)
+})
 
 /** "Free plan" — em-dash while the plan is unknown. The allowances belong to
  *  the weekly meter below, not here. */

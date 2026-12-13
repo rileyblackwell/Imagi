@@ -16,11 +16,15 @@ import logging
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import Min, Sum
+from django.db.models import Count, Min, Sum
 from django.utils import timezone
 
 from ..models import UsageEvent
-from apps.Imagi.Build.services.models_service import MODELS
+from apps.Imagi.Build.services.models_service import (
+    MODELS,
+    get_model_by_id,
+    split_pricing_id,
+)
 
 from .plans import get_plan_for_user
 
@@ -110,6 +114,56 @@ def _window_status(user, window, limit_usd, now):
     }
 
 
+# The AI account each model provider's models are used through, as people
+# know them: someone connects "ChatGPT", not "OpenAI". In menu order.
+AI_ACCOUNTS = {
+    'openai': ('chatgpt', 'ChatGPT'),
+    'anthropic': ('claude', 'Claude'),
+    'google': ('gemini', 'Gemini'),
+}
+
+
+def _account_breakdown(user, window, now):
+    """The window's usage split by AI account, for showing as you go.
+
+    One row per account used in the window, busiest first:
+    {'account', 'name', 'replies', 'share_percent'}. 'replies' counts the
+    runs that answered (one usage event each); 'share_percent' is the
+    account's part of the window's metered usage, so the rows add up to
+    about 100. Runs on a model the registry no longer knows are left out of
+    the rows (they still count against the allowance above).
+    """
+    rows = (
+        UsageEvent.objects.filter(user=user, created_at__gte=now - window)
+        .values('model_name')
+        .annotate(cost=Sum('cost_usd'), runs=Count('id'))
+    )
+    totals = {}
+    for row in rows:
+        model_id, _tier = split_pricing_id(row['model_name'])
+        model = get_model_by_id(model_id)
+        account = AI_ACCOUNTS.get(model.get('provider')) if model else None
+        if not account:
+            continue
+        entry = totals.setdefault(account, {'cost': Decimal('0'), 'runs': 0})
+        entry['cost'] += row['cost'] or Decimal('0')
+        entry['runs'] += row['runs']
+    grand = sum((e['cost'] for e in totals.values()), Decimal('0'))
+    breakdown = [
+        {
+            'account': account_id,
+            'name': name,
+            'replies': entry['runs'],
+            'share_percent': (
+                round(float(entry['cost'] / grand * 100)) if grand > 0 else None
+            ),
+        }
+        for (account_id, name), entry in totals.items()
+    ]
+    breakdown.sort(key=lambda r: (-(r['share_percent'] or 0), -r['replies']))
+    return breakdown
+
+
 def get_usage_status(user):
     """The user's plan and its rolling weekly usage window, for display.
 
@@ -133,6 +187,9 @@ def get_usage_status(user):
                 user, WEEKLY_WINDOW, plan['weekly_usd'], now
             ),
         },
+        # This week's usage by AI account (ChatGPT, Claude, ...), so the
+        # workspace can show where it went.
+        'by_account': _account_breakdown(user, WEEKLY_WINDOW, now),
     }
 
 
