@@ -25,9 +25,9 @@ jobs:
       run:
         working-directory: frontend/vuejs
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -56,13 +56,25 @@ jobs:
       # No DATABASE_URL, so tests use SQLite, as they do in local development.
       PIPENV_VERBOSITY: -1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
           cache: pipenv
           cache-dependency-path: backend/django/Pipfile.lock
+
+      # Some Build tests compile Vue files with the frontend's own
+      # @vue/compiler-sfc and skip without it, so install the frontend too.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/vuejs/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend/vuejs
+        run: npm ci --no-audit --no-fund
 
       - name: Install pipenv
         run: pip install pipenv
