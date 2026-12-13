@@ -116,10 +116,10 @@ const plans = [
     comingSoon: false,
   },
   {
-    name: 'Plus',
+    name: 'Hobby',
     price: 10,
     cta: 'Coming soon',
-    ctaId: 'pricing-plus',
+    ctaId: 'pricing-hobby',
     limitLabel: 'Compute',
     limit: 'Up to $10 a month',
     features: [
