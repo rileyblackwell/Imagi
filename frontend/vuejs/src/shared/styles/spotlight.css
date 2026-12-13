@@ -630,7 +630,7 @@
 
 /* Buttons: the primary is the lit gradient pill the home page uses.
    .sl-btn-lit is the same pill for the tool pages' Tailwind vocabulary
-   (ui.primaryBtn in shared/styles/ui.ts). */
+   (litBtn in apps/settings/styles.ts). */
 .spotlight .btn-primary,
 .spotlight .sl-btn-lit {
   border: 0;
