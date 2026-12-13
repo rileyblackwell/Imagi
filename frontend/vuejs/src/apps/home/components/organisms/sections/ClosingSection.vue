@@ -54,7 +54,7 @@ export default defineComponent({
   components: { IdeaPrompt },
   directives: { reveal },
   props: {
-    title: { type: String, default: 'Start your business today' },
+    title: { type: String, default: 'Start building today' },
     description: {
       type: String,
       default: 'A sentence about your idea is all it takes.'
@@ -62,7 +62,7 @@ export default defineComponent({
     primaryButtonText: { type: String, default: 'Start building' },
     secondaryButtonText: { type: String, default: 'See pricing' },
     secondaryButtonTo: { type: [String, Object], default: '/payments/pricing' },
-    footnote: { type: String, default: 'Free to use. No card needed.' }
+    footnote: { type: String, default: 'Free to build. No card needed.' }
   }
 })
 </script>

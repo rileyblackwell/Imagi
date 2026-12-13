@@ -13,7 +13,7 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Pricing',
-      description: 'Imagi is free for everyone with unlimited projects and $20 of AI usage per rolling 7 days across every model.'
+      description: 'Imagi is free to build, with paid plans to deploy your apps coming soon: Free, $10, $25 and $100 a month.'
     }
   },
   // The paid plans' checkout and its return pages were removed with them;

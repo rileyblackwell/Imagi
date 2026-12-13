@@ -29,11 +29,14 @@
       ${{ price }}<span class="ml-[0.4rem] font-sl-body text-[15px] font-medium tracking-normal text-sl-faint">/month</span>
     </p>
 
-    <!-- How the allowance is actually delivered -->
-    <dl class="tier__limits mt-[22px] rounded-[14px] border border-sl-line bg-sl-chip-bg px-4 py-3.5">
+    <!-- The plan's headline allowance, when it has one -->
+    <dl
+      v-if="limit ?? weeklyLimit"
+      class="tier__limits mt-[22px] rounded-[14px] border border-sl-line bg-sl-chip-bg px-4 py-3.5"
+    >
       <div>
-        <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-sl-faint">Per week</dt>
-        <dd class="mt-1 text-[15.5px] font-semibold text-sl-text">{{ weeklyLimit }}</dd>
+        <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-sl-faint">{{ limitLabel ?? 'Per week' }}</dt>
+        <dd class="mt-1 text-[15.5px] font-semibold text-sl-text">{{ limit ?? weeklyLimit }}</dd>
       </div>
     </dl>
 
@@ -47,10 +50,14 @@
       </li>
     </ul>
 
+    <!-- A plan that isn't on sale yet keeps its button, disabled, so the
+         cards still line up and it's plain that nothing can be bought. -->
     <button
       :id="ctaId"
-      class="tier__cta mt-auto w-full justify-center"
+      type="button"
+      class="tier__cta mt-auto w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
       :class="isPopular ? 'btn-primary' : 'btn-outline'"
+      :disabled="disabled"
       @click="$emit('start')"
     >
       {{ cta ?? 'Get started' }}
@@ -59,14 +66,19 @@
 </template>
 
 <script setup lang="ts">
-// A plan card. Free is the only plan, so the card just shows it and starts
-// building; the paid plans' option selector and checkout states went with
-// them.
+// A plan card. Only Free can be used today; the paid deploy plans are shown
+// with a disabled button until they go on sale. There is no checkout here.
 defineProps<{
   name: string
   price: number
-  weeklyLimit: string
+  /** The headline allowance and its label, e.g. "Compute" / "Up to $10 a month". */
+  limit?: string
+  limitLabel?: string
+  /** Older name for `limit`, labelled "Per week". */
+  weeklyLimit?: string
   features: string[]
+  /** For a plan that isn't available yet: the button shows but can't be pressed. */
+  disabled?: boolean
   cta?: string
   ctaId?: string
   isPopular?: boolean

@@ -1,8 +1,8 @@
 <!--
   IdeaPrompt — the home page's call to action, shaped like the product.
 
-  Instead of a "Start building" button, the visitor types the business they
-  want straight away. Submitting carries the text to the "Start a project" form
+  Instead of a "Start building" button, the visitor types what they want to
+  build straight away. Submitting carries the text to the "Start a project" form
   (see utils/pendingIdea), sending signed-out visitors through sign-in first.
   An empty submit still goes to the projects page, like the old button did.
 
@@ -21,7 +21,7 @@
   >
     <!-- The gradient edge is a second background clipped to the border box, so
          the panel keeps one element and one radius. -->
-    <label :for="inputId" class="sr-only">Describe the business you want to start</label>
+    <label :for="inputId" class="sr-only">Describe what you want to build</label>
     <textarea
       :id="inputId"
       ref="input"
@@ -101,7 +101,7 @@ export default defineComponent({
   name: 'IdeaPrompt',
   props: {
     inputId: { type: String, default: 'idea-prompt' },
-    placeholder: { type: String, default: 'Describe the business you want to start…' },
+    placeholder: { type: String, default: 'Describe what you want to build…' },
     // [{ label: 'Online store', text: 'An online store that sells ' }]
     suggestions: { type: Array, default: () => [] },
     submitLabel: { type: String, default: 'Start building' },

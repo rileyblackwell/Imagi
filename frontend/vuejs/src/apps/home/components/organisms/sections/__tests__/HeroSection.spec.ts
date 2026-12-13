@@ -19,23 +19,24 @@ describe('HeroSection', () => {
     vi.unstubAllGlobals()
   })
 
-  it('keeps the headline and the accented "run"', () => {
+  it('leads with the headline and the accented "open"', () => {
     mockReducedMotion(true)
     const wrapper = mount(HeroSection, { global: { stubs } })
-    expect(wrapper.find('h1').text()).toBe('Build and run your business')
-    expect(wrapper.find('.hero-accent').text()).toBe('run')
+    expect(wrapper.find('h1').text()).toBe('The open way to build apps')
+    expect(wrapper.find('.hero-accent').text()).toBe('open')
   })
 
-  it('says what Imagi does: idea to app, app to business', () => {
+  it('says what Imagi does today, and names bringing your own AI as coming', () => {
     mockReducedMotion(true)
-    const wrapper = mount(HeroSection, { global: { stubs } })
-    expect(wrapper.find('.hero-lede').text()).toContain('Go from idea to app to business.')
+    const lede = mount(HeroSection, { global: { stubs } }).find('.hero-lede').text()
+    expect(lede).toContain('Describe a website or web app, and Imagi builds it while you watch.')
+    expect(lede).toContain('Soon you’ll bring the AI accounts you already pay for')
   })
 
   it('opens with the marquee label, its lit rule hidden from screen readers', () => {
     mockReducedMotion(true)
     const label = mount(HeroSection, { global: { stubs } }).find('.sl-pill')
-    expect(label.text()).toBe('The all-in-one business platform')
+    expect(label.text()).toBe('Open source AI app builder')
     expect(label.find('.sl-pip').attributes('aria-hidden')).toBe('true')
   })
 
@@ -54,7 +55,7 @@ describe('HeroSection', () => {
     const wrapper = mount(HeroSection, { global: { stubs } })
     vi.advanceTimersByTime(20000)
     await wrapper.vm.$nextTick()
-    expect(wrapper.find('textarea').attributes('placeholder')).toBe('Describe the business you want to start…')
+    expect(wrapper.find('textarea').attributes('placeholder')).toBe('Describe what you want to build…')
   })
 
   it('types the example into the placeholder, and stops as soon as the visitor engages', async () => {
@@ -69,6 +70,6 @@ describe('HeroSection', () => {
     await wrapper.find('textarea').trigger('focus')
     vi.advanceTimersByTime(30000)
     await wrapper.vm.$nextTick()
-    expect(wrapper.find('textarea').attributes('placeholder')).toBe('Describe the business you want to start…')
+    expect(wrapper.find('textarea').attributes('placeholder')).toBe('Describe what you want to build…')
   })
 })

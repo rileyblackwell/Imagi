@@ -11,7 +11,7 @@ const stubs = {
   PaymentLayout: { template: '<div class="layout"><slot /></div>' },
 }
 
-describe('PricingView (Free is the only plan)', () => {
+describe('PricingView (free to build, pay to deploy)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     push.mockClear()
@@ -19,35 +19,55 @@ describe('PricingView (Free is the only plan)', () => {
 
   const wrapper = () => mount(PricingView, { global: { stubs } })
 
-  it('shows only the Free plan, with its $20 weekly allowance and no project limit', () => {
+  it('shows four plans: Free, then the $10, $25 and $100 deploy plans', () => {
     const w = wrapper()
-    const names = w.findAll('.tier__name').map((n) => n.text())
-    expect(names).toEqual(['Free'])
-    expect(w.find('.tier__limits dd').text()).toBe('$20 of usage per week')
-    expect(w.text()).toContain('Unlimited projects')
-    expect(w.text()).not.toContain('Pro')
-    expect(w.text()).not.toContain('Max')
+    expect(w.findAll('.tier__name').map((n) => n.text())).toEqual(['Free', 'Starter', 'Pro', 'Scale'])
+    const text = w.text()
+    for (const price of ['$0', '$10', '$25', '$100']) expect(text).toContain(price)
   })
 
-  it('sells nothing and says how the weekly allowance works', () => {
+  it('gives the $10 plan its three bullets', () => {
+    const starter = wrapper().findAll('.tier')[1]
+    expect(starter.text()).toContain('Deploy up to 5 apps')
+    expect(starter.text()).toContain('Up to $10 a month of compute to run them')
+    expect(starter.text()).toContain('Full access to Imagi features')
+  })
+
+  it('keeps Free usable today, with no deployments', () => {
+    const free = wrapper().findAll('.tier')[0]
+    expect(free.text()).toContain('Available now')
+    expect(free.text()).toContain('No deployments')
+    expect(free.find('button.tier__cta').attributes('disabled')).toBeUndefined()
+  })
+
+  it('sells nothing yet: every paid plan has a disabled Coming soon button', () => {
     const w = wrapper()
-    expect(w.find('h1').text()).toBe('Imagi is free')
+    const paid = w.findAll('.tier').slice(1)
+    for (const card of paid) {
+      const cta = card.find('button.tier__cta')
+      expect(cta.text()).toBe('Coming soon')
+      expect(cta.attributes('disabled')).toBeDefined()
+    }
+    expect(w.text()).toContain('nothing is charged today')
     expect(w.text()).not.toContain('Stripe')
-    expect(w.text()).not.toContain('no weekly limit')
+  })
+
+  it('opens on the new model and explains building and deploying', () => {
+    const w = wrapper()
+    expect(w.find('h1').text()).toBe('Free to build. Pay to deploy.')
+    expect(w.text()).not.toContain('Imagi is free')
     expect(w.text()).toContain('rolling 7 days')
   })
 
   it('sends a signed-out visitor to sign up', async () => {
-    const cta = wrapper().find('button.tier__cta')
-    expect(cta.attributes('id')).toBe('pricing-start-building')
+    const cta = wrapper().find('button#pricing-start-building')
     await cta.trigger('click')
     expect(push).toHaveBeenCalledWith({ path: '/auth/register' })
   })
 
   it('maintains an accessible h1 -> h2 -> h3 heading hierarchy', () => {
     const w = wrapper()
-    expect(w.find('h1').text()).toBe('Imagi is free')
-    expect(w.findAll('h2').map((h) => h.text())).toContain('Free plan')
+    expect(w.findAll('h2').map((h) => h.text())).toEqual(['Plans', 'Building is free', 'You pay to go live'])
     expect(w.find('h3.tier__name').text()).toBe('Free')
   })
 })

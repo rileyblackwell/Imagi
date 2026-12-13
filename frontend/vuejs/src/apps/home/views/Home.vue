@@ -1,6 +1,10 @@
 <!--
   Home landing page — "Spotlight".
 
+  The story, top to bottom: what Imagi is, why it's different (open source,
+  your own AI accounts, simple deploys), then 01 Create, 02 Build and
+  03 Deploy, which is still being built and says so.
+
   A lit stage: warm coral-to-amber light falls from above, the prompt sits in
   it like a command bar, and the real product screenshots further down are lit
   like objects on stage. It follows the site theme — a blue-black floor in
@@ -16,11 +20,13 @@
         <HeroSection />
         <IntroSection />
         <div class="sl-divider" aria-hidden="true"></div>
+        <OpenSection />
+        <div class="sl-divider" aria-hidden="true"></div>
         <StartSection />
         <div class="sl-divider" aria-hidden="true"></div>
         <FeaturesSection />
         <div class="sl-divider" aria-hidden="true"></div>
-        <KeyFeaturesSection />
+        <DeploySection />
         <ClosingSection />
       </div>
     </DefaultLayout>
@@ -32,10 +38,11 @@ import { defineComponent, onMounted } from 'vue'
 import { DefaultLayout } from '@/shared/layouts'
 import {
   HeroSection,
-  FeaturesSection,
-  KeyFeaturesSection,
   IntroSection,
+  OpenSection,
   StartSection,
+  FeaturesSection,
+  DeploySection,
   ClosingSection
 } from '@/apps/home/components/organisms/sections'
 import { checkBackendHealth } from '@/apps/home/services/healthService'
@@ -45,10 +52,11 @@ export default defineComponent({
   components: {
     DefaultLayout,
     HeroSection,
-    FeaturesSection,
-    KeyFeaturesSection,
     IntroSection,
+    OpenSection,
     StartSection,
+    FeaturesSection,
+    DeploySection,
     ClosingSection
   },
   setup() {

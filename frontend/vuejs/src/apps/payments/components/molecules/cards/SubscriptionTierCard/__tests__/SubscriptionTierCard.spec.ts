@@ -19,6 +19,27 @@ describe('SubscriptionTierCard', () => {
     expect(wrapper.text()).toContain('Unlimited projects')
   })
 
+  it('can show another allowance, such as monthly compute', () => {
+    const wrapper = mount(SubscriptionTierCard, {
+      props: { name: 'Starter', price: 10, limitLabel: 'Compute', limit: 'Up to $10 a month', features: ['Deploy up to 5 apps'] }
+    })
+    expect(wrapper.find('.tier__limits dt').text()).toBe('Compute')
+    expect(wrapper.find('.tier__limits dd').text()).toBe('Up to $10 a month')
+  })
+
+  it('leaves the allowance box out when a plan has none', () => {
+    const wrapper = mount(SubscriptionTierCard, { props: { name: 'Pro', price: 25, features: ['Details coming soon'] } })
+    expect(wrapper.find('.tier__limits').exists()).toBe(false)
+  })
+
+  it('shows a plan that is not on sale yet with a disabled button', async () => {
+    const wrapper = mount(SubscriptionTierCard, { props: { ...free, cta: 'Coming soon', disabled: true } })
+    const cta = wrapper.find('button.tier__cta')
+    expect(cta.attributes('disabled')).toBeDefined()
+    await cta.trigger('click')
+    expect(wrapper.emitted('start')).toBeUndefined()
+  })
+
   it('emits start from its button', async () => {
     const wrapper = mount(SubscriptionTierCard, { props: free })
     const cta = wrapper.find('button.tier__cta')
