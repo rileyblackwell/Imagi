@@ -96,7 +96,8 @@ const authStore = useAuthStore()
 // Free mirrors the backend's only live plan (Payments' services/plans.py):
 // $20 a week of metered usage, no project limit. The paid deploy plans exist
 // only on this page for now: no backend plan, no Stripe price, no checkout.
-// Each paid plan includes its own price in monthly compute for deployments.
+// Each paid plan includes its own price in monthly compute for deployments,
+// and features step up by plan: Max gets them all plus early access.
 const plans = [
   {
     name: 'Free',
@@ -106,7 +107,7 @@ const plans = [
     limitLabel: 'AI usage',
     limit: '$20 a week included for now',
     features: [
-      'The full open-source AI builder',
+      'Try out the open-source AI builder',
       'Unlimited projects',
       'Connect your own AI accounts (coming soon)',
       'No deployments',
@@ -125,7 +126,7 @@ const plans = [
     features: [
       'Deploy up to 3 apps',
       'Up to $10 a month of compute to run them',
-      'Full access to Imagi features',
+      'The core features to get up and running',
     ],
     featured: false,
     comingSoon: true,
@@ -140,7 +141,7 @@ const plans = [
     features: [
       'Deploy up to 10 apps',
       'Up to $25 a month of compute to run them',
-      'Full access to Imagi features',
+      'More features, with more added over time',
     ],
     featured: false,
     comingSoon: true,
@@ -155,7 +156,8 @@ const plans = [
     features: [
       'Deploy unlimited apps',
       'Up to $100 a month of compute to run them',
-      'Full access to Imagi features',
+      'The complete suite of Imagi features',
+      'Early access to new features',
     ],
     featured: false,
     comingSoon: true,
