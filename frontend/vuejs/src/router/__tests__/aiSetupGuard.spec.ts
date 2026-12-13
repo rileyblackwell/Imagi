@@ -17,11 +17,12 @@ import router from '@/router'
 
 /**
  * The router's one guard, end to end: signed-in people heading into the
- * product meet "Connect your AI accounts" first, until they continue past it.
+ * product meet "Connect your AI accounts" first while nothing is connected.
  */
 describe('router: AI accounts setup comes before the projects page', () => {
   beforeEach(async () => {
     localStorage.clear()
+    sessionStorage.clear()
     auth.isAuthenticated = false
     auth.user = null
     accounts.connected = null
@@ -43,10 +44,10 @@ describe('router: AI accounts setup comes before the projects page', () => {
     expect(router.currentRoute.value.name).toBe('ai-setup')
   })
 
-  it('goes straight to projects once setup is done', async () => {
+  it('lets people in for the rest of the visit after Skip for now', async () => {
     auth.isAuthenticated = true
     auth.user = { id: 3, username: 'ada' }
-    localStorage.setItem('imagi:ai-setup-done:3', 'true')
+    sessionStorage.setItem('imagi:ai-setup-skipped:3', 'true')
     await router.push('/imagi/projects')
     expect(router.currentRoute.value.name).toBe('projects')
   })
@@ -57,7 +58,6 @@ describe('router: AI accounts setup comes before the projects page', () => {
     accounts.connected = ['chatgpt']
     await router.push('/imagi/projects')
     expect(router.currentRoute.value.name).toBe('projects')
-    expect(localStorage.getItem('imagi:ai-setup-done:3')).toBe('true')
   })
 
   it('keeps the setup screen reachable on purpose', async () => {

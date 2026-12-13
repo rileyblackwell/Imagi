@@ -1,30 +1,34 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { aiSetupKey, aiSetupRedirect, isAiSetupDone, markAiSetupDone, resolveAiSetupRedirect } from '../aiSetup'
+import { aiSetupSkipKey, aiSetupRedirect, isAiSetupSkipped, skipAiSetupForNow, resolveAiSetupRedirect } from '../aiSetup'
 
 const ada = { id: 7, username: 'ada' }
 const signedIn = { isAuthenticated: true, user: ada }
 
-describe('the AI accounts setup screen guard', () => {
-  beforeEach(() => localStorage.clear())
-
-  it('keys the choice to the person, by id first', () => {
-    expect(aiSetupKey(ada)).toBe('imagi:ai-setup-done:7')
-    expect(aiSetupKey({ username: 'bo' })).toBe('imagi:ai-setup-done:bo')
+describe('the Connect your AI step guard', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
   })
 
-  it('sends a signed-in person to the setup screen on the way into the product, the first time', () => {
+  it('keys a skip to the person, by id first', () => {
+    expect(aiSetupSkipKey(ada)).toBe('imagi:ai-setup-skipped:7')
+    expect(aiSetupSkipKey({ username: 'bo' })).toBe('imagi:ai-setup-skipped:bo')
+  })
+
+  it('points a signed-in person heading into the product at the screen', () => {
     expect(aiSetupRedirect({ name: 'projects' }, signedIn)).toEqual({ name: 'ai-setup' })
     expect(aiSetupRedirect({ name: 'builder' }, signedIn)).toEqual({ name: 'ai-setup' })
   })
 
-  it('lets them through once they have continued past it', () => {
-    markAiSetupDone(ada)
-    expect(isAiSetupDone(ada)).toBe(true)
+  it('lets them in for the rest of the visit once they skip, in this tab only', () => {
+    skipAiSetupForNow(ada)
+    expect(isAiSetupSkipped(ada)).toBe(true)
     expect(aiSetupRedirect({ name: 'projects' }, signedIn)).toBeNull()
+    expect(localStorage.length).toBe(0)
   })
 
   it('remembers each person separately', () => {
-    markAiSetupDone(ada)
+    skipAiSetupForNow(ada)
     expect(aiSetupRedirect({ name: 'projects' }, { isAuthenticated: true, user: { id: 8, username: 'bo' } }))
       .toEqual({ name: 'ai-setup' })
   })
@@ -37,19 +41,25 @@ describe('the AI accounts setup screen guard', () => {
   })
 })
 
-describe('skipping the setup screen for people who already connected an AI account', () => {
-  beforeEach(() => localStorage.clear())
+describe('asking the server whether an AI account is connected', () => {
+  beforeEach(() => sessionStorage.clear())
 
-  it('lets someone with a connected account straight through, and remembers it', async () => {
+  it('lets someone with a connected account straight through', async () => {
     const lookup = vi.fn().mockResolvedValue(true)
     expect(await resolveAiSetupRedirect({ name: 'projects' }, signedIn, lookup)).toBeNull()
-    expect(isAiSetupDone(ada)).toBe(true)
+    expect(lookup).toHaveBeenCalledOnce()
   })
 
-  it('still shows the screen when no account is connected', async () => {
+  it('shows the screen every visit while nothing is connected', async () => {
     const lookup = vi.fn().mockResolvedValue(false)
     expect(await resolveAiSetupRedirect({ name: 'projects' }, signedIn, lookup)).toEqual({ name: 'ai-setup' })
-    expect(isAiSetupDone(ada)).toBe(false)
+    expect(await resolveAiSetupRedirect({ name: 'projects' }, signedIn, lookup)).toEqual({ name: 'ai-setup' })
+  })
+
+  it('brings the screen back after the last account is disconnected', async () => {
+    const lookup = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false)
+    expect(await resolveAiSetupRedirect({ name: 'projects' }, signedIn, lookup)).toBeNull()
+    expect(await resolveAiSetupRedirect({ name: 'projects' }, signedIn, lookup)).toEqual({ name: 'ai-setup' })
   })
 
   it('shows the screen when the server can not say', async () => {
@@ -57,10 +67,10 @@ describe('skipping the setup screen for people who already connected an AI accou
     expect(await resolveAiSetupRedirect({ name: 'projects' }, signedIn, lookup)).toEqual({ name: 'ai-setup' })
   })
 
-  it('does not ask the server once the screen is done, or on other pages', async () => {
+  it('does not ask the server after a skip, or on other pages', async () => {
     const lookup = vi.fn().mockResolvedValue(true)
     expect(await resolveAiSetupRedirect({ name: 'settings' }, signedIn, lookup)).toBeNull()
-    markAiSetupDone(ada)
+    skipAiSetupForNow(ada)
     expect(await resolveAiSetupRedirect({ name: 'projects' }, signedIn, lookup)).toBeNull()
     expect(lookup).not.toHaveBeenCalled()
   })

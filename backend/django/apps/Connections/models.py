@@ -8,8 +8,9 @@ class AIAccount(models.Model):
     """A person's own AI account (ChatGPT, Gemini) connected to Imagi.
 
     Belongs to exactly one user; every query goes through ``request.user``.
-    No credentials are stored yet. When the sign-in flows land, keep any
-    token encrypted at rest and never send it back to the browser.
+    Tokens are encrypted at rest (see crypto.py) and never sent back to the
+    browser. ``plan_enabled`` says whether the person let Imagi use their plan
+    (they can sign in and decline that part).
     """
 
     user = models.ForeignKey(
@@ -22,6 +23,15 @@ class AIAccount(models.Model):
     )
     account_email = models.EmailField(blank=True)
     connected_at = models.DateTimeField(auto_now_add=True)
+    # The provider's own id for the account (the ID token's ``sub``) and the
+    # OAuth client it was issued to, so a later sign-in can be matched.
+    subject = models.CharField(max_length=255, blank=True)
+    client_id = models.CharField(max_length=255, blank=True)
+    access_token_encrypted = models.TextField(blank=True)
+    refresh_token_encrypted = models.TextField(blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    scopes = models.CharField(max_length=500, blank=True)
+    plan_enabled = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -62,3 +72,32 @@ class Connector(models.Model):
 
     def __str__(self):
         return f'{self.name} ({self.user_id})'
+
+
+class PendingAIConnection(models.Model):
+    """One sign-in in progress, from pressing Connect to the provider's reply.
+
+    The callback is a plain browser visit with no Imagi token, so it is matched
+    to its person by ``state`` (stored hashed) and checked against a cookie set
+    on the Connect press (``browser_hash``), so a link started by someone else
+    can't attach their account to yours, or yours to theirs. Single use, and
+    only honoured for ``MAX_AGE`` seconds.
+    """
+
+    MAX_AGE = 600
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='pending_ai_connections',
+    )
+    provider = models.CharField(max_length=32)
+    state_hash = models.CharField(max_length=64, unique=True)
+    browser_hash = models.CharField(max_length=64)
+    code_verifier_encrypted = models.TextField()
+    nonce = models.CharField(max_length=128)
+    next_path = models.CharField(max_length=200, default='/imagi/connect')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'pending {self.provider}:{self.user_id}'

@@ -15,7 +15,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       title: 'Connect your AI accounts',
-      description: 'Connect your ChatGPT or Gemini plan so Imagi can build with it.'
+      description: 'Connect your ChatGPT plan so Imagi can build with it.'
     }
   },
   {

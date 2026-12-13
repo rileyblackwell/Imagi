@@ -1,6 +1,7 @@
 """AI accounts and connectors: each person sees and changes only their own."""
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
@@ -13,6 +14,7 @@ User = get_user_model()
 
 class _SignedIn(APITestCase):
     def setUp(self):
+        cache.clear()
         self.user = User.objects.create_user(username='me', password='pw123456!')
         self.other = User.objects.create_user(username='other', password='pw123456!')
         token = Token.objects.create(user=self.user)
@@ -25,30 +27,31 @@ class AIAccountTests(_SignedIn):
         resp = self.client.get(reverse('connections_api:ai-accounts'))
         self.assertEqual(resp.status_code, 401)
 
-    def test_lists_chatgpt_and_gemini_not_claude(self):
+    def test_lists_chatgpt_only_for_now(self):
+        # Gemini comes after ChatGPT works; Claude isn't allowed.
         resp = self.client.get(reverse('connections_api:ai-accounts'))
         self.assertEqual(resp.status_code, 200)
         accounts = resp.json()['accounts']
-        self.assertEqual([a['provider'] for a in accounts], ['openai', 'gemini'])
-        self.assertEqual([a['name'] for a in accounts], ['ChatGPT', 'Gemini'])
-        self.assertTrue(all(a['connected'] is False for a in accounts))
-        self.assertTrue(all(a['available'] is False for a in accounts))
+        self.assertEqual([a['provider'] for a in accounts], ['openai'])
+        self.assertEqual(accounts[0]['name'], 'ChatGPT')
+        self.assertIs(accounts[0]['connected'], False)
+        self.assertIs(accounts[0]['available'], False)
+        self.assertIs(accounts[0]['plan_enabled'], False)
 
-    @override_settings(CHATGPT_CONNECT_ENABLED=True)
-    def test_available_follows_the_switch(self):
+    @override_settings(CHATGPT_CONNECT_ENABLED=True, OPENAI_CLIENT_ID='oaiapp_x')
+    def test_available_follows_the_switch_and_client(self):
         accounts = self.client.get(reverse('connections_api:ai-accounts')).json()['accounts']
-        self.assertEqual({a['provider']: a['available'] for a in accounts},
-                         {'openai': True, 'gemini': False})
+        self.assertTrue(accounts[0]['available'])
 
     def test_shows_only_your_own_connections(self):
         AIAccount.objects.create(user=self.other, provider='openai', account_email='o@example.com')
-        AIAccount.objects.create(user=self.user, provider='gemini', account_email='me@example.com')
         accounts = self.client.get(reverse('connections_api:ai-accounts')).json()['accounts']
-        by = {a['provider']: a for a in accounts}
-        self.assertFalse(by['openai']['connected'])
-        self.assertIsNone(by['openai']['account_email'])
-        self.assertTrue(by['gemini']['connected'])
-        self.assertEqual(by['gemini']['account_email'], 'me@example.com')
+        self.assertFalse(accounts[0]['connected'])
+        self.assertIsNone(accounts[0]['account_email'])
+        AIAccount.objects.create(user=self.user, provider='openai', account_email='me@example.com')
+        accounts = self.client.get(reverse('connections_api:ai-accounts')).json()['accounts']
+        self.assertTrue(accounts[0]['connected'])
+        self.assertEqual(accounts[0]['account_email'], 'me@example.com')
 
     def test_connect_says_not_set_up_yet(self):
         resp = self.client.post(reverse('connections_api:ai-account-connect', args=['openai']))

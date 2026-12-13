@@ -344,6 +344,14 @@ GOOGLE_SIGNIN_ENABLED = os.environ.get('GOOGLE_SIGNIN_ENABLED', 'false').lower()
 # Connecting a person's own AI plan (see apps/Connections/providers.py). Both
 # stay off until each provider's sign-in flow is built and Imagi is approved.
 CHATGPT_CONNECT_ENABLED = os.environ.get('CHATGPT_CONNECT_ENABLED', 'false').lower() == 'true'
+# Sign in with ChatGPT (apps/Connections/chatgpt.py): the client OpenAI issues
+# to Imagi, its secret if it is a confidential client, and optional overrides.
+OPENAI_CLIENT_ID = os.environ.get('OPENAI_CLIENT_ID', '')
+OPENAI_CLIENT_SECRET = os.environ.get('OPENAI_CLIENT_SECRET', '')
+CHATGPT_REDIRECT_URI = os.environ.get('CHATGPT_REDIRECT_URI', '')
+CHATGPT_SCOPES = os.environ.get('CHATGPT_SCOPES', '')
+# Fernet key for AI account tokens at rest; derived from SECRET_KEY if unset.
+AI_ACCOUNT_ENCRYPTION_KEY = os.environ.get('AI_ACCOUNT_ENCRYPTION_KEY', '')
 GEMINI_CONNECT_ENABLED = os.environ.get('GEMINI_CONNECT_ENABLED', 'false').lower() == 'true'
 
 
