@@ -47,9 +47,9 @@
               v-else-if="current === 'ai-accounts'"
               id="settings-ai-accounts"
               title="AI accounts"
-              lede="Imagi builds with your own ChatGPT or Gemini plan, so you don't pay twice."
+              lede="Imagi builds with your own ChatGPT plan, so you don't pay twice."
             >
-              <AiAccountList heading-tag="h3" />
+              <AiAccountList heading-tag="h3" return-to="/settings/ai-accounts" />
             </SettingsSection>
             <ConnectorsSection v-else-if="current === 'connectors'" />
             <PlanSection v-else-if="current === 'plan'" />

@@ -349,7 +349,7 @@ describe('Projects (Connect your AI reminder)', () => {
     await flushPromises()
     const note = wrapper.find('.ai-nudge')
     expect(note.exists()).toBe(true)
-    expect(note.text()).toContain('Connect ChatGPT or Gemini')
+    expect(note.text()).toContain('Connect ChatGPT so Imagi')
     const link = wrapper.findAllComponents(RouterLinkStub).find((l) => l.attributes('id') === 'projects-connect-ai')
     expect(link?.props('to')).toEqual({ name: 'ai-setup' })
   })

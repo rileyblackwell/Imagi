@@ -90,7 +90,7 @@
                 role="note"
               >
                 <p class="m-0 text-[0.9375rem] leading-[1.5] text-sl-text">
-                  Connect ChatGPT or Gemini so Imagi can build with your own plan.
+                  Connect ChatGPT so Imagi can build with your own plan.
                 </p>
                 <router-link
                   id="projects-connect-ai"

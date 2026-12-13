@@ -20,8 +20,13 @@ export interface AiAccount {
   connected: boolean
   available: boolean
   note: string
+  /** Signed in and allowed Imagi to use their plan (they can decline that). */
+  plan_enabled?: boolean
   account_email: string | null
 }
+
+/** Where a sign-in started, so the server sends people back to the same page. */
+export type AiConnectReturn = '/imagi/connect' | '/settings/ai-accounts'
 
 export interface Connector {
   id: number
@@ -46,10 +51,12 @@ export const SettingsAPI = {
     return Array.isArray(data?.accounts) ? data.accounts : []
   },
 
-  /** Today the server answers 503 with a plain `detail`. */
-  async connectAiAccount(provider: AiProvider): Promise<unknown> {
-    const { data } = await api.post(`${API_PATH}/ai-accounts/${provider}/connect/`, {})
-    return data
+  /** Starts a sign-in: the server answers with the provider's sign-in
+   *  address (`authorize_url`) for the browser to open, or 503 with a plain
+   *  `detail` while connecting isn't switched on. */
+  async connectAiAccount(provider: AiProvider, next?: AiConnectReturn): Promise<{ authorize_url?: string }> {
+    const { data } = await api.post(`${API_PATH}/ai-accounts/${provider}/connect/`, next ? { next } : {})
+    return data ?? {}
   },
 
   async disconnectAiAccount(provider: AiProvider): Promise<void> {

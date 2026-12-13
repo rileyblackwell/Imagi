@@ -1,12 +1,14 @@
 <!--
   Connect your AI accounts: the first screen on the way into the product.
 
-  The router guard sends a signed-in person here before the projects page
-  until they continue past it once (utils/aiSetup.ts). A lit opener says why
-  (Imagi builds with your own ChatGPT or Gemini plan, so you don't pay twice),
-  then one card per account, then the way on: one lit Continue to Imagi and a
-  quiet Skip for now. Both remember the choice and go to the projects page.
-  Settings > AI accounts has the same cards for later.
+  The router guard sends a signed-in person here on the way into the product
+  whenever they have no AI account connected (utils/aiSetup.ts). Once one is
+  connected they never see it, and accounts are managed in Settings > AI
+  accounts, which shows the same cards. A lit opener says why (Imagi builds
+  with your own ChatGPT plan, so you don't pay twice), then the cards, then
+  the way on: one lit Continue to Imagi and a quiet Skip for now, which let
+  them into their projects for this visit. Connecting ChatGPT goes to its
+  sign-in page and comes back to their projects.
 -->
 <template>
   <div class="spotlight ai-setup-page">
@@ -24,7 +26,7 @@
             Connect your <em class="sl-run">AI</em> accounts
           </h1>
           <p class="sl-lede rise-item" style="animation-delay: 120ms">
-            Imagi builds with your own ChatGPT or Gemini plan, so you don't pay twice for the same AI.
+            Imagi builds with your own ChatGPT plan, so you don't pay twice for the same AI.
           </p>
         </div>
       </section>
@@ -32,7 +34,7 @@
       <div class="sl-wrap pb-[clamp(72px,9vw,120px)]">
         <div class="mx-auto max-w-[40rem] rise-item" style="animation-delay: 160ms">
           <h2 class="sr-only">Your AI accounts</h2>
-          <AiAccountList heading-tag="h3" />
+          <AiAccountList heading-tag="h3" return-to="/imagi/connect" />
 
           <div class="mt-10 pt-8 border-t border-sl-line flex flex-col items-center gap-4 text-center">
             <div class="flex flex-wrap items-center justify-center gap-3">
@@ -63,7 +65,7 @@ import { useRouter } from 'vue-router'
 import { DefaultLayout } from '@/shared/layouts'
 import { useAuthStore } from '@/shared/stores/auth'
 import AiAccountList from '../components/AiAccountList.vue'
-import { markAiSetupDone } from '../utils/aiSetup'
+import { skipAiSetupForNow } from '../utils/aiSetup'
 import { litBtn, quietBtn, note } from '../styles'
 
 defineOptions({ name: 'AiSetup' })
@@ -72,7 +74,7 @@ const router = useRouter()
 const auth = useAuthStore()
 
 function finish() {
-  markAiSetupDone(auth.user)
+  skipAiSetupForNow(auth.user)
   router.push({ name: 'projects' })
 }
 </script>

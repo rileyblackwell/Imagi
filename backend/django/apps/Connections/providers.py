@@ -13,8 +13,9 @@ usage. Only providers that let another app use a person's plan are listed:
   Claude sign-in or use Free, Pro, Max or Ultra plans for their users.
   https://code.claude.com/docs/en/legal-and-compliance
 
-Nothing is wired yet: ``available`` stays False for each until its sign-in
-flow exists and its environment switch is set.
+ChatGPT is wired (see chatgpt.py) and becomes available once OpenAI has
+issued Imagi a client (OPENAI_CLIENT_ID) and CHATGPT_CONNECT_ENABLED is set.
+Gemini comes next and isn't listed until its flow exists.
 """
 
 from django.conf import settings
@@ -24,18 +25,33 @@ PROVIDERS = {
         'name': 'ChatGPT',
         'note': 'Uses your ChatGPT Plus or Pro plan.',
         'setting': 'CHATGPT_CONNECT_ENABLED',
+        'requires': ('OPENAI_CLIENT_ID',),
+        'listed': True,
     },
     'gemini': {
         'name': 'Gemini',
         'note': 'Uses your Google AI Ultra plan.',
         'setting': 'GEMINI_CONNECT_ENABLED',
+        'requires': (),
+        # Not shown until its sign-in flow is built (ChatGPT first).
+        'listed': False,
     },
 }
 
 
+def listed_providers():
+    """The providers people see, in order."""
+    return [key for key, info in PROVIDERS.items() if info.get('listed', True)]
+
+
 def provider_available(provider):
+    """True when connecting this provider is switched on and configured."""
     info = PROVIDERS.get(provider)
-    return bool(info and getattr(settings, info['setting'], False))
+    if not info or not info.get('listed', True):
+        return False
+    if not getattr(settings, info['setting'], False):
+        return False
+    return all(getattr(settings, name, '') for name in info.get('requires', ()))
 
 
 def not_set_up_message(provider):
