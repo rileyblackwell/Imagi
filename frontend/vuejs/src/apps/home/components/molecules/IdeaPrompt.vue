@@ -151,8 +151,8 @@ export default defineComponent({
       savePendingIdea(text.value)
       router.push(
         authStore.isAuthenticated
-          ? { name: 'projects' }
-          : { name: 'login', query: { redirect: '/imagi/projects' } }
+          ? { name: 'project-create' }
+          : { name: 'login', query: { redirect: '/imagi/projects/new' } }
       )
     }
 

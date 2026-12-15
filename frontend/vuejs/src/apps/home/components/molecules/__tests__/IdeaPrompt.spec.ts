@@ -26,7 +26,7 @@ describe('IdeaPrompt', () => {
     await wrapper.find('textarea').setValue('A booking site for my dog-grooming studio')
     await wrapper.find('form').trigger('submit')
     expect(peekPendingIdea()).toBe('A booking site for my dog-grooming studio')
-    expect(push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/imagi/projects' } })
+    expect(push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/imagi/projects/new' } })
   })
 
   it('sends signed-in visitors straight to the projects page', async () => {
@@ -34,7 +34,7 @@ describe('IdeaPrompt', () => {
     const wrapper = mount(IdeaPrompt)
     await wrapper.find('textarea').setValue('An online shop for hot sauce')
     await wrapper.find('textarea').trigger('keydown', { key: 'Enter' })
-    expect(push).toHaveBeenCalledWith({ name: 'projects' })
+    expect(push).toHaveBeenCalledWith({ name: 'project-create' })
   })
 
   it('still navigates when submitted empty, like the old button', async () => {

@@ -1,0 +1,391 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
+import { reactive, ref } from 'vue'
+
+const push = vi.fn()
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push, currentRoute: ref({ name: 'project-create', params: {} }) }),
+}))
+
+const store = reactive({
+  projects: [] as any[],
+  loading: false,
+  error: null as string | null,
+  isAuthenticated: true,
+  setAuthenticated: vi.fn(),
+  fetchProjects: vi.fn().mockResolvedValue(undefined),
+  createProject: vi.fn(),
+  deleteProject: vi.fn(),
+  clearError: vi.fn(),
+})
+vi.mock('@/apps/imagi/build/stores/projectStore', () => ({ useProjectStore: () => store }))
+vi.mock('@/shared/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: true }) }))
+vi.mock('@/shared/composables/useNotification', () => ({ useNotification: () => ({ showNotification: vi.fn() }) }))
+vi.mock('@/shared/stores/notificationStore', () => ({ useNotificationStore: () => ({ clear: vi.fn() }) }))
+vi.mock('@/apps/imagi/build/composables/useConfirm', () => ({
+  useConfirm: () => ({
+    confirm: vi.fn(),
+    isModalOpen: ref(false),
+    modalOptions: ref({}),
+    handleConfirm: vi.fn(),
+    handleCancel: vi.fn(),
+  }),
+}))
+// The plan as the usage endpoint reports it; null until loaded. The limit
+// check mirrors the real store's canCreateProject.
+const usage = reactive({
+  plan: null as null | { id: string; name: string; maxActiveProjects: number | null },
+  fetchUsage: vi.fn().mockResolvedValue(undefined),
+  canCreateProject(active: number) {
+    const limit = usage.plan?.maxActiveProjects ?? null
+    return limit === null || active < limit
+  },
+})
+vi.mock('@/shared/stores/usage', () => ({ useUsageStore: () => usage }))
+const pendingIdea = { value: '' }
+vi.mock('@/apps/home/utils/pendingIdea', () => ({ takePendingIdea: () => { const v = pendingIdea.value; pendingIdea.value = ''; return v } }))
+// Which AI accounts are connected: null until the server says, then a list.
+const aiAccounts = reactive({
+  connected: null as null | string[],
+  fetchConnected: vi.fn().mockResolvedValue(undefined),
+})
+vi.mock('@/apps/imagi/build/stores/aiAccountsStore', () => ({ useAIAccountsStore: () => aiAccounts }))
+
+import CreateProject from '../CreateProject.vue'
+
+const mountPage = (options: { attachTo?: HTMLElement } = {}) =>
+  mount(CreateProject, {
+    ...options,
+    global: {
+      stubs: {
+        DefaultLayout: { template: '<div class="layout"><slot /></div>' },
+        ConfirmModal: true,
+        RouterLink: RouterLinkStub,
+      },
+    },
+  })
+
+const DESCRIPTION = 'Neighbourhood sourdough bakery taking weekend pre-orders.'
+const DETAILS = 'People can order bread for Saturday.'
+
+/**
+ * The create page ("Studio") is the app's name on top, then three numbered
+ * steps (what is it, how does it work, how does it look) beside a pinned
+ * preview of the app. What matters is that the steps
+ * follow what is typed, and that the Create app button under the preview
+ * still sends the same fields under the same rules as before.
+ */
+describe('CreateProject (Brief)', () => {
+  beforeEach(() => {
+    store.projects = []
+    store.createProject.mockReset()
+    push.mockReset()
+    usage.plan = null
+  })
+
+  it('starts on the first step with nothing done and no errors yet', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    const steps = wrapper.findAll('.step')
+    expect(steps).toHaveLength(3)
+    expect(steps[0].classes()).toContain('is-current')
+    expect(wrapper.findAll('.step.is-done')).toHaveLength(0)
+    expect(wrapper.find('.meter__label').text()).toBe('At least 20 characters')
+    // The button stays pressable so it can say what is missing.
+    expect(wrapper.find('.create-submit').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('.field-error').exists()).toBe(false)
+    expect(wrapper.find('.create-errors').exists()).toBe(false)
+  })
+
+  it('asks for the name first, outside the numbered steps', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    const name = wrapper.find('#project-name')
+    expect(name.attributes('placeholder')).toBe('Name your app')
+    expect(name.element.closest('.step')).toBeNull()
+    expect(wrapper.findAll('.step__node').map((n) => n.text())).toEqual(['01', '02', '03'])
+  })
+
+  it('is a Frame page: an ink Create app pill in the studio panel, and no lit rail', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['spotlight', 'frame-page', 'projects-page']))
+    expect(wrapper.find('.studio__side').classes()).toContain('pm-panel')
+    expect(wrapper.find('.create-submit').classes()).toContain('pm-btn')
+    expect(wrapper.find('.create-submit').classes()).not.toContain('btn-primary')
+    expect(wrapper.html()).not.toContain('sl-grad')
+    expect(wrapper.html()).not.toContain('sl-amber')
+    expect(wrapper.find('.sl-spot').exists()).toBe(false)
+  })
+
+  it('asks about the app, with one Create app button and no summary card', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('h1').text()).toBe('Create an app')
+    expect(wrapper.find('label[for="project-description"]').text()).toBe('What is your app?')
+    expect(wrapper.find('label[for="project-details"]').text()).toBe('How does it work?')
+    expect(wrapper.find('.create-submit').text()).toBe('Create app')
+    expect(wrapper.text()).not.toContain('What the agent receives')
+  })
+
+  it('moves along the rail as the answers come in', async () => {
+    const wrapper = mountPage()
+    await wrapper.find('#project-name').setValue('Little Loaf')
+    expect(wrapper.find('.app-name').classes()).toContain('is-filled')
+    expect(wrapper.findAll('.step')[0].classes()).toContain('is-current')
+
+    await wrapper.find('#project-description').setValue('Sourdough bakery')
+    expect(wrapper.find('#project-description-meter').text()).toBe('4 more characters')
+
+    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    expect(wrapper.find('#project-description-meter').text()).toBe('Enough to start')
+    expect(wrapper.findAll('.step')[0].classes()).toContain('is-done')
+    // What the app does is required too.
+    expect(wrapper.findAll('.step')[1].classes()).toContain('is-current')
+
+    await wrapper.find('#project-details').setValue('People order')
+    expect(wrapper.find('#project-details-meter').text()).toBe('8 more characters')
+    await wrapper.find('#project-details').setValue(DETAILS)
+    expect(wrapper.find('#project-details-meter').text()).toBe('Enough to start')
+    expect(wrapper.findAll('.step')[1].classes()).toContain('is-done')
+  })
+
+  it('sends every answer, trimmed, and opens the new project', async () => {
+    store.createProject.mockResolvedValue({ id: 9, name: 'Little Loaf' })
+    const wrapper = mountPage()
+    await wrapper.find('#project-name').setValue('  Little Loaf ')
+    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await wrapper.find('#project-details').setValue(` ${DETAILS} `)
+    await wrapper.find('.note-btn').trigger('click')
+    await wrapper.find('#project-design').setValue('Warm and minimal')
+    // The button sits inside the form, under the pinned preview.
+    expect(wrapper.find('form#create-project .studio__side button[type="submit"].create-submit').exists()).toBe(true)
+    await wrapper.find('form#create-project').trigger('submit')
+    await flushPromises()
+    expect(store.createProject).toHaveBeenCalledWith({
+      name: 'Little Loaf',
+      description: DESCRIPTION,
+      app_details: DETAILS,
+      design_preferences: 'Warm and minimal',
+    })
+    expect(push).toHaveBeenCalledWith({ name: 'builder-workspace', params: { projectName: 'little-loaf' } })
+  })
+
+  it('won\'t create a project until it says how the app works', async () => {
+    const wrapper = mountPage()
+    await wrapper.find('#project-name').setValue('Little Loaf')
+    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await wrapper.find('form#create-project').trigger('submit')
+    await flushPromises()
+    expect(store.createProject).not.toHaveBeenCalled()
+  })
+
+  it('says what is missing beside each field when Create app is pressed too early', async () => {
+    const wrapper = mountPage({ attachTo: document.body })
+    await wrapper.find('form#create-project').trigger('submit')
+    await flushPromises()
+    expect(store.createProject).not.toHaveBeenCalled()
+    expect(wrapper.find('#project-name-error').text()).toBe('Give your app a name.')
+    expect(wrapper.find('#project-description-error').text()).toContain('Say what your app is')
+    expect(wrapper.find('#project-details-error').text()).toContain('Say how your app works')
+    expect(wrapper.find('#project-name').attributes('aria-invalid')).toBe('true')
+    expect(wrapper.find('#project-name').attributes('aria-describedby')).toContain('project-name-error')
+    // Under the button, the list of what to fix, and focus on the first.
+    expect(wrapper.find('.create-errors').attributes('role')).toBe('alert')
+    expect(wrapper.findAll('.create-errors__link').map((b) => b.text()))
+      .toEqual(['App name', 'What is your app?', 'How does it work?'])
+    expect(document.activeElement?.id).toBe('project-name')
+    await wrapper.findAll('.create-errors__link')[2].trigger('click')
+    expect(document.activeElement?.id).toBe('project-details')
+    wrapper.unmount()
+  })
+
+  it('clears each message as its field is fixed, and says how much a short answer needs', async () => {
+    const wrapper = mountPage()
+    await wrapper.find('form#create-project').trigger('submit')
+    await wrapper.find('#project-name').setValue('Little Loaf')
+    expect(wrapper.find('#project-name-error').exists()).toBe(false)
+    await wrapper.find('#project-description').setValue('Sourdough bakery')
+    expect(wrapper.find('#project-description-error').text()).toContain('at least 20 characters, 4 to go')
+    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await wrapper.find('#project-details').setValue(DETAILS)
+    expect(wrapper.find('.field-error').exists()).toBe(false)
+    expect(wrapper.find('.create-errors').exists()).toBe(false)
+  })
+
+  it('shows a field the server refused beside that field, until it is edited', async () => {
+    store.createProject.mockRejectedValue(Object.assign(new Error('A project with this name already exists.'), {
+      fieldErrors: { name: 'A project with this name already exists.' },
+    }))
+    const wrapper = mountPage()
+    await wrapper.find('#project-name').setValue('Little Loaf')
+    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await wrapper.find('#project-details').setValue(DETAILS)
+    await wrapper.find('form#create-project').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('#project-name-error').text()).toBe('A project with this name already exists.')
+    expect(wrapper.findAll('.create-errors__link').map((b) => b.text())).toEqual(['App name'])
+    expect(store.clearError).toHaveBeenCalled()
+    await wrapper.find('#project-name').setValue('Little Loaf Two')
+    expect(wrapper.find('#project-name-error').exists()).toBe(false)
+  })
+
+  it('previews the starter design with the app\'s own name and description', async () => {
+    const wrapper = mountPage()
+    const tile = () => wrapper.find('.design .tile')
+    expect(tile().find('.pv-title').text()).toBe('Your app')
+    await wrapper.find('#project-name').setValue('Little Loaf')
+    await wrapper.find('#project-description').setValue('A pre-order site for my bakery. Customers pick loaves for Saturday.')
+    expect(tile().find('.pv-brand').text()).toBe('Little Loaf')
+    expect(tile().find('.pv-title').text()).toBe('Little Loaf')
+    expect(tile().find('.pv-text').text()).toBe('A pre-order site for my bakery.')
+  })
+
+  it('pins one large preview beside the steps that follows the name, words and picks', async () => {
+    const wrapper = mountPage()
+    const pinned = () => wrapper.find('.studio__preview')
+    // Shown from the start (a neutral app until a look is picked), and only
+    // once: How does it look leaves its own large preview out.
+    expect(pinned().find('.pv-title').text()).toBe('Your app')
+    expect(pinned().text()).toContain('Imagi picks the look if you skip it')
+    expect(wrapper.find('.design .preview').exists()).toBe(false)
+
+    await wrapper.find('#project-name').setValue('Little Loaf')
+    await wrapper.find('#project-description').setValue('A pre-order site for my bakery. Customers pick loaves for Saturday.')
+    expect(pinned().find('.pv-title').text()).toBe('Little Loaf')
+    expect(pinned().find('.pv-text').text()).toBe('A pre-order site for my bakery.')
+
+    await wrapper.findAll('.design .tile')[2].trigger('click')
+    expect(pinned().find('.pv').attributes('data-style')).toBe('friendly')
+    expect(pinned().text()).not.toContain('Imagi picks the look if you skip it')
+  })
+
+  it('builds a starter design from a style, a colour scheme and a note', async () => {
+    store.createProject.mockResolvedValue({ id: 9, name: 'Little Loaf' })
+    const wrapper = mountPage()
+    const style = (name: string) =>
+      wrapper.findAll('.design .tile').find((b) => b.find('.tile__name').text() === name)!
+    const colour = (name: string) =>
+      wrapper.findAll('.design .swatch').find((b) => b.text() === name)!
+    await style('Friendly').trigger('click')
+    await colour('Forest').trigger('click')
+    await colour('Ocean').trigger('click')
+    await wrapper.find('.note-btn').trigger('click')
+    await wrapper.find('#project-design').setValue('Use our green logo')
+    expect(style('Friendly').attributes('aria-checked')).toBe('true')
+    expect(colour('Ocean').attributes('aria-checked')).toBe('true')
+    expect(wrapper.findAll('.step')[2].classes()).toContain('is-done')
+
+    // A second tap undoes a pick.
+    await colour('Ocean').trigger('click')
+    expect(colour('Ocean').attributes('aria-checked')).toBe('false')
+    await colour('Forest').trigger('click')
+
+    await wrapper.find('#project-name').setValue('Little Loaf')
+    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await wrapper.find('#project-details').setValue(DETAILS)
+    await wrapper.find('form#create-project').trigger('submit')
+    await flushPromises()
+    expect(store.createProject.mock.calls[0][0].design_preferences).toBe([
+      'Style: Friendly (soft rounded corners, pill buttons, gentle shadows, centred welcoming headings).',
+      'Fonts: a rounded sans-serif (such as Nunito or Quicksand).',
+      'Colours: Forest scheme, primary #1F5A40, accent #8DBF96, background #F4F1E8, text #1B2A22.',
+      'Theme: light mode.',
+      'Also: Use our green logo',
+    ].join('\n'))
+  })
+
+  it('clears the look when Imagi is left to choose', async () => {
+    const wrapper = mountPage()
+    await wrapper.find('.design .tile').trigger('click')
+    expect(wrapper.findAll('.step')[2].classes()).toContain('is-done')
+    await wrapper.find('.step__link').trigger('click')
+    expect(wrapper.find('.design .tile[aria-checked="true"]').exists()).toBe(false)
+    expect(wrapper.findAll('.step')[2].classes()).not.toContain('is-done')
+    expect(wrapper.find('.studio__preview').text()).toContain('Imagi picks the look if you skip it')
+  })
+
+  it('sits under Projects, with the way back, and asks how the app looks', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    const back = wrapper.findAllComponents(RouterLinkStub).find((l) => l.attributes('id') === 'create-back')
+    expect(back?.props('to')).toEqual({ name: 'projects' })
+    expect(wrapper.find('[aria-current="page"]').text()).toBe('New app')
+    expect(wrapper.findAll('.step')[2].text()).toContain('How does it look?')
+    // The list of projects lives on Projects, not here.
+    expect(wrapper.find('.project-list').exists()).toBe(false)
+  })
+
+  it('fills in an idea typed on the home page', async () => {
+    pendingIdea.value = 'A booking site for my barbershop, for regulars and walk-ins.'
+    const wrapper = mountPage()
+    await flushPromises()
+    expect((wrapper.find('#project-description').element as HTMLTextAreaElement).value)
+      .toBe('A booking site for my barbershop, for regulars and walk-ins.')
+  })
+
+  it('swaps the create for a limit note once a limited plan is full', async () => {
+    usage.plan = { id: 'free', name: 'Free', maxActiveProjects: 1 }
+    store.projects = [{ id: 1, name: 'Little Loaf', updated_at: '2026-10-01T00:00:00Z' }]
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('button.create-submit').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('See plans')
+    expect(wrapper.find('.create-note--limit').text()).toBe(
+      "You're at your plan's project limit. Delete a project to make room for a new one.",
+    )
+  })
+
+  it('lets Free create any number of projects', async () => {
+    usage.plan = { id: 'free', name: 'Free', maxActiveProjects: null }
+    store.projects = [1, 2, 3].map((id) => ({ id, name: `App ${id}`, updated_at: '2026-10-01T00:00:00Z' }))
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('button.create-submit').exists()).toBe(true)
+    expect(wrapper.find('.create-note--limit').exists()).toBe(false)
+  })
+})
+
+/**
+ * Step 2 of 3. Someone who skipped Connect your AI can still look around, but
+ * the page reminds them that building needs a connected account.
+ */
+describe('CreateProject (Connect your AI reminder)', () => {
+  beforeEach(() => {
+    store.projects = []
+    usage.plan = null
+    aiAccounts.connected = null
+    aiAccounts.fetchConnected.mockClear()
+  })
+
+  it('asks the server which AI accounts are connected', async () => {
+    mountPage()
+    await flushPromises()
+    expect(aiAccounts.fetchConnected).toHaveBeenCalled()
+  })
+
+  it('shows the reminder, with a link back to Connect your AI, when none is connected', async () => {
+    aiAccounts.connected = []
+    const wrapper = mountPage()
+    await flushPromises()
+    const note = wrapper.find('.ai-nudge')
+    expect(note.exists()).toBe(true)
+    expect(note.text()).toContain('Connect ChatGPT so Imagi')
+    const link = wrapper.findAllComponents(RouterLinkStub).find((l) => l.attributes('id') === 'projects-connect-ai')
+    expect(link?.props('to')).toEqual({ name: 'ai-setup' })
+  })
+
+  it('stays quiet while the answer is unknown', async () => {
+    aiAccounts.connected = null
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('.ai-nudge').exists()).toBe(false)
+  })
+
+  it('stays quiet once an account is connected', async () => {
+    aiAccounts.connected = ['chatgpt']
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('.ai-nudge').exists()).toBe(false)
+  })
+})
