@@ -144,6 +144,7 @@ describe('ThreadComposer', () => {
     const { store, wrapper } = mountFor(makeThread())
     const setModel = vi.spyOn(store, 'setInstanceModel').mockImplementation(() => {})
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    await wrapper.find('[data-testid="tune-open-model"]').trigger('click')
     const fable = wrapper.findAll('#tune-panel button.model-row').find(r => r.text().includes('Fable'))!
     await fable.trigger('click')
     expect(setModel).toHaveBeenCalledWith('inst-thread', 'claude-fable-5-1')
@@ -153,11 +154,12 @@ describe('ThreadComposer', () => {
     const { store, wrapper } = mountFor(makeThread())
     const setModel = vi.spyOn(store, 'setInstanceModel').mockImplementation(() => {})
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    // No speed choice on a Claude model.
+    expect(wrapper.find('[data-testid="tune-open-speed"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="tune-open-model"]').trigger('click')
     const rows = () => wrapper.findAll('#tune-panel button.model-row').map(r => r.text())
     expect(rows().some(r => r.includes('Opus'))).toBe(true)
     expect(rows().some(r => r.includes('Sol'))).toBe(false)
-    // No speed choice on a Claude model.
-    expect(wrapper.find('[data-testid="speed-options"]').exists()).toBe(false)
 
     await wrapper.find('[data-testid="model-account-chatgpt"]').trigger('click')
     expect(rows().map(r => r.split(' ')[0])).toEqual(['Luna', 'Terra', 'Sol', 'Astra'])
@@ -172,6 +174,7 @@ describe('ThreadComposer', () => {
     // The thread is on a Claude model, but only ChatGPT is connected.
     const { wrapper } = mountFor(makeThread())
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    await wrapper.find('[data-testid="tune-open-model"]').trigger('click')
     expect(wrapper.find('[data-testid="model-account-toggle"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="model-account-single"]').text()).toBe('ChatGPT')
     const rows = wrapper.findAll('#tune-panel button.model-row').map(r => r.text().split(' ')[0])
@@ -182,6 +185,7 @@ describe('ThreadComposer', () => {
     useAIAccountsStore().$patch({ connected: ['chatgpt', 'claude'], loaded: true })
     const { wrapper } = mountFor(makeThread())
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    await wrapper.find('[data-testid="tune-open-model"]').trigger('click')
     const toggle = wrapper.find('[data-testid="model-account-toggle"]')
     expect(toggle.findAll('button').map(b => b.text())).toEqual(['ChatGPT', 'Claude'])
     // Opens on the account of the model in use.
@@ -192,6 +196,7 @@ describe('ThreadComposer', () => {
     const { store, wrapper } = mountFor(makeThread())
     const setModel = vi.spyOn(store, 'setInstanceModel').mockImplementation(() => {})
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    await wrapper.find('[data-testid="tune-open-model"]').trigger('click')
     const toggle = wrapper.find('[data-testid="model-account-toggle"]')
     expect(toggle.findAll('button').map(b => b.text())).toEqual(['ChatGPT', 'Claude', 'Gemini'])
     await wrapper.find('[data-testid="model-account-gemini"]').trigger('click')
@@ -208,6 +213,7 @@ describe('ThreadComposer', () => {
     useAIAccountsStore().$patch({ connected: [], loaded: true })
     const { wrapper } = mountFor(makeThread())
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    await wrapper.find('[data-testid="tune-open-model"]').trigger('click')
     expect(wrapper.find('[data-testid="model-no-accounts"]').text()).toContain('No AI account is connected yet')
     expect(wrapper.findAll('#tune-panel button.model-row')).toHaveLength(0)
   })
@@ -284,24 +290,33 @@ describe('ThreadComposer', () => {
     const { store, wrapper } = mountFor(makeThread({ selectedModelId: 'gpt-6.1-sol' }))
     const setTier = vi.spyOn(store, 'setInstanceServiceTier')
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    // An OpenAI model adds a speed row to the first page.
+    expect(wrapper.find('[data-testid="tune-open-speed"]').text()).toContain('Standard')
+    await wrapper.find('[data-testid="tune-open-speed"]').trigger('click')
     const speed = wrapper.find('[data-testid="speed-options"]')
     expect(speed.text()).toContain('2x price')
     expect(speed.text()).toContain('6x price')
-    const note = wrapper.find('[data-testid="speed-cost-note"]')
-    expect(note.text()).toContain('six times')
-    expect(note.classes()).not.toContain('tune-note--cost')
+    const note = () => wrapper.find('[data-testid="speed-cost-note"]')
+    expect(note().text()).toContain('six times')
+    expect(note().classes()).not.toContain('tune-note--cost')
 
+    // A tap picks it and goes back to the first page, which shows it.
     await wrapper.find('[data-testid="speed-ultrafast"]').trigger('click')
     expect(setTier).toHaveBeenCalledWith('inst-thread', 'ultrafast')
-    expect(note.classes()).toContain('tune-note--cost')
+    expect(wrapper.find('[data-testid="tune-open-speed"]').text()).toContain('Ultrafast')
     expect(wrapper.find('button[aria-label="Model and thinking"]').text()).toContain('Sol · Medium · Ultrafast')
+    await wrapper.find('[data-testid="tune-open-speed"]').trigger('click')
+    expect(note().classes()).toContain('tune-note--cost')
     // Max is Claude's alone.
+    await wrapper.find('[data-testid="tune-back"]').trigger('click')
+    await wrapper.find('[data-testid="tune-open-thinking"]').trigger('click')
     expect(wrapper.findAll('.effort-bar')).toHaveLength(4)
   })
 
   it('keeps Ultrafast off a model that lacks it', async () => {
     const { wrapper } = mountFor(makeThread({ selectedModelId: 'gpt-6-luna', serviceTier: 'ultrafast' }))
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    await wrapper.find('[data-testid="tune-open-speed"]').trigger('click')
     const ultrafast = wrapper.find('[data-testid="speed-ultrafast"]')
     expect(ultrafast.attributes('disabled')).toBeDefined()
     expect(ultrafast.text()).toContain('On Sol and Astra')

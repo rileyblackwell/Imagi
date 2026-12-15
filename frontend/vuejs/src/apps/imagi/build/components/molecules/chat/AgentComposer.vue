@@ -15,12 +15,13 @@
      can anchor to the full section width — the sidebar clips overflow,
      so a panel anchored to its narrow button couldn't fit. -->
 <div ref="composerRoot" class="shrink-0 relative bg-canvas transition-colors duration-300" :style="popRoomStyle">
-  <!-- Model + reasoning menu (opens upward above the composer). The
-       model is a short list — three tiers, each with what it is for and
-       a check on the one in use — and reasoning effort is a four-bar
-       meter under it, both running faster → smarter. Each is a radio
-       group: one tab stop, arrows move the choice, and every change is
-       one idempotent write to the workspace.
+  <!-- Model + reasoning menu (opens upward above the composer), in two
+       steps: a short first page of settings, each opening its own page.
+       The model page is a list of tiers, each with what it is for and a
+       check on the one in use; the thinking page is a bar graph rising
+       from least to most, tapped or dragged like a slider. Each is a
+       radio group: one tab stop, arrows move the choice, and every change
+       is one idempotent write to the workspace.
 
        The panels share one popover treatment: a translucent material
        that grows out of the chip that opened it (transform-origin sits
@@ -40,209 +41,296 @@
     role="group"
     aria-label="Model and thinking"
     :class="['absolute bottom-full left-2 right-2 mb-1.5 z-50 overflow-hidden', POPOVER]"
-    @keydown.escape.stop.prevent="closeTune"
+    @keydown.escape.stop.prevent="onTuneEscape"
   >
-    <!-- Body scrolls on short viewports so the panel never grows past the
-         top of the sidebar (the usage panel's recipe). -->
+    <!-- Two steps. The first is a short menu of what can be set (model,
+         thinking and, on an OpenAI model, speed), each with its current
+         value; a row opens its own page and Back returns. Every page scrolls
+         on short screens and never grows past the room above the composer. -->
     <div class="iw-scroll max-h-[min(26rem,var(--pop-room,calc(100dvh-19rem)))] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2 border-b border-b-iw-hairline px-3 py-2">
-        <span id="tune-model-heading" class="text-[12px] font-semibold text-sl-muted">
-          Model
-        </span>
-        <!-- Which connected AI account's models the list shows: ChatGPT,
-             Gemini, and so on, only the ones the person has connected.
-             Switching it only changes the list; picking a model is what
-             changes the conversation. With a single account there is
-             nothing to switch, so its name stands alone. -->
-        <div
-          v-if="accounts.length > 1"
-          role="radiogroup"
-          aria-label="AI account"
-          class="inline-flex rounded-full bg-sl-chip-bg p-0.5"
-          data-testid="model-account-toggle"
-          @keydown="onAccountKeydown"
-        >
-          <button
-            v-for="f in accounts"
-            :key="f.id"
-            ref="accountButtons"
-            type="button"
-            role="radio"
-            :aria-checked="f.id === account"
-            :tabindex="f.id === account ? 0 : -1"
-            :class="[
-              'cursor-pointer rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold leading-[1.125rem] [border:0] ![outline:none]',
-              '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
-              'hover:text-sl-text focus-visible:shadow-iw-focus',
-              f.id === account
-                ? 'bg-[color:var(--fm-panel)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.08)] dark:bg-white/[0.12] dark:[box-shadow:none]'
-                : 'bg-transparent text-sl-muted',
-            ]"
-            :data-testid="`model-account-${f.id}`"
-            @click="account = f.id"
-          >{{ f.name }}</button>
-        </div>
-        <span
-          v-else-if="accounts.length === 1"
-          class="text-[0.6875rem] font-semibold text-sl-muted"
-          data-testid="model-account-single"
-        >{{ accounts[0]!.name }}</span>
-      </div>
-      <!-- Connected accounts are known and none has models to offer: say
-           what to do rather than show an empty list. -->
-      <p
-        v-if="accounts.length === 0"
-        class="px-3 py-3 text-[0.75rem] leading-snug text-sl-muted"
-        data-testid="model-no-accounts"
-      >
-        No AI account is connected yet. Connect ChatGPT or another AI account to choose a model.
-      </p>
-      <div
-        role="radiogroup"
-        aria-labelledby="tune-model-heading"
-        class="p-1"
-        @keydown="onModelKeydown"
-      >
+      <div v-if="tunePage === 'root'" class="p-1" data-testid="tune-root">
         <button
-          v-for="(m, i) in accountModels"
-          :key="m.id"
-          ref="modelRows"
           type="button"
-          role="radio"
-          :aria-checked="i === modelIndex"
-          :tabindex="i === Math.max(modelIndex, 0) ? 0 : -1"
-          :disabled="!instance || isPreviewModel(m.id)"
-          :class="['model-row', MENU_ROW, i === modelIndex ? MENU_ROW_ON : 'bg-transparent', { 'opacity-60': isPreviewModel(m.id) }]"
-          :data-testid="`model-row-${m.id}`"
-          @click="pickModel(m.id)"
+          data-tune-row="model"
+          data-testid="tune-open-model"
+          :aria-label="`Model: ${modelShortName(currentModel?.id)}`"
+          :class="['tune-row', MENU_ROW]"
+          @click="openTunePage('model')"
         >
-          <span class="min-w-0 flex-1">
-            <span :class="['model-row__name', ROW_NAME]">
-              {{ modelShortName(m.id) }}
-              <span :class="ROW_TIER">{{ modelTier(m.id) }}</span>
-            </span>
-            <span :class="['model-row__blurb', ROW_BLURB]">{{ modelBlurb(m.id) }}</span>
+          <span :class="TUNE_ROW_LABEL">Model</span>
+          <span class="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold text-sl-text">
+            {{ modelShortName(currentModel?.id) }}
+            <span v-if="accounts.length > 1" :class="ROW_TIER">{{ currentAccountName }}</span>
           </span>
-          <i
-            class="fas fa-check shrink-0 text-[0.6875rem] text-sl-text"
-            :class="{ 'opacity-0': i !== modelIndex }"
-            aria-hidden="true"
-          ></i>
+          <i class="fas fa-chevron-right shrink-0 text-[0.625rem] text-sl-faint" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          data-tune-row="thinking"
+          data-testid="tune-open-thinking"
+          :aria-label="`Thinking: ${effortOptions[effortIndex]?.name ?? ''}`"
+          :class="['tune-row', MENU_ROW]"
+          @click="openTunePage('thinking')"
+        >
+          <span :class="TUNE_ROW_LABEL">Thinking</span>
+          <span class="flex min-w-0 flex-1 items-center gap-2">
+            <!-- The thinking graph in small: bars rise with the rung and fill
+                 up to the one in use. -->
+            <span class="flex h-3.5 shrink-0 items-end gap-[2px]" aria-hidden="true">
+              <span
+                v-for="(o, i) in effortOptions"
+                :key="o.id"
+                class="block w-[4px] rounded-[1px]"
+                :class="i <= effortIndex ? 'bg-[color:var(--fm-ink)]' : '[box-shadow:inset_0_0_0_1px_var(--sl-line-strong)]'"
+                :style="{ height: `${32 + (i / Math.max(effortOptions.length - 1, 1)) * 68}%` }"
+              ></span>
+            </span>
+            <span class="truncate text-[0.8125rem] font-semibold text-sl-text">{{ effortOptions[effortIndex]?.name }}</span>
+          </span>
+          <i class="fas fa-chevron-right shrink-0 text-[0.625rem] text-sl-faint" aria-hidden="true"></i>
+        </button>
+        <button
+          v-if="currentProvider === 'openai'"
+          type="button"
+          data-tune-row="speed"
+          data-testid="tune-open-speed"
+          :aria-label="`Speed: ${currentTierName}`"
+          :class="['tune-row', MENU_ROW]"
+          @click="openTunePage('speed')"
+        >
+          <span :class="TUNE_ROW_LABEL">Speed</span>
+          <span
+            :class="['min-w-0 flex-1 truncate text-[0.8125rem] font-semibold', currentTier !== '' ? 'text-sl-wait' : 'text-sl-text']"
+          >{{ currentTierName }}</span>
+          <i class="fas fa-chevron-right shrink-0 text-[0.625rem] text-sl-faint" aria-hidden="true"></i>
         </button>
       </div>
-      <p
-        v-if="accountComingSoon"
-        class="px-3 pb-3 text-[0.75rem] leading-snug text-sl-muted"
-        data-testid="model-coming-soon"
-      >
-        {{ accounts.find(a => a.id === account)?.name ?? 'These' }} models are coming soon. You can pick them once you can connect {{ accounts.find(a => a.id === account)?.name ?? 'this account' }}.
-      </p>
 
-      <div class="flex items-center justify-between gap-2 border-y border-y-iw-hairline px-3 py-2">
-        <span id="tune-effort-heading" class="text-[12px] font-semibold text-sl-muted">
-          Thinking
-        </span>
-      </div>
-      <div class="flex items-center gap-3 px-3 pt-3 pb-2">
-        <!-- Bars rise with the rung and fill up to the chosen one, so the
-             row reads as a meter. Hovering a bar previews its rung in
-             the text beside it. -->
-        <div
-          role="radiogroup"
-          aria-labelledby="tune-effort-heading"
-          aria-describedby="tune-effort-note"
-          class="flex shrink-0 items-end gap-[0.1875rem]"
-          @mouseleave="effortPreview = null"
-          @keydown="onEffortKeydown"
-        >
+      <template v-else>
+        <!-- The page's header: Back, its name, and on the model page the
+             switch between connected AI accounts. -->
+        <div class="flex items-center gap-1.5 border-b border-b-iw-hairline py-1.5 pl-1.5 pr-3">
           <button
-            v-for="(o, i) in effortOptions"
-            :key="o.id"
-            ref="effortBars"
+            ref="tuneBackButton"
             type="button"
-            role="radio"
-            :aria-checked="i === effortIndex"
-            :aria-label="`${o.name}: ${o.description}`"
-            :tabindex="i === effortIndex ? 0 : -1"
-            :disabled="!instance"
-            class="effort-bar flex h-7 w-4 cursor-pointer items-end rounded bg-transparent px-0.5 [border:0] ![outline:none]
-              focus-visible:shadow-iw-focus disabled:cursor-not-allowed disabled:opacity-50"
-            :class="{
-              'effort-bar--on': i <= (effortPreview ?? effortIndex),
-              'effort-bar--preview': effortPreview !== null && i <= effortPreview && i > effortIndex,
-            }"
-            :style="{ '--rung': i }"
-            @mouseenter="effortPreview = i"
-            @click="pickEffort(o.id)"
-          ><span :class="effortFillClass(i)" aria-hidden="true"></span></button>
-        </div>
-        <div class="min-w-0 flex-1" aria-hidden="true">
-          <p class="effort-readout__name text-[0.8125rem] font-medium leading-5 text-sl-text">{{ shownEffort?.name }}</p>
-          <p :class="ROW_BLURB">{{ shownEffort?.description }}</p>
-        </div>
-      </div>
-      <!-- What more reasoning costs. The opacities here clear 4.5:1 for 10px
-           text over the glass. -->
-      <p id="tune-effort-note" :class="['px-3 pt-1 pb-3', TUNE_NOTE, 'text-sl-muted']">
-        More thinking helps with hard problems, but takes longer and uses more of your plan. Medium is the default.
-      </p>
-
-      <!-- OpenAI's faster tiers. Only an OpenAI model has them, so the
-           section appears once one is picked. Each says its price beside
-           its name, and the note under them says what that does to usage. -->
-      <template v-if="currentProvider === 'openai'">
-        <div class="flex items-center justify-between gap-2 border-y border-y-iw-hairline px-3 py-2">
-          <span id="tune-speed-heading" class="text-[12px] font-semibold text-sl-muted">
-            Speed
-          </span>
-        </div>
-        <div
-          role="radiogroup"
-          aria-labelledby="tune-speed-heading"
-          aria-describedby="tune-speed-note"
-          class="p-1"
-          data-testid="speed-options"
-          @keydown="onSpeedKeydown"
-        >
-          <button
-            v-for="(t, i) in SERVICE_TIERS"
-            :key="t.id || 'standard'"
-            ref="speedRows"
-            type="button"
-            role="radio"
-            :aria-checked="t.id === currentTier"
-            :tabindex="t.id === currentTier ? 0 : -1"
-            :disabled="!instance || !tierOffered(t.id)"
-            :class="['model-row', MENU_ROW, t.id === currentTier ? MENU_ROW_ON : 'bg-transparent']"
-            :data-testid="`speed-${t.id || 'standard'}`"
-            @click="pickTier(t.id)"
+            aria-label="Back"
+            data-testid="tune-back"
+            class="tune-back inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-sl-muted [border:0] ![outline:none]
+              [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out)] hover:bg-[color:var(--fm-panel-tint)] hover:text-sl-text focus-visible:shadow-iw-focus"
+            @click="tuneBack"
           >
-            <span class="min-w-0 flex-1">
-              <span :class="['model-row__name', ROW_NAME]">
-                {{ t.name }}
-                <span :class="ROW_TIER">{{ t.multiplier === 1 ? 'Standard price' : `${t.multiplier}x price` }}</span>
-              </span>
-              <span :class="['model-row__blurb', ROW_BLURB]">
-                {{ tierOffered(t.id) ? t.description : `On ${tierModelsText(t.id)}` }}
-              </span>
-            </span>
-            <i
-              class="fas fa-check shrink-0 text-[0.6875rem] text-sl-text"
-              :class="{ 'opacity-0': t.id !== currentTier }"
-              aria-hidden="true"
-            ></i>
+            <i class="fas fa-chevron-left text-[0.6875rem]" aria-hidden="true"></i>
           </button>
+          <span v-if="tunePage === 'model'" id="tune-model-heading" class="text-[12px] font-semibold text-sl-text">Model</span>
+          <span v-else-if="tunePage === 'thinking'" id="tune-effort-heading" class="text-[12px] font-semibold text-sl-text">Thinking</span>
+          <span v-else id="tune-speed-heading" class="text-[12px] font-semibold text-sl-text">Speed</span>
+          <span class="flex-1"></span>
+          <!-- Which connected AI account's models the list shows: ChatGPT,
+               Gemini, and so on, only the ones the person has connected.
+               Switching it only changes the list; picking a model is what
+               changes the conversation. With a single account there is
+               nothing to switch, so its name stands alone. -->
+          <template v-if="tunePage === 'model'">
+            <div
+              v-if="accounts.length > 1"
+              role="radiogroup"
+              aria-label="AI account"
+              class="inline-flex rounded-full bg-sl-chip-bg p-0.5"
+              data-testid="model-account-toggle"
+              @keydown="onAccountKeydown"
+            >
+              <button
+                v-for="f in accounts"
+                :key="f.id"
+                ref="accountButtons"
+                type="button"
+                role="radio"
+                :aria-checked="f.id === account"
+                :tabindex="f.id === account ? 0 : -1"
+                :class="[
+                  'cursor-pointer rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold leading-[1.125rem] [border:0] ![outline:none]',
+                  '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
+                  'hover:text-sl-text focus-visible:shadow-iw-focus',
+                  f.id === account
+                    ? 'bg-[color:var(--fm-panel)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.08)] dark:bg-white/[0.12] dark:[box-shadow:none]'
+                    : 'bg-transparent text-sl-muted',
+                ]"
+                :data-testid="`model-account-${f.id}`"
+                @click="account = f.id"
+              >{{ f.name }}</button>
+            </div>
+            <span
+              v-else-if="accounts.length === 1"
+              class="text-[0.6875rem] font-semibold text-sl-muted"
+              data-testid="model-account-single"
+            >{{ accounts[0]!.name }}</span>
+          </template>
         </div>
-        <p
-          id="tune-speed-note"
-          :class="[
-            'px-3 pt-1 pb-3', TUNE_NOTE,
-            currentTier !== '' ? 'tune-note--cost text-sl-wait' : 'text-sl-muted',
-          ]"
-          data-testid="speed-cost-note"
-        >
-          Fast costs twice the standard price and Ultrafast six times, so each run costs that much more.
-        </p>
+
+        <template v-if="tunePage === 'model'">
+          <!-- Connected accounts are known and none has models to offer: say
+               what to do rather than show an empty list. -->
+          <p
+            v-if="accounts.length === 0"
+            class="px-3 py-3 text-[0.75rem] leading-snug text-sl-muted"
+            data-testid="model-no-accounts"
+          >
+            No AI account is connected yet. Connect ChatGPT or another AI account to choose a model.
+          </p>
+          <div
+            role="radiogroup"
+            aria-labelledby="tune-model-heading"
+            class="p-1"
+            @keydown="onModelKeydown"
+          >
+            <button
+              v-for="(m, i) in accountModels"
+              :key="m.id"
+              ref="modelRows"
+              type="button"
+              role="radio"
+              :aria-checked="i === modelIndex"
+              :tabindex="i === Math.max(modelIndex, 0) ? 0 : -1"
+              :disabled="!instance || isPreviewModel(m.id)"
+              :class="['model-row', MENU_ROW, i === modelIndex ? MENU_ROW_ON : 'bg-transparent', { 'opacity-60': isPreviewModel(m.id) }]"
+              :data-testid="`model-row-${m.id}`"
+              @click="onModelRowClick(m.id)"
+            >
+              <span class="min-w-0 flex-1">
+                <span :class="['model-row__name', ROW_NAME]">
+                  {{ modelShortName(m.id) }}
+                  <span :class="ROW_TIER">{{ modelTier(m.id) }}</span>
+                </span>
+                <span :class="['model-row__blurb', ROW_BLURB]">{{ modelBlurb(m.id) }}</span>
+              </span>
+              <i
+                class="fas fa-check shrink-0 text-[0.6875rem] text-sl-text"
+                :class="{ 'opacity-0': i !== modelIndex }"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+          <p
+            v-if="accountComingSoon"
+            class="px-3 pb-3 text-[0.75rem] leading-snug text-sl-muted"
+            data-testid="model-coming-soon"
+          >
+            {{ accounts.find(a => a.id === account)?.name ?? 'These' }} models are coming soon. You can pick them once you can connect {{ accounts.find(a => a.id === account)?.name ?? 'this account' }}.
+          </p>
+        </template>
+
+        <template v-else-if="tunePage === 'thinking'">
+          <div class="px-3 pt-3">
+            <div aria-hidden="true">
+              <p class="effort-readout__name text-[0.9375rem] font-semibold leading-5 text-sl-text">{{ shownEffort?.name }}</p>
+              <p :class="ROW_BLURB">{{ shownEffort?.description }}</p>
+            </div>
+            <!-- The thinking graph: bars rise from least to most and fill up
+                 to the rung in use. Tap a bar, or drag across the graph and
+                 let go on the rung you want; the readout follows the finger.
+                 Each bar is still a radio, so arrows and Home/End work. -->
+            <div
+              role="radiogroup"
+              aria-labelledby="tune-effort-heading"
+              aria-describedby="tune-effort-note"
+              class="effort-graph mt-3 flex h-[5.5rem] cursor-pointer touch-none select-none items-end gap-1.5"
+              data-testid="effort-graph"
+              @pointerdown="onEffortPointerDown"
+              @pointermove="onEffortPointerMove"
+              @pointerup="onEffortPointerUp"
+              @pointercancel="onEffortPointerCancel"
+              @mouseleave="onEffortMouseLeave"
+              @keydown="onEffortKeydown"
+            >
+              <button
+                v-for="(o, i) in effortOptions"
+                :key="o.id"
+                ref="effortBars"
+                type="button"
+                role="radio"
+                :aria-checked="i === effortIndex"
+                :aria-label="`${o.name}: ${o.description}`"
+                :tabindex="i === effortIndex ? 0 : -1"
+                :disabled="!instance"
+                class="effort-bar flex h-full min-w-0 flex-1 cursor-pointer items-end rounded-md bg-transparent p-0 [border:0] ![outline:none]
+                  focus-visible:shadow-iw-focus disabled:cursor-not-allowed disabled:opacity-50"
+                :class="{
+                  'effort-bar--on': i <= (effortPreview ?? effortIndex),
+                  'effort-bar--preview': effortPreview !== null && i <= effortPreview && i > effortIndex,
+                }"
+                :style="{ '--rise': `${28 + (i / Math.max(effortOptions.length - 1, 1)) * 72}%` }"
+                @mouseenter="onEffortHover(i)"
+                @click="onEffortClick(o.id)"
+              ><span :class="effortFillClass(i)" aria-hidden="true"></span></button>
+            </div>
+            <div class="mt-1.5 flex gap-1.5" aria-hidden="true">
+              <span
+                v-for="(o, i) in effortOptions"
+                :key="o.id"
+                class="min-w-0 flex-1 truncate text-center text-[0.625rem] leading-4"
+                :class="i === (effortPreview ?? effortIndex) ? 'font-semibold text-sl-text' : 'font-medium text-sl-faint'"
+              >{{ o.name }}</span>
+            </div>
+          </div>
+          <!-- What more reasoning costs. -->
+          <p id="tune-effort-note" :class="['px-3 pt-2.5 pb-3', TUNE_NOTE, 'text-sl-muted']">
+            More thinking helps with hard problems, but takes longer and uses more of your plan. Medium is the default.
+          </p>
+        </template>
+
+        <!-- OpenAI's faster tiers. Only an OpenAI model has them, so the
+             row and its page appear once one is picked. Each says its price
+             beside its name, and the note under them says what that does to
+             usage. -->
+        <template v-else>
+          <div
+            role="radiogroup"
+            aria-labelledby="tune-speed-heading"
+            aria-describedby="tune-speed-note"
+            class="p-1"
+            data-testid="speed-options"
+            @keydown="onSpeedKeydown"
+          >
+            <button
+              v-for="t in SERVICE_TIERS"
+              :key="t.id || 'standard'"
+              ref="speedRows"
+              type="button"
+              role="radio"
+              :aria-checked="t.id === currentTier"
+              :tabindex="t.id === currentTier ? 0 : -1"
+              :disabled="!instance || !tierOffered(t.id)"
+              :class="['model-row', MENU_ROW, t.id === currentTier ? MENU_ROW_ON : 'bg-transparent']"
+              :data-testid="`speed-${t.id || 'standard'}`"
+              @click="onSpeedRowClick(t.id)"
+            >
+              <span class="min-w-0 flex-1">
+                <span :class="['model-row__name', ROW_NAME]">
+                  {{ t.name }}
+                  <span :class="ROW_TIER">{{ t.multiplier === 1 ? 'Standard price' : `${t.multiplier}x price` }}</span>
+                </span>
+                <span :class="['model-row__blurb', ROW_BLURB]">
+                  {{ tierOffered(t.id) ? t.description : `On ${tierModelsText(t.id)}` }}
+                </span>
+              </span>
+              <i
+                class="fas fa-check shrink-0 text-[0.6875rem] text-sl-text"
+                :class="{ 'opacity-0': t.id !== currentTier }"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+          <p
+            id="tune-speed-note"
+            :class="[
+              'px-3 pt-1 pb-3', TUNE_NOTE,
+              currentTier !== '' ? 'tune-note--cost text-sl-wait' : 'text-sl-muted',
+            ]"
+            data-testid="speed-cost-note"
+          >
+            Fast costs twice the standard price and Ultrafast six times, so each run costs that much more.
+          </p>
+        </template>
       </template>
     </div>
   </div>
@@ -689,16 +777,18 @@ const ROW_NAME = 'flex items-baseline gap-[0.4rem] text-[0.8125rem] font-semibol
 const ROW_TIER = 'text-[0.75rem] font-medium text-sl-faint'
 const ROW_BLURB = 'block text-[0.75rem] leading-4 text-sl-muted'
 const TUNE_NOTE = 'tune-note text-[0.6875rem] leading-4'
+/** The first page's row labels: Model, Thinking, Speed. */
+const TUNE_ROW_LABEL = 'w-[4.25rem] shrink-0 text-[0.75rem] font-medium text-sl-muted'
 
 /**
- * One reasoning-effort bar's fill. Bars rise with the rung and fill up to the
- * chosen one in the send button's ink; the rest are
- * hairline outlines. A hovered rung above the chosen one previews at half
- * strength.
+ * One bar of the thinking graph. Bars rise with the rung (--rise, set on the
+ * bar) and fill up to the chosen one in the send button's ink; the rest are
+ * hairline outlines. A rung above the chosen one that the pointer is on, or
+ * that a drag has reached, previews at a third of the ink.
  */
 function effortFillClass(i: number): string {
   const base =
-    'block h-[calc(0.5rem+var(--rung)*0.375rem)] w-full rounded-[0.1875rem] motion-reduce:[transition:none] ' +
+    'block h-[var(--rise)] w-full rounded-[0.3125rem] motion-reduce:[transition:none] ' +
     '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]'
   const preview = effortPreview.value
   if (preview !== null && i <= preview && i > effortIndex.value) {
@@ -1116,6 +1206,141 @@ function pickEffort(id: ReasoningEffort) {
   if (id !== instance.value?.selectedEffort) void handleEffortSelect(id)
 }
 
+// --- The menu's two steps ---
+//
+// The menu opens on a short page of what can be set, each with its value;
+// a row opens that setting's page, and Back (or Escape) returns. Picking a
+// model or a speed with a tap returns too, since that is the whole errand;
+// arrow keys pick in place, so a keyboard user can step through the list.
+type TunePage = 'root' | 'model' | 'thinking' | 'speed'
+const tunePage = ref<TunePage>('root')
+const tuneBackButton = ref<HTMLButtonElement | null>(null)
+
+const currentAccountName = computed(
+  () => accounts.value.find(a => a.id === currentAccount.value)?.name ?? ''
+)
+const currentTierName = computed(
+  () => SERVICE_TIERS.find(t => t.id === currentTier.value)?.name ?? 'Standard'
+)
+
+function focusTuneRow(page: TunePage) {
+  tunePanel.value?.querySelector<HTMLButtonElement>(`[data-tune-row="${page}"]`)?.focus()
+}
+
+function openTunePage(page: Exclude<TunePage, 'root'>) {
+  if (page === 'model') account.value = currentAccount.value
+  tunePage.value = page
+  // Focus lands on the setting in use, so the arrows work straight away.
+  void nextTick(() => {
+    const target =
+      page === 'model'
+        ? modelRows.value[Math.max(modelIndex.value, 0)]
+        : page === 'thinking'
+          ? effortBars.value[effortIndex.value]
+          : speedRows.value[SERVICE_TIERS.findIndex(t => t.id === currentTier.value)]
+    ;(target ?? tuneBackButton.value)?.focus()
+  })
+}
+
+function tuneBack() {
+  const from = tunePage.value
+  tunePage.value = 'root'
+  effortPreview.value = null
+  effortDragging.value = false
+  void nextTick(() => focusTuneRow(from))
+}
+
+/** Escape steps back a page, then closes. */
+function onTuneEscape() {
+  if (tunePage.value !== 'root') tuneBack()
+  else closeTune()
+}
+
+function onModelRowClick(id: string) {
+  if (isPreviewModel(id)) return
+  pickModel(id)
+  tuneBack()
+}
+
+function onSpeedRowClick(tier: ServiceTier) {
+  if (!tierOffered(tier)) return
+  pickTier(tier)
+  tuneBack()
+}
+
+// Only an OpenAI model has a speed, so its page goes if the model changes.
+watch(currentProvider, provider => {
+  if (provider !== 'openai' && tunePage.value === 'speed') tunePage.value = 'root'
+})
+
+// --- The thinking graph as a slider ---
+//
+// A press on the graph starts a drag: the rung under the finger previews in
+// the bars and the readout, and letting go picks it. A tap is a drag that
+// never moved. The pointer is captured, so the drag keeps going if the
+// finger slides above or below the bars. The click that follows a drag is
+// swallowed so the pick isn't sent twice.
+const effortDragging = ref(false)
+let swallowEffortClick = false
+
+function effortRungAt(e: PointerEvent): number | null {
+  const graph = e.currentTarget as HTMLElement | null
+  const rect = graph?.getBoundingClientRect()
+  const count = effortOptions.value.length
+  if (!rect || !rect.width || !count) return null
+  const at = Math.floor(((e.clientX - rect.left) / rect.width) * count)
+  return Math.min(Math.max(at, 0), count - 1)
+}
+
+function onEffortPointerDown(e: PointerEvent) {
+  if (!instance.value || e.button > 0) return
+  const rung = effortRungAt(e)
+  if (rung === null) return
+  effortDragging.value = true
+  effortPreview.value = rung
+  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+}
+
+function onEffortPointerMove(e: PointerEvent) {
+  if (!effortDragging.value) return
+  const rung = effortRungAt(e)
+  if (rung !== null) effortPreview.value = rung
+}
+
+function onEffortPointerUp(e: PointerEvent) {
+  if (!effortDragging.value) return
+  effortDragging.value = false
+  const rung = effortRungAt(e) ?? effortPreview.value
+  effortPreview.value = null
+  if (rung === null) return
+  swallowEffortClick = true
+  setTimeout(() => {
+    swallowEffortClick = false
+  }, 0)
+  pickEffort(effortOptions.value[rung]!.id)
+  void nextTick(() => effortBars.value[rung]?.focus())
+}
+
+function onEffortPointerCancel() {
+  effortDragging.value = false
+  effortPreview.value = null
+}
+
+function onEffortHover(i: number) {
+  if (!effortDragging.value) effortPreview.value = i
+}
+
+function onEffortMouseLeave() {
+  if (!effortDragging.value) effortPreview.value = null
+}
+
+/** A bar's click: Enter or Space on a focused bar, or a tap where pointer
+ *  events didn't run. */
+function onEffortClick(id: ReasoningEffort) {
+  if (swallowEffortClick) return
+  pickEffort(id)
+}
+
 // The bar under the pointer, whose rung the readout previews; null when the
 // pointer is elsewhere and the readout shows the rung in use.
 const effortPreview = ref<number | null>(null)
@@ -1196,8 +1421,9 @@ watch(tuneOpen, open => {
   // The menu opens on the model in use, in its account, with focus on it so
   // the arrows work straight away.
   if (open) {
+    tunePage.value = 'root'
     account.value = currentAccount.value
-    void nextTick(() => modelRows.value[Math.max(modelIndex.value, 0)]?.focus())
+    void nextTick(() => focusTuneRow('model'))
   } else effortPreview.value = null
 })
 

@@ -207,6 +207,14 @@ async function openTune(wrapper: ReturnType<typeof mountWith>) {
   await tuneChip(wrapper).trigger('click')
   await nextTick()
 }
+/** The menu's first page: a row for each setting, each opening its page. */
+function tuneRow(wrapper: ReturnType<typeof mountWith>, page: 'model' | 'thinking' | 'speed') {
+  return wrapper.find(`[data-testid="tune-open-${page}"]`)
+}
+async function openPage(wrapper: ReturnType<typeof mountWith>, page: 'model' | 'thinking' | 'speed') {
+  await tuneRow(wrapper, page).trigger('click')
+  await nextTick()
+}
 
 describe('BuilderSidebarChat dictation', () => {
   let wrapper: ReturnType<typeof mountWith> | null = null
@@ -228,7 +236,7 @@ describe('BuilderSidebarChat dictation', () => {
     vi.useRealTimers()
   })
 
-  it('offers model and reasoning as one chip that opens a model list and an effort meter', async () => {
+  it('offers model and reasoning as one chip that opens a two-step menu', async () => {
     wrapper = mountWith()
     const chips = wrapper.findAll('button.control-chip').map(c => c.attributes('aria-label'))
     expect(chips).toEqual(['Model and thinking', 'Usage limits'])
@@ -243,8 +251,17 @@ describe('BuilderSidebarChat dictation', () => {
     expect(tunePanel(wrapper).attributes('role')).toBe('group')
     expect(tunePanel(wrapper).attributes('aria-label')).toBe('Model and thinking')
 
-    // The model list: four tiers, faster → smarter, each with its tag and
-    // what it is for, the one in use checked and focused on open.
+    // The first page: a row per setting with its value, focus on the first.
+    // A Claude model has no speed, so there is no speed row.
+    expect(tuneRow(wrapper, 'model').text()).toContain('Opus 5.5')
+    expect(tuneRow(wrapper, 'thinking').text()).toContain('Medium')
+    expect(tuneRow(wrapper, 'speed').exists()).toBe(false)
+    expect(modelRows(wrapper)).toHaveLength(0)
+    expect(document.activeElement).toBe(tuneRow(wrapper, 'model').element)
+
+    // The model page: four tiers, faster → smarter, each with its tag and
+    // what it is for, the one in use checked and focused.
+    await openPage(wrapper, 'model')
     const rows = modelRows(wrapper)
     expect(rows.map(r => r.find('.model-row__name').text())).toEqual([
       'Haiku 5.5 Fast',
@@ -259,8 +276,18 @@ describe('BuilderSidebarChat dictation', () => {
     expect(rows.map(r => r.attributes('tabindex'))).toEqual(['-1', '-1', '0', '-1'])
     expect(document.activeElement).toBe(rows[2]!.element)
 
-    // Reasoning effort: five bars, Medium by default, filled up to the
+    // Tapping a model hands the change to the workspace and goes back to
+    // the first page, which shows it, with focus on its row.
+    await rows[3]!.trigger('click')
+    expect(selects.model).toHaveBeenCalledWith('claude-fable-5-1')
+    await nextTick()
+    expect(modelRows(wrapper)).toHaveLength(0)
+    expect(tuneRow(wrapper, 'model').text()).toContain('Fable 5.1')
+    expect(document.activeElement).toBe(tuneRow(wrapper, 'model').element)
+
+    // The thinking page: five bars, Medium by default, filled up to the
     // chosen rung, with the cost spelled out.
+    await openPage(wrapper, 'thinking')
     const bars = effortBars(wrapper)
     expect(bars.map(b => b.attributes('aria-label'))).toEqual([
       'Low: Quick answers for small edits',
@@ -270,6 +297,7 @@ describe('BuilderSidebarChat dictation', () => {
       'Max: Everything the model has, whatever it takes',
     ])
     expect(checked(bars)).toBe(1)
+    expect(document.activeElement).toBe(bars[1]!.element)
     expect(bars.map(b => b.classes('effort-bar--on'))).toEqual([true, true, false, false, false])
     expect(readout(wrapper)).toBe('Medium')
     expect(effortGroup(wrapper).attributes('aria-describedby')).toBe('tune-effort-note')
@@ -277,18 +305,21 @@ describe('BuilderSidebarChat dictation', () => {
       "More thinking helps with hard problems, but takes longer and uses more of your plan. Medium is the default."
     )
 
-    // Clicking hands the change to the workspace, and the menu follows it.
-    await rows[3]!.trigger('click')
-    expect(selects.model).toHaveBeenCalledWith('claude-fable-5-1')
-    await nextTick()
-    expect(checked(modelRows(wrapper))).toBe(3)
+    // A bar picks its rung and the page stays, so it can be tried again.
     await effortBars(wrapper)[0]!.trigger('click')
     expect(selects.effort).toHaveBeenCalledWith('low')
     await nextTick()
     expect(checked(effortBars(wrapper))).toBe(0)
     expect(chip.text()).toBe('Fable 5.1 · Low')
 
+    // Back returns to the first page.
+    await wrapper.find('[data-testid="tune-back"]').trigger('click')
+    await nextTick()
+    expect(tuneRow(wrapper, 'thinking').text()).toContain('Low')
+    expect(document.activeElement).toBe(tuneRow(wrapper, 'thinking').element)
+
     // Picking what is already chosen writes nothing.
+    await openPage(wrapper, 'model')
     await modelRows(wrapper)[3]!.trigger('click')
     expect(selects.model).toHaveBeenCalledTimes(1)
 
@@ -299,9 +330,20 @@ describe('BuilderSidebarChat dictation', () => {
     expect(chip.attributes('aria-expanded')).toBe('false')
   })
 
+  it('reopens on the first page', async () => {
+    wrapper = mountWith()
+    await openTune(wrapper)
+    await openPage(wrapper, 'thinking')
+    await tuneChip(wrapper).trigger('click')
+    await openTune(wrapper)
+    expect(tuneRow(wrapper, 'model').exists()).toBe(true)
+    expect(wrapper.findAll('.effort-bar')).toHaveLength(0)
+  })
+
   it('hovering a bar previews its rung without choosing it', async () => {
     wrapper = mountWith()
     await openTune(wrapper)
+    await openPage(wrapper, 'thinking')
     await effortBars(wrapper)[3]!.trigger('mouseenter')
     expect(readout(wrapper)).toBe('Extra High')
     expect(effortBars(wrapper)[3]!.classes()).toContain('effort-bar--preview')
@@ -311,11 +353,46 @@ describe('BuilderSidebarChat dictation', () => {
     expect(selects.effort).not.toHaveBeenCalled()
   })
 
+  it('dragging across the thinking graph previews each rung and picks where it lets go', async () => {
+    wrapper = mountWith()
+    await openTune(wrapper)
+    await openPage(wrapper, 'thinking')
+    // Five bars across 250px: 50px a rung.
+    const graph = wrapper.find('[data-testid="effort-graph"]')
+    vi.spyOn(graph.element, 'getBoundingClientRect').mockReturnValue(
+      { left: 0, right: 250, top: 0, bottom: 88, width: 250, height: 88, x: 0, y: 0, toJSON: () => ({}) } as DOMRect
+    )
+    // jsdom has no PointerEvent; a MouseEvent of the same type carries the
+    // pointer's position just as well.
+    const pointer = async (type: string, clientX: number) => {
+      graph.element.dispatchEvent(new MouseEvent(type, { clientX, bubbles: true }))
+      await nextTick()
+    }
+    await pointer('pointerdown', 60)
+    expect(readout(wrapper)).toBe('Medium')
+    await pointer('pointermove', 170)
+    expect(readout(wrapper)).toBe('Extra High')
+    expect(effortBars(wrapper)[3]!.classes()).toContain('effort-bar--preview')
+    expect(selects.effort).not.toHaveBeenCalled()
+    // Past the end clamps to the last rung.
+    await pointer('pointermove', 400)
+    expect(readout(wrapper)).toBe('Max')
+    await pointer('pointerup', 400)
+    expect(selects.effort).toHaveBeenCalledWith('max')
+    // The click that follows the drag doesn't send it again.
+    await effortBars(wrapper)[4]!.trigger('click')
+    expect(selects.effort).toHaveBeenCalledTimes(1)
+    await nextTick()
+    expect(checked(effortBars(wrapper))).toBe(4)
+    expect(readout(wrapper)).toBe('Max')
+  })
+
   it('arrow keys move each group, clamped at the ends, and focus follows', async () => {
     wrapper = mountWith()
     await openTune(wrapper)
+    await openPage(wrapper, 'model')
     const list = tunePanel(wrapper).find('[aria-labelledby="tune-model-heading"]')
-    // Down the list is smarter.
+    // Down the list is smarter. Arrows pick in place: the page stays.
     await list.trigger('keydown', { key: 'ArrowDown' })
     expect(selects.model).toHaveBeenLastCalledWith('claude-fable-5-1')
     await nextTick()
@@ -325,7 +402,14 @@ describe('BuilderSidebarChat dictation', () => {
     await list.trigger('keydown', { key: 'Home' })
     expect(selects.model).toHaveBeenLastCalledWith('claude-haiku-5-5')
 
+    // Escape steps back a page rather than closing.
+    await tunePanel(wrapper).trigger('keydown', { key: 'Escape' })
+    await nextTick()
+    expect(tunePanel(wrapper).exists()).toBe(true)
+    expect(document.activeElement).toBe(tuneRow(wrapper, 'model').element)
+
     // The bars stand left to right, so Up is more.
+    await openPage(wrapper, 'thinking')
     await effortGroup(wrapper).trigger('keydown', { key: 'ArrowUp' })
     expect(selects.effort).toHaveBeenLastCalledWith('high')
     await nextTick()
@@ -340,6 +424,7 @@ describe('BuilderSidebarChat dictation', () => {
   it('a conversation on a model the menu does not offer sits on the default', async () => {
     wrapper = mountWith(instance({ selectedModelId: 'claude-sonnet-5' }))
     await openTune(wrapper)
+    await openPage(wrapper, 'model')
     expect(checked(modelRows(wrapper))).toBe(2)
     expect(tuneChip(wrapper).text()).toBe('Opus 5.5 · Medium')
   })
@@ -358,6 +443,7 @@ describe('BuilderSidebarChat dictation', () => {
   it('closes on a mousedown outside the menu, and stays for one inside it', async () => {
     wrapper = mountWith()
     await openTune(wrapper)
+    await openPage(wrapper, 'model')
     modelRows(wrapper)[0]!.element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
     await nextTick()
     expect(tunePanel(wrapper).exists()).toBe(true)
@@ -371,9 +457,12 @@ describe('BuilderSidebarChat dictation', () => {
   it('has nothing to act on without an instance: every option goes disabled', async () => {
     wrapper = mountWith()
     await openTune(wrapper)
+    await openPage(wrapper, 'model')
     useAgentStore().$patch({ activeInstanceId: '' })
     await nextTick()
     expect(modelRows(wrapper).every(r => r.attributes('disabled') !== undefined)).toBe(true)
+    await wrapper.find('[data-testid="tune-back"]').trigger('click')
+    await openPage(wrapper, 'thinking')
     expect(effortBars(wrapper).every(b => b.attributes('disabled') !== undefined)).toBe(true)
     await effortGroup(wrapper).trigger('keydown', { key: 'ArrowUp' })
     expect(selects.effort).not.toHaveBeenCalled()
