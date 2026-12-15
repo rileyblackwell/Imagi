@@ -81,6 +81,18 @@ describe('Threads tab (Desk)', () => {
     expect(card.find('.agent-card__line').exists()).toBe(false)
   })
 
+  it('writes an older date short, like the Projects page', () => {
+    const when = new Date()
+    when.setDate(when.getDate() - 20)
+    const instance = thread({ id: 't4', conversationId: 44, title: 'Gallery', reviewStatus: 'accepted', updatedAt: when.toISOString() })
+    const card = mount(AgentInstanceCard, { props: { instance, isActive: false, compact: true } })
+    const time = card.get('.agent-card__time').text()
+    expect(time).not.toMatch(/\d+\/\d+\/\d{4}/)
+    expect(time).toBe(when.toLocaleDateString(undefined, when.getFullYear() === new Date().getFullYear()
+      ? { month: 'short', day: 'numeric' }
+      : { month: 'short', day: 'numeric', year: 'numeric' }))
+  })
+
   it('lays the list out as a desk: away panel, Needs you inbox, In progress tiles, Finished rows', async () => {
     const store = useAgentStore()
     store.instances = [
