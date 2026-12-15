@@ -63,9 +63,6 @@
           <span class="sl-card__icon"><LineIcon :name="feature.icon" /></span>
           <h3 class="sl-card__title">{{ feature.title }}</h3>
           <p class="sl-card__body">{{ feature.description }}</p>
-          <ul class="sl-highlights">
-            <li v-for="highlight in feature.highlights" :key="highlight">{{ highlight }}</li>
-          </ul>
         </article>
       </div>
 
@@ -100,22 +97,19 @@ export default defineComponent({
       type: Array,
       default: () => [
         {
-          title: 'Just say what you want',
-          description: 'Ask for a page, a feature or a fix in plain words. The coordinator turns it into a plan and checks with you when something is yours to decide.',
-          icon: 'chat',
-          highlights: ['Plain-language requests', 'Questions you answer in a tap', 'Real React and Django code']
+          title: 'You stay in charge',
+          description: 'When something is yours to decide, the coordinator asks, and you answer in a tap.',
+          icon: 'chat'
         },
         {
-          title: 'Threads do the work',
-          description: 'The coordinator hands the work to threads that build side by side. They keep going if you close the tab, and fixes go back to the thread that caused them.',
-          icon: 'teams',
-          highlights: ['Pages built in parallel', 'Fixes its own errors', 'Keeps working while you’re away']
+          title: 'Work keeps going',
+          description: 'Threads keep building if you close the tab, and fix their own errors along the way.',
+          icon: 'teams'
         },
         {
-          title: 'A live app beside you',
-          description: 'Your app runs next to the chat the whole time. The agent uses it like a person would, clicking and typing to check its own work, and so can you.',
-          icon: 'design',
-          highlights: ['Live preview', 'The agent drives your app', 'Changes land as they’re made']
+          title: 'Imagi tests like a person',
+          description: 'It clicks and types through your app in its own browser to check its work.',
+          icon: 'design'
         }
       ]
     }

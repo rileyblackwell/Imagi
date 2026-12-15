@@ -18,6 +18,16 @@ describe('FeaturesSection (step 01, Build)', () => {
     expect(w.text()).not.toContain('See the look before it')
   })
 
+  it('has three short workspace cards with no lists', () => {
+    const w = wrapper()
+    expect(w.findAll('.sl-card__title').map((t) => t.text())).toEqual([
+      'You stay in charge',
+      'Work keeps going',
+      'Imagi tests like a person'
+    ])
+    expect(w.findAll('.sl-highlights')).toHaveLength(0)
+  })
+
   it('shows the create form, then the workspace', () => {
     const srcs = wrapper().findAll('product-shot-stub').map((s) => s.attributes('src'))
     expect(srcs).toEqual([
