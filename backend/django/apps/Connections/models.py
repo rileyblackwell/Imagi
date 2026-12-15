@@ -32,6 +32,11 @@ class AIAccount(models.Model):
     expires_at = models.DateTimeField(null=True, blank=True)
     scopes = models.CharField(max_length=500, blank=True)
     plan_enabled = models.BooleanField(default=False)
+    # When the provider last refused a reply because the person's plan had hit
+    # its usage limit. Providers don't say when a limit frees up, so this is
+    # only "reached at": the usage pop-up shows it until a later reply on the
+    # account goes through (see Payments' usage_service).
+    plan_limit_reached_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [

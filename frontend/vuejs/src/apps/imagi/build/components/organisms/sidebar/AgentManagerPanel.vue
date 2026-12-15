@@ -1,10 +1,11 @@
 <!--
   AgentManagerPanel.vue — the threads pane.
 
-  Every thread the coordinator has dispatched, grouped by what it wants from
-  the user: waiting on you, working, finished. The pane wears the same
-  masthead as the chat pane, then states the fleet twice: once as a meter and
-  once as the cards. Opening a thread shows its transcript with a composer, so
+  Every thread the coordinator has dispatched, laid out as a desk (the Desk
+  design): what finished while you were away, a "Needs you" inbox you can
+  answer from, the jobs in progress as painted tiles, and the finished ones
+  as a compact list. Each thread keeps one painted colour (ThreadSwatch)
+  wherever it appears. Opening a thread shows its transcript with a composer, so
   the user can steer it directly; its results and questions still report back
   to the coordinator.
 -->
@@ -34,6 +35,20 @@
         :switches="[{ id: 'back', icon: 'fas fa-layer-group', label: 'Threads', direction: 'back' }]"
         @switch="closeOpened"
       />
+
+      <!-- The job this thread is doing, in its own colour: the brief in
+           plain words, and the bar while it runs. Steps stay in the
+           transcript below; this panel is the one line you came to read. -->
+      <section class="thread-job mx-3 mt-2.5 mb-1 flex items-start gap-3 p-3 rounded-[16px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]">
+        <ThreadSwatch :seed="threadArtSeed(opened)" class="w-[2.375rem] h-[2.375rem] rounded-[11px]" />
+        <div class="flex-1 min-w-0">
+          <p class="text-[0.75rem] font-semibold text-sl-faint">The job</p>
+          <p class="thread-job__brief mt-0.5 text-[0.8125rem] leading-[1.45] text-sl-text line-clamp-3">{{ openedBrief }}</p>
+          <div v-if="opened.isProcessing" class="thread-job__bar mt-2 h-1 rounded-full bg-sl-chip-bg overflow-hidden" role="presentation">
+            <i class="block h-full rounded-full bg-[color:var(--fm-ink)]"></i>
+          </div>
+        </div>
+      </section>
 
       <div class="flex-1 min-h-0 overflow-hidden flex flex-col">
         <!-- Keyed by instance: scroll position belongs to one transcript. -->
@@ -123,22 +138,6 @@
       <p :class="['min-w-0 truncate text-[0.75rem] leading-[1.3]', FLEET_TEXT[fleetState]]">{{ fleetStatus }}</p>
     </div>
 
-    <!-- Fleet meter: the same numbers as the status line, drawn. Segments are
-         proportional, so a glance says whether the crew is busy or the pile of
-         work waiting on you is the bigger half. -->
-    <div v-if="fleetSegments.length > 0" class="flex gap-0.5 h-0.5 mx-3.5 pt-2 box-content" :title="fleetStatus">
-      <!-- Re-proportioning is the slowest thing in the pane on purpose: the
-           bar is reporting a change in the crew's shape, and a bar that snaps
-           to a new division reads as a glitch rather than as news. Same three
-           tones the card rails use, so the bar reads as a key to the list. -->
-      <span
-        v-for="seg in fleetSegments"
-        :key="seg.key"
-        :class="['basis-0 rounded-full [transition:flex-grow_var(--iw-dur-4)_var(--iw-ease-out)]', SEGMENT[seg.key]]"
-        :style="{ flexGrow: seg.count }"
-      ></span>
-    </div>
-
     <!-- Team view -->
     <div class="iw-scroll flex-1 min-h-0 overflow-y-auto px-2 py-2">
       <!-- Loading: the shape of the list, before the list -->
@@ -148,10 +147,10 @@
         <div
           v-for="n in 3"
           :key="n"
-          class="skeleton-card relative flex items-start gap-2.5 py-3 px-3.5 border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] rounded-[14px] overflow-hidden opacity-0"
+          class="skeleton-card relative flex items-start gap-3 p-3 border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] rounded-[18px] overflow-hidden opacity-0"
           :style="{ '--stagger': `${n * 90}ms` }"
         >
-          <span class="shrink-0 w-[22px] h-[22px] rounded-full bg-sl-chip-bg"></span>
+          <span class="shrink-0 w-[2.125rem] h-[2.125rem] rounded-[10px] bg-sl-chip-bg"></span>
           <div class="flex-1 space-y-1.5">
             <div :class="[SKELETON_LINE, 'h-2']" :style="{ width: n === 2 ? '58%' : '72%' }"></div>
             <div :class="[SKELETON_LINE, 'h-1.5 opacity-[0.65]']" :style="{ width: n === 3 ? '34%' : '46%' }"></div>
@@ -161,36 +160,89 @@
       </div>
 
       <template v-else>
-        <!-- Three groups, in the order they want the user: threads waiting
-             on you (a question, takes to pick from, a run that stopped), the
-             ones working right now, and the ones that are finished. -->
-        <template v-for="section in sections" :key="section.key">
-          <!-- A panel's title: sentence case, muted, with its count. The
-               rows sit in a panel under it. -->
-          <div v-if="section.items.length > 0" :class="HEAD">
-            <span :class="HEAD_LABEL">{{ section.label }}</span>
-            <span :class="HEAD_COUNT">{{ section.items.length }}</span>
+        <!-- While you were away: what finished since you last looked, in
+             one ink panel, so coming back starts with the news. Opening a
+             thread clears it from this count. -->
+        <section
+          v-if="awayThreads.length > 0"
+          class="desk-away mb-3 px-3.5 py-3 rounded-[16px] bg-[color:var(--fm-ink)] text-[color:var(--fm-panel)]"
+          aria-label="While you were away"
+        >
+          <p class="text-[0.75rem] font-semibold opacity-70">While you were away</p>
+          <p class="mt-0.5 text-[0.875rem] font-semibold leading-[1.4]">
+            {{ awayThreads.length === 1 ? '1 thread finished' : `${awayThreads.length} threads finished` }}
+          </p>
+          <ul class="mt-2 flex flex-wrap gap-1.5">
+            <li v-for="instance in awayThreads.slice(0, 4)" :key="instance.id">
+              <button
+                type="button"
+                class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-[color:color-mix(in_srgb,var(--fm-panel)_14%,transparent)] text-[0.75rem] font-medium hover:bg-[color:color-mix(in_srgb,var(--fm-panel)_24%,transparent)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+                @click="handleSelect(instance)"
+              >
+                <ThreadSwatch :seed="threadArtSeed(instance)" class="shrink-0 w-4 h-4 rounded-full" />
+                <span class="truncate">{{ instance.title || 'Untitled thread' }}</span>
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Needs you: every thread waiting on the user, as an inbox. A
+             question can be answered right here with one tap; anything else
+             (takes to pick from, a run that stopped) opens the thread. -->
+        <template v-if="needsYou.length > 0">
+          <div :class="HEAD">
+            <span :class="[HEAD_LABEL, '!text-[color:var(--fm-ask)]']">Needs you</span>
+            <span :class="HEAD_COUNT">{{ needsYou.length }}</span>
             <span :class="HEAD_RULE"></span>
           </div>
+          <TransitionGroup tag="div" class="relative flex flex-col gap-2 mb-3" appear v-bind="LIST_MOTION">
+            <article
+              v-for="(item, i) in needsYou"
+              :key="item.instance.id"
+              class="desk-ask relative p-3 rounded-[18px] border border-[color:color-mix(in_srgb,var(--fm-ask)_35%,var(--fm-panel-line))] bg-[color:var(--fm-panel)]"
+              :style="{ '--stagger': `${Math.min(i, 8) * 45}ms` }"
+            >
+              <div class="flex items-start gap-3">
+                <ThreadSwatch :seed="threadArtSeed(item.instance)" class="shrink-0 w-[2.125rem] h-[2.125rem] rounded-[10px]" />
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h3 class="flex-1 min-w-0 truncate text-[0.875rem] font-semibold leading-[22px] text-sl-text">{{ item.instance.title || 'Untitled thread' }}</h3>
+                    <span class="iw-ask shrink-0">Needs your answer</span>
+                  </div>
+                  <p class="desk-ask__body mt-1 text-[0.8125rem] leading-[1.45] text-sl-muted line-clamp-3">{{ item.body }}</p>
+                </div>
+              </div>
+              <QuestionChoices
+                v-if="item.checkIn && item.checkIn.options && item.checkIn.options.length > 0"
+                class="mt-2.5"
+                :options="item.checkIn.options"
+                :visual="item.checkIn.visual || ''"
+                @pick="store.answerCheckIn(item.checkIn!, $event)"
+              />
+              <div class="mt-2.5 flex justify-end">
+                <button
+                  type="button"
+                  class="desk-ask__open iw-press py-1.5 px-3 rounded-full bg-sl-chip-bg text-[0.75rem] font-semibold text-sl-text hover:bg-sl-chip-bg-hover focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+                  @click="handleSelect(item.instance)"
+                >
+                  {{ item.checkIn && item.checkIn.options && item.checkIn.options.length > 0 ? 'Open thread' : 'Open and answer' }}
+                </button>
+              </div>
+            </article>
+          </TransitionGroup>
+        </template>
 
-          <!-- Threads reorder as they finish and new ones are dispatched.
-               TransitionGroup makes that a movement rather than a re-render;
-               the per-card --stagger spaces a batch of parallel takes so they
-               arrive as a sequence. A card joining drops into place; leaving
-               is quicker and quieter than arriving (a settled agent should not
-               take the eye with it); and the rest of the column closing the
-               gap is the move that makes the list feel like objects rather
-               than rows. Gap rather than margins: leaving cards are taken out
-               of flow, and a margin-based rhythm would collapse around them. -->
-          <TransitionGroup
-            v-if="section.items.length > 0"
-            tag="div"
-            :class="[LIST, section.key === 'finished' ? '' : 'mb-3']"
-            appear
-            v-bind="LIST_MOTION"
-          >
+        <!-- In progress: one painted tile per job at work, including the ones
+             lined up behind another thread (their bar stays empty). -->
+        <template v-if="inProgress.length > 0">
+          <div :class="HEAD">
+            <span :class="HEAD_LABEL">In progress</span>
+            <span :class="HEAD_COUNT">{{ inProgress.length }}</span>
+            <span :class="HEAD_RULE"></span>
+          </div>
+          <TransitionGroup tag="div" class="relative flex flex-col gap-2 mb-3" appear v-bind="LIST_MOTION">
             <InstanceCard
-              v-for="(instance, i) in section.items"
+              v-for="(instance, i) in inProgress"
               :key="instance.id"
               :instance="instance"
               :index="i"
@@ -200,9 +252,30 @@
               @select="handleSelect(instance)"
             />
           </TransitionGroup>
+        </template>
 
+        <!-- Finished: compact rows in one panel, newest first. -->
+        <template v-if="finishedShown.length > 0">
+          <div :class="HEAD">
+            <span :class="HEAD_LABEL">{{ THREAD_MODE_LABEL.finished }}</span>
+            <span :class="HEAD_COUNT">{{ store.finishedThreads.length }}</span>
+            <span :class="HEAD_RULE"></span>
+          </div>
+          <TransitionGroup tag="div" :class="LIST" appear v-bind="LIST_MOTION">
+            <InstanceCard
+              v-for="(instance, i) in finishedShown"
+              :key="instance.id"
+              :instance="instance"
+              :index="i"
+              compact
+              :is-active="instance.id === store.openedThreadId"
+              :variant-index="variantPlace(instance).index"
+              :variant-count="variantPlace(instance).count"
+              @select="handleSelect(instance)"
+            />
+          </TransitionGroup>
           <button
-            v-if="section.key === 'finished' && finishedHidden > 0"
+            v-if="finishedHidden > 0"
             type="button"
             class="iw-press block mx-auto mt-2 mb-0 py-1 px-3 rounded-full text-[0.75rem] font-semibold text-sl-muted
               [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
@@ -261,6 +334,7 @@
                 :index="i"
                 :is-active="instance.id === store.openedThreadId || instance.id === store.activeInstanceId"
                 :is-archived="!!instance.archivedAt"
+                compact
                 @select="handleSelect(instance)"
               />
             </div>
@@ -280,6 +354,9 @@ import { useAgentStore } from '../../../stores/agentStore'
 // (see BuilderSidebarChat for why each pane imports it directly).
 import '../../../styles/workspace.css'
 import InstanceCard from '../../molecules/sidebar/AgentInstanceCard.vue'
+import ThreadSwatch from '../../molecules/sidebar/ThreadSwatch.vue'
+import QuestionChoices from '../../molecules/chat/QuestionChoices.vue'
+import { threadArtSeed } from '../../../utils/threadArt'
 import WorkspacePaneHeader from '../../molecules/sidebar/WorkspacePaneHeader.vue'
 import FoldTransition from '../../molecules/common/FoldTransition.vue'
 import ThreadComposer from '../../molecules/sidebar/ThreadComposer.vue'
@@ -288,7 +365,7 @@ import { timeAgo } from '../../../utils/projectMemory'
 import { threadMode, THREAD_MODE_LABEL } from '../../../stores/agentStore'
 import { useWorkspaceSettings } from '../../../composables/useWorkspaceSettings'
 import { ChatConversation } from '../../organisms/chat'
-import type { AgentInstance } from '../../../types/services'
+import type { AgentInstance, CheckInDto } from '../../../types/services'
 
 const emit = defineEmits<{
   (e: 'collapse'): void
@@ -299,14 +376,6 @@ const emit = defineEmits<{
 }>()
 
 const store = useAgentStore()
-
-/* The fleet meter's tones: working drifting, waiting in the ask orange. */
-const SEGMENT: Record<string, string> = {
-  working:
-    'fleet-meter__seg--working bg-[length:200%_100%] ' +
-    'bg-[linear-gradient(90deg,color-mix(in_srgb,var(--sl-work)_65%,transparent)_0%,var(--sl-work)_50%,color-mix(in_srgb,var(--sl-work)_65%,transparent)_100%)]',
-  waiting: 'bg-sl-wait',
-}
 
 /* The cards carry their own transition (and position), so the list's
    motion classes outrank them with `!`. */
@@ -396,19 +465,38 @@ const finishedHidden = computed(() =>
 const heldWorking = computed(() => store.scheduledThreads.filter(i => threadMode(i) === 'working'))
 const heldWaiting = computed(() => store.scheduledThreads.filter(i => threadMode(i) === 'waiting'))
 
-const sections = computed(() => [
-  { key: 'working', label: THREAD_MODE_LABEL.working, items: [...store.workingThreads, ...heldWorking.value] },
-  { key: 'waiting', label: THREAD_MODE_LABEL.waiting, items: [...store.waitingThreads, ...heldWaiting.value] },
-  {
-    key: 'finished',
-    label: THREAD_MODE_LABEL.finished,
-    items: showAllFinished.value
-      ? store.finishedThreads
-      : store.finishedThreads.slice(0, FINISHED_PREVIEW),
-  },
-])
+const inProgress = computed(() => [...store.workingThreads, ...heldWorking.value])
 
-const hasThreads = computed(() => sections.value.some(s => s.items.length > 0))
+const finishedShown = computed(() =>
+  showAllFinished.value ? store.finishedThreads : store.finishedThreads.slice(0, FINISHED_PREVIEW)
+)
+
+/** Finished since the user last looked: the threads still marked unread. */
+const awayThreads = computed(() => store.finishedThreads.filter(i => i.hasUnread))
+
+/**
+ * The "Needs you" inbox. A thread's open question (its check-in, the same
+ * one the coordinator chat shows) can be answered from here; without one the
+ * row says what the thread last said and opens it.
+ */
+const needsYou = computed(() =>
+  [...store.waitingThreads, ...heldWaiting.value].map(instance => {
+    const checkIn: CheckInDto | undefined = store.checkIns.find(
+      c => c.kind === 'question' && instance.conversationId !== null && c.task.id === instance.conversationId
+    )
+    const held = !store.waitingThreads.includes(instance)
+    const body =
+      checkIn?.body ||
+      (held ? 'On hold: a thread it waits on stopped.' : '') ||
+      instance.lastMessagePreview ||
+      'This thread is waiting on you.'
+    return { instance, checkIn, body }
+  })
+)
+
+const hasThreads = computed(
+  () => inProgress.value.length + needsYou.value.length + store.finishedThreads.length > 0
+)
 
 const workingCount = computed(() => store.workingThreads.length + heldWorking.value.length)
 const waitingCount = computed(() => store.waitingThreads.length + heldWaiting.value.length)
@@ -432,15 +520,6 @@ const fleetState = computed<'working' | 'waiting' | 'idle'>(() => {
   if (workingCount.value > 0) return 'working'
   return waitingCount.value > 0 ? 'waiting' : 'idle'
 })
-
-/** The meter's segments: working, then waiting. Empty segments are dropped
- *  so the bar never carries a zero-width sliver. */
-const fleetSegments = computed(() =>
-  [
-    { key: 'working', count: workingCount.value },
-    { key: 'waiting', count: waitingCount.value },
-  ].filter(s => s.count > 0)
-)
 
 /**
  * Parallel takes on one brief share a variant group. A card that is one of
@@ -472,6 +551,13 @@ const openedStatus = computed(() => {
   if (!instance) return ''
   if (instance.isProcessing) return ''
   return THREAD_MODE_LABEL[threadMode(instance)]
+})
+
+/** The job panel's line: the brief in the user's own words. */
+const openedBrief = computed(() => {
+  const instance = opened.value
+  if (!instance) return ''
+  return instance.brief || instance.overview || instance.title || 'Untitled thread'
 })
 
 /** …and the dot that leads it, keyed the same way its card is. Never
@@ -510,13 +596,16 @@ async function openByConversation(conversationId: number) {
 /* Keyframed motion only: scoped keyframe names can't be reached from a
    utility. */
 
-.fleet-meter__seg--working {
-  animation: fleet-drift 2.8s linear infinite;
+/* The job panel's bar while the thread runs: a short ink stroke that keeps
+   moving (the same bar the In progress tiles carry). */
+.thread-job__bar i {
+  width: 38%;
+  animation: job-run 1.6s ease-in-out infinite;
 }
 
-@keyframes fleet-drift {
-  from { background-position: 200% 0; }
-  to { background-position: 0 0; }
+@keyframes job-run {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(265%); }
 }
 
 /* The pane settling into "nothing running" should feel like the list coming
@@ -550,7 +639,7 @@ async function openByConversation(conversationId: number) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fleet-meter__seg--working,
+  .thread-job__bar i,
   .skeleton-line,
   .skeleton-card,
   .empty-plate {
@@ -560,6 +649,11 @@ async function openByConversation(conversationId: number) {
   .skeleton-card,
   .empty-plate {
     opacity: 1;
+  }
+
+  .thread-job__bar i {
+    width: 55%;
+    opacity: 0.55;
   }
 }
 </style>

@@ -24,9 +24,20 @@ vi.mock('../../../../services/previewService', () => ({
 
 import WorkspacePreview from '../WorkspacePreview.vue'
 
+// Lets the timers the component set for "now" (setTimeout 0) fire, in the
+// order it set them, then the promises they start. flushPromises alone can
+// run before such a timer, and a fixed wait alone can fire first on a busy
+// CI machine; either way a test then checks a step that hasn't happened yet.
+const tick = async (rounds = 3) => {
+  for (let i = 0; i < rounds; i++) {
+    await new Promise(r => setTimeout(r, 0))
+    await flushPromises()
+  }
+}
+
 const settle = async () => {
   await new Promise(r => setTimeout(r, 5))
-  await flushPromises()
+  await tick()
 }
 
 function translateY(wrapper: VueWrapper): number {
@@ -55,7 +66,10 @@ describe('WorkspacePreview wheel scrolling', () => {
     HTMLImageElement.prototype.decode = () => Promise.resolve()
     frame.mockResolvedValue({ frame: null, etag: 'a' })
     pages.mockResolvedValue([])
-    resize.mockResolvedValue({})
+    // jsdom has no layout, so the pane check after start would adopt a made-up
+    // 1280x800 pane if the resize succeeded, as soon as its animation frame
+    // runs; keep the 320px viewport these tests draw against.
+    resize.mockRejectedValue(new Error('no layout'))
   })
 
   afterEach(() => {
@@ -66,6 +80,10 @@ describe('WorkspacePreview wheel scrolling', () => {
 
   it('moves the frame before the server answers', async () => {
     await mountAt(0)
+    // Hold any poll from here on. On a busy machine the first poll (200ms after
+    // start) can be answered just after the wheel, and its reply, which has no
+    // scroll offset, would put the frame back before this check.
+    frame.mockReturnValue(new Promise(() => {}))
     let answer: (v: unknown) => void = () => {}
     sendInput.mockReturnValue(new Promise(r => { answer = r }))
 
@@ -176,7 +194,10 @@ describe('WorkspacePreview frame sharpness', () => {
     HTMLImageElement.prototype.decode = () => Promise.resolve()
     frame.mockResolvedValue({ frame: null, etag: 'a' })
     pages.mockResolvedValue([])
-    resize.mockResolvedValue({})
+    // jsdom has no layout, so the pane check after start would adopt a made-up
+    // 1280x800 pane if the resize succeeded, as soon as its animation frame
+    // runs; keep the 320px viewport these tests draw against.
+    resize.mockRejectedValue(new Error('no layout'))
   })
 
   afterEach(() => {
@@ -208,6 +229,7 @@ describe('WorkspacePreview frame sharpness', () => {
   })
 
   it('resizes the remote viewport when the pane is off by a single pixel', async () => {
+    resize.mockResolvedValue({})
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       left: 0, top: 0, right: 641, bottom: 480, width: 641, height: 480, x: 0, y: 0, toJSON: () => ({}),
     } as DOMRect)
@@ -228,7 +250,10 @@ describe('WorkspacePreview scrollbar', () => {
     start.mockResolvedValue({ frame: 'AAAA', etag: 'a', viewport: [320, 320], scroll: scrollAt(840) })
     frame.mockResolvedValue({ frame: null, etag: 'a' })
     pages.mockResolvedValue([])
-    resize.mockResolvedValue({})
+    // jsdom has no layout, so the pane check after start would adopt a made-up
+    // 1280x800 pane if the resize succeeded, as soon as its animation frame
+    // runs; keep the 320px viewport these tests draw against.
+    resize.mockRejectedValue(new Error('no layout'))
     sendInput.mockReturnValue(new Promise(() => {}))
     wrapper = mount(WorkspacePreview, { props: { projectId: '7' } })
     await settle()
@@ -383,10 +408,12 @@ describe('WorkspacePreview backdrop', () => {
 
     // A wheel over something that scrolls inside the page: it stays at 0.
     await wrapper.find('.pv-stage').trigger('wheel', { deltaY: 100, deltaMode: 0 })
-    await flushPromises()
+    // The first batch has to be sent and answered before the second wheel,
+    // or the two merge into one batch.
+    await vi.waitFor(() => expect(sendInput).toHaveBeenCalledTimes(1))
+    await tick()
     await wrapper.find('.pv-stage').trigger('wheel', { deltaY: 100, deltaMode: 0 })
-    await new Promise(r => setTimeout(r, 5))
-    await flushPromises()
+    await vi.waitFor(() => expect(sendInput).toHaveBeenCalledTimes(2))
     expect(sendInput.mock.calls[0][3]).toEqual({ frame: false })
     expect(sendInput.mock.calls[1][3]).toEqual({ frame: true })
     answer({ frame: 'BBBB', etag: 'b', path: '/', scroll: scrollAt(0) })

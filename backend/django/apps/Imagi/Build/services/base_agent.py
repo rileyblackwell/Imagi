@@ -39,8 +39,9 @@ from apps.Imagi.Build.services.api_keys import read_api_key
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+from apps.Connections.plan_limits import is_plan_limit_error, mark_plan_limit_reached
 from ..models import AgentConversation, AgentMessage, SystemPrompt
-from .models_service import compute_cost_usd, pricing_model_id, resolve_service_tier
+from .models_service import compute_cost_usd, get_model_by_id, pricing_model_id, resolve_service_tier
 from .openai_transport import close_provider, close_provider_sync, websocket_provider_for
 
 # Load environment variables
@@ -296,6 +297,24 @@ def provider_out_of_credit(exc: BaseException) -> Optional[str]:
                 return provider
         current = current.__cause__ or current.__context__
     return None
+
+
+# The plan name people know, by model provider, for the limit-reached note.
+_PLAN_NAMES = {'openai': 'ChatGPT', 'google': 'Gemini'}
+
+
+def plan_limit_message(model_provider: str) -> str:
+    """What the user reads when their own AI plan is at its usage limit."""
+    name = _PLAN_NAMES.get(model_provider, 'AI')
+    where = (
+        " You can see your plan's usage in ChatGPT under Settings > Usage."
+        if model_provider == 'openai' else ''
+    )
+    return (
+        f"This stopped because your {name} plan has reached its usage limit. "
+        "Progress so far is saved. Send a message to keep going once your "
+        f"plan has usage again, or switch to another model.{where}"
+    )
 
 
 def out_of_credit_message(provider: str) -> str:
@@ -2730,8 +2749,30 @@ class ImagiAgentService:
                 "conversation_id": conversation.id if conversation else None,
             }
         except Exception as e:
-            provider = provider_out_of_credit(e)
             settled = True
+            if is_plan_limit_error(e):
+                # The person's own AI plan (ChatGPT) is at its usage limit.
+                # Retrying can't help until it frees up, and the provider
+                # doesn't say when, so stop, note it for the usage pop-up and
+                # send them to where their plan shows it.
+                model_info = get_model_by_id(model) if isinstance(model, str) else None
+                model_provider = (model_info or {}).get('provider', 'openai')
+                await sync_to_async(mark_plan_limit_reached)(user, model_provider)
+                logger.info(
+                    "Plan usage limit reached; stopped conversation %s",
+                    conversation.id if conversation else None,
+                )
+                note = plan_limit_message(model_provider)
+                if conversation is not None:
+                    await sync_to_async(self._park_failed_task)(conversation, note)
+                yield {
+                    "type": "error",
+                    "code": "plan_limit_reached",
+                    "error": note,
+                    "conversation_id": conversation.id if conversation else None,
+                }
+                return
+            provider = provider_out_of_credit(e)
             if provider:
                 # Not a bug and not worth retrying: every further call fails
                 # the same way until the balance is topped up, so stop now and
