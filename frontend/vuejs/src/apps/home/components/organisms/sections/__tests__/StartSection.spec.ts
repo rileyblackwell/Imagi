@@ -8,10 +8,6 @@ const directives = { reveal: {} }
 describe('StartSection (step 01)', () => {
   const wrapper = () => mount(StartSection, { global: { stubs, directives } })
 
-  it('is the target of the hero’s “See how it works” link', () => {
-    expect(wrapper().find('section').attributes('id')).toBe('how-it-works')
-  })
-
   it('names the create form’s three numbered steps, in order', () => {
     const titles = wrapper().findAll('.brief-step__title').map((t) => t.text())
     expect(titles).toEqual(['What is your app?', 'How does it work?', 'Set the look'])

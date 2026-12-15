@@ -41,23 +41,6 @@
         style="animation-delay: 240ms"
       >
         <span>Build free with your own AI subscription. Pay only when you&rsquo;re ready to go live.</span>
-        <span class="h-1 w-1 rounded-[50%] bg-sl-faint max-[560px]:hidden" aria-hidden="true"></span>
-        <button
-          id="hero-see-how-it-works"
-          type="button"
-          class="group inline-flex cursor-pointer items-center gap-[6px] border-0 border-b px-0 pb-[2px] pt-0
-            font-semibold text-sl-text transition-[border-color] duration-200 ease-[ease]
-            [border-color:currentColor_currentColor_var(--sl-line-strong)] [border-style:none_none_solid]
-            hover:border-b-sl-focus"
-          @click="scrollToHowItWorks"
-        >
-          <span>See how it works</span>
-          <svg
-            class="w-4 h-4 transition-transform duration-300 ease-[ease] group-hover:translate-y-[2px]"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
-        </button>
       </div>
     </div>
   </section>
@@ -139,14 +122,7 @@ export default defineComponent({
 
     onBeforeUnmount(clearTimers)
 
-    const scrollToHowItWorks = () => {
-      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      document
-        .getElementById('how-it-works')
-        ?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
-    }
-
-    return { placeholder, suggestions, stopDemo, scrollToHowItWorks }
+    return { placeholder, suggestions, stopDemo }
   }
 })
 </script>

@@ -1,8 +1,8 @@
 <!--
   Home landing page — "Spotlight".
 
-  The story, top to bottom: what Imagi is, why it's different (open source,
-  your own AI accounts, simple deploys), then 01 Create, 02 Build and
+  The story, top to bottom: why build with Imagi (your own AI, launching
+  when you're ready, open source), then 01 Create, 02 Build and
   03 Deploy, which is still being built and says so.
 
   A lit stage: warm coral-to-amber light falls from above, the prompt sits in
@@ -18,7 +18,6 @@
     <DefaultLayout>
       <div class="relative">
         <HeroSection />
-        <IntroSection />
         <div class="sl-divider" aria-hidden="true"></div>
         <OpenSection />
         <div class="sl-divider" aria-hidden="true"></div>
@@ -38,7 +37,6 @@ import { defineComponent, onMounted } from 'vue'
 import { DefaultLayout } from '@/shared/layouts'
 import {
   HeroSection,
-  IntroSection,
   OpenSection,
   StartSection,
   FeaturesSection,
@@ -52,7 +50,6 @@ export default defineComponent({
   components: {
     DefaultLayout,
     HeroSection,
-    IntroSection,
     OpenSection,
     StartSection,
     FeaturesSection,
