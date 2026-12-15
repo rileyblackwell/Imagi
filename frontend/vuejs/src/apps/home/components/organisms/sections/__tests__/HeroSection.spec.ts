@@ -19,11 +19,34 @@ describe('HeroSection', () => {
     vi.unstubAllGlobals()
   })
 
-  it('opens with the marquee label, its lit rule hidden from screen readers', () => {
+  it('opens on the headline, with no badge above it', () => {
     mockReducedMotion(true)
-    const label = mount(HeroSection, { global: { stubs } }).find('.sl-pill')
-    expect(label.text()).toBe('Open source AI app builder')
-    expect(label.find('.sl-pip').attributes('aria-hidden')).toBe('true')
+    const wrapper = mount(HeroSection, { global: { stubs } })
+    expect(wrapper.find('.sl-pill').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Open source AI app builder')
+    expect(wrapper.find('h1').exists()).toBe(true)
+  })
+
+  it('describes what Imagi does in plain words under the headline', () => {
+    mockReducedMotion(true)
+    const lede = mount(HeroSection, { global: { stubs } }).find('.hero-lede')
+    expect(lede.text().replace(/\s+/g, ' ')).toBe(
+      'Describe a website or web app and build it with Imagi. Connect your own AI accounts to power it, then deploy your app when it’s ready.',
+    )
+  })
+
+  it('offers website, web app and mobile app as starting points', () => {
+    mockReducedMotion(true)
+    const text = mount(HeroSection, { global: { stubs } }).text()
+    for (const label of ['Website', 'Web app', 'Mobile app']) expect(text).toContain(label)
+    expect(text).not.toContain('Online store')
+  })
+
+  it('says under the prompt that building is free and paying starts at going live', () => {
+    mockReducedMotion(true)
+    expect(mount(HeroSection, { global: { stubs } }).text()).toContain(
+      'Build free with your own AI subscription. Pay only when you’re ready to go live.',
+    )
   })
 
   it('has nothing below the prompt but its own meta line', () => {
