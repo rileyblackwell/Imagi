@@ -13,7 +13,7 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Pricing',
-      description: 'Imagi is free to build, with paid plans to deploy your apps coming soon: Free, $10, $25 and $100 a month.'
+      description: 'Imagi is free to build, with simple monthly plans to put your apps online: Free, $10, $25 and $100 a month.'
     }
   },
   // Where Stripe Checkout sends people back to.

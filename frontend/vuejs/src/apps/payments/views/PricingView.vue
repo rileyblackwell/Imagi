@@ -1,12 +1,11 @@
 <!--
   Pricing — on the Spotlight stage.
 
-  A lit opener, then four plans: Free, which is the only one in use today,
-  and three paid deploy plans that aren't on sale yet, with Pro standing in
-  the light as the recommended one. A comparison table follows the cards. Building is free;
+  A lit opener, then four plans: Free for building, and three paid deploy
+  plans, with Pro standing in the light as the recommended one. A comparison table follows the cards. Building is free;
   the paid plans add deploying and a monthly compute allowance for running
-  what you deploy. The paid cards keep a disabled "Coming soon" button unless
-  the backend says checkout is on (GET /v1/payments/plans/), in which case
+  what you deploy. The paid cards' buttons stay disabled unless the backend
+  says checkout is on (GET /v1/payments/plans/), in which case
   they open Stripe Checkout for the plan's price. Then how building and
   deploying are paid for. Light and dark come from shared/styles/spotlight.css;
   the editorial wrapper keeps the shared button and checklist markup, re-lit by
@@ -30,7 +29,7 @@
           </h1>
           <p class="sl-lede pricing-rise">
             Build as much as you like for free. When you&rsquo;re ready to put an app online,
-            pick a plan that fits.<template v-if="!checkoutEnabled"> Paid plans are coming soon, so everything is free for now.</template>
+            pick a plan that fits.
           </p>
           <p
             v-if="checkoutEnabled && checkoutTestMode"
@@ -74,13 +73,6 @@
           class="mx-auto mb-0 mt-8 max-w-[640px] text-center text-[15px] text-sl-bad text-pretty"
           data-testid="pricing-checkout-error"
         >{{ checkoutError }}</p>
-        <p
-          v-else-if="!checkoutEnabled"
-          class="mx-auto mb-0 mt-8 max-w-[640px] text-center text-[15px] text-sl-muted text-pretty"
-        >
-          Paid plans aren&rsquo;t on sale yet, and nothing is charged today. Plans and limits may
-          change before they launch.
-        </p>
 
         <!-- Compare plans: one row per difference. Scrolls sideways on phones
              rather than squeezing four columns into a narrow screen. -->
@@ -160,7 +152,8 @@ const authStore = useAuthStore()
 // includes its own price in monthly compute for deployments, and features
 // step up by plan: Max gets them all plus early access. `lookupKey` is the
 // Stripe price lookup_key checkout buys (the backend maps it back to the
-// plan). `comingSoon` holds while the backend reports checkout off.
+// plan). `comingSoon` marks the paid plans, whose buttons stay disabled while
+// the backend reports checkout off.
 // `compare` feeds the comparison table under the cards.
 const plans = [
   {
@@ -176,12 +169,12 @@ const plans = [
     features: [
       'Try out the open-source AI builder',
       'Unlimited projects',
-      'Build with your own ChatGPT or Gemini account',
+      'Build with your own AI account, like ChatGPT',
       'No deployments',
     ],
     featured: false,
     flag: undefined,
-    badge: 'Available now',
+    badge: undefined,
     comingSoon: false,
     compare: { apps: 'None', compute: '—', features: 'Try it out', earlyAccess: false },
   },
@@ -191,7 +184,7 @@ const plans = [
     name: 'Hobby',
     price: 10,
     tagline: 'Get up and going',
-    cta: 'Coming soon',
+    cta: 'Choose Hobby',
     ctaId: 'pricing-hobby',
     limitLabel: 'Compute',
     limit: 'Up to $10 a month',
@@ -212,7 +205,7 @@ const plans = [
     name: 'Pro',
     price: 25,
     tagline: 'For apps you’re growing',
-    cta: 'Coming soon',
+    cta: 'Choose Pro',
     ctaId: 'pricing-pro',
     limitLabel: 'Compute',
     limit: 'Up to $25 a month',
@@ -233,7 +226,7 @@ const plans = [
     name: 'Max',
     price: 100,
     tagline: 'Everything Imagi offers',
-    cta: 'Coming soon',
+    cta: 'Choose Max',
     ctaId: 'pricing-max',
     limitLabel: 'Compute',
     limit: 'Up to $100 a month',
@@ -267,20 +260,20 @@ const howItWorks = [
   {
     eyebrow: 'Building',
     title: 'Building is free',
-    body: 'Imagi builds with the AI account you already pay for, like ChatGPT or Gemini. You connect it once, and we never bill you for AI. The usage meter in the workspace shows how much you’ve used as you go.',
+    body: 'Imagi builds with the AI account you already pay for, like ChatGPT. You connect it once, and we never bill you for AI. The usage meter in the workspace shows how much you’ve used as you go.',
   },
   {
     eyebrow: 'Deploying',
     title: 'You pay to go live',
-    body: 'Paid plans cover putting your apps online, hosted on Railway. Each plan includes a monthly compute allowance: the servers and databases your deployed apps run on. Deploying isn’t available yet, and nothing is charged until it is.',
+    body: 'Paid plans cover putting your apps online, hosted on Railway. Each plan includes a monthly compute allowance: the servers and databases your deployed apps run on.',
   },
 ]
 
 const paymentService = new PaymentService()
 
 // Whether the backend will sell the paid plans here, and in which Stripe
-// mode. Until it answers (or if it can't be reached) the paid cards stay
-// "Coming soon".
+// mode. Until it answers (or if it can't be reached) the paid cards' buttons
+// stay disabled.
 const checkoutEnabled = ref(false)
 const checkoutTestMode = ref(false)
 const checkoutError = ref('')
@@ -307,7 +300,6 @@ function isDisabled(plan: Plan) {
 
 function ctaFor(plan: Plan) {
   if (!isPaid(plan)) return plan.cta
-  if (!checkoutEnabled.value) return 'Coming soon'
   if (pendingPlan.value === plan.id) return 'Opening checkout…'
   return `Choose ${plan.name}`
 }
