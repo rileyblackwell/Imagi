@@ -9,8 +9,8 @@ const stubs = {
 }
 
 /**
- * The footer is a colophon: wordmark and one line, three short columns, and a
- * bottom line with the licence and the theme switch. It sits outside every
+ * The footer is a short colophon: wordmark and one line, three groups laid out
+ * in rows, and a bottom line with the licence and the theme switch. It sits outside every
  * page's .spotlight root, so it carries its own.
  */
 describe('BaseFooter', () => {
@@ -19,8 +19,16 @@ describe('BaseFooter', () => {
     return mount(BaseFooter, { global: { stubs } })
   }
 
-  it('is its own Spotlight surface', () => {
-    expect(mountFooter().find('footer').classes()).toContain('spotlight')
+  it('is its own Spotlight surface, in the Frame look', () => {
+    const classes = mountFooter().find('footer').classes()
+    expect(classes).toContain('spotlight')
+    expect(classes).toContain('site-frame')
+  })
+
+  it('labels its columns in sentence case, with no coral on hover', () => {
+    const w = mountFooter()
+    w.findAll('h2').forEach((h) => expect(h.classes()).not.toContain('uppercase'))
+    expect(w.html()).not.toContain('coral')
   })
 
   it('groups its links under Product, Company and Legal', () => {
@@ -30,6 +38,12 @@ describe('BaseFooter', () => {
     expect(hrefs).toEqual(['/payments/pricing', '/docs', '/about', '/privacy', '/terms'])
     expect(w.text()).not.toContain('Projects')
     expect(w.text()).not.toContain('GitHub')
+  })
+
+  it('lays each group out as one row rather than a tall column', () => {
+    const w = mountFooter()
+    w.findAll('nav ul').forEach((ul) => expect(ul.classes()).toContain('flex'))
+    w.findAll('nav > div').forEach((g) => expect(g.classes()).toContain('flex'))
   })
 
   it('names the licence and offers the theme switch', () => {

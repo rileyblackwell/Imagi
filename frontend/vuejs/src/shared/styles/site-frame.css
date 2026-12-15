@@ -1,0 +1,47 @@
+/*
+ * Site frame — the nav bar and footer in the Frame look (the homepage's design,
+ * apps/home/styles/frame.css).
+ *
+ * The bar's link groups, the Product menu, the phone menu and the footer each
+ * carry `.spotlight` for the --sl-* tokens, because they sit outside the
+ * page's own .spotlight root. Adding `.site-frame` beside it swaps those tokens
+ * for Frame's: white and ink in light, near-black in dark, Instrument Sans, no
+ * coral. They look the same on every page, whichever page design sits between
+ * them.
+ *
+ * Two themes, following the site's theme setting (`.dark` on <html>).
+ */
+
+.spotlight.site-frame {
+  --sl-bg: #ffffff;
+  --sl-surface: #ffffff;
+  --sl-surface-2: #ffffff;
+  --sl-line: rgba(20, 20, 20, 0.09);
+  --sl-line-strong: rgba(20, 20, 20, 0.16);
+  --sl-text: #141414;
+  --sl-muted: #5c5c5c;
+  --sl-faint: #858585;
+  --sl-focus: #141414;
+  --sl-chip-bg: #f3f3f3;
+  --sl-chip-bg-hover: #ececec;
+  --sl-font-display: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sf-panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 18px 44px -16px rgba(0, 0, 0, 0.2);
+
+  font-family: var(--sl-font-body);
+}
+
+.dark .spotlight.site-frame {
+  --sl-bg: #0e0e10;
+  --sl-surface: #18181b;
+  --sl-surface-2: #26262b;
+  --sl-line: rgba(255, 255, 255, 0.09);
+  --sl-line-strong: rgba(255, 255, 255, 0.16);
+  --sl-text: #f1f1f2;
+  --sl-muted: #a6a6ad;
+  --sl-faint: #75757d;
+  --sl-focus: #f1f1f2;
+  --sl-chip-bg: rgba(255, 255, 255, 0.06);
+  --sl-chip-bg-hover: rgba(255, 255, 255, 0.1);
+  --sf-panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -18px rgba(0, 0, 0, 0.85);
+}

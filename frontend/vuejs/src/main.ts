@@ -23,6 +23,7 @@ import '@/shared/styles/editorial.css'
 // The Spotlight design system — the home and About pages so far, with more
 // public pages moving onto it. Scoped to `.spotlight`, light and dark.
 import '@/shared/styles/spotlight.css'
+import '@/shared/styles/site-frame.css'
 
 // Note: icons are rendered as <i class="fas fa-…"> against the Font Awesome
 // stylesheet loaded in index.html. The Vue component packages were registered
