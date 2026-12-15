@@ -17,8 +17,8 @@
         <p class="sl-eyebrow"><span class="sl-grad-text font-bold">01</span><span>Build</span></p>
         <h2 class="sl-display sl-h2">Build your app</h2>
         <p class="sl-lede">
-          Every app on Imagi starts as a project. Name your app, answer three questions in your
-          own words, and the first version starts building the moment you create it.
+          Describe your app in a few words and Imagi builds the first version. Then keep
+          building by asking, with your own AI doing the work.
         </p>
       </div>
 
