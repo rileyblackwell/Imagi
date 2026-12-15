@@ -172,7 +172,7 @@ const LVL = 'shrink-0 w-3 mt-[0.2rem] text-[0.625rem] opacity-80'
 const TEXT = 'flex-1 min-w-0 whitespace-pre-wrap [word-break:break-word]'
 const EMPTY = 'px-3 py-4 font-sl-body text-sl-muted'
 const TH =
-  'sticky top-0 px-3 py-[0.3125rem] border-b border-b-sl-line-strong bg-sl-surface dark:bg-sl-surface-2 font-sl-body text-[0.6875rem] font-semibold tracking-[0.14em] text-left uppercase text-sl-muted'
+  'sticky top-0 px-3 py-[0.3125rem] border-b border-b-sl-line-strong bg-sl-surface dark:bg-sl-surface-2 font-sl-body text-[0.75rem] font-semibold text-left text-sl-muted'
 const TD = 'px-3 py-1 border-b border-b-sl-line'
 
 const filter = ref('')

@@ -24,15 +24,15 @@
           aria-modal="true"
           aria-labelledby="workspace-settings-title"
           tabindex="-1"
-          class="settings-panel relative w-full max-w-md rounded-2xl border border-ink/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#101014] shadow-2xl overflow-hidden focus:[outline:none]"
+          class="settings-panel iw-frame relative w-full max-w-md rounded-[18px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.06),0_30px_70px_-24px_rgba(0,0,0,0.45)] overflow-hidden focus:[outline:none]"
         >
-          <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-ink/[0.08] dark:border-white/[0.08]">
-            <h2 id="workspace-settings-title" class="text-base font-semibold text-ink dark:text-white">
+          <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-[color:var(--fm-panel-line)]">
+            <h2 id="workspace-settings-title" class="text-[1rem] font-semibold text-sl-text">
               Workspace settings
             </h2>
             <button
               type="button"
-              class="iw-press w-8 h-8 inline-flex items-center justify-center rounded-full text-ink/45 hover:text-ink/80 hover:bg-ink/[0.05] dark:text-white/50 dark:hover:text-white dark:hover:bg-white/[0.08] focus-visible:[outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
+              class="iw-press w-8 h-8 inline-flex items-center justify-center rounded-full text-sl-faint hover:text-sl-text hover:bg-sl-chip-bg focus-visible:[outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
               aria-label="Close settings"
               @click="closeSettings"
             >
@@ -42,13 +42,13 @@
 
           <div class="iw-scroll max-h-[min(36rem,calc(100vh-8rem))] overflow-y-auto px-5 py-4">
             <section aria-labelledby="settings-threads">
-              <h3 id="settings-threads" class="text-[11px] font-semibold tracking-[0.06em] uppercase text-ink/50 dark:text-white/50">Threads</h3>
-              <p class="mt-0.5 text-[11px] leading-[1.45] text-ink/60 dark:text-white/[0.55]">
+              <h3 id="settings-threads" class="text-[0.8125rem] font-semibold text-sl-muted">Threads</h3>
+              <p class="mt-0.5 text-[12px] leading-[1.45] text-sl-muted">
                 New threads start on these. You can still change one thread from its own text box.
               </p>
 
               <div class="py-3.5">
-                <p class="text-[13px] font-semibold text-ink/[0.92] dark:text-white/[0.92]">Model</p>
+                <p class="text-[13px] font-semibold text-sl-text">Model</p>
                 <ModelChoice
                   class="mt-2"
                   label="Thread model"
@@ -57,28 +57,25 @@
                 />
               </div>
 
-              <div class="py-3.5 border-t border-t-iw-hairline">
-                <p class="text-[13px] font-semibold text-ink/[0.92] dark:text-white/[0.92]">Thinking</p>
-                <p class="mt-0.5 text-[11px] leading-[1.45] text-ink/60 dark:text-white/[0.55]">How much a thread thinks before it acts. More thinking is slower and uses more of your plan.</p>
+              <div class="py-3.5 border-t border-t-[color:var(--fm-panel-line)]">
+                <p class="text-[13px] font-semibold text-sl-text">Thinking</p>
+                <p class="mt-0.5 text-[12px] leading-[1.45] text-sl-muted">How much a thread thinks before it acts. More thinking is slower and uses more of your plan.</p>
                 <EffortChoice
                   class="mt-2"
                   label="Thread thinking"
                   :model-value="store.threadEffort"
                   @update:model-value="store.setThreadEffort"
                 />
-                <!-- Navy ink primary, the composer's send recipe -->
+                <!-- Ink primary, the composer's send recipe -->
                 <button
                   v-if="offCount > 0"
                   type="button"
-                  class="settings-switch iw-press mt-3 w-full rounded-full px-3 py-2 text-xs font-semibold text-paper dark:text-ink
-                    bg-blue-950 hover:bg-blue-900 dark:bg-[#f3ede2] dark:hover:bg-white
-                    [box-shadow:var(--iw-shadow-2),inset_0_1px_0_rgba(255,255,255,0.12)]
-                    focus-visible:[outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
+                  class="settings-switch iw-btn iw-press mt-3 w-full"
                   @click="store.switchAllThreadsToThreadModel()"
                 >
                   Switch {{ offCount }} {{ offCount === 1 ? 'thread' : 'threads' }} to {{ defaultsName }}
                 </button>
-                <p v-else-if="hasThreads" class="mt-0.5 text-[11px] leading-[1.45] text-ink/60 dark:text-white/[0.55]">
+                <p v-else-if="hasThreads" class="mt-0.5 text-[12px] leading-[1.45] text-sl-muted">
                   Every thread is on {{ defaultsName }}.
                 </p>
               </div>
@@ -97,6 +94,9 @@ import { useWorkspaceSettings } from '../../../composables/useWorkspaceSettings'
 import { AI_MODELS, REASONING_EFFORTS } from '../../../types/services'
 import EffortChoice from '../../molecules/sidebar/EffortChoice.vue'
 import ModelChoice from '../../molecules/sidebar/ModelChoice.vue'
+// The Frame panel and pill (.iw-frame, .iw-btn): teleported out of the
+// workspace root, so it brings them.
+import '../../../styles/workspace.css'
 
 const store = useAgentStore()
 const { open, closeSettings } = useWorkspaceSettings()

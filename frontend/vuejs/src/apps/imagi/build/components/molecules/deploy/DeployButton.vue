@@ -11,9 +11,13 @@
     <button
       type="button"
       data-testid="deploy-button"
-      class="inline-flex items-center gap-[0.4375rem] h-[1.875rem] pl-2.5 pr-3 rounded-full border border-sl-line
-        text-[0.6875rem] font-semibold text-sl-text whitespace-nowrap
-        transition-[border-color] duration-200 hover:border-sl-line-strong motion-reduce:transition-none"
+      class="inline-flex items-center gap-[0.4375rem] h-[1.875rem] px-3.5 rounded-full border
+        text-[0.75rem] font-semibold whitespace-nowrap
+        transition-[border-color,background-color,opacity] duration-200 motion-reduce:transition-none
+        focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
+      :class="state === 'live' || state === 'deploying'
+        ? 'pl-3 border-[color:var(--fm-panel-line)] bg-transparent text-sl-text hover:border-sl-line-strong hover:bg-[color:var(--fm-panel-tint)]'
+        : 'border-transparent bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] hover:opacity-[0.86]'"
       :aria-expanded="open"
       aria-haspopup="dialog"
       :title="pillTitle"
@@ -21,20 +25,19 @@
     >
       <span v-if="state === 'live'" class="inline-block w-[0.4375rem] h-[0.4375rem] rounded-full bg-sl-ok" aria-hidden="true"></span>
       <span v-else-if="state === 'deploying'" class="inline-block w-[0.4375rem] h-[0.4375rem] rounded-full bg-sl-work animate-pulse" aria-hidden="true"></span>
-      <i v-else class="fas fa-cloud-arrow-up text-[0.6875rem] text-sl-muted" aria-hidden="true"></i>
       <span>{{ pillLabel }}</span>
     </button>
 
     <div
       v-if="open"
       data-testid="deploy-panel"
-      class="absolute z-20 top-[calc(100%+0.375rem)] right-0 w-72 p-3.5 rounded-2xl border border-sl-line-strong bg-sl-surface
-        [box-shadow:var(--sl-card-shadow),0_24px_60px_-24px_rgba(0,0,0,0.35)] dark:bg-sl-surface-2"
+      class="absolute z-20 top-[calc(100%+0.375rem)] right-0 w-72 max-w-[calc(100vw-1.5rem)] p-4 rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]
+        [box-shadow:var(--iw-card-shadow)]"
       role="dialog"
       aria-label="Put your app online"
       @keydown.esc.stop="open = false"
     >
-      <p class="mb-1 text-[0.8125rem] font-semibold text-sl-text">Put your app online</p>
+      <p class="mb-1 text-[0.875rem] font-semibold text-sl-text">Put your app online</p>
 
       <p v-if="loading && !info" class="text-[0.8125rem] text-sl-muted">Checking…</p>
       <p v-else-if="loadError" class="text-[0.8125rem] text-sl-bad" data-testid="deploy-load-error">{{ loadError }}</p>
@@ -78,8 +81,8 @@
           spellcheck="false"
           maxlength="40"
           :disabled="!info.available || state === 'deploying' || starting"
-          class="w-full h-8 px-3 rounded-full border border-sl-line bg-sl-chip-bg text-[0.8125rem] text-sl-text
-            focus:border-sl-muted focus:outline-none disabled:opacity-60"
+          class="w-full h-8 px-3 rounded-full border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] text-[0.8125rem] text-sl-text
+            focus:border-sl-line-strong focus:outline-none disabled:opacity-60"
         />
         <p class="mt-1 text-[0.6875rem] text-sl-faint">Your web address starts with this name.</p>
 
@@ -91,8 +94,7 @@
         <button
           type="button"
           data-testid="deploy-start"
-          class="mt-3 w-full h-8 rounded-full bg-sl-grad text-sl-on-accent text-[0.8125rem] font-semibold
-            disabled:opacity-50 disabled:cursor-not-allowed"
+          class="iw-btn iw-press mt-3 w-full"
           :disabled="!canStart"
           @click="startDeploy"
         >{{ startLabel }}</button>

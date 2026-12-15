@@ -2,10 +2,10 @@
   WorkspacePaneHeader.vue — the masthead shared by the two sidebar panes.
 
   Built from the same parts as everything under it. A pane may name itself in
-  the brand serif and may add a second line, led by a state dot, saying where it
+  Instrument Sans and may add a second line, led by a state dot, saying where it
   stands — the identical construction the crew cards use (title, then a marked
-  status line), in the identical monochrome vocabulary: blue while work is
-  live, navy ink when something wants you, faint ink at rest.
+  status line), in the identical monochrome vocabulary: grey while work is
+  live, orange when something wants you, faint at rest.
 
   Both halves of the identity are optional, and a pane that is obviously itself
   takes neither. The main thread is the case: you are looking at the agent you
@@ -129,14 +129,12 @@
              you are in; the main thread doesn't, because there is nothing to
              tell it apart from.
 
-             The name carries the display face (Bricolage under Spotlight) — so
-             the workspace chrome speaks in the product's own voice instead of
-             another line of bold UI sans. Set at the preview nameplate's size
-             and optical axis: the two are the same thing on opposite sides of
-             the divider. -->
+             The name is set like a panel's name on the home page: Instrument
+             Sans, 14px, semibold, at the preview nameplate's size — the two
+             are the same thing on opposite sides of the divider. -->
         <h2
           v-if="title"
-          class="pane-title truncate font-sl-display [font-variation-settings:'opsz'_18,'SOFT'_24,'WONK'_1] text-[0.875rem] font-semibold leading-[1.2] tracking-[-0.008em] text-blue-950 dark:text-white/[0.94]"
+          class="pane-title truncate text-[0.875rem] font-semibold leading-[1.2] text-sl-text"
         >{{ title }}</h2>
 
         <!-- Where this pane stands: a state dot, then the reading. The dot is
@@ -158,13 +156,13 @@
         <div
           v-if="status"
           :class="[
-            'pane-status-line flex items-center justify-center gap-[0.3125rem] min-h-[0.9375rem] [@container(max-width:28rem)]:justify-start',
+            'pane-status-line flex items-center justify-center gap-[0.375rem] min-h-4 [@container(max-width:28rem)]:justify-start',
             title && 'mt-0.5'
           ]"
         >
           <!-- State as a dot, in the preview's dot family and the crew
-               ledger's colours: blue for a live run, amber for something that
-               wants you, faint ink at rest. A live run's dot holds steady — a
+               ledger's colours: grey for a live run, orange for something that
+               wants you, faint at rest. A live run's dot holds steady — a
                marker that flickers looks like a rendering fault — and a halo
                breathes outward from under it (see the styles). -->
           <span
@@ -187,7 +185,7 @@
             <p
               :key="status"
               :class="[
-                'pane-status min-w-0 truncate text-[0.625rem] leading-[1.35] [transition:color_var(--iw-dur-3)_var(--iw-ease-out)]',
+                'pane-status min-w-0 truncate text-[0.75rem] leading-[1.3] [transition:color_var(--iw-dur-3)_var(--iw-ease-out)]',
                 `pane-status--${state}`,
                 STATUS[state]
               ]"
@@ -314,8 +312,8 @@ type PaneSwitch = NonNullable<typeof props.switches>[number]
 const CLUSTER = 'pane-switches flex items-center justify-self-end gap-[0.3125rem] [@container(max-width:28rem)]:gap-1'
 
 /*
-  Switch: names its destination instead of hiding behind a tooltip. Wears the
-  preview plate's bordered material at the height of the preview's nav
+  Switch: names its destination instead of hiding behind a tooltip. A
+  hairline pill on the panel's white, at the height of the preview's nav
   buttons, so the two panes' chrome uses one elevation model. It still gives
   under the press (.iw-press; its transition is overridden here, so `!`).
 
@@ -327,14 +325,12 @@ const CLUSTER = 'pane-switches flex items-center justify-self-end gap-[0.3125rem
   together if it does.
 */
 const SWITCH = [
-  'pane-switch inline-flex items-center gap-[0.3125rem] shrink-0 h-7 rounded-full border cursor-pointer text-[0.6875rem] font-medium',
+  'pane-switch inline-flex items-center gap-[0.3125rem] shrink-0 h-7 rounded-full border cursor-pointer text-[0.75rem] font-medium',
   '[@container(max-width:28rem)]:h-[1.625rem] [@container(max-width:28rem)]:gap-1',
   '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]',
-  'border-ink/10 bg-white/85 text-ink/[0.72] [box-shadow:inset_0_1px_0_#ffffff]',
-  'hover:bg-white hover:border-ink/[0.22] hover:text-blue-950 hover:[box-shadow:inset_0_1px_0_#ffffff,0_1px_3px_rgba(19,26,44,0.08)]',
+  'border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-muted',
+  'hover:border-[color:var(--sl-line-strong)] hover:bg-[color:var(--fm-panel-tint)] hover:text-sl-text',
   'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
-  'dark:border-white/[0.14] dark:bg-white/[0.045] dark:text-blue-100/[0.72] dark:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.05)]',
-  'dark:hover:bg-white/[0.08] dark:hover:border-white/[0.26] dark:hover:text-white dark:hover:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.05)]',
 ]
 /* A destination: the pill. */
 const SWITCH_PILL = 'px-[0.5625rem] [@container(max-width:28rem)]:px-2 [@container(max-width:15rem)]:!px-[0.4375rem]'
@@ -354,21 +350,21 @@ function switchClass(s: PaneSwitch) {
 const ICON = 'text-[0.625rem] opacity-70 [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out)] group-hover/switch:opacity-95'
 const CHEVRON = 'pane-switch-chevron text-[0.5rem] opacity-[0.45] [transition:transform_var(--iw-dur-2)_var(--iw-ease-out),opacity_var(--iw-dur-2)_var(--iw-ease-out)] group-hover/switch:opacity-80 [@container(max-width:20rem)]:hidden'
 const LABEL = 'pane-switch-label whitespace-nowrap [@container(max-width:15rem)]:hidden'
-/* Count of what is waiting on the other side — navy ink, the recipe this
+/* Count of what is waiting on the other side — ink, the recipe this
    workspace keeps for things you act on. It is the one element in the
    masthead that earns it. */
-const COUNT = 'pane-switch-count inline-flex items-center justify-center min-w-[1.0625rem] h-[1.0625rem] px-1 rounded-full bg-blue-950 text-[#fbfaf7] text-[0.625rem] font-semibold tabular-nums leading-none dark:bg-[#f3ede2] dark:text-blue-950'
+const COUNT = 'pane-switch-count inline-flex items-center justify-center min-w-[1.0625rem] h-[1.0625rem] px-1 rounded-full bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] text-[0.625rem] font-semibold tabular-nums leading-none'
 /* The status line's dot, sized down for the switch icon: the link to a
    working subagent reads as live without stealing attention. */
 const BADGE_DOT = 'absolute -top-0.5 -right-[3px] w-1.5 h-1.5 rounded-full [box-shadow:0_0_0_2px_rgba(var(--iw-surface),0.9)]'
 
 const DOT = {
-  idle: 'bg-ink/[0.22] dark:bg-white/[0.22]',
-  waiting: 'bg-sl-wait [box-shadow:0_0_8px_-1px_var(--sl-wait)]',
+  idle: 'bg-[color:var(--sl-line-strong)]',
+  waiting: 'bg-sl-wait',
   working: "relative bg-sl-work after:content-[''] after:absolute after:inset-0 after:rounded-full after:[background:inherit]",
 }
 const STATUS = {
-  idle: 'text-ink/[0.42] dark:text-blue-100/40',
+  idle: 'text-sl-faint',
   waiting: 'text-sl-wait',
   working: 'text-sl-work',
 }
@@ -383,11 +379,11 @@ const STATUS = {
    opaque wash the header used to carry, so it never turns see-through. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .pane-header {
-    background: linear-gradient(180deg, rgba(239, 246, 255, 0.92) 0%, rgba(239, 246, 255, 0.6) 100%);
+    background: #ffffff;
   }
 
   .dark .pane-header {
-    background: linear-gradient(180deg, rgba(24, 24, 27, 0.96) 0%, rgba(18, 18, 20, 0.85) 100%);
+    background: #0e0e10;
   }
 }
 

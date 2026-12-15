@@ -33,12 +33,12 @@
           <i
             v-else-if="step.status === 'in_progress'"
             key="running"
-            class="fas fa-circle-notch fa-spin text-[9px] text-blue-600 dark:text-blue-300"
+            class="fas fa-circle-notch fa-spin text-[9px] text-sl-muted"
           ></i>
           <span
             v-else
             key="pending"
-            class="w-[7px] h-[7px] rounded-full border border-ink/25 dark:border-white/25"
+            class="w-[7px] h-[7px] rounded-full border border-[color:var(--sl-line-strong)]"
           ></span>
         </Transition>
       </span>
@@ -61,8 +61,8 @@ defineProps<{
 }>()
 
 function stepTextClass(step: AgentPlanStep): string {
-  if (step.status === 'completed') return 'text-ink/40 dark:text-white/35'
-  if (step.status === 'in_progress') return 'font-medium text-ink dark:text-white/90'
-  return 'text-ink/65 dark:text-white/60'
+  if (step.status === 'completed') return 'text-sl-faint'
+  if (step.status === 'in_progress') return 'font-medium text-sl-text'
+  return 'text-sl-muted'
 }
 </script>

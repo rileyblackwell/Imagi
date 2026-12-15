@@ -65,19 +65,18 @@
            around the whole pill, not the bare input inside it. -->
       <div
         ref="addressRoot"
-        class="relative flex-1 min-w-0 flex items-center h-[1.875rem] pl-[0.6875rem] pr-3 rounded-full border
+        class="relative flex-1 min-w-0 flex items-center h-[1.875rem] pl-3.5 pr-3 rounded-full border
           [transition:border-color_0.2s_var(--lp-ease),background-color_0.2s_var(--lp-ease)] motion-reduce:[transition:none]
           has-[.lp-address-input:focus-visible]:outline has-[.lp-address-input:focus-visible]:outline-2
           has-[.lp-address-input:focus-visible]:outline-sl-focus has-[.lp-address-input:focus-visible]:outline-offset-2"
         :class="addressFocused
-          ? 'border-sl-muted bg-sl-surface dark:bg-sl-bg-deep'
-          : 'border-sl-line bg-sl-chip-bg hover:border-sl-line-strong'"
+          ? 'border-sl-line-strong bg-[color:var(--fm-panel)]'
+          : 'border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] hover:border-sl-line-strong'"
       >
-        <i class="fas fa-lock shrink-0 mr-2 text-[0.5625rem] text-sl-faint" aria-hidden="true"></i>
         <input
           ref="addressInput"
           v-model="addressText"
-          class="lp-address-input flex-1 min-w-0 h-full [border:0] ![outline:none] bg-transparent text-sl-text text-[0.75rem] [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]"
+          class="lp-address-input flex-1 min-w-0 h-full [border:0] ![outline:none] bg-transparent text-sl-text text-[0.8125rem] tabular-nums"
           type="text"
           spellcheck="false"
           autocomplete="off"
@@ -101,7 +100,7 @@
           @mousedown.prevent
         >
           <template v-for="group in suggestionGroups" :key="group.name">
-            <li class="pt-2 px-2.5 pb-1 text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-sl-muted" role="presentation">{{ group.name }}</li>
+            <li class="pt-2 px-2.5 pb-1 text-[0.75rem] font-semibold text-sl-muted" role="presentation">{{ group.name }}</li>
             <li
               v-for="item in group.items"
               :id="`lp-sugg-${item.index}`"
@@ -142,7 +141,7 @@
           role="dialog"
           aria-label="Your app's servers"
         >
-          <p class="mb-2 text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-sl-muted">Your app's servers</p>
+          <p class="mb-2 text-[0.8125rem] font-semibold text-sl-muted">Your app's servers</p>
           <div v-for="row in serverRows" :key="row.key" class="flex items-center gap-2 py-[0.3125rem] text-[0.8125rem]">
             <span :class="[DOT, DOT_TONE[row.tone]]" aria-hidden="true"></span>
             <span class="flex-1">{{ row.name }}</span>
@@ -428,7 +427,7 @@ function btnClass(on = false): string[] {
 
 /** The suggestions list and the servers popover. */
 const POPOVER =
-  'absolute z-20 rounded-2xl border border-sl-line-strong bg-sl-surface [box-shadow:var(--sl-card-shadow),0_24px_60px_-24px_rgba(0,0,0,0.35)] dark:bg-sl-surface-2 dark:[box-shadow:0_24px_60px_-20px_rgba(0,0,0,0.85)]'
+  'absolute z-20 rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] [box-shadow:var(--iw-card-shadow)]'
 const POP_ACTION =
   'h-[1.875rem] px-3 rounded-full text-left text-[0.8125rem] transition-[background-color] duration-200 ease-[var(--lp-ease)] motion-reduce:[transition:none] enabled:hover:bg-sl-chip-bg-hover disabled:opacity-50 disabled:cursor-not-allowed'
 
@@ -455,16 +454,15 @@ const ALERT_DETAIL =
 
 /** Notices: building, starting, failed, asleep. */
 const VEIL = 'absolute inset-0 z-[4] flex items-center justify-center p-6'
-const VEIL_LIT = 'bg-sl-bg bg-[radial-gradient(70%_320px_at_50%_-80px,var(--sl-spot-core),transparent_70%)]'
-const NOTICE = 'w-full max-w-sm p-6 rounded-[1.25rem] border border-sl-line bg-sl-surface dark:bg-sl-surface-2 shadow-sl-card'
-const NOTICE_TITLE = 'font-sl-display text-[1.125rem] font-bold tracking-[-0.015em] text-sl-text'
+const VEIL_LIT = 'bg-sl-bg'
+const NOTICE = 'iw-card w-full max-w-sm p-6'
+const NOTICE_TITLE = 'text-[1.0625rem] font-semibold tracking-[-0.01em] text-sl-text'
 const NOTICE_BODY = 'mt-1.5 text-[0.8125rem] leading-[1.5] text-sl-muted'
 const NOTICE_ACTIONS = 'flex gap-2 mt-4'
 const STAGES = 'grid gap-0.5 mt-3.5 p-0 list-none'
 const CLOCK = 'mt-3 text-[0.6875rem] tabular-nums text-sl-muted'
 /** The lit button: the one action that matters on each notice. */
-const CTA =
-  'inline-flex items-center gap-1.5 shrink-0 h-[1.875rem] px-3.5 rounded-full bg-sl-grad text-sl-on-accent text-[0.75rem] font-semibold shadow-sl-btn [transition:transform_0.2s_var(--lp-ease),box-shadow_0.2s_var(--lp-ease)] motion-reduce:[transition:none] hover:-translate-y-px hover:shadow-sl-btn-hover'
+const CTA = 'iw-btn iw-press shrink-0'
 
 const STAGE_TONE: Record<string, string> = {
   running: 'text-sl-text',

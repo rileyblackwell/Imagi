@@ -6,9 +6,11 @@
   2. Chatting with the Imagi agent, which edits project files directly
 -->
 <template>
-  <!-- .spotlight puts the workspace on the same floor, type and light as the
-       rest of the site; workspace.css re-points its --iw-* accent at it. -->
-  <div class="spotlight workspace-root relative">
+  <!-- .spotlight.frame-page puts the workspace in the site's Frame look (the
+       tokens, type and ink buttons of shared/styles/frame.css); .iw-frame is
+       the workspace's own layer on top (styles/workspace.css), which turns
+       Spotlight's coral, glows and working blue into ink, green and grey. -->
+  <div class="spotlight frame-page iw-frame workspace-root relative">
     <!-- Single confirm host for the whole workspace (useConfirm state is
          global): manager deletes and checkpoint restores both open this modal. -->
     <ConfirmModal

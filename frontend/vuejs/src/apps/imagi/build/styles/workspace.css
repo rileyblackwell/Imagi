@@ -205,72 +205,381 @@
   }
 }
 
-/* ── Spotlight ───────────────────────────────────────────────────────────────
-   The workspace sits on the Spotlight floor (Workspace.vue puts .spotlight on
-   its root). The ink becomes Spotlight's text and the accent its coral, so a
-   focus ring or a selected row in the workspace is the same light as the home
-   page's. The derived tokens are restated here because a custom property is
-   computed where it is declared — those on :root would keep the old ink. */
-.spotlight {
-  --iw-ink: 20, 21, 28;              /* --sl-text, #14151c */
-  --iw-accent: 236, 74, 51;          /* --sl-coral, #ec4a33 */
+/* ── Frame ───────────────────────────────────────────────────────────────────
+   The workspace wears the site's Frame look (shared/styles/frame.css): white
+   and ink in light, near-black in dark, Instrument Sans, hairlines and flat
+   panels, and the home page's product panels as the pattern for every card.
+
+   Workspace.vue's root is `.spotlight.frame-page.iw-frame`, so frame.css
+   already gives it the Frame values for the --sl-* and --fm-* tokens. This
+   layer adds what Frame leaves to Spotlight: the coral light, the glows, the
+   lit pill and the working blue all turn into ink, nothing, or the Frame
+   green and orange. The panels the workspace teleports to <body> (settings,
+   confirm) sit outside that root, so they put `.iw-frame` on themselves and
+   get every token from here.
+
+   Specificity: the root selector (four classes in dark) outranks frame.css's
+   `.dark .spotlight:is(.frame-page)`, and the dark rule restates every
+   property the light rule sets, so light values never leak into dark. */
+
+.iw-frame,
+.spotlight.frame-page.iw-frame {
+  /* Frame, restated for the teleported panels */
+  --app-canvas: 255 255 255;
+  --app-paper: 255 255 255;
+  --app-paper-raised: 255 255 255;
+
+  --fm-ink: #141414;
+  --fm-on-ink: #ffffff;
+  --fm-panel: #ffffff;
+  --fm-panel-text: #141414;
+  --fm-panel-muted: #6a6a6a;
+  --fm-panel-line: #ececec;
+  --fm-panel-tint: rgba(20, 20, 20, 0.04);
+  --fm-panel-shadow: 0 30px 60px -24px rgba(30, 20, 10, 0.35);
+  --fm-ok: #0f8a46;
+  --fm-ask: #d9480f;
+
+  --sl-bg: #ffffff;
+  --sl-bg-deep: #f6f6f5;
+  --sl-surface: #ffffff;
+  --sl-surface-2: #ffffff;
+  --sl-line: rgba(20, 20, 20, 0.09);
+  --sl-line-strong: rgba(20, 20, 20, 0.16);
+  --sl-text: #141414;
+  --sl-muted: #5c5c5c;
+  --sl-faint: #858585;
+  --sl-focus: #141414;
+  --sl-chip-bg: #f3f3f3;
+  --sl-chip-bg-hover: #e9e9e9;
+  --sl-placeholder: #6b6b6b;
+  --sl-font-display: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Spotlight's light, turned to ink: what was the coral pill is the ink
+     pill, and nothing glows. Gradient tokens stay images, because the
+     bg-sl-* utilities read them as background-image. */
+  --sl-coral: var(--fm-ink);
+  --sl-amber: var(--fm-ink);
+  --sl-grad: linear-gradient(var(--fm-ink), var(--fm-ink));
+  --sl-on-accent: var(--fm-on-ink);
+  --sl-glow: transparent;
+  --sl-glow-soft: transparent;
+  --sl-text-glow: transparent;
+  --sl-spot-core: transparent;
+  --sl-spot-mid: transparent;
+  --sl-spot-wide: transparent;
+  --sl-section-glow: transparent;
+  --sl-btn-shadow: none;
+  --sl-btn-shadow-hover: none;
+  --sl-cool: var(--sl-text);
+  --sl-cool-line: var(--sl-line);
+  --sl-warm-line: var(--sl-line);
+
+  /* How work went: Frame's green for finished, its orange for "needs you",
+     a quiet grey for working, and a plain red for stopped. */
+  --sl-ok: var(--fm-ok);
+  --sl-wait: var(--fm-ask);
+  --sl-work: #7a7a7a;
+  --sl-bad: #d42c3c;
+
+  /* Cards: the product panel's flat surface and soft drop. The in-chat drop
+     is shallower than the home page's floating panels, because cards stack. */
+  --iw-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 14px 34px -20px rgba(30, 20, 10, 0.3);
+  --sl-card-bg: linear-gradient(var(--fm-panel), var(--fm-panel));
+  --sl-card-shadow: var(--iw-card-shadow);
+  --sl-win-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 20px 50px -26px rgba(30, 20, 10, 0.3);
+
+  --sl-prompt-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 40px -14px rgba(0, 0, 0, 0.16);
+  --sl-prompt-shadow-focus: 0 0 0 4px rgba(20, 20, 20, 0.07), 0 12px 40px -14px rgba(0, 0, 0, 0.2);
+
+  /* The workspace's own tokens, in ink */
+  --iw-ink: 20, 20, 20;
+  --iw-accent: 20, 20, 20;
   --iw-surface: 255, 255, 255;
+  --iw-shadow-1: 0 1px 1px rgba(var(--iw-ink), 0.04), 0 1px 2px rgba(var(--iw-ink), 0.06);
+  --iw-shadow-2: 0 1px 2px rgba(var(--iw-ink), 0.06), 0 4px 12px -4px rgba(var(--iw-ink), 0.12);
+  --iw-shadow-3: 0 1px 2px rgba(0, 0, 0, 0.04), 0 24px 50px -22px rgba(30, 20, 10, 0.32);
+  --iw-material-bg: rgba(255, 255, 255, 0.86);
+  --iw-material-border: var(--fm-panel-line);
+  --iw-hairline: rgba(20, 20, 20, 0.08);
+  --iw-focus-base: #ffffff;
+  --iw-focus-tint: rgba(20, 20, 20, 0.35);
+  --iw-focus-ring: 0 0 0 2px var(--iw-focus-base), 0 0 0 4px var(--iw-focus-tint);
 
-  --iw-shadow-1:
-    0 1px 1px rgba(var(--iw-ink), 0.04),
-    0 1px 2px rgba(var(--iw-ink), 0.06);
-  --iw-shadow-2:
-    0 1px 2px rgba(var(--iw-ink), 0.06),
-    0 4px 12px -4px rgba(var(--iw-ink), 0.14);
-  --iw-shadow-3:
-    0 2px 4px rgba(var(--iw-ink), 0.07),
-    0 12px 32px -10px rgba(var(--iw-ink), 0.22);
-
-  --iw-material-bg: rgba(255, 255, 255, 0.78);
-  --iw-material-border: rgba(var(--iw-ink), 0.09);
-  --iw-hairline: rgba(var(--iw-ink), 0.08);
-
-  --iw-focus-base: #f8f7f4;
-  --iw-focus-tint: rgba(var(--iw-accent), 0.45);
-  --iw-focus-ring:
-    0 0 0 2px var(--iw-focus-base),
-    0 0 0 4px var(--iw-focus-tint);
+  font-family: var(--sl-font-body);
 }
 
-.dark .spotlight {
-  --iw-ink: 238, 240, 246;           /* --sl-text, #eef0f6 */
-  --iw-accent: 255, 181, 71;         /* --sl-amber, #ffb547 */
-  --iw-surface: 11, 12, 17;
+.dark .iw-frame,
+.dark .spotlight.frame-page.iw-frame {
+  --app-canvas: 14 14 16;
+  --app-paper: 14 14 16;
+  --app-paper-raised: 27 27 31;
 
-  --iw-shadow-1:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --iw-shadow-2:
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    0 8px 20px -8px rgba(0, 0, 0, 0.6);
-  --iw-shadow-3:
-    0 4px 8px rgba(0, 0, 0, 0.45),
-    0 20px 44px -16px rgba(0, 0, 0, 0.7);
+  --fm-ink: #f1f1f2;
+  --fm-on-ink: #0e0e10;
+  --fm-panel: #1b1b1f;
+  --fm-panel-text: #f1f1f2;
+  --fm-panel-muted: #9d9da6;
+  --fm-panel-line: #2c2c32;
+  --fm-panel-tint: rgba(255, 255, 255, 0.05);
+  --fm-panel-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.8);
+  --fm-ok: #4fd18b;
+  --fm-ask: #ff8a5c;
 
-  --iw-material-bg: rgba(16, 18, 25, 0.78);
-  --iw-material-border: rgba(255, 255, 255, 0.1);
-  --iw-hairline: rgba(255, 255, 255, 0.08);
+  --sl-bg: #0e0e10;
+  --sl-bg-deep: #0a0a0c;
+  --sl-surface: #18181b;
+  --sl-surface-2: #1f1f23;
+  --sl-line: rgba(255, 255, 255, 0.09);
+  --sl-line-strong: rgba(255, 255, 255, 0.16);
+  --sl-text: #f1f1f2;
+  --sl-muted: #a6a6ad;
+  --sl-faint: #75757d;
+  --sl-focus: #f1f1f2;
+  --sl-chip-bg: rgba(255, 255, 255, 0.06);
+  --sl-chip-bg-hover: rgba(255, 255, 255, 0.1);
+  --sl-placeholder: #a6a6ad;
+  --sl-font-display: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --iw-focus-base: #0b0c11;
-  --iw-focus-tint: rgba(var(--iw-accent), 0.5);
+  --sl-coral: var(--fm-ink);
+  --sl-amber: var(--fm-ink);
+  --sl-grad: linear-gradient(var(--fm-ink), var(--fm-ink));
+  --sl-on-accent: var(--fm-on-ink);
+  --sl-glow: transparent;
+  --sl-glow-soft: transparent;
+  --sl-text-glow: transparent;
+  --sl-spot-core: transparent;
+  --sl-spot-mid: transparent;
+  --sl-spot-wide: transparent;
+  --sl-section-glow: transparent;
+  --sl-btn-shadow: none;
+  --sl-btn-shadow-hover: none;
+  --sl-cool: var(--sl-text);
+  --sl-cool-line: var(--sl-line);
+  --sl-warm-line: var(--sl-line);
+
+  --sl-ok: var(--fm-ok);
+  --sl-wait: var(--fm-ask);
+  --sl-work: #a6a6ad;
+  --sl-bad: #ff6b72;
+
+  --iw-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+  --sl-card-bg: linear-gradient(var(--fm-panel), var(--fm-panel));
+  --sl-card-shadow: var(--iw-card-shadow);
+  --sl-win-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -26px rgba(0, 0, 0, 0.9);
+
+  --sl-prompt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 48px -16px rgba(0, 0, 0, 0.8);
+  --sl-prompt-shadow-focus: 0 0 0 4px rgba(255, 255, 255, 0.08), 0 16px 48px -16px rgba(0, 0, 0, 0.85);
+
+  --iw-ink: 241, 241, 242;
+  --iw-accent: 241, 241, 242;
+  --iw-surface: 14, 14, 16;
+  --iw-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --iw-shadow-2: 0 2px 4px rgba(0, 0, 0, 0.4), 0 8px 20px -8px rgba(0, 0, 0, 0.6);
+  --iw-shadow-3: 0 1px 2px rgba(0, 0, 0, 0.5), 0 26px 56px -22px rgba(0, 0, 0, 0.85);
+  --iw-material-bg: rgba(14, 14, 16, 0.84);
+  --iw-material-border: var(--fm-panel-line);
+  --iw-hairline: rgba(255, 255, 255, 0.09);
+  --iw-focus-base: #0e0e10;
+  --iw-focus-tint: rgba(255, 255, 255, 0.42);
+  --iw-focus-ring: 0 0 0 2px var(--iw-focus-base), 0 0 0 4px var(--iw-focus-tint);
+}
+
+/* ── Panel pieces ─────────────────────────────────────────────────────────────
+   The home page's product panels (frame.css .fm-panel*), as the workspace's
+   own classes so the teleported panels can wear them too. The reference
+   is the "ask" panel: a 22px avatar, the name in semibold, an orange "Needs
+   your answer" chip, the question at 15px, an ink pill and a hairline pill. */
+
+/* A card: flat panel surface, one hairline, a soft drop */
+.iw-card {
+  border: 1px solid var(--fm-panel-line);
+  border-radius: 18px;
+  background: var(--fm-panel);
+  color: var(--fm-panel-text);
+  box-shadow: var(--iw-card-shadow);
+}
+
+/* Who is speaking: avatar, name, and (when the user is asked) the chip */
+.iw-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.iw-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f0702e;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* A thread speaks with a quieter mark: a hairline disc */
+.iw-avatar--thread {
+  position: relative;
+  border: 1px solid var(--sl-line-strong);
+  background: var(--fm-panel-tint);
+  color: var(--sl-muted);
+}
+
+/* A thread's mark: a small dot in the disc, so it reads as someone rather
+   than an empty ring. Only when the disc holds nothing else. */
+.iw-avatar--thread:empty::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* The one orange thing: an item that needs the user */
+.iw-ask {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fm-ask) 14%, transparent);
+  color: var(--fm-ask);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Status: a dot and the words, in the state's colour (--st) */
+.iw-status {
+  --st: var(--fm-panel-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--st);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.iw-status::before {
+  content: '';
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.iw-status--ok { --st: var(--fm-ok); }
+.iw-status--bad { --st: var(--sl-bad); }
+.iw-status--muted { font-weight: 500; }
+.iw-status--muted::before { box-shadow: none; opacity: 0.7; }
+/* Not started yet: an outlined dot, the words muted */
+.iw-status--drawn { font-weight: 500; }
+.iw-status--drawn::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+/* Working: the grey dot breathes */
+.iw-status--work { --st: var(--sl-muted); font-weight: 500; }
+.iw-status--work::before {
+  background: var(--sl-work);
+  animation: iw-status-breathe 2.4s var(--iw-ease-ambient) infinite;
+}
+
+@keyframes iw-status-breathe {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-work) 28%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--sl-work) 6%, transparent); }
+}
+
+/* Buttons: 32px pills. Ink for the one action, a hairline for the rest. */
+.iw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--fm-ink);
+  color: var(--fm-on-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity var(--iw-dur-2) var(--iw-ease-out), background-color var(--iw-dur-2) var(--iw-ease-out),
+    border-color var(--iw-dur-2) var(--iw-ease-out), color var(--iw-dur-2) var(--iw-ease-out),
+    transform var(--iw-dur-1) var(--iw-ease-out);
+}
+
+.iw-btn:hover:not(:disabled) { opacity: 0.86; }
+
+.iw-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--iw-focus-ring);
+}
+
+.iw-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.iw-btn--quiet {
+  border-color: var(--fm-panel-line);
+  background: transparent;
+  color: var(--fm-panel-text);
+}
+
+.iw-btn--quiet:hover:not(:disabled) {
+  opacity: 1;
+  border-color: var(--sl-line-strong);
+  background: var(--fm-panel-tint);
+}
+
+/* The compact size, for a pill inside a row */
+.iw-btn--sm {
+  min-height: 26px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+/* A label in a panel's head: 13px, semibold, muted, sentence case */
+.iw-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--fm-panel-muted);
 }
 
 /*
-  "Working", said once for the whole workspace. A steady dot in the Spotlight
-  working blue (--sl-work) with a halo breathing out from under it: the dot
-  holds still, because a marker that flickers reads as a rendering fault, and
-  the halo travels, so it reads as a signal. The chat's status row, a working
-  thread card's rail node, the pane masthead and the Threads switch all wear
-  this, so running work looks the same wherever it is reported.
+  "Working", said once for the whole workspace: a steady grey dot with a halo
+  breathing out from under it. The dot holds still, because a marker that
+  flickers reads as a rendering fault, and the halo travels, so it reads as a
+  signal. The chat's status row, a working thread, the pane masthead and the
+  Threads switch all wear it, so running work looks the same everywhere.
 
   .iw-live is the bare dot (sized by its parent, 8px by default).
-  .iw-live-node is the dot set in a 1.25rem rail node: a faint blue disc with
-  a blue ring, the same footprint as every other node on the chat rail.
+  .iw-live-node sets it in a 22px disc, the avatar's footprint.
 */
 .iw-live {
   position: relative;
@@ -279,8 +588,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 9999px;
-  background: var(--sl-work, #3a5fd0);
-  box-shadow: 0 0 10px -1px var(--sl-work, #3a5fd0);
+  background: var(--sl-work, #7a7a7a);
 }
 
 .iw-live::after {
@@ -296,11 +604,11 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
-  border: 1.5px solid color-mix(in srgb, var(--sl-work, #3a5fd0) 55%, transparent);
-  background: color-mix(in srgb, var(--sl-work, #3a5fd0) 10%, rgb(var(--app-canvas, 255 255 255)));
+  border: 1px solid var(--sl-line-strong, rgba(20, 20, 20, 0.16));
+  background: var(--fm-panel-tint, rgba(20, 20, 20, 0.04));
 }
 
 @keyframes iw-live-halo {
@@ -308,14 +616,14 @@
   70%, 100% { opacity: 0; transform: scale(2.6); }
 }
 
-/* The status words beside it: muted ink with the working blue sweeping
-   through, the same blue as the dot. */
+/* The status words beside it: muted, with the text colour sweeping through
+   like a light passing over the line. */
 .iw-live-text {
   background-image: linear-gradient(
     100deg,
-    var(--sl-muted, rgba(19, 26, 44, 0.55)) 20%,
-    var(--sl-work, #3a5fd0) 50%,
-    var(--sl-muted, rgba(19, 26, 44, 0.55)) 80%
+    var(--sl-muted, #5c5c5c) 20%,
+    var(--sl-text, #141414) 50%,
+    var(--sl-muted, #5c5c5c) 80%
   );
   background-size: 200% 100%;
   -webkit-background-clip: text;
@@ -331,11 +639,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .iw-live::after { animation: none; opacity: 0; }
+  .iw-status--work::before { animation: none; }
   .iw-live-text {
     animation: none;
     background-image: none;
     -webkit-background-clip: border-box;
     background-clip: border-box;
-    color: var(--sl-muted, rgba(19, 26, 44, 0.55));
+    color: var(--sl-muted, #5c5c5c);
   }
 }

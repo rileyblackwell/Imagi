@@ -105,7 +105,7 @@
         v-if="lineCount === 0"
         class="mt-1 pt-4 px-3.5 pb-[1.125rem] border border-dashed border-sl-line-strong rounded-[0.875rem] text-center"
       >
-        <p class="font-sl-display text-[0.8125rem] font-semibold text-sl-text">Nothing saved yet</p>
+        <p class="text-[0.875rem] font-semibold text-sl-text">Nothing saved yet</p>
         <p class="mt-1 text-[0.6875rem] leading-[1.45] text-sl-muted">
           As you chat with the coordinator and threads finish, what later work
           should know is saved here, so every new thread starts knowing it.
@@ -202,7 +202,7 @@ const QUIET_BTN = [
 /* Section heads: the workspace's label convention — label, count, then a
    hairline running to the edge. */
 const HEAD = 'flex items-center gap-1.5 px-1 pb-0'
-const HEAD_LABEL = 'text-[0.625rem] font-semibold uppercase tracking-[0.09em] text-sl-muted'
+const HEAD_LABEL = 'text-[0.8125rem] font-semibold text-sl-muted'
 const HEAD_RULE = 'flex-1 h-px bg-[linear-gradient(90deg,var(--sl-line-strong)_0%,transparent_100%)]'
 
 /* One line of the document, with its diamond tick (::before) and the inline

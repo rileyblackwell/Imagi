@@ -1,19 +1,20 @@
 <template>
-  <!-- Glass Dock. The preview pane is a Spotlight stage: the user's app sits on
-       it as a lit card, and the controls float above it in one frosted pill.
-       The chrome stays quiet so the app is the brightest thing here. Colours
-       come from the --sl-* tokens, so the themes differ only there. -->
+  <!-- The dock. The preview pane is a quiet stage: the user's app sits on it
+       as a card edged with a hairline, and the controls sit above it in one
+       flat pill. The chrome stays quiet so the app is the brightest thing
+       here. Colours come from the --sl-* and --fm-* tokens, so the themes
+       differ only there. -->
   <div
-    class="relative w-full h-full flex flex-col bg-sl-bg bg-[radial-gradient(70%_320px_at_50%_-80px,var(--sl-spot-core),transparent_70%)]"
+    class="relative w-full h-full flex flex-col bg-sl-bg"
   >
-    <!-- The dock: one frosted pill floating on the stage above the app —
+    <!-- The dock: one flat pill on the stage above the app —
          navigation, and where you are (also the page menu). It sits in its own band rather than over the app,
          because anything laid over the frame would hide the app's own header.
          Phones: the preview already fills a phone, so the band tightens. -->
     <div class="relative z-[3] flex shrink-0 justify-center pt-3 px-4 pb-2.5 max-[767px]:p-2">
       <div
-        class="relative flex items-center gap-1 max-[767px]:gap-0.5 w-full max-w-[44rem] p-1 rounded-full border border-sl-line-strong
-          bg-[color:color-mix(in_srgb,var(--sl-surface)_72%,transparent)] [backdrop-filter:blur(16px)_saturate(1.4)] shadow-sl-card"
+        class="relative flex items-center gap-1 max-[767px]:gap-0.5 w-full max-w-[44rem] p-1 rounded-full border border-[color:var(--fm-panel-line)]
+          bg-[color:var(--fm-panel)] [box-shadow:var(--iw-card-shadow)]"
       >
         <div class="flex items-center gap-px shrink-0">
           <button
@@ -87,7 +88,7 @@
               class="shrink-0 text-[0.8125rem] text-sl-faint opacity-60 max-[640px]:hidden"
               aria-hidden="true"
             >/</span>
-            <span class="flex-1 min-w-0 truncate font-sl-display text-[0.875rem] font-semibold tracking-[-0.01em] text-sl-text">{{ location.page }}</span>
+            <span class="flex-1 min-w-0 truncate text-[0.875rem] font-semibold text-sl-text">{{ location.page }}</span>
             <i
               class="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-[0.5625rem] text-sl-faint pointer-events-none
                 transition-transform duration-200 ease-[ease]"
@@ -101,12 +102,11 @@
           <div
             v-if="menuOpen && apps.length > 0"
             class="pv-menu absolute z-20 left-1/2 -translate-x-1/2 origin-top mt-2.5 w-80 max-w-[calc(100vw-1.5rem)] max-h-[60vh] overflow-y-auto p-1.5
-              rounded-2xl border border-sl-line-strong bg-sl-surface [box-shadow:var(--sl-card-shadow),0_24px_60px_-24px_rgba(0,0,0,0.35)]
-              dark:bg-sl-surface-2 dark:[box-shadow:0_24px_60px_-20px_rgba(0,0,0,0.85)]"
+              rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] [box-shadow:var(--iw-card-shadow)]"
           >
             <p
               class="flex items-center justify-between pt-1.5 px-2.5 pb-2 mb-1 border-b border-b-sl-line
-                text-[0.6875rem] font-semibold tracking-[0.08em] uppercase text-sl-faint"
+                text-[0.8125rem] font-semibold text-sl-muted"
             >
               Pages in your app
               <span :class="['pv-menu-count', COUNT]">{{ pageCount }}</span>
@@ -125,7 +125,7 @@
                   :class="{ 'rotate-90': isExpanded(app.name) }"
                 ></i>
                 <i
-                  class="fas shrink-0 w-3.5 text-[0.75rem] text-sl-amber"
+                  class="fas shrink-0 w-3.5 text-[0.75rem] text-sl-faint"
                   :class="isExpanded(app.name) ? 'fa-folder-open' : 'fa-folder'"
                 ></i>
                 <span class="truncate flex-1 text-left">{{ app.name }}</span>
@@ -147,10 +147,10 @@
                 >
                   <i
                     class="fas fa-file-lines w-3.5 shrink-0 text-[0.6875rem]"
-                    :class="page.path === currentPath ? 'text-sl-coral' : 'text-sl-faint'"
+                    :class="page.path === currentPath ? 'text-sl-text' : 'text-sl-faint'"
                   ></i>
                   <span class="truncate flex-1">{{ page.title }}</span>
-                  <span v-if="page.path === currentPath" class="shrink-0 text-[0.6875rem] font-medium text-sl-coral">Viewing</span>
+                  <span v-if="page.path === currentPath" class="shrink-0 text-[0.75rem] font-medium text-sl-muted">Viewing</span>
                 </button>
               </div>
             </div>
@@ -184,8 +184,8 @@
         <!-- One-click deploy: put the app online and get its address. -->
         <DeployButton :project-id="projectId" />
 
-        <!-- Loading ribbon: a travelling sliver of the coral-to-amber light
-             along the dock's lower edge while the session is starting or a
+        <!-- Loading ribbon: a travelling sliver of ink along the dock's lower
+             edge while the session is starting or a
              navigation is in flight. -->
         <div
           v-if="busy"
@@ -196,13 +196,13 @@
       </div>
     </div>
 
-    <!-- The frame: the app as a lit card on the stage — rounded, edged with a
-         hairline, and set on the stage's light. Decoration lives here, never
+    <!-- The frame: the app as a card on the stage — rounded, edged with a
+         hairline, with a soft drop. Decoration lives here, never
          on .pv-stage (see the note on the screen element). Phones: no stage
          margins and no card, just a hairline on top. -->
     <div class="relative flex flex-1 min-h-0 justify-center px-4 pb-4 max-[767px]:p-0">
       <div
-        class="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl border border-sl-line-strong shadow-sl-win
+        class="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl border border-[color:var(--sl-line)] shadow-sl-win
           max-[767px]:rounded-none max-[767px]:shadow-none
           max-[767px]:[border-width:1px_0_0] max-[767px]:[border-style:solid_none_none] max-[767px]:[border-color:var(--sl-line)_currentcolor_currentcolor]"
       >
@@ -326,26 +326,17 @@
           <div
             v-if="consoleBannerVisible && latestConsoleError"
             class="pv-alert absolute z-10 left-3 right-3 bottom-3 flex items-center gap-2.5 overflow-hidden py-2 pr-2.5 pl-3.5 rounded-[0.875rem]
-              border border-ink/[0.08] bg-[rgba(253,249,242,0.96)] [backdrop-filter:blur(8px)]
-              [box-shadow:inset_0_1px_0_rgba(255,255,255,0.8),0_16px_36px_-16px_rgba(19,26,44,0.4)]
-              dark:border-white/10 dark:bg-[rgba(18,18,20,0.96)]
-              dark:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.04),0_16px_36px_-16px_rgba(0,0,0,0.9)]"
+              border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] [box-shadow:var(--iw-card-shadow)]"
             @pointerdown.stop
             @pointermove.stop
             @pointerup.stop
             @wheel.stop
           >
-            <!-- A stripe of alarm down the edge — enough to read as "wrong"
-                 from the corner of the eye without turning the card red. -->
-            <span class="absolute left-0 top-0 bottom-0 w-[3px] bg-[linear-gradient(180deg,#f87171,#dc2626)]" aria-hidden="true"></span>
-            <div
-              class="grid place-items-center shrink-0 w-6 h-6 rounded-full bg-red-500/10 text-red-600 text-[0.625rem]
-                [box-shadow:inset_0_0_0_1px_rgba(239,68,68,0.2)] dark:bg-red-500/[0.14] dark:text-red-400"
-            >
-              <i class="fas fa-exclamation"></i>
-            </div>
+            <!-- A red dot — enough to read as "wrong" from the corner of the
+                 eye without turning the card red. -->
+            <span class="iw-status iw-status--bad shrink-0 self-start mt-[0.3125rem]" aria-hidden="true"></span>
             <div class="flex-1 min-w-0">
-              <p class="text-[0.8125rem] font-medium leading-tight text-blue-950 dark:text-white/[0.92]">
+              <p class="text-[0.8125rem] font-semibold leading-tight text-sl-text">
                 {{ errorRouting ? 'Imagi is fixing something in your app' : 'Something broke in your app' }}
               </p>
               <p :class="ALERT_DETAIL">{{ latestConsoleError.text }}</p>
@@ -358,9 +349,8 @@
               aria-label="Dismiss"
               class="inline-flex items-center justify-center shrink-0 w-7 h-7 rounded-full text-[0.6875rem] cursor-pointer
                 [transition:background-color_0.14s_ease,color_0.14s_ease]
-                text-ink/40 hover:bg-ink/[0.06] hover:text-ink/70
-                dark:text-white/40 dark:hover:bg-white/[0.07] dark:hover:text-white/75
-                focus-visible:![outline:none] focus-visible:[box-shadow:0_0_0_2px_#fbfaf7,0_0_0_4px_rgba(194,65,12,0.4)]"
+                text-sl-faint hover:bg-sl-chip-bg hover:text-sl-text
+                focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
             >
               <i class="fas fa-times"></i>
             </button>
@@ -373,14 +363,13 @@
             <div :class="['pv-notice', NOTICE]">
               <!-- A ring of ink drawn once around, with a heartbeat at the centre. -->
               <div class="pv-orbit relative grid place-items-center w-[3.25rem] h-[3.25rem] mb-1.5" aria-hidden="true">
-                <span class="pv-orbit-core w-2 h-2 rounded-full bg-blue-950 dark:bg-[#f3ede2]"></span>
+                <span class="pv-orbit-core w-2 h-2 rounded-full bg-[color:var(--fm-ink)]"></span>
               </div>
               <h3 :class="NOTICE_TITLE">Bringing your app to life</h3>
               <p :class="NOTICE_BODY" aria-live="polite">{{ startingStage }}</p>
               <!-- Elapsed clock: proof of life while a cold start installs a dependency tree -->
               <p
-                class="mt-0.5 [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] tabular-nums tracking-[0.04em]
-                  text-ink/[0.35] dark:text-blue-100/[0.35]"
+                class="mt-0.5 text-[0.75rem] tabular-nums text-sl-faint"
               >{{ elapsedLabel }}</p>
             </div>
           </div>
@@ -388,21 +377,16 @@
           <!-- Error overlay -->
           <div v-else-if="phase === 'error'" :class="[VEIL, 'bg-sl-bg-deep']">
             <div :class="['pv-notice', NOTICE]">
-              <div :class="[MARK, MARK_ALERT]" aria-hidden="true">
-                <i class="fas fa-triangle-exclamation"></i>
-              </div>
               <h3 :class="NOTICE_TITLE">The preview couldn't start</h3>
               <p :class="NOTICE_BODY">This is the preview server, not your app's code — a retry usually clears it.</p>
               <!-- Raw server text stays raw — mono, boxed, and scrollable
                    rather than dressed up as prose. -->
               <pre
-                class="w-full max-h-28 overflow-auto mt-1.5 mb-1 py-2 px-2.5 rounded-[0.625rem] border border-ink/[0.08] bg-ink/[0.035]
+                class="w-full max-h-28 overflow-auto mt-1.5 mb-1 py-2 px-2.5 rounded-[0.625rem] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)]
                   [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] leading-[1.5] text-left
-                  whitespace-pre-wrap [word-break:break-word] text-ink/[0.65]
-                  dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-blue-100/[0.65]"
+                  whitespace-pre-wrap [word-break:break-word] text-sl-muted"
               >{{ error }}</pre>
               <button @click="startPreview" :class="BTN">
-                <i class="fas fa-sync-alt"></i>
                 Try again
               </button>
             </div>
@@ -411,13 +395,9 @@
           <!-- Stopped overlay (session ended, e.g. idle shutdown or restart) -->
           <div v-else-if="phase === 'stopped'" :class="[VEIL, VEIL_GLASS]">
             <div :class="['pv-notice', NOTICE]">
-              <div :class="[MARK, MARK_QUIET]" aria-hidden="true">
-                <i class="fas fa-moon"></i>
-              </div>
               <h3 :class="NOTICE_TITLE">Your preview dozed off</h3>
               <p :class="NOTICE_BODY">The session shuts down after a quiet spell to save you money. Everything you built is safe.</p>
               <button @click="startPreview" :class="BTN">
-                <i class="fas fa-play"></i>
                 Wake it up
               </button>
             </div>
@@ -476,27 +456,19 @@ const NAV =
 /** Page counts in the page menu. */
 const COUNT = 'text-[0.6875rem] font-medium tabular-nums tracking-[0] text-sl-faint'
 const ALERT_DETAIL =
-  'truncate [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] text-ink/50 dark:text-blue-100/[0.45]'
+  'truncate [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] text-sl-muted'
 
 // Notices (starting / stopped / error): a veil over the stage holding one card.
 const VEIL = 'absolute inset-0 flex items-center justify-center p-6 [backdrop-filter:blur(6px)]'
 const VEIL_GLASS =
   'bg-[color:color-mix(in_srgb,var(--sl-bg-deep)_86%,transparent)] dark:bg-[color:color-mix(in_srgb,var(--sl-bg-deep)_88%,transparent)]'
+/** A notice: the home page's flat panel — a hairline and a soft drop. */
 const NOTICE =
-  'flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[1.25rem] border border-ink/[0.08] bg-[#fbfaf7] text-center [box-shadow:inset_0_1px_0_rgba(255,255,255,0.8),0_24px_60px_-24px_rgba(19,26,44,0.3)] dark:border-white/10 dark:bg-[#121214] dark:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.04),0_24px_60px_-24px_rgba(0,0,0,0.9)]'
-const NOTICE_TITLE =
-  "font-sl-display [font-variation-settings:'opsz'_24,'SOFT'_30,'WONK'_1] text-[1.0625rem] font-semibold tracking-[-0.012em] text-blue-950 dark:text-white/[0.94]"
-const NOTICE_BODY = 'max-w-[19rem] text-[0.8125rem] leading-[1.5] text-ink/[0.55] dark:text-blue-100/[0.55]'
-/** Notice marks: the same rounded plaque as the pane header's mark. */
-const MARK = 'grid place-items-center w-11 h-11 mb-2 rounded-[0.875rem] text-[0.9375rem]'
-const MARK_QUIET =
-  'bg-ink/[0.06] text-ink/60 [box-shadow:inset_0_0_0_1px_rgba(19,26,44,0.06)] dark:bg-[rgba(243,237,226,0.09)] dark:text-[rgba(243,237,226,0.75)] dark:[box-shadow:inset_0_0_0_1px_rgba(255,255,255,0.07)]'
-const MARK_ALERT =
-  'bg-red-500/[0.08] text-red-600 [box-shadow:inset_0_0_0_1px_rgba(239,68,68,0.18)] dark:bg-red-500/[0.12] dark:text-red-400 dark:[box-shadow:inset_0_0_0_1px_rgba(239,68,68,0.25)]'
-/** The notices' one button, in navy ink (bone in dark). In dark the hover
- *  keeps the resting shadow; the focus ring wins over both. */
-const BTN =
-  'inline-flex items-center gap-1.5 h-[2.125rem] mt-2.5 px-[1.125rem] rounded-full text-[0.8125rem] font-medium cursor-pointer [&_i]:text-[0.625rem] [transition:background-color_0.18s_ease,box-shadow_0.18s_ease,transform_0.18s_ease] bg-blue-950 text-[#fbfaf7] [box-shadow:0_1px_2px_rgba(19,26,44,0.2),0_3px_8px_-2px_rgba(19,26,44,0.25)] hover:bg-blue-900 hover:-translate-y-px hover:[box-shadow:0_2px_3px_rgba(19,26,44,0.2),0_6px_14px_-4px_rgba(19,26,44,0.3)] active:translate-y-0 motion-reduce:hover:[transform:none] focus-visible:![outline:none] focus-visible:[box-shadow:0_0_0_2px_#fbfaf7,0_0_0_4px_rgba(194,65,12,0.4)] dark:bg-[#f3ede2] dark:text-blue-950 dark:[box-shadow:0_1px_2px_rgba(0,0,0,0.4),0_3px_8px_-2px_rgba(0,0,0,0.45)] dark:hover:bg-white dark:focus-visible:[box-shadow:0_0_0_2px_#121214,0_0_0_4px_rgba(251,191,36,0.5)]'
+  'flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[18px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-center [box-shadow:var(--iw-card-shadow)]'
+const NOTICE_TITLE = 'text-[1.0625rem] font-semibold tracking-[-0.01em] text-sl-text'
+const NOTICE_BODY = 'max-w-[19rem] text-[0.8125rem] leading-[1.5] text-sl-muted'
+/** The notices' one button: the ink pill. */
+const BTN = 'iw-btn iw-press mt-2.5'
 
 type Phase = 'idle' | 'starting' | 'ready' | 'stopped' | 'error'
 
@@ -1918,9 +1890,9 @@ defineExpose({ reload })
   border-radius: 9999px;
   background: conic-gradient(
     from 0deg,
-    rgba(19, 26, 44, 0) 0deg,
-    rgba(19, 26, 44, 0.1) 150deg,
-    rgba(19, 26, 44, 0.85) 355deg
+    rgba(20, 20, 20, 0) 0deg,
+    rgba(20, 20, 20, 0.1) 150deg,
+    rgba(20, 20, 20, 0.85) 355deg
   );
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
@@ -1930,9 +1902,9 @@ defineExpose({ reload })
 .dark .pv-orbit::before {
   background: conic-gradient(
     from 0deg,
-    rgba(243, 237, 226, 0) 0deg,
-    rgba(243, 237, 226, 0.12) 150deg,
-    rgba(243, 237, 226, 0.9) 355deg
+    rgba(241, 241, 242, 0) 0deg,
+    rgba(241, 241, 242, 0.12) 150deg,
+    rgba(241, 241, 242, 0.9) 355deg
   );
 }
 
