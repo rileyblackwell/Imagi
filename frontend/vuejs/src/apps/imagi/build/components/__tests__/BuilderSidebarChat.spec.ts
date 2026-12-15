@@ -1011,3 +1011,26 @@ describe('BuilderSidebarChat header on a phone', () => {
     wrapper.unmount()
   })
 })
+
+describe('BuilderSidebarChat coordinator transcript', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('shows no strip of open threads above the messages, even while threads run', () => {
+    const store = useAgentStore()
+    const wrapper = mountWith()
+    store.$patch({
+      instances: [
+        ...store.instances,
+        instance({ id: 'task-1', kind: 'task', title: 'Fix the footer', parentId: 'lead-1', isProcessing: true }),
+      ],
+    })
+    // The conversation is the only thing in the scroll area, so it fills the
+    // pane and opens on the newest message.
+    expect(wrapper.text()).not.toContain('In progress')
+    expect(wrapper.find('.progress-tray').exists()).toBe(false)
+    const conversation = wrapper.findComponent({ name: 'ChatConversation' })
+    expect(conversation.exists()).toBe(true)
+    expect(conversation.element.parentElement?.children.length).toBe(1)
+    wrapper.unmount()
+  })
+})
