@@ -255,13 +255,13 @@ const NO_QUESTION_TEXT = 'This thread needs an answer from you before it can car
 const status = computed(() => {
   const instance = props.instance
   if (!instance) {
-    return { tone: 'starting', icon: 'fas fa-hourglass-start', label: 'Thread starting', result: '' }
+    return { tone: 'starting', icon: 'fas fa-hourglass-start', label: 'Working', result: '' }
   }
   if (instance.isProcessing) {
     return {
       tone: 'working',
       icon: '',
-      label: 'Thread working',
+      label: 'Working',
       // What it is doing: the coordinator's overview of the job, three to
       // five plain sentences written for the owner at dispatch. Not the
       // agent's live status ("Editing project files…") — that says how it
@@ -274,15 +274,15 @@ const status = computed(() => {
   // the needs-you tone; plain waiting is drawn but not lit, like starting.
   if (isHeldThread(instance)) {
     return instance.schedule?.status === 'blocked'
-      ? { tone: 'asking', icon: 'fas fa-pause', label: 'On hold', result: instance.overview }
-      : { tone: 'scheduled', icon: 'fas fa-link', label: 'Thread scheduled', result: instance.overview }
+      ? { tone: 'asking', icon: 'fas fa-pause', label: 'Waiting', result: instance.overview }
+      : { tone: 'scheduled', icon: 'fas fa-link', label: 'Working', result: instance.overview }
   }
   switch (instance.reviewStatus) {
     case 'input':
       return {
         tone: 'asking',
         icon: 'fas fa-question',
-        label: 'Needs an answer from you',
+        label: 'Waiting',
         // The thread stopped on ask_user, so its closing line is the
         // question itself.
         result: saidBy(instance) || NO_QUESTION_TEXT,
@@ -293,14 +293,14 @@ const status = computed(() => {
       return {
         tone: 'asking',
         icon: 'fas fa-check',
-        label: 'Thread complete — one of your options',
+        label: 'Waiting',
         result: saidBy(instance) || NO_SIGN_OFF,
       }
     case 'failed':
       return {
-        tone: 'stopped',
+        tone: 'asking',
         icon: 'fas fa-exclamation',
-        label: 'Stopped before finishing',
+        label: 'Waiting',
         // Whatever it managed to say before it died, shown whole: a
         // half-sentence is where the user finds out what did and did not
         // land.
@@ -311,15 +311,15 @@ const status = computed(() => {
         tone: 'done',
         icon: 'fas fa-check',
         // Applied, not offered: the changes are in the app already.
-        label: 'Thread complete',
+        label: 'Finished',
         result: saidBy(instance) || NO_SIGN_OFF,
       }
     case 'dismissed':
-      return { tone: 'settled', icon: 'fas fa-xmark', label: 'Discarded', result: '' }
+      return { tone: 'done', icon: 'fas fa-xmark', label: 'Finished', result: '' }
     default:
       // Dispatched, run not yet fired. The overview is already known, so the
       // card reads the same as it will a moment later when the run starts.
-      return { tone: 'starting', icon: 'fas fa-hourglass-start', label: 'Thread starting', result: instance.overview }
+      return { tone: 'starting', icon: 'fas fa-hourglass-start', label: 'Working', result: instance.overview }
   }
 })
 

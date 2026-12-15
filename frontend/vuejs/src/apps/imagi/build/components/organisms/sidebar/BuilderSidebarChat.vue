@@ -81,6 +81,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useAgentStore } from '../../../stores/agentStore'
+import { threadMode, THREAD_MODE_LABEL } from '../../../stores/agentStore'
 // The workspace's shared motion + material vocabulary (curves, durations,
 // radii, elevation, focus ring). Imported by each pane that spends it rather
 // than by an ancestor layout: a var(--iw-*) with no token behind it resolves
@@ -183,14 +184,7 @@ const headerStatus = computed(() => {
   // composer already say that, and the sidebar is too narrow to spend
   // characters twice. These match the manager's card labels word for word.
   if (isTaskThread.value) {
-    switch (instance?.reviewStatus) {
-      case 'input': return 'Asked you a question'
-      case 'ready': return 'Thread complete — one of your options'
-      case 'failed': return 'Stopped before finishing'
-      case 'accepted': return 'Thread complete'
-      case 'dismissed': return 'Discarded'
-      default: return ''
-    }
+    return instance ? THREAD_MODE_LABEL[threadMode(instance)] : ''
   }
   // Only what owes the user something is counted. A thread that finished
   // says so on its own card in the chat; it is not waiting on anyone.
