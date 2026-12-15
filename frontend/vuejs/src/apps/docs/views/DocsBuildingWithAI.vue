@@ -104,10 +104,10 @@
           </div>
           <div class="docs-rule" aria-hidden="true"></div>
           <router-link
-            to="/imagi/projects/new"
+            to="/imagi/projects"
             class="docs-btn"
           >
-            <span>Create an app</span>
+            <span>Go to your projects</span>
           </router-link>
         </DocsStepCard>
 

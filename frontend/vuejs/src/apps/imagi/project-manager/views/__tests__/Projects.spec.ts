@@ -135,11 +135,14 @@ describe('Projects (list)', () => {
     expect(wrapper.find('.create-note--limit').exists()).toBe(false)
   })
 
-  it('sends an idea typed on the home page on to the create page', async () => {
+  it('stays on the projects page when an idea from the home page is waiting', async () => {
+    // The idea fills the create form once they press Create new app; the
+    // projects page never sends anyone on to the create page by itself.
     pendingIdea.value = 'A booking site for my barbershop.'
     mountPage()
     await flushPromises()
-    expect(replace).toHaveBeenCalledWith({ name: 'project-create' })
+    expect(replace).not.toHaveBeenCalledWith({ name: 'project-create' })
+    expect(push).not.toHaveBeenCalledWith({ name: 'project-create' })
   })
 })
 

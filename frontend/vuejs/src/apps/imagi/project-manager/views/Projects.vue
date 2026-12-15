@@ -244,7 +244,6 @@ import type { Project } from '@/apps/imagi/build/types/components'
 import { normalizeProject } from '@/apps/imagi/build/types/components'
 import { projectSlug } from '@/apps/imagi/build/utils/slug'
 import { ConfirmModal } from '@/apps/imagi/build/components/organisms/modals'
-import { peekPendingIdea } from '@/apps/home/utils/pendingIdea'
 import { useUsageStore } from '@/shared/stores/usage'
 import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
 import '../styles/frame-projects.css'
@@ -443,12 +442,9 @@ const confirmDelete = async (project: Project) => {
 onMounted(async () => {
   console.debug('Projects mounted')
 
-  // An idea typed into the home page's prompt belongs on the create page
-  // (sign-in and Connect your AI can land here on the way).
-  if (authStore.isAuthenticated && peekPendingIdea()) {
-    router.replace({ name: 'project-create' })
-    return
-  }
+  // Opening Imagi always lands here (or on Connect your AI first). An idea
+  // typed into the home page's prompt waits in sessionStorage and fills the
+  // create form when they press Create new app, so nothing sends them on.
   if (authStore.isAuthenticated) {
     void usageStore.fetchUsage()
     void aiAccounts.fetchConnected(true)

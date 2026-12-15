@@ -115,10 +115,10 @@ describe('Docs details', () => {
     expect(free?.findAll('.docs-card__rows > li').map((li) => li.text())).toContain('Unlimited projects')
   })
 
-  it('keeps the step to create an app, with its link', () => {
+  it('keeps the step to create an app, linking to the projects page where new apps start', () => {
     const w = mount(DocsBuildingWithAI, { global: { stubs } })
-    const link = w.findAllComponents(RouterLinkStub).find((l) => l.props('to') === '/imagi/projects/new')
-    expect(link?.text()).toBe('Create an app')
+    const link = w.findAllComponents(RouterLinkStub).find((l) => l.props('to') === '/imagi/projects')
+    expect(link?.text()).toBe('Go to your projects')
     expect(link?.classes()).toContain('docs-btn')
   })
 })

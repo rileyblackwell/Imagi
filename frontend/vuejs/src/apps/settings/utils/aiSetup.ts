@@ -19,7 +19,7 @@ type Person = { id?: number | string | null; username?: string | null } | null |
 export const AI_SETUP_SKIP_PREFIX = 'imagi:ai-setup-skipped:'
 
 /** The routes that lead into the product and so wait behind the screen. */
-const GATED_ROUTES = new Set(['projects', 'builder'])
+const GATED_ROUTES = new Set(['projects', 'builder', 'project-create'])
 
 export function aiSetupSkipKey(user: Person): string {
   const who = user?.id ?? user?.username ?? 'me'

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router'
 import { useAuthStore } from '@/shared/stores/auth'
 import homeRoutes from '@/apps/home/router'
 import authRoutes from '@/apps/auth/router'
@@ -9,6 +10,23 @@ import docsRoutes from '@/apps/docs/router'
 import settingsRoutes from '@/apps/settings/router'
 import { resolveAiSetupRedirect } from '@/apps/settings/utils/aiSetup'
 import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
+
+/**
+ * Riley's rule: the create-an-app page is reached only from the projects page
+ * (its Create new app button). Any other way in (a saved link, the docs, the
+ * back button from a workspace, a reload) lands on the projects page instead,
+ * so opening Imagi always shows Connect your AI or Projects first.
+ */
+const CREATE_PAGE_FROM = new Set(['projects', 'project-create'])
+
+export function createPageRedirect(
+  to: Pick<RouteLocationNormalized, 'name'>,
+  from: Pick<RouteLocationNormalized, 'name'>,
+): RouteLocationRaw | null {
+  if (to.name !== 'project-create') return null
+  if (typeof from.name === 'string' && CREATE_PAGE_FROM.has(from.name)) return null
+  return { name: 'projects' }
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -52,7 +70,7 @@ const router = createRouter({
  * The auth store reads its token from localStorage synchronously when it is
  * created, so `isAuthenticated` is already correct on the first navigation.
  */
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   if (!to.meta.requiresAuth) return true
   const auth = useAuthStore()
   if (!auth.isAuthenticated) return { name: 'login', query: { redirect: to.fullPath } }
@@ -64,7 +82,8 @@ router.beforeEach(async (to) => {
     await accounts.fetchConnected()
     return Array.isArray(accounts.connected) && accounts.connected.length > 0
   })
-  return redirect ?? true
+  if (redirect) return redirect
+  return createPageRedirect(to, from) ?? true
 })
 
 import { applyRouteHead } from './documentHead'
