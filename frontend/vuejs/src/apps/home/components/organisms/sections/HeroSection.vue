@@ -21,8 +21,8 @@
       </h1>
 
       <p class="hero-item sl-lede hero-lede" style="animation-delay: 120ms">
-        Describe a website or web app, and Imagi builds it while you watch. Soon you&rsquo;ll
-        bring the AI accounts you already pay for, like ChatGPT or Gemini.
+        Describe a website or web app and build it with Imagi. Connect your own AI accounts to
+        power it, then deploy your app when it&rsquo;s ready.
       </p>
 
       <div class="hero-item mt-[18px] w-full max-w-[760px] text-left" style="animation-delay: 180ms">

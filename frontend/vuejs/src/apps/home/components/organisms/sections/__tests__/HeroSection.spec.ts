@@ -27,6 +27,14 @@ describe('HeroSection', () => {
     expect(wrapper.find('h1').exists()).toBe(true)
   })
 
+  it('describes what Imagi does in plain words under the headline', () => {
+    mockReducedMotion(true)
+    const lede = mount(HeroSection, { global: { stubs } }).find('.hero-lede')
+    expect(lede.text().replace(/\s+/g, ' ')).toBe(
+      'Describe a website or web app and build it with Imagi. Connect your own AI accounts to power it, then deploy your app when it’s ready.',
+    )
+  })
+
   it('has nothing below the prompt but its own meta line', () => {
     mockReducedMotion(true)
     expect(mount(HeroSection, { global: { stubs } }).find('.outputs').exists()).toBe(false)
