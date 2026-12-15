@@ -6,7 +6,9 @@
   (the chat you build in), the threads it has started, and the preview of your
   app. It sits in a strip just under the top bar, the first thing in each
   view, so it stays in one place whichever view is showing. `stretch` makes
-  it fill that strip, with the three choices sharing the width.
+  it fill that strip, with the three choices sharing the width. On the two
+  panes the strip also carries the pane's own buttons at its right end, and
+  `snug` lets the choices size to their words so all of it fits one row.
 
   It holds no state of its own. Which view is showing is derived from the two
   facts the workspace already keeps (which pane the sidebar shows, and whether
@@ -26,8 +28,9 @@
       type="button"
       :aria-pressed="current === v.id"
       :class="[
-        'ws-view iw-press inline-flex items-center justify-center gap-1 h-8 px-2.5 min-[400px]:px-3 rounded-full text-[0.8125rem] font-medium whitespace-nowrap cursor-pointer',
-        stretch && 'flex-1 min-w-0',
+        'ws-view iw-press inline-flex items-center justify-center gap-1 h-8 min-[400px]:px-3 rounded-full text-[0.8125rem] font-medium whitespace-nowrap cursor-pointer',
+        snug ? 'px-2' : 'px-2.5',
+        stretch && (snug ? 'flex-auto min-w-0' : 'flex-1 min-w-0'),
         '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]',
         'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
         current === v.id
@@ -64,8 +67,15 @@ const props = withDefaults(
     threadsCount?: number
     /** Fill the width it is given, the three choices sharing it. */
     stretch?: boolean
+    /**
+     * It shares its row with other controls (the panes' settings and memory
+     * buttons), so there is less width to go round: each choice takes the
+     * width of its own word first and only the room left over is shared out,
+     * rather than three equal thirds that "Coordinator" would overflow.
+     */
+    snug?: boolean
   }>(),
-  { coordinatorCount: 0, threadsCount: 0, stretch: false }
+  { coordinatorCount: 0, threadsCount: 0, stretch: false, snug: false }
 )
 
 const emit = defineEmits<{ (e: 'select', view: WorkspaceView): void }>()

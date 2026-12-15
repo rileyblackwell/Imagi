@@ -39,15 +39,48 @@
                from a strip just under the top bar. The preview carries the
                same strip in the same place, so it stays put whichever view is
                showing. From md up the panes sit beside the preview and switch
-               from their own headers, so this is phone-only. -->
-          <div class="ws-views-strip md:hidden flex-none px-3 py-2 border-b border-[color:var(--fm-panel-line)]">
+               from their own headers, so this is phone-only.
+
+               On the two panes the strip is also the pane's header: the
+               pane's own controls (settings, and on Threads the project
+               memory) sit at its right end, on the same row as the switcher,
+               rather than on a second plate underneath it. -->
+          <div class="ws-views-strip md:hidden flex-none flex items-center gap-1.5 px-3 py-2 border-b border-[color:var(--fm-panel-line)]">
             <WorkspaceViewSwitcher
               stretch
+              snug
+              class="flex-1 min-w-0"
               :current="mobileView(isSidebarCollapsed)"
               :coordinator-count="store.waitingCheckIns.length"
               :threads-count="store.workingAgentCount"
               @select="selectMobileView($event, setSidebarCollapsed)"
             />
+            <button
+              v-if="sidebarView === 'manager'"
+              type="button"
+              :class="['ws-strip-action', STRIP_ACTION]"
+              aria-label="Project memory"
+              title="Project memory"
+              @click="managerRef?.openMemory()"
+            >
+              <span class="relative inline-flex items-center">
+                <i class="fas fa-book-open text-[0.6875rem] opacity-70"></i>
+                <span
+                  v-if="store.memoryFresh"
+                  class="absolute -top-0.5 -right-[3px] w-1.5 h-1.5 rounded-full bg-sl-cool [box-shadow:0_0_0_2px_rgba(var(--iw-surface),0.9)]"
+                  aria-hidden="true"
+                ></span>
+              </span>
+            </button>
+            <button
+              type="button"
+              :class="['ws-strip-action', STRIP_ACTION]"
+              aria-label="Workspace settings"
+              title="Workspace settings"
+              @click="openSettings"
+            >
+              <i class="fas fa-gear text-[0.6875rem] opacity-70"></i>
+            </button>
           </div>
           <div class="flex-1 min-h-0 overflow-hidden">
           <!-- KeepAlive keeps the hidden pane's component state alive across
@@ -68,6 +101,7 @@
               <AgentManagerPanel
                 v-if="sidebarView === 'manager'"
                 key="manager"
+                ref="managerRef"
                 class="h-full w-full"
                 @select="handleManagerSelect"
                 @collapse="setSidebarView('chat')"
@@ -201,7 +235,21 @@ import type { CheckInDto } from '../types/services'
 const route = useRoute()
 const router = useRouter()
 const store = useAgentStore()
-const { closeSettings } = useWorkspaceSettings()
+const { closeSettings, openSettings } = useWorkspaceSettings()
+
+// The Threads pane; exposes openMemory for the phone strip's memory button.
+const managerRef = ref<InstanceType<typeof AgentManagerPanel> | null>(null)
+
+/* A control on the phone's view strip: the pane header's round icon button
+   (WorkspacePaneHeader's SWITCH + SWITCH_ICON), a shade larger so it lines
+   up with the switcher's 38px pill. */
+const STRIP_ACTION = [
+  'iw-press shrink-0 inline-flex items-center justify-center w-[2.375rem] h-[2.375rem] rounded-full border cursor-pointer',
+  'border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-muted',
+  'hover:border-[color:var(--sl-line-strong)] hover:bg-[color:var(--fm-panel-tint)] hover:text-sl-text',
+  '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]',
+  'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
+]
 const projectStore = useProjectStore()
 const projectId = ref<string>('')
 // Hosts the one ConfirmModal instance the whole workspace shares.
