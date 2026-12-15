@@ -82,9 +82,10 @@
           </h3>
           <p class="callout__body">
             Click the model chip in the chat toolbar (it shows the current model and reasoning, like "Opus 5.5 · Medium").
-            A menu opens on the family in use. The Anthropic and OpenAI toggle at its top switches the list, and each model
-            has a short description and a check next to the one in use. Click another to switch. You can also use the arrow
-            keys, and Escape closes the menu. Smarter models consume your usage faster.
+            A menu opens on the AI account in use. The toggle at its top switches between accounts, and each model has a
+            short description and a check next to the one in use. Click another to switch. You can also use the arrow
+            keys, and Escape closes the menu. Once you connect ChatGPT, the menu shows ChatGPT's models. Smarter models
+            consume your usage faster.
           </p>
         </div>
       </section>

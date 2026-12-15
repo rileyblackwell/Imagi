@@ -4,7 +4,7 @@
       <DocsPageHeader
         badge-text="PRICING"
         title="Plans & Usage"
-        description="Imagi is free to build with and paid to deploy. Here are the four plans, and how AI usage works today."
+        description="Imagi is free to build with and paid to deploy. Here are the four plans, and how AI usage works."
       />
 
       <!-- The plans -->
@@ -14,8 +14,7 @@
         </h2>
         <p class="lede lede--section">
           Building is free on every account. The paid plans are for putting your apps online, and each one includes its
-          price in compute to run them. Deploying from Imagi is still being built, so the paid plans aren't on sale yet
-          and nothing is charged today.
+          price in compute to run them. You only pay once your app is online.
         </p>
         <div class="rule-cols rule-cols--2">
           <DocsCard
@@ -48,15 +47,15 @@
         </h2>
         <div class="rule-cols rule-cols--2">
           <DocsCard title="Your AI, your plan">
-            Imagi builds with the AI account you connect, like ChatGPT or Gemini, so we never bill you for AI. The usage
-            meter in the workspace shows how much you've used this week. If you reach a limit, a run in progress stops
-            with its progress saved, and you can pick up again once more frees up. Agents keep working on Imagi's servers
-            after you close the workspace.
+            Imagi builds with the AI account you connect, so we never bill you for AI. The usage meter in the workspace
+            shows how much you've used this week. If you reach a limit, a run in progress stops with its progress saved,
+            and you can pick up again once more frees up. Agents keep working on Imagi's servers after you close the
+            workspace.
           </DocsCard>
-          <DocsCard title="Your own AI accounts (coming soon)">
-            Soon you'll be able to connect the AI subscriptions you already pay for, like ChatGPT or Gemini, and build
-            with them instead of paying again at API prices. This isn't available yet, and which providers can be
-            connected will depend on each provider's own rules.
+          <DocsCard title="Connecting your AI">
+            Connect your ChatGPT Plus or Pro plan when you first open Imagi, or any time in Settings under AI accounts.
+            Then the model menu shows ChatGPT's models. Claude subscriptions can't be connected, because Anthropic
+            doesn't let other apps use them.
           </DocsCard>
         </div>
       </section>
@@ -121,18 +120,18 @@ const plans = [
   {
     name: 'Free',
     title: 'Free — $0',
-    summary: 'Try things out. Available now.',
+    summary: 'Try things out.',
     items: [
-      'The full AI builder, with every model',
-      'Builds with the AI account you connect',
+      'Try out the open-source AI builder',
       'Unlimited projects',
+      'Build with the AI account you connect',
       'No deployments',
     ],
   },
   {
     name: 'Hobby',
-    title: 'Hobby — $10 a month (coming soon)',
-    summary: 'Enough to get going.',
+    title: 'Hobby — $10 a month',
+    summary: 'Get up and going.',
     items: [
       'Deploy up to 3 apps',
       'Up to $10 a month of compute to run them',
@@ -141,7 +140,7 @@ const plans = [
   },
   {
     name: 'Pro',
-    title: 'Pro — $25 a month (coming soon)',
+    title: 'Pro — $25 a month',
     summary: 'For apps you’re growing.',
     items: [
       'Deploy up to 10 apps',
@@ -151,7 +150,7 @@ const plans = [
   },
   {
     name: 'Max',
-    title: 'Max — $100 a month (coming soon)',
+    title: 'Max — $100 a month',
     summary: 'Everything Imagi offers.',
     items: [
       'Deploy unlimited apps',

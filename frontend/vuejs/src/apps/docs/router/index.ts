@@ -11,7 +11,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Documentation',
-      description: 'Learn how Imagi helps you describe and build your web application with AI agents.'
+      description: 'Learn how to build your app with Imagi using your own AI, then put it online.'
     }
   },
   {
@@ -21,7 +21,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Building with AI',
-      description: 'Create a project, chat with the coordinator and parallel threads, preview changes live, and restore checkpoints.'
+      description: 'Create a project, chat with the coordinator and parallel threads, preview changes live, restore checkpoints, and put your app online.'
     }
   },
   {
@@ -41,7 +41,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Plans & Usage',
-      description: 'Imagi’s four plans, Free, Hobby, Pro and Max: free to build, pay to deploy, plus how AI usage works today.'
+      description: 'Imagi’s four plans, Free, Hobby, Pro and Max: free to build, pay to deploy, plus how AI usage works.'
     }
   }
 ]

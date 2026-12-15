@@ -4,7 +4,7 @@
       <DocsPageHeader
         badge-text="BUILD"
         title="Building with AI"
-        description="Create a project, describe what you want in plain language, and watch Imagi's AI agents build your app in a live workspace."
+        description="Create a project, describe what you want in plain language, watch Imagi's AI agents build your app in a live workspace, then put it online."
       />
 
       <!-- Overview -->
@@ -188,6 +188,17 @@
             shows in the coordinator's chat as "Your app reported an error", and the banner over the preview reads
             "Imagi is fixing something in your app". If the preview sits idle for a while it dozes off—choose "Wake it
             up" to bring it back.
+          </p>
+        </DocsStepCard>
+
+        <DocsStepCard :number="5" title="Put It Online">
+          <p class="text-lg leading-relaxed">
+            When your app is ready, choose <strong class="ink-strong">Deploy</strong> in the preview's dock. Check the
+            site name your web address starts with, then choose Deploy, and Imagi puts your app online on Railway with
+            its own address that anyone can visit. Going online can take a few minutes. Once it's up, the button reads
+            <strong class="ink-strong">Live</strong>, and you can open or copy the address from it. After more changes,
+            choose "Update the live app" to put the new version online. Building is free; putting apps online is what the
+            paid plans are for (see <router-link to="/docs/plans" class="text-sl-text font-medium border-b border-sl-line-strong hover:border-sl-coral pb-px transition-colors duration-200">Plans &amp; Usage</router-link>).
           </p>
         </DocsStepCard>
       </section>
