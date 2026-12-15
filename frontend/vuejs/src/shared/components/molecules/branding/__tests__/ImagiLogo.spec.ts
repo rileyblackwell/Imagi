@@ -6,19 +6,23 @@ const mountLogo = (props: object = {}) =>
   mount(ImagiLogo, { props, global: { stubs: { RouterLink: RouterLinkStub } } })
 
 describe('ImagiLogo', () => {
-  it('names the brand for assistive tech, since the visible letters are dotless i glyphs', () => {
+  it('names the brand for assistive tech, since the last visible i is a dotless glyph', () => {
     const wrapper = mountLogo()
     expect(wrapper.attributes('aria-label')).toBe('Imagi')
     expect(wrapper.find('.wordmark').attributes('aria-hidden')).toBe('true')
   })
 
-  it('spells imagi with both i dots drawn, and lights only the last one', () => {
+  it('spells imagi with only the last i dotless, carrying the painted dot', () => {
     const wrapper = mountLogo()
-    expect(wrapper.find('.wordmark').text()).toBe('ımagı')
-    const dots = wrapper.findAll('.wordmark__i')
-    expect(dots).toHaveLength(2)
-    expect(dots[0].classes()).not.toContain('wordmark__i--lit')
-    expect(dots[1].classes()).toContain('wordmark__i--lit')
+    expect(wrapper.find('.wordmark').text()).toBe('imagı')
+    const lit = wrapper.findAll('.wordmark__i')
+    expect(lit).toHaveLength(1)
+    expect(lit[0].classes()).toContain('wordmark__i--lit')
+    expect(lit[0].find('.wordmark__dot').exists()).toBe(true)
+  })
+
+  it('sets the word in the Frame face, Instrument Sans', () => {
+    expect(mountLogo().find('.wordmark').classes().join(' ')).toContain("Instrument_Sans")
   })
 
   it('links home by default and to the given destination otherwise', () => {
