@@ -8,13 +8,19 @@
     class="[--lp-ease:cubic-bezier(0.22,1,0.36,1)] relative flex flex-col w-full h-full min-h-0 bg-sl-bg text-sl-text [container-name:lp] [container-type:inline-size]"
     @keydown="onRootKeydown"
   >
-    <!-- Toolbar: one 40px row. Navigation, the address, the servers' health,
-         then the tools. Everything else is the app. -->
+    <!-- Toolbar. Wide: one 40px row, the browser bar (navigation and the
+         address) then the servers' health and the tools. Narrow (a phone, or
+         the pane beside the chat on a tablet): two stacked rows, the tools
+         on top and the browser bar alone underneath, so the address and its
+         list of pages get the full width. Everything else is the app. -->
     <div
-      class="relative z-[5] flex items-center gap-1.5 h-10 shrink-0 px-2 border-b border-b-sl-line bg-sl-surface dark:bg-sl-surface-2"
+      class="relative z-[5] flex items-center gap-1.5 h-10 shrink-0 px-2 border-b border-b-sl-line bg-sl-surface dark:bg-sl-surface-2
+        [@container_lp_(max-width:560px)]:flex-col-reverse [@container_lp_(max-width:560px)]:items-stretch [@container_lp_(max-width:560px)]:h-auto [@container_lp_(max-width:560px)]:py-1.5"
       role="toolbar"
       aria-label="Preview controls"
     >
+      <!-- The browser bar: back, forward, reload, home and the address. -->
+      <div class="lp-browser-row relative flex flex-1 min-w-0 items-center gap-1.5 [@container_lp_(max-width:560px)]:flex-none">
       <button
         v-if="canReturnToChat"
         type="button"
@@ -65,7 +71,7 @@
            around the whole pill, not the bare input inside it. -->
       <div
         ref="addressRoot"
-        class="relative flex-1 min-w-0 flex items-center h-[1.875rem] pl-3.5 pr-3 rounded-full border
+        class="relative flex-1 min-w-0 flex items-center h-[1.875rem] [@container_lp_(max-width:560px)]:h-9 [@container_lp_(max-width:560px)]:static pl-3.5 pr-3 rounded-full border
           [transition:border-color_0.2s_var(--lp-ease),background-color_0.2s_var(--lp-ease)] motion-reduce:[transition:none]
           has-[.lp-address-input:focus-visible]:outline has-[.lp-address-input:focus-visible]:outline-2
           has-[.lp-address-input:focus-visible]:outline-sl-focus has-[.lp-address-input:focus-visible]:outline-offset-2"
@@ -118,26 +124,30 @@
         </ul>
       </div>
 
+      </div>
+
+      <!-- The servers' health and the tools. On a narrow pane this is the
+           top row: health on the left, the tools on the right. -->
+      <div class="lp-tools-row flex items-center gap-1.5 shrink-0">
       <!-- Health of the two dev servers; details and actions on click. A dot
            with a soft halo, and the word. -->
-      <div ref="statusRoot" class="relative shrink-0">
+      <div ref="statusRoot" class="relative shrink-0 [@container_lp_(max-width:560px)]:mr-auto">
         <button
           type="button"
           class="inline-flex items-center gap-[0.4375rem] h-[1.875rem] pl-2.5 pr-3 rounded-full border border-sl-line
             text-[0.6875rem] font-semibold text-sl-text whitespace-nowrap
-            transition-[border-color] duration-200 ease-[var(--lp-ease)] motion-reduce:[transition:none] hover:border-sl-line-strong
-            [@container_lp_(max-width:560px)]:px-[0.5625rem]"
+            transition-[border-color] duration-200 ease-[var(--lp-ease)] motion-reduce:[transition:none] hover:border-sl-line-strong"
           :aria-expanded="statusOpen"
           aria-haspopup="dialog"
           :title="overall.title"
           @click="statusOpen = !statusOpen"
         >
           <span :class="[DOT, overall.tone === 'idle' ? 'bg-sl-faint' : DOT_TONE[overall.tone]]" aria-hidden="true"></span>
-          <span class="[@container_lp_(max-width:560px)]:hidden">{{ overall.label }}</span>
+          <span>{{ overall.label }}</span>
         </button>
         <div
           v-if="statusOpen"
-          :class="['top-[calc(100%+0.375rem)] right-0 w-64 p-3', POPOVER]"
+          :class="['top-[calc(100%+0.375rem)] right-0 w-64 p-3 [@container_lp_(max-width:560px)]:left-0 [@container_lp_(max-width:560px)]:right-auto', POPOVER]"
           role="dialog"
           aria-label="Your app's servers"
         >
@@ -189,7 +199,7 @@
         </button>
         <button
           type="button"
-          :class="[btnClass(), '[@container_lp_(max-width:560px)]:hidden']"
+          :class="btnClass()"
           :disabled="!session"
           title="Open in a new tab"
           aria-label="Open in a new tab"
@@ -201,6 +211,7 @@
 
       <!-- One-click deploy: put the app online and get its address. -->
       <DeployButton :project-id="projectId" />
+      </div>
 
       <!-- Loading ribbon along the toolbar's lower edge. -->
       <div
