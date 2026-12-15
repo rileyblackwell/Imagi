@@ -1,28 +1,23 @@
 <!--
-  About page — on the home page's Spotlight stage.
+  About page — in the Frame look (shared/styles/frame.css, .frame-page).
 
   Deeper than the homepage, lighter than the docs. It tells the homepage's
   story in the same order and words (why Imagi, 01 Build, 02 Deploy), then
-  what it costs. It borrows the homepage's shapes: centred section heads, the
-  step row on a hairline, one workspace shot on stage, and the fact row.
-  Light and dark come from shared/styles/spotlight.css.
+  what it costs. It borrows the homepage's shapes: section heads with the
+  headline on the left and its lede on the right, rows on a hairline, the
+  workspace in a painted frame, and the fact row. Light and dark follow the
+  site theme.
 -->
 <template>
-  <div class="spotlight about-page">
+  <div class="spotlight frame-page about-page">
     <DefaultLayout>
       <!-- Opening statement -->
       <section class="sl-opener">
-        <div class="sl-spot" aria-hidden="true"></div>
-        <div class="sl-dots" aria-hidden="true"></div>
-
         <div class="sl-wrap sl-opener__inner">
-          <p class="about-rise sl-eyebrow sl-pill">
-            <span class="sl-pip" aria-hidden="true"></span>
-            <span>About Imagi</span>
-          </p>
+          <p class="about-rise sl-eyebrow">About Imagi</p>
           <!-- mt is important: .sl-display zeroes the margin -->
-          <h1 class="about-rise sl-display sl-h1 max-w-[13ch] !mt-[6px]" style="animation-delay: 60ms">
-            An idea is <em class="sl-run">enough</em>
+          <h1 class="about-rise sl-display sl-h1 !mt-[6px]" style="animation-delay: 60ms">
+            An idea is enough
           </h1>
           <p class="about-rise sl-lede" style="animation-delay: 120ms">
             Imagi is an open-source app builder for everyone, whether you code or not. You build
@@ -33,11 +28,13 @@
       </section>
 
       <!-- Why Imagi exists -->
-      <section class="sl-sec" :class="stepSection">
+      <section class="fm-sec">
         <div class="sl-wrap">
-          <div v-reveal class="sl-head">
-            <p class="sl-eyebrow">Why Imagi</p>
-            <h2 class="sl-display sl-h2">App builders should be open and affordable</h2>
+          <div v-reveal class="fm-head">
+            <div>
+              <p class="fm-step"><span>Why Imagi</span></p>
+              <h2 class="sl-display sl-h2">App builders should be open and affordable</h2>
+            </div>
             <p class="sl-lede">
               AI app builders have shown that anyone can make software by describing it. Most
               are closed, and charging for AI at API prices means your usage runs out fast.
@@ -54,23 +51,22 @@
         </div>
       </section>
 
-      <div class="sl-divider" aria-hidden="true"></div>
-
       <!-- 01 Build: a short brief, then keep building by asking -->
-      <section class="sl-sec" :class="stepSection">
+      <section class="fm-sec">
         <div class="sl-wrap">
-          <div v-reveal class="sl-head">
-            <p class="sl-eyebrow"><span class="sl-grad-text font-bold">01</span><span>Build</span></p>
-            <h2 class="sl-display sl-h2">Build your app</h2>
+          <div v-reveal class="fm-head">
+            <div>
+              <p class="fm-step"><b>01</b><span>Build</span></p>
+              <h2 class="sl-display sl-h2">Build your app</h2>
+            </div>
             <p class="sl-lede">
               Describe your app in a few words and Imagi builds the first version. Then keep
               building by asking, with your own AI doing the work.
             </p>
           </div>
 
-          <!-- mt is important: .sl-display zeroes the margin -->
-          <div v-reveal="{ delay: 60 }" class="sl-head !mt-[clamp(48px,6vw,72px)]">
-            <h3 class="sl-display sl-h2 !text-[length:clamp(28px,3.2vw,40px)]">Start with a short brief</h3>
+          <div v-reveal="{ delay: 60 }" class="fm-sub">
+            <h3>Start with a short brief</h3>
             <p class="sl-lede">
               Name your app and say what it is and how it should work, in your own words. Pick a
               look if you like, then choose Create app and the first version starts building.
@@ -85,9 +81,8 @@
             </li>
           </ol>
 
-          <!-- mt is important: .sl-display zeroes the margin -->
-          <div v-reveal class="sl-head !mt-[clamp(80px,10vw,128px)]">
-            <h3 class="sl-display sl-h2 !text-[length:clamp(28px,3.2vw,40px)]">Keep building by asking</h3>
+          <div v-reveal class="fm-sub">
+            <h3>Keep building by asking</h3>
             <p class="sl-lede">
               Ask for changes in plain words. A coordinator plans the work, threads build it side
               by side, and your app runs live beside the chat so you and Imagi can test it.
@@ -101,27 +96,28 @@
             </li>
           </ul>
 
-          <!-- One workspace shot, held narrower than the text, as on Home -->
-          <div v-reveal="{ delay: 120 }" class="sl-stage mx-auto max-w-[920px]">
-            <ProductShot
-              src="/product/build-workspace.webp"
-              alt="The Imagi build workspace: the coordinator has split a request into two threads, one finished and one still working, and on the right the live stock-tracking app it wrote."
-              :width="2400"
-              :height="1500"
-              label="imagi — build workspace"
-            />
-          </div>
+          <!-- The workspace in a painted frame, as on Home -->
+          <ArtFrame
+            v-reveal="{ delay: 120 }"
+            class="mt-[clamp(48px,6vw,72px)]"
+            tone="lilac"
+            narrow
+            src="/product/build-workspace.webp"
+            alt="The Imagi build workspace: the coordinator has split a request into two threads, one finished and one still working, and on the right the live stock-tracking app it wrote."
+            :width="2400"
+            :height="1500"
+          />
         </div>
       </section>
 
-      <div class="sl-divider" aria-hidden="true"></div>
-
       <!-- 02 Deploy -->
-      <section class="sl-sec" :class="stepSection">
+      <section class="fm-sec">
         <div class="sl-wrap">
-          <div v-reveal class="sl-head">
-            <p class="sl-eyebrow"><span class="sl-grad-text font-bold">02</span><span>Deploy</span></p>
-            <h2 class="sl-display sl-h2">Put it online, simply</h2>
+          <div v-reveal class="fm-head">
+            <div>
+              <p class="fm-step"><b>02</b><span>Deploy</span></p>
+              <h2 class="sl-display sl-h2">Put it online, simply</h2>
+            </div>
             <p class="sl-lede">
               When your app is ready, one click puts it online with its own link. Building is free,
               and a monthly plan keeps your apps running.
@@ -138,14 +134,14 @@
         </div>
       </section>
 
-      <div class="sl-divider" aria-hidden="true"></div>
-
       <!-- What it costs -->
-      <section class="sl-sec" :class="stepSection">
+      <section class="fm-sec">
         <div class="sl-wrap">
-          <div v-reveal class="sl-head">
-            <p class="sl-eyebrow">Good to know</p>
-            <h2 class="sl-display sl-h2">What it costs</h2>
+          <div v-reveal class="fm-head">
+            <div>
+              <p class="fm-step"><span>Good to know</span></p>
+              <h2 class="sl-display sl-h2">What it costs</h2>
+            </div>
             <p class="sl-lede">
               Building on Imagi is free. You build with the AI subscription you already pay for,
               so there&rsquo;s no extra AI bill. A monthly plan, from $10, keeps your apps online.
@@ -155,7 +151,7 @@
           <!-- The homepage's fact row: three centred cells between two hairlines -->
           <dl
             v-reveal="{ delay: 60 }"
-            class="mx-0 mb-0 mt-[clamp(48px,6vw,72px)] grid grid-cols-3 border-y border-y-sl-line max-[900px]:grid-cols-1"
+            class="m-0 grid grid-cols-3 border-y border-y-sl-line max-[900px]:grid-cols-1"
           >
             <div
               v-for="(fact, i) in facts"
@@ -167,10 +163,10 @@
               }"
             >
               <dt :class="label">{{ fact.label }}</dt>
-              <!-- m and font-weight are important: .sl-display and .sl-grad-text set them -->
+              <!-- m and font-weight are important: .sl-display sets them -->
               <dd
-                class="sl-display sl-grad-text !m-0 text-[length:clamp(44px,5.2vw,72px)] !font-bold leading-none
-                  tracking-[-0.045em] tabular-nums"
+                class="sl-display !m-0 text-[length:clamp(44px,5.2vw,64px)] !font-medium leading-none
+                  tracking-[-0.04em] tabular-nums"
               >{{ fact.value }}</dd>
               <p class="m-0 max-w-[30ch] text-[15px] text-sl-muted text-pretty">{{ fact.caption }}</p>
             </div>
@@ -193,7 +189,7 @@
 import { defineComponent } from 'vue'
 import { DefaultLayout } from '@/shared/layouts'
 import { ClosingSection } from '@/apps/home/components/organisms/sections'
-import { ProductShot } from '@/apps/home/components/atoms'
+import ArtFrame from '@/apps/home/components/atoms/media/ArtFrame.vue'
 import reveal from '@/apps/home/directives/reveal'
 
 export default defineComponent({
@@ -201,7 +197,7 @@ export default defineComponent({
   components: {
     DefaultLayout,
     ClosingSection,
-    ProductShot
+    ArtFrame
   },
   directives: { reveal },
   setup() {
@@ -244,17 +240,11 @@ export default defineComponent({
       { label: 'Source code', value: 'Open', caption: 'MIT licensed and public on GitHub.' }
     ]
 
-    // A softer pool of light at the top of each section, as on Home's steps
-    const stepSection = `isolate overflow-hidden
-      before:pointer-events-none before:absolute before:left-1/2 before:top-0 before:z-[-1] before:h-[560px]
-      before:w-[min(1100px,140vw)] before:-translate-x-1/2 before:content-['']
-      before:bg-[radial-gradient(ellipse_50%_60%_at_50%_0%,var(--sl-section-glow),transparent_70%)]`
-
     // The homepage's step row: items on one hairline, divided by vertical
     // hairlines. Four or three across, two at 900px and below, one at 560px.
-    const row = 'mx-0 mb-0 mt-[clamp(48px,6vw,72px)] grid list-none border-t border-t-sl-line p-0 max-[900px]:grid-cols-2 max-[560px]:grid-cols-1'
-    const label = 'text-[12px] font-semibold uppercase tracking-[0.18em] text-sl-muted'
-    const rowTitle = 'about-row__title m-0 text-[18px] font-semibold tracking-[-0.01em]'
+    const row = 'm-0 grid list-none border-t border-t-sl-line p-0 max-[900px]:grid-cols-2 max-[560px]:grid-cols-1'
+    const label = 'text-[14px] font-medium text-sl-muted'
+    const rowTitle = 'about-row__title m-0 text-[18px] font-semibold tracking-[-0.01em] text-sl-text'
     const rowBody = 'm-0 text-[15px] text-sl-muted text-pretty'
 
     // An item that starts a row drops its left hairline and padding. Every
@@ -273,7 +263,7 @@ export default defineComponent({
       i === 1 && 'max-[560px]:border-t max-[560px]:border-t-sl-line'
     ]
 
-    return { principles, firstBuild, workspace, deploy, facts, stepSection, row, label, rowTitle, rowBody, rowItem }
+    return { principles, firstBuild, workspace, deploy, facts, row, label, rowTitle, rowBody, rowItem }
   }
 })
 </script>

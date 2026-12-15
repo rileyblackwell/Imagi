@@ -7,7 +7,7 @@
   visitor focuses or types, the demo stops and stays out of the way.
 
   The page's screenshots start in the Build section below (the Frame look,
-  styles/frame.css).
+  shared/styles/frame.css).
 -->
 <template>
   <section class="sl-opener">

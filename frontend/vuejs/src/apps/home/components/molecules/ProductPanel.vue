@@ -1,6 +1,6 @@
 <!--
   ProductPanel — a small piece of the real app, drawn in HTML, that the home
-  page uses in place of icons (the Frame look, styles/frame.css).
+  page uses in place of icons (the Frame look, shared/styles/frame.css).
 
   The labels come from the app itself (Your AI accounts, Connected, Coming
   soon, Needs your answer, Deploy). The app name, question and web address are

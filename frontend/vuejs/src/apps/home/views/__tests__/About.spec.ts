@@ -5,17 +5,25 @@ import About from '../About.vue'
 const stubs = {
   DefaultLayout: { template: '<div class="layout"><slot /></div>' },
   ClosingSection: { props: ['title', 'secondaryButtonTo'], template: '<div class="closing-stub">{{ title }} {{ secondaryButtonTo }}</div>' },
-  ProductShot: { props: ['src'], template: '<img class="shot-stub" :src="src" />' },
+  ArtFrame: { props: ['src'], template: '<img class="shot-stub" :src="src" />' },
 }
 const directives = { reveal: {} }
 
-describe('About (Spotlight)', () => {
+describe('About (Frame)', () => {
   const wrapper = () => mount(About, { global: { stubs, directives } })
 
-  it('sits on the Spotlight stage and follows the site theme', () => {
+  it('is a Frame page and follows the site theme', () => {
     const root = wrapper().element as HTMLElement
     expect(root.classList.contains('spotlight')).toBe(true)
+    expect(root.classList.contains('frame-page')).toBe(true)
     expect(root.classList.contains('dark')).toBe(false)
+  })
+
+  it('keeps every word of the headline plain, with none highlighted', () => {
+    const h1 = wrapper().find('h1')
+    expect(h1.text()).toBe('An idea is enough')
+    expect(h1.find('em').exists()).toBe(false)
+    expect(wrapper().find('.sl-grad-text').exists()).toBe(false)
   })
 
   it('follows the homepage: 01 Build, then 02 Deploy, with one workspace shot', () => {

@@ -1,6 +1,6 @@
 <!--
   Step 01 — Build, from the first project to a growing app (the Frame look,
-  styles/frame.css).
+  shared/styles/frame.css).
   It opens on creating a project: one short summary and the create form in a
   painted frame. Then the workspace that keeps the app growing: its
   screenshot and the three points in words.
