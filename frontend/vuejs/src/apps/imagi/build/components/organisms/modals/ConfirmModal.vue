@@ -19,26 +19,18 @@
 
         <!-- Modal Panel -->
         <div 
-          class="relative w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden transform transition-all"
-          :class="modalClasses"
+          class="iw-frame relative w-full max-w-md rounded-[18px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text overflow-hidden transform transition-all
+            [box-shadow:0_1px_2px_rgba(0,0,0,0.06),0_30px_70px_-24px_rgba(0,0,0,0.45)]"
         >
           <!-- Header -->
-          <div class="px-6 py-5 border-b" :class="headerClasses">
+          <div class="px-6 pt-5 pb-4">
             <div class="flex items-start gap-4">
-              <!-- Icon -->
-              <div 
-                class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                :class="iconContainerClasses"
-              >
-                <i :class="iconClasses" class="text-xl"></i>
-              </div>
-              
               <!-- Title and Message -->
-              <div class="flex-1 min-w-0 pt-1">
-                <h3 class="text-lg font-semibold mb-1" :class="titleClasses">
+              <div class="flex-1 min-w-0 pt-0.5">
+                <h3 class="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-1 text-sl-text">
                   {{ options.title || defaultTitle }}
                 </h3>
-                <p class="text-sm leading-relaxed" :class="messageClasses">
+                <p class="text-[0.875rem] leading-relaxed text-sl-muted">
                   {{ options.message }}
                 </p>
               </div>
@@ -46,7 +38,7 @@
               <!-- Close button -->
               <button
                 type="button"
-                class="text-ink/40 hover:text-ink/70 dark:text-bone/50 dark:hover:text-white p-1 rounded-lg hover:bg-ink/[0.04] dark:hover:bg-white/[0.06] transition-colors duration-200 flex-shrink-0 focus-ring"
+                class="w-8 h-8 -mr-2 -mt-1 inline-flex items-center justify-center rounded-full text-sl-faint hover:text-sl-text hover:bg-sl-chip-bg transition-colors duration-200 flex-shrink-0 focus-ring"
                 @click="handleCancel"
                 aria-label="Close"
               >
@@ -56,11 +48,10 @@
           </div>
 
           <!-- Footer / Actions -->
-          <div class="px-6 py-4 bg-ink/[0.03] dark:bg-white/[0.03] flex items-center justify-end gap-3">
+          <div class="px-6 pt-1 pb-5 flex items-center justify-end gap-2">
             <button
               type="button"
-              class="px-5 py-2.5 text-sm font-medium rounded-full border transition-colors duration-200 focus-ring"
-              :class="cancelButtonClasses"
+              class="iw-btn iw-btn--quiet iw-press !min-h-9 !px-4"
               @click="handleCancel"
               :disabled="isProcessing"
             >
@@ -69,7 +60,7 @@
 
             <button
               type="button"
-              class="px-5 py-2.5 text-sm font-medium rounded-full border transition-colors duration-200 min-w-[100px] focus-ring"
+              class="iw-btn iw-press !min-h-9 !px-4 min-w-[100px]"
               :class="confirmButtonClasses"
               @click="handleConfirm"
               :disabled="isProcessing"
@@ -79,10 +70,6 @@
                 <span>Processing...</span>
               </span>
               <span v-else class="inline-flex items-center gap-2">
-                <i v-if="options.type === 'danger'" class="fas fa-trash text-xs"></i>
-                <i v-else-if="options.type === 'warning'" class="fas fa-exclamation-triangle text-xs"></i>
-                <i v-else-if="options.type === 'success'" class="fas fa-check text-xs"></i>
-                <i v-else class="fas fa-info-circle text-xs"></i>
                 <span>{{ options.confirmText || 'Confirm' }}</span>
               </span>
             </button>
@@ -96,6 +83,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ConfirmOptions } from '../../../types/composables'
+// The Frame panel and pill (.iw-frame, .iw-btn). Teleported out of the
+// workspace root, and also opened from the projects page, so it brings them.
+import '../../../styles/workspace.css'
 
 interface Props {
   isOpen: boolean
@@ -131,84 +121,12 @@ const defaultTitle = computed(() => {
   }
 })
 
-// Modal styling based on type
-const modalClasses = computed(() => {
-  const baseClasses = 'bg-white dark:bg-[#101014]'
-
-  switch (props.options.type) {
-    case 'danger':
-      return `${baseClasses} border-red-200 dark:border-red-500/30`
-    case 'warning':
-      return `${baseClasses} border-amber-200 dark:border-amber-500/30`
-    case 'success':
-      return `${baseClasses} border-green-200 dark:border-green-500/30`
-    default:
-      return `${baseClasses} border-ink/[0.12] dark:border-white/10`
-  }
-})
-
-const headerClasses = computed(() => {
-  switch (props.options.type) {
-    case 'danger':
-      return 'border-red-100 dark:border-red-500/20 bg-red-50/50 dark:bg-red-500/[0.06]'
-    case 'warning':
-      return 'border-amber-100 dark:border-amber-500/20 bg-amber-50/50 dark:bg-amber-500/[0.06]'
-    case 'success':
-      return 'border-green-100 dark:border-green-500/20 bg-green-50/50 dark:bg-green-500/[0.06]'
-    default:
-      return 'border-blue-100 dark:border-blue-400/20 bg-ink/[0.03] dark:bg-blue-400/[0.06]'
-  }
-})
-
-const iconContainerClasses = computed(() => {
-  switch (props.options.type) {
-    case 'danger':
-      return 'bg-red-100 dark:bg-red-500/[0.12] border border-red-200 dark:border-red-500/30'
-    case 'warning':
-      return 'bg-amber-100 dark:bg-amber-500/[0.12] border border-amber-200 dark:border-amber-500/30'
-    case 'success':
-      return 'bg-green-100 dark:bg-green-500/[0.12] border border-green-200 dark:border-green-500/30'
-    default:
-      return 'bg-blue-100 dark:bg-blue-400/[0.12] border border-ink/[0.12] dark:border-blue-400/30'
-  }
-})
-
-const iconClasses = computed(() => {
-  switch (props.options.type) {
-    case 'danger':
-      return 'fas fa-exclamation-triangle text-red-600 dark:text-red-400'
-    case 'warning':
-      return 'fas fa-exclamation-circle text-amber-600 dark:text-amber-400'
-    case 'success':
-      return 'fas fa-check-circle text-green-600 dark:text-green-400'
-    default:
-      return 'fas fa-info-circle text-blue-600 dark:text-blue-300'
-  }
-})
-
-const titleClasses = computed(() => {
-  return 'text-ink dark:text-white'
-})
-
-const messageClasses = computed(() => {
-  return 'text-ink/70 dark:text-bone/70'
-})
-
-const cancelButtonClasses = computed(() => {
-  return 'bg-white dark:bg-white/[0.03] border-ink/[0.14] dark:border-white/[0.16] text-ink/80 dark:text-bone/80 hover:text-ink dark:hover:text-white hover:border-ink/30 dark:hover:border-white/30 hover:bg-ink/[0.03] dark:hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-not-allowed'
-})
-
+// The confirm pill: ink, the workspace's primary button, except that a
+// destructive action stays red, so it never reads as the safe choice.
 const confirmButtonClasses = computed(() => {
-  switch (props.options.type) {
-    case 'danger':
-      return 'bg-red-600 dark:bg-red-600 border-transparent text-white hover:bg-red-700 dark:hover:bg-red-500 shadow-[0_1px_2px_rgba(127,29,29,0.2),0_3px_8px_-2px_rgba(127,29,29,0.25)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_3px_8px_-2px_rgba(0,0,0,0.45)] disabled:opacity-50 disabled:cursor-not-allowed'
-    case 'warning':
-      return 'bg-amber-600 dark:bg-amber-600 border-transparent text-white hover:bg-amber-700 dark:hover:bg-amber-500 shadow-[0_1px_2px_rgba(120,53,15,0.2),0_3px_8px_-2px_rgba(120,53,15,0.25)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_3px_8px_-2px_rgba(0,0,0,0.45)] disabled:opacity-50 disabled:cursor-not-allowed'
-    case 'success':
-      return 'bg-green-600 dark:bg-green-600 border-transparent text-white hover:bg-green-700 dark:hover:bg-green-500 shadow-[0_1px_2px_rgba(20,83,45,0.2),0_3px_8px_-2px_rgba(20,83,45,0.25)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_3px_8px_-2px_rgba(0,0,0,0.45)] disabled:opacity-50 disabled:cursor-not-allowed'
-    default:
-      return 'bg-ink dark:bg-paper-inverted border-transparent text-paper dark:text-ink hover:bg-blue-900 dark:hover:bg-white shadow-[0_1px_2px_rgba(19,26,44,0.2),0_3px_8px_-2px_rgba(19,26,44,0.25)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_3px_8px_-2px_rgba(0,0,0,0.45)] disabled:opacity-50 disabled:cursor-not-allowed'
-  }
+  return props.options.type === 'danger'
+    ? '!bg-[color:var(--sl-bad)] !text-white'
+    : ''
 })
 
 function handleConfirm() {

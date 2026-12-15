@@ -8,7 +8,7 @@
   <div
     role="radiogroup"
     :aria-label="label"
-    class="grid gap-1 p-1 rounded-[0.875rem] bg-ink/5 dark:bg-white/5"
+    class="grid gap-1 p-1 rounded-[0.875rem] bg-sl-chip-bg"
     :style="{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }"
   >
     <!-- The chosen option is lifted onto a white chip. (Teleported with the
@@ -24,8 +24,8 @@
         [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]
         focus-visible:[outline:none] focus-visible:shadow-iw-focus"
       :class="o.id === modelValue
-        ? 'bg-white text-ink/95 shadow-[0_1px_2px_rgba(19,26,44,0.12),0_0_0_1px_rgba(19,26,44,0.06)] dark:bg-white/[0.12] dark:text-white dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]'
-        : 'text-ink/65 hover:text-ink/90 dark:text-white/60 dark:hover:text-white/90'"
+        ? 'bg-[color:var(--fm-panel)] text-sl-text shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_var(--fm-panel-line)] dark:bg-white/[0.12] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]'
+        : 'text-sl-muted hover:text-sl-text'"
       @click="o.id !== modelValue && emit('update:modelValue', o.id)"
     >
       <span class="choice-segments__name text-[12px] font-semibold whitespace-nowrap">{{ o.name }}</span>

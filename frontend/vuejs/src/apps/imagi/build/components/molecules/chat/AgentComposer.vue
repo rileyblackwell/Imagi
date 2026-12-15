@@ -46,7 +46,7 @@
          top of the sidebar (the usage panel's recipe). -->
     <div class="iw-scroll max-h-[min(26rem,calc(100vh-19rem))] overflow-y-auto">
       <div class="flex items-center justify-between gap-2 border-b border-b-iw-hairline px-3 py-2">
-        <span id="tune-model-heading" class="text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:text-white/50">
+        <span id="tune-model-heading" class="text-[12px] font-semibold text-sl-muted">
           Model
         </span>
         <!-- Which connected AI account's models the list shows: ChatGPT,
@@ -58,7 +58,7 @@
           v-if="accounts.length > 1"
           role="radiogroup"
           aria-label="AI account"
-          class="inline-flex rounded-full bg-ink/[0.06] p-0.5 dark:bg-white/[0.07]"
+          class="inline-flex rounded-full bg-sl-chip-bg p-0.5"
           data-testid="model-account-toggle"
           @keydown="onAccountKeydown"
         >
@@ -73,10 +73,10 @@
             :class="[
               'cursor-pointer rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold leading-[1.125rem] [border:0] ![outline:none]',
               '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
-              'hover:text-ink focus-visible:shadow-iw-focus dark:hover:text-white/[0.92] dark:focus-visible:shadow-iw-focus',
+              'hover:text-sl-text focus-visible:shadow-iw-focus',
               f.id === account
-                ? 'bg-white text-ink [box-shadow:0_1px_2px_rgba(19,26,44,0.12)] dark:bg-white/[0.14] dark:text-white/95 dark:[box-shadow:none]'
-                : 'bg-transparent text-ink/60 dark:text-white/55',
+                ? 'bg-[color:var(--fm-panel)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.08)] dark:bg-white/[0.12] dark:[box-shadow:none]'
+                : 'bg-transparent text-sl-muted',
             ]"
             :data-testid="`model-account-${f.id}`"
             @click="account = f.id"
@@ -84,7 +84,7 @@
         </div>
         <span
           v-else-if="accounts.length === 1"
-          class="text-[0.6875rem] font-semibold text-ink/70 dark:text-white/70"
+          class="text-[0.6875rem] font-semibold text-sl-muted"
           data-testid="model-account-single"
         >{{ accounts[0]!.name }}</span>
       </div>
@@ -92,7 +92,7 @@
            what to do rather than show an empty list. -->
       <p
         v-if="accounts.length === 0"
-        class="px-3 py-3 text-[0.75rem] leading-snug text-ink/65 dark:text-white/60"
+        class="px-3 py-3 text-[0.75rem] leading-snug text-sl-muted"
         data-testid="model-no-accounts"
       >
         No AI account is connected yet. Connect ChatGPT or another AI account to choose a model.
@@ -124,7 +124,7 @@
             <span :class="['model-row__blurb', ROW_BLURB]">{{ modelBlurb(m.id) }}</span>
           </span>
           <i
-            class="fas fa-check shrink-0 text-[0.6875rem] text-ink dark:text-[#f3ede2]"
+            class="fas fa-check shrink-0 text-[0.6875rem] text-sl-text"
             :class="{ 'opacity-0': i !== modelIndex }"
             aria-hidden="true"
           ></i>
@@ -132,14 +132,14 @@
       </div>
       <p
         v-if="accountComingSoon"
-        class="px-3 pb-3 text-[0.75rem] leading-snug text-ink/65 dark:text-white/60"
+        class="px-3 pb-3 text-[0.75rem] leading-snug text-sl-muted"
         data-testid="model-coming-soon"
       >
         {{ accounts.find(a => a.id === account)?.name ?? 'These' }} models are coming soon. You can pick them once you can connect {{ accounts.find(a => a.id === account)?.name ?? 'this account' }}.
       </p>
 
       <div class="flex items-center justify-between gap-2 border-y border-y-iw-hairline px-3 py-2">
-        <span id="tune-effort-heading" class="text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:text-white/50">
+        <span id="tune-effort-heading" class="text-[12px] font-semibold text-sl-muted">
           Thinking
         </span>
       </div>
@@ -177,13 +177,13 @@
           ><span :class="effortFillClass(i)" aria-hidden="true"></span></button>
         </div>
         <div class="min-w-0 flex-1" aria-hidden="true">
-          <p class="effort-readout__name text-[0.8125rem] font-medium leading-5 text-ink dark:text-white/[0.92]">{{ shownEffort?.name }}</p>
+          <p class="effort-readout__name text-[0.8125rem] font-medium leading-5 text-sl-text">{{ shownEffort?.name }}</p>
           <p :class="ROW_BLURB">{{ shownEffort?.description }}</p>
         </div>
       </div>
       <!-- What more reasoning costs. The opacities here clear 4.5:1 for 10px
            text over the glass. -->
-      <p id="tune-effort-note" :class="['px-3 pt-1 pb-3', TUNE_NOTE, 'text-ink/55 dark:text-white/50']">
+      <p id="tune-effort-note" :class="['px-3 pt-1 pb-3', TUNE_NOTE, 'text-sl-muted']">
         More thinking helps with hard problems, but takes longer and uses more of your plan. Medium is the default.
       </p>
 
@@ -192,7 +192,7 @@
            its name, and the note under them says what that does to usage. -->
       <template v-if="currentProvider === 'openai'">
         <div class="flex items-center justify-between gap-2 border-y border-y-iw-hairline px-3 py-2">
-          <span id="tune-speed-heading" class="text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:text-white/50">
+          <span id="tune-speed-heading" class="text-[12px] font-semibold text-sl-muted">
             Speed
           </span>
         </div>
@@ -227,7 +227,7 @@
               </span>
             </span>
             <i
-              class="fas fa-check shrink-0 text-[0.6875rem] text-ink dark:text-[#f3ede2]"
+              class="fas fa-check shrink-0 text-[0.6875rem] text-sl-text"
               :class="{ 'opacity-0': t.id !== currentTier }"
               aria-hidden="true"
             ></i>
@@ -237,7 +237,7 @@
           id="tune-speed-note"
           :class="[
             'px-3 pt-1 pb-3', TUNE_NOTE,
-            currentTier !== '' ? 'tune-note--cost text-sl-wait' : 'text-ink/55 dark:text-white/50',
+            currentTier !== '' ? 'tune-note--cost text-sl-wait' : 'text-sl-muted',
           ]"
           data-testid="speed-cost-note"
         >
@@ -261,10 +261,10 @@
     :class="['absolute bottom-full left-2 right-2 mb-1.5 z-50 overflow-hidden', POPOVER]"
   >
     <div class="flex items-center justify-between gap-2 border-b border-b-iw-hairline px-3 py-2">
-      <span class="text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:text-white/50">
+      <span class="text-[12px] font-semibold text-sl-muted">
         Usage
       </span>
-      <span class="text-[11px] font-medium text-ink/70 dark:text-white/70 truncate">
+      <span class="text-[11px] font-medium text-sl-muted truncate">
         {{ planSummary }}
       </span>
     </div>
@@ -275,26 +275,25 @@
       <div class="px-3 py-2.5 space-y-3">
         <div v-for="meter in usageMeters" :key="meter.key">
           <div class="flex items-baseline justify-between gap-2">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-ink/40 dark:text-white/40">
+            <span class="text-[12px] font-medium text-sl-muted">
               {{ meter.label }}
             </span>
             <!-- Unknown usage shows an em-dash and no bar — never 0% -->
-            <span class="text-[11px] font-medium tabular-nums text-ink/70 dark:text-white/70">
+            <span class="text-[11px] font-medium tabular-nums text-sl-muted">
               {{ meter.usedText }}
             </span>
           </div>
-          <!-- Quiet navy ink bar (cream in dark mode, matching the primary
-               button system) -->
+          <!-- A quiet ink bar, the colour of the primary button -->
           <div
             v-if="meter.percent !== null"
-            class="relative mt-1.5 h-1 overflow-hidden rounded-full bg-ink/10 dark:bg-white/[0.12]"
+            class="relative mt-1.5 h-1 overflow-hidden rounded-full bg-sl-chip-bg"
           >
             <div
-              class="absolute inset-y-0 left-0 rounded-full bg-blue-950 [transition:width_var(--iw-dur-4)_var(--iw-ease-out)] dark:bg-[#f3ede2]"
+              class="absolute inset-y-0 left-0 rounded-full bg-[color:var(--fm-ink)] [transition:width_var(--iw-dur-4)_var(--iw-ease-out)]"
               :style="{ width: `${meter.percent}%` }"
             ></div>
           </div>
-          <p v-if="meter.resetsAt" class="mt-1 text-[10px] text-ink/40 dark:text-white/35">
+          <p v-if="meter.resetsAt" class="mt-1 text-[10px] text-sl-faint">
             Resets {{ meter.resetsAt }}
           </p>
         </div>
@@ -306,7 +305,7 @@
         class="border-t border-t-iw-hairline px-3 py-2.5"
         data-testid="usage-by-account"
       >
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-ink/40 dark:text-white/40">
+        <p class="text-[12px] font-medium text-sl-muted">
           This week by AI account
         </p>
         <div
@@ -316,17 +315,17 @@
           data-testid="usage-account-row"
         >
           <div class="flex items-baseline justify-between gap-2">
-            <span class="text-[11px] font-medium text-ink/80 dark:text-white/80">{{ row.name }}</span>
-            <span class="text-[11px] tabular-nums text-ink/60 dark:text-white/60">
+            <span class="text-[11px] font-medium text-sl-text">{{ row.name }}</span>
+            <span class="text-[11px] tabular-nums text-sl-muted">
               {{ row.replies }} {{ row.replies === 1 ? 'reply' : 'replies' }}<template v-if="row.sharePercent !== null"> · {{ row.sharePercent }}%</template>
             </span>
           </div>
           <div
             v-if="row.sharePercent !== null"
-            class="relative mt-1 h-1 overflow-hidden rounded-full bg-ink/10 dark:bg-white/[0.12]"
+            class="relative mt-1 h-1 overflow-hidden rounded-full bg-sl-chip-bg"
           >
             <div
-              class="absolute inset-y-0 left-0 rounded-full bg-ink/45 [transition:width_var(--iw-dur-4)_var(--iw-ease-out)] dark:bg-white/50"
+              class="absolute inset-y-0 left-0 rounded-full bg-sl-faint [transition:width_var(--iw-dur-4)_var(--iw-ease-out)]"
               :style="{ width: `${row.sharePercent}%` }"
             ></div>
           </div>
@@ -350,24 +349,21 @@
     :class="['mic-panel absolute bottom-full left-2 right-2 mb-1.5 z-50 overflow-hidden', POPOVER]"
   >
     <div class="flex items-center justify-between gap-2 border-b border-b-iw-hairline px-3 py-2">
-      <span class="text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:text-white/50">
+      <span class="text-[12px] font-semibold text-sl-muted">
         Microphone
       </span>
-      <span class="text-[11px] font-medium text-ink/70 dark:text-white/70 truncate">
+      <span class="text-[11px] font-medium text-sl-muted truncate">
         {{ micActive?.label || (micLabelsHidden ? 'Not allowed yet' : 'System default') }}
       </span>
     </div>
     <div v-if="micLabelsHidden || micInputs.length === 0" class="px-3 py-3">
-      <p class="text-[11px] leading-snug text-ink/60 dark:text-white/55">
+      <p class="text-[11px] leading-snug text-sl-muted">
         Allow microphone access to see and choose your microphones. Until
         then, dictation records from your computer's default input.
       </p>
       <button
         type="button"
-        class="mic-allow iw-press mt-2 w-full rounded-full bg-blue-950 px-3 py-1.5 text-[11px] font-semibold text-paper
-          [box-shadow:var(--iw-shadow-2),inset_0_1px_0_rgba(255,255,255,0.12)]
-          ![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]
-          hover:bg-blue-900 focus-visible:shadow-iw-focus focus-visible:![outline:none] dark:bg-[#f3ede2] dark:text-ink dark:hover:bg-white"
+        class="mic-allow iw-btn iw-press mt-2 w-full"
         @click="unlockMicInputs"
       >
         Allow microphone access
@@ -383,9 +379,8 @@
         :class="[
           'mic-option iw-press flex w-full items-center gap-2 bg-transparent px-3 py-[0.45rem] text-left text-[0.75rem] font-medium ![outline:none]',
           '![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]',
-          'hover:bg-blue-100/50 hover:text-ink focus-visible:bg-blue-100/50 focus-visible:text-ink',
-          'dark:hover:bg-white/[0.07] dark:hover:text-white/95 dark:focus-visible:bg-white/[0.07] dark:focus-visible:text-white/95',
-          input.id === micActive?.id ? 'text-ink dark:text-white/95' : 'text-ink/75 dark:text-[rgba(219,234,254,0.7)]',
+          'hover:bg-sl-chip-bg hover:text-sl-text focus-visible:bg-sl-chip-bg focus-visible:text-sl-text',
+                    input.id === micActive?.id ? 'text-sl-text' : 'text-sl-muted',
         ]"
         @click="chooseMicInput(input.id)"
       >
@@ -396,11 +391,10 @@
         <span class="truncate">{{ input.label || 'Microphone' }}</span>
         <span
           v-if="isBuiltInInput(input)"
-          class="mic-option-tag ml-auto shrink-0 rounded-[999px] bg-blue-100/70 px-[0.4rem] py-[0.1rem] text-[0.5625rem] font-semibold uppercase tracking-[0.06em] text-ink/60
-            dark:bg-white/10 dark:text-white/70"
+          class="mic-option-tag ml-auto shrink-0 rounded-[999px] bg-sl-chip-bg px-[0.45rem] py-[0.1rem] text-[0.6875rem] font-medium text-sl-muted"
         >Built-in</span>
       </button>
-      <p class="px-3 pb-2 pt-1.5 text-[10px] leading-snug text-ink/45 dark:text-white/40">
+      <p class="px-3 pb-2 pt-1.5 text-[10px] leading-snug text-sl-faint">
         Your computer's built-in microphone is used unless you pick another.
       </p>
     </div>
@@ -425,20 +419,19 @@
     >
     <div
       v-if="instance?.queuedPrompt"
-      class="flex items-center gap-2 rounded-xl border border-blue-100 dark:border-white/[0.08] bg-ink/[0.03] dark:bg-white/[0.04] px-2.5 py-1.5 mb-1.5"
+      class="flex items-center gap-2 rounded-xl border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] px-2.5 py-1.5 mb-1.5"
     >
-      <i class="fas fa-hourglass-half text-[10px] text-ink/40 dark:text-white/40 shrink-0"></i>
-      <div class="flex-1 min-w-0">
-        <p class="text-[11px] font-medium text-ink/75 dark:text-white/70 truncate" :title="instance.queuedPrompt">
+            <div class="flex-1 min-w-0">
+        <p class="text-[12px] font-medium text-sl-text truncate" :title="instance.queuedPrompt">
           {{ instance.queuedPrompt }}
         </p>
-        <p class="text-[10px] text-ink/40 dark:text-white/35">{{ queuedNote }}</p>
+        <p class="text-[11px] text-sl-faint">{{ queuedNote }}</p>
       </div>
       <button
         type="button"
         title="Cancel queued message"
         aria-label="Cancel queued message"
-        class="iw-press shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full text-ink/40 dark:text-white/40 hover:bg-blue-100/70 dark:hover:bg-white/[0.08] hover:text-ink/70 dark:hover:text-white/70
+        class="iw-press shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full text-sl-faint hover:bg-sl-chip-bg hover:text-sl-text
           ![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]
           focus-visible:shadow-iw-focus focus-visible:![outline:none]"
         @click="cancelQueuedPrompt"
@@ -448,14 +441,15 @@
     </div>
     </Transition>
 
-    <!-- Input shell: textarea on top, controls toolbar below, as one field.
-         Focus adds a soft halo outside the existing edge rather than
+    <!-- Input shell: textarea on top, controls toolbar below, as one field —
+         the home page's prompt box: white (raised in dark), a hairline, a
+         soft drop. Focus adds a halo outside the edge rather than
          thickening the border, so the field never changes size as you click
          into it. -->
     <div
-      class="rounded-2xl bg-ink/[0.03] dark:bg-white/[0.03] border border-ink/[0.08] dark:border-white/[0.14] shadow-sm
+      class="composer-shell rounded-[18px] border border-[color:var(--sl-line)] bg-[color:var(--sl-prompt-bg)] [box-shadow:var(--iw-card-shadow)]
         [transition:border-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]
-        focus-within:border-ink/40 focus-within:[box-shadow:0_0_0_3px_rgba(var(--iw-accent),0.13)] dark:focus-within:border-white/40"
+        focus-within:border-[color:var(--sl-line-strong)] focus-within:[box-shadow:var(--sl-prompt-shadow-focus)]"
     >
       <textarea
         ref="promptTextarea"
@@ -466,7 +460,7 @@
         @input="autoResizeTextarea"
         :disabled="!instance"
         rows="4"
-        class="w-full bg-transparent text-ink dark:text-white/90 placeholder-ink/40 dark:placeholder-bone/40 text-sm px-3 pt-3 pb-1 resize-none leading-relaxed
+        class="w-full bg-transparent text-sl-text placeholder:text-sl-faint text-[14px] px-3.5 pt-3 pb-1 resize-none leading-relaxed
           ![border:none] ![box-shadow:none] ![outline:0_none_transparent] ![outline-offset:0] ![transition:none] ![-webkit-tap-highlight-color:transparent]"
         style="min-height: 92px; max-height: 240px;"
       ></textarea>
@@ -475,7 +469,7 @@
       <p
         v-if="dictationError"
         role="status"
-        class="dictation-error px-3 pb-1 text-[11px] leading-snug text-red-700/90 dark:text-red-300/90"
+        class="dictation-error px-3 pb-1 text-[12px] leading-snug text-sl-bad"
       >
         {{ dictationError }}
       </p>
@@ -498,7 +492,6 @@
               :class="['control-chip iw-press', CHIP, tuneOpen ? CHIP_OPEN : CHIP_SHUT]"
               @click="toggleTune"
             >
-              <i class="fas fa-microchip shrink-0 text-[0.6875rem] opacity-75"></i>
               <span class="truncate">{{ tuneLabel }}</span>
               <i
                 class="fas fa-chevron-down shrink-0 text-[0.5rem] opacity-60 [transition:transform_var(--iw-dur-3)_var(--iw-ease-inout)]"
@@ -517,7 +510,6 @@
               :class="['control-chip iw-press', CHIP, usageOpen ? CHIP_OPEN : CHIP_SHUT]"
               @click="toggleUsage"
             >
-              <i class="fas fa-gauge-high shrink-0 text-[0.6875rem] opacity-75"></i>
               <!-- The week's usage at a glance, kept current as runs finish;
                    just "Usage" while it is unknown (never 0%). -->
               <span class="truncate" data-testid="usage-chip-text">{{ usageChipText }}</span>
@@ -528,12 +520,11 @@
         <!-- The one button, and it is the microphone first: hold to
              dictate, click to send (or to stop a run in flight). Once
              the box has words in it, typed or dictated, it turns into
-             the red record button with a send arrow on it, so the tap
-             that sends is obvious; a hold still records more onto the
-             end, which is why it stays red rather than turning into a
-             plain send button. Emptying the box (sending, or deleting
+             the ink send button with an arrow on it, so the tap that
+             sends is obvious; a hold still records more onto the end.
+             Emptying the box (sending, or deleting
              the text) turns it back into the quiet mic. A run in flight
-             makes it navy with the stop glyph, since a click stops the
+             makes it ink with the stop glyph, since a click stops the
              agent. Recording turns it red with a ring that swells with
              the voice; the click the browser fires when a hold lets go
              is swallowed, so letting go never sends. Which microphone it
@@ -623,24 +614,22 @@ const emit = defineEmits<{ (e: 'stop'): void }>()
 const store = useAgentStore()
 const instance = toRef(props, 'instance')
 /* ── Panel and menu classes ──────────────────────────────────────────────
-   Model, reasoning, usage and the mic picker share one surface: a
-   translucent material lifted off the composer, so the transcript behind it
-   stays present as colour (opaque where the browser has no backdrop blur). */
+   Model, reasoning, usage and the mic picker share one surface: the flat
+   panel of the home page — a hairline, a soft drop, rows split by
+   hairlines. */
 const POPOVER =
-  'rounded-iw-lg border border-iw-material-border bg-iw-material-bg shadow-iw-3 [backdrop-filter:var(--iw-material-filter)] ' +
-  '[@supports_not_((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:bg-white ' +
-  'dark:[@supports_not_((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:bg-[#0f0f0f]'
+  'rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text [box-shadow:var(--iw-card-shadow)]'
 
 /** Control chip: the compact model / reasoning / usage buttons. Ghost until
  *  hovered or open, so the input shell stays the focal point. */
 const CHIP =
   'inline-flex max-w-full cursor-pointer items-center gap-[0.3rem] rounded-iw-sm border border-transparent px-[0.55rem] py-[0.3rem] ' +
-  'text-[0.75rem] font-medium tracking-[0.01em] ![outline:none] ' +
+  'text-[0.75rem] font-medium ![outline:none] ' +
   '![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)] ' +
   'focus-visible:shadow-iw-focus disabled:cursor-not-allowed disabled:opacity-50 ' +
-  'enabled:hover:bg-blue-100/50 enabled:hover:text-ink dark:enabled:hover:bg-white/[0.07] dark:enabled:hover:text-white/95'
-const CHIP_SHUT = 'bg-transparent text-ink/75 dark:text-[rgba(219,234,254,0.7)]'
-const CHIP_OPEN = 'control-chip--active bg-blue-100/70 text-ink dark:bg-white/10 dark:text-white'
+  'enabled:hover:bg-sl-chip-bg enabled:hover:text-sl-text'
+const CHIP_SHUT = 'bg-transparent text-sl-muted'
+const CHIP_OPEN = 'control-chip--active bg-sl-chip-bg text-sl-text'
 
 /** Menu rows: name, tier tag and what it is for, with a check on the one in
  *  use. Ghost rows that tint on hover, like the chip. */
@@ -648,32 +637,31 @@ const MENU_ROW =
   'flex w-full cursor-pointer items-center gap-3 rounded-iw-sm px-2.5 py-2 text-left [border:0] ![outline:none] ' +
   '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none] ' +
   'focus-visible:shadow-iw-focus disabled:cursor-not-allowed disabled:opacity-50 ' +
-  'enabled:hover:bg-blue-100/50 dark:enabled:hover:bg-white/[0.07]'
-const MENU_ROW_ON = 'model-row--on bg-blue-100/[0.35] dark:bg-white/5'
-const ROW_NAME = 'flex items-baseline gap-[0.4rem] text-[0.8125rem] font-medium leading-5 text-ink dark:text-white/[0.92]'
-const ROW_TIER = 'text-[0.6875rem] font-medium text-ink/55 dark:text-white/45'
-const ROW_BLURB = 'block text-[0.6875rem] leading-4 text-ink/70 dark:text-white/55'
-const TUNE_NOTE = 'tune-note text-[0.625rem] leading-[0.875rem]'
+  'enabled:hover:bg-[color:var(--fm-panel-tint)]'
+const MENU_ROW_ON = 'model-row--on bg-[color:var(--fm-panel-tint)]'
+const ROW_NAME = 'flex items-baseline gap-[0.4rem] text-[0.8125rem] font-semibold leading-5 text-sl-text'
+const ROW_TIER = 'text-[0.75rem] font-medium text-sl-faint'
+const ROW_BLURB = 'block text-[0.75rem] leading-4 text-sl-muted'
+const TUNE_NOTE = 'tune-note text-[0.6875rem] leading-4'
 
 /**
  * One reasoning-effort bar's fill. Bars rise with the rung and fill up to the
- * chosen one in the send button's navy (cream in dark); the rest are
+ * chosen one in the send button's ink; the rest are
  * hairline outlines. A hovered rung above the chosen one previews at half
  * strength.
  */
 function effortFillClass(i: number): string {
   const base =
     'block h-[calc(0.5rem+var(--rung)*0.375rem)] w-full rounded-[0.1875rem] motion-reduce:[transition:none] ' +
-    '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)] ' +
-    'dark:[box-shadow:inset_0_0_0_1px_rgba(243,237,226,0.3)]'
+    '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]'
   const preview = effortPreview.value
   if (preview !== null && i <= preview && i > effortIndex.value) {
-    return `${base} bg-ink/35 [box-shadow:none] dark:bg-[rgba(243,237,226,0.4)]`
+    return `${base} bg-[color:color-mix(in_srgb,var(--fm-ink)_35%,transparent)] [box-shadow:none]`
   }
   if (i <= (preview ?? effortIndex.value)) {
-    return `${base} bg-ink [box-shadow:none] dark:bg-[#f3ede2]`
+    return `${base} bg-[color:var(--fm-ink)] [box-shadow:none]`
   }
-  return `${base} [box-shadow:inset_0_0_0_1px_rgba(19,26,44,0.25)]`
+  return `${base} [box-shadow:inset_0_0_0_1px_var(--sl-line-strong)]`
 }
 
 const prompt = ref('')
@@ -1193,10 +1181,10 @@ const sendGlyphClass = computed(() => {
   }
 })
 
-/** Red while the mic is live, and red with an arrow once there are words to
- *  send (still the record button, since a hold adds to them); navy ink when
- *  a click stops a run, or sends where the browser cannot record; a ghost
- *  otherwise — still pressable, because a hold records into an empty box. */
+/** Red while the mic is live; an ink pill with an arrow once there are words
+ *  to send (a hold still adds to them), and ink with the stop glyph when a
+ *  click stops a run; a hairline ghost otherwise — still pressable, because
+ *  a hold records into an empty box. */
 /* The send button's states. Send, stop and the mic are the same button in
    different states, so the swap between them is a colour and shadow change on
    one shape rather than controls trading places. Each state carries its whole
@@ -1207,17 +1195,14 @@ const SEND_TRANSITION =
 
 /** Nothing to send yet: a quiet shape in the control chips' ghost register.
  *  Still pressable, because a hold records into an empty box. */
-const SEND_IDLE = `btn-send--idle ${SEND_TRANSITION} border-blue-200/70 bg-blue-100/60 text-ink/45 shadow-iw-1 focus-visible:shadow-iw-focus
-  enabled:hover:bg-blue-100/90 enabled:hover:text-ink/70 disabled:opacity-60
-  dark:border-white/[0.12] dark:bg-white/5 dark:text-[rgba(219,234,254,0.5)] dark:enabled:hover:bg-white/[0.09] dark:enabled:hover:text-white/85`
+const SEND_IDLE = `btn-send--idle ${SEND_TRANSITION} border-[color:var(--sl-line-strong)] bg-transparent text-sl-muted focus-visible:shadow-iw-focus
+  enabled:hover:bg-sl-chip-bg enabled:hover:text-sl-text disabled:opacity-60`
 
-/** A click stops the run (or sends, where the browser cannot record): navy
- *  ink, the site's primary button. */
-const SEND_ACTIVE = `btn-send--active ${SEND_TRANSITION} border-transparent bg-blue-950 text-paper
-  [box-shadow:var(--iw-shadow-2),inset_0_1px_0_rgba(255,255,255,0.12)] focus-visible:shadow-iw-focus
-  hover:bg-blue-900 hover:[box-shadow:var(--iw-shadow-3),inset_0_1px_0_rgba(255,255,255,0.12)]
-  hover:focus-visible:[box-shadow:var(--iw-shadow-3),inset_0_1px_0_rgba(255,255,255,0.12)]
-  dark:bg-[#f3ede2] dark:text-ink dark:hover:bg-white`
+/** A click stops the run (or sends, where the browser cannot record): ink,
+ *  the site's primary button. */
+const SEND_INK = `border-transparent bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] focus-visible:shadow-iw-focus
+  enabled:hover:bg-[color:color-mix(in_srgb,var(--fm-ink)_86%,var(--fm-panel))]`
+const SEND_ACTIVE = `btn-send--active ${SEND_TRANSITION} ${SEND_INK}`
 
 /** Live: red, with a ring whose width is the voice level (set inline as
  *  --dictate-ring). It sits still on silence and swells as you speak. */
@@ -1226,13 +1211,9 @@ const SEND_RECORDING = `btn-send--recording border-transparent bg-red-600 text-w
   [box-shadow:0_0_0_var(--dictate-ring,2px)_rgba(220,38,38,0.35)] focus-visible:shadow-iw-focus
   enabled:hover:focus-visible:[box-shadow:0_0_0_var(--dictate-ring,2px)_rgba(220,38,38,0.35)] dark:bg-red-500`
 
-/** Words to send: the record button, red, wearing a send arrow. Calmer than
- *  live recording — no ring — so the two never read as the same state. */
-const SEND_READY = `btn-send--ready ${SEND_TRANSITION} border-transparent bg-red-600 text-white
-  [box-shadow:var(--iw-shadow-2),inset_0_1px_0_rgba(255,255,255,0.18)] focus-visible:shadow-iw-focus
-  enabled:hover:bg-red-700 enabled:hover:[box-shadow:var(--iw-shadow-3),inset_0_1px_0_rgba(255,255,255,0.18)]
-  enabled:hover:focus-visible:[box-shadow:var(--iw-shadow-3),inset_0_1px_0_rgba(255,255,255,0.18)]
-  dark:bg-red-500 dark:enabled:hover:bg-red-400`
+/** Words to send: the ink send pill, wearing an arrow. Only live recording
+ *  is red, so the two never read as the same state. */
+const SEND_READY = `btn-send--ready ${SEND_TRANSITION} ${SEND_INK}`
 
 const sendClass = computed(() => {
   if (isRecording.value) return SEND_RECORDING

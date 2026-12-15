@@ -17,7 +17,7 @@
     />
     <p
       v-else-if="accounts.length === 0"
-      class="text-[11px] leading-[1.45] text-ink/60 dark:text-white/[0.55]"
+      class="text-[12px] leading-[1.45] text-sl-muted"
     >
       No AI account is connected yet. Connect ChatGPT or another AI account to choose a model.
     </p>

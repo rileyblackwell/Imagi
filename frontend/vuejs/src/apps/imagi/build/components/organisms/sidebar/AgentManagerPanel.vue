@@ -125,21 +125,21 @@
     <div class="iw-scroll flex-1 min-h-0 overflow-y-auto px-2 py-2">
       <!-- Loading: the shape of the list, before the list -->
       <div v-if="store.instancesLoading && store.instances.length === 0" class="space-y-1.5 pt-1">
-        <!-- The list's own silhouette — rail on the left, two lines of text —
+        <!-- The list's own silhouette — a mark on the left, two lines of text —
              so the pane does not jump when the real cards land. -->
         <div
           v-for="n in 3"
           :key="n"
-          class="skeleton-card relative flex gap-2.5 py-2 pr-2 pl-3 border border-ink/[0.06] rounded-iw-md overflow-hidden opacity-0 dark:border-white/[0.07]"
+          class="skeleton-card relative flex items-start gap-2.5 py-3 px-3.5 border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] rounded-[14px] overflow-hidden opacity-0"
           :style="{ '--stagger': `${n * 90}ms` }"
         >
-          <span class="absolute left-0 top-0 bottom-0 w-[0.1875rem] bg-ink/[0.13] dark:bg-white/[0.13]"></span>
+          <span class="shrink-0 w-[22px] h-[22px] rounded-full bg-sl-chip-bg"></span>
           <div class="flex-1 space-y-1.5">
             <div :class="[SKELETON_LINE, 'h-2']" :style="{ width: n === 2 ? '58%' : '72%' }"></div>
             <div :class="[SKELETON_LINE, 'h-1.5 opacity-[0.65]']" :style="{ width: n === 3 ? '34%' : '46%' }"></div>
           </div>
         </div>
-        <p class="pt-1 text-center text-[10px] text-ink/35 dark:text-white/30">Loading agents…</p>
+        <p class="pt-1 text-center text-[12px] text-sl-faint">Loading agents…</p>
       </div>
 
       <template v-else>
@@ -147,9 +147,8 @@
              on you (a question, takes to pick from, a run that stopped), the
              ones working right now, and the ones that are finished. -->
         <template v-for="section in sections" :key="section.key">
-          <!-- Uppercase micro-label, its count, then a hairline running to the
-               edge — the workspace's label convention, given a rule so
-               sections separate without another box. -->
+          <!-- A panel's title: sentence case, muted, with its count. The
+               rows sit in a panel under it. -->
           <div v-if="section.items.length > 0" :class="HEAD">
             <span :class="HEAD_LABEL">{{ section.label }}</span>
             <span :class="HEAD_COUNT">{{ section.items.length }}</span>
@@ -168,7 +167,7 @@
           <TransitionGroup
             v-if="section.items.length > 0"
             tag="div"
-            :class="['flex flex-col gap-1', section.key === 'finished' ? '' : 'mb-2']"
+            :class="[LIST, section.key === 'finished' ? '' : 'mb-3']"
             appear
             v-bind="LIST_MOTION"
           >
@@ -187,9 +186,9 @@
           <button
             v-if="section.key === 'finished' && finishedHidden > 0"
             type="button"
-            class="iw-press block mx-auto mt-1.5 mb-0 py-1 px-2.5 rounded-full text-[0.625rem] font-semibold text-ink/50
+            class="iw-press block mx-auto mt-2 mb-0 py-1 px-3 rounded-full text-[0.75rem] font-semibold text-sl-muted
               [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
-              hover:bg-blue-50/80 hover:text-ink/80 dark:text-white/45 dark:hover:bg-white/5 dark:hover:text-white/80
+              hover:bg-sl-chip-bg hover:text-sl-text
               focus-visible:![outline:none] focus-visible:shadow-iw-focus"
             @click="showAllFinished = true"
           >
@@ -198,21 +197,14 @@
         </template>
 
         <!-- Nothing at all yet: say what would put something here -->
-        <!-- A drawn-but-unfilled plate: the same dashed language the "not
-             started yet" card rail uses, so an empty crew reads as capacity
-             rather than an error. -->
+        <!-- A plain panel: an empty crew reads as capacity rather than an
+             error. -->
         <div
           v-if="!hasThreads"
-          class="empty-plate mt-0.5 mx-0.5 mb-0 pt-[1.125rem] px-3.5 pb-5 border border-dashed border-ink/[0.14] rounded-iw-md text-center
-            bg-[linear-gradient(180deg,rgba(239,246,255,0.55)_0%,rgba(239,246,255,0)_100%)]
-            dark:border-white/[0.11] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.03)_0%,rgba(255,255,255,0)_100%)]"
+          class="empty-plate iw-card mt-0.5 px-4 pt-4 pb-[1.125rem]"
         >
-          <span
-            class="inline-flex items-center justify-center w-[1.625rem] h-[1.625rem] mb-2 rounded-lg bg-ink/[0.06] text-ink/40 [box-shadow:inset_0_0_0_1px_rgba(19,26,44,0.05)]
-              dark:bg-white/[0.06] dark:text-white/40 dark:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.06)]"
-          ><i class="fas fa-layer-group text-[10px]"></i></span>
           <p :class="EMPTY_TITLE">No threads yet</p>
-          <p class="mt-1 text-[0.6875rem] leading-[1.45] text-ink/[0.42] dark:text-blue-100/[0.38]">
+          <p class="mt-1 text-[0.8125rem] leading-[1.5] text-sl-muted">
             Tell the coordinator what you want, one thing after another — it
             starts a thread for each job and they work in parallel.
           </p>
@@ -225,25 +217,25 @@
             :class="[
               HEAD,
               'group/head mt-3 rounded-iw-xs cursor-pointer [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out)]',
-              'hover:bg-blue-50/70 dark:hover:bg-white/[0.035] focus-visible:![outline:none] focus-visible:shadow-iw-focus'
+              'hover:bg-sl-chip-bg focus-visible:![outline:none] focus-visible:shadow-iw-focus'
             ]"
             :aria-expanded="showHistory"
             @click="showHistory = !showHistory"
           >
             <i
               :class="[
-                'fas fa-chevron-right text-[0.5rem] text-ink/35 dark:text-white/35 [transition:transform_var(--iw-dur-3)_var(--iw-ease-inout)]',
+                'fas fa-chevron-right text-[0.5625rem] text-sl-faint [transition:transform_var(--iw-dur-3)_var(--iw-ease-inout)]',
                 showHistory && '[transform:rotate(90deg)]'
               ]"
             ></i>
-            <span :class="[HEAD_LABEL, 'group-hover/head:text-ink/[0.72] dark:group-hover/head:text-white/[0.72]']">History</span>
+            <span :class="[HEAD_LABEL, 'group-hover/head:text-sl-text']">History</span>
             <span :class="HEAD_COUNT">{{ history.length }}</span>
             <span :class="HEAD_RULE"></span>
           </button>
           <!-- Unfolds to its own height instead of appearing. Still behind
                v-if, so a collapsed History costs nothing until it is opened. -->
           <FoldTransition>
-            <div v-if="showHistory" class="flex flex-col gap-1">
+            <div v-if="showHistory" :class="LIST">
               <InstanceCard
                 v-for="(instance, i) in history"
                 :key="instance.id"
@@ -292,13 +284,13 @@ const emit = defineEmits<{
 const store = useAgentStore()
 
 /* The fleet meter's three tones: live work drifting, what wants the user in
-   navy ink, what has not started faint. */
+   the ask orange, what has not started faint. */
 const SEGMENT: Record<string, string> = {
   working:
     'fleet-meter__seg--working bg-[length:200%_100%] ' +
     'bg-[linear-gradient(90deg,color-mix(in_srgb,var(--sl-work)_65%,transparent)_0%,var(--sl-work)_50%,color-mix(in_srgb,var(--sl-work)_65%,transparent)_100%)]',
-  waiting: 'bg-blue-950 dark:bg-[#f3ede2]',
-  starting: 'bg-ink/20 dark:bg-white/[0.22]',
+  waiting: 'bg-sl-wait',
+  starting: 'bg-[color:var(--sl-line-strong)]',
 }
 
 /* The cards carry their own transition (and position), so the list's
@@ -310,27 +302,30 @@ const LIST_MOTION = {
     '![transition:opacity_var(--iw-dur-3)_var(--iw-ease-out),transform_var(--iw-dur-3)_var(--iw-ease-spring)] [&]:![transition-delay:var(--stagger,0ms)]',
   enterFromClass: 'opacity-0 [transform:translateY(-6px)_scale(0.97)]',
   leaveActiveClass:
-    '!absolute left-2 right-2 ![transition:opacity_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-2)_var(--iw-ease-out)]',
+    '!absolute left-0 right-0 ![transition:opacity_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-2)_var(--iw-ease-out)]',
   leaveToClass: 'opacity-0 [transform:scale(0.96)]',
   moveClass: '![transition:transform_var(--iw-dur-4)_var(--iw-ease-out)]',
 }
 
-const HEAD = 'flex items-center gap-1.5 w-full pt-1.5 px-2 pb-2 text-left'
+/* A section's title: the home page's panel title — 13px, semibold, muted,
+   sentence case — and its count. */
+const HEAD = 'flex items-center gap-2 w-full pt-1.5 px-1.5 pb-2 text-left'
 const HEAD_LABEL =
-  'text-[0.625rem] font-semibold uppercase tracking-[0.09em] text-ink/45 dark:text-white/[0.42] [transition:color_var(--iw-dur-2)_var(--iw-ease-out)]'
+  'text-[0.8125rem] font-semibold text-sl-muted [transition:color_var(--iw-dur-2)_var(--iw-ease-out)]'
 const HEAD_COUNT =
-  'text-[0.5625rem] font-semibold tabular-nums px-1 rounded bg-ink/[0.06] text-ink/50 leading-[0.9375rem] dark:bg-white/[0.07] dark:text-blue-100/55 ' +
+  'min-w-[1.25rem] text-center text-[0.75rem] font-semibold tabular-nums px-1.5 rounded-full bg-sl-chip-bg text-sl-muted leading-5 ' +
   '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]'
-const HEAD_RULE =
-  'flex-1 h-px bg-[linear-gradient(90deg,rgba(19,26,44,0.12)_0%,rgba(19,26,44,0)_100%)] dark:bg-[linear-gradient(90deg,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0)_100%)]'
+const HEAD_RULE = 'flex-1'
 
-const EMPTY_TITLE =
-  "font-sl-display [font-variation-settings:'opsz'_12,'SOFT'_30,'WONK'_1] text-[0.8125rem] font-[550] text-ink/70 dark:text-white/[0.72]"
+/* A section's rows: one flat panel, rows split by hairlines. Relative, so a
+   leaving row (taken out of flow) is placed inside it. */
+const LIST = 'iw-card relative flex flex-col overflow-hidden !rounded-[14px]'
+
+const EMPTY_TITLE = 'text-[0.875rem] font-semibold text-sl-text'
 
 const SKELETON_LINE =
   'skeleton-line rounded-full bg-[length:200%_100%] ' +
-  'bg-[linear-gradient(90deg,rgba(19,26,44,0.07)_0%,rgba(19,26,44,0.13)_50%,rgba(19,26,44,0.07)_100%)] ' +
-  'dark:bg-[linear-gradient(90deg,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.11)_50%,rgba(255,255,255,0.05)_100%)]'
+  'bg-[linear-gradient(90deg,var(--sl-chip-bg)_0%,var(--sl-chip-bg-hover)_50%,var(--sl-chip-bg)_100%)]'
 const { openSettings } = useWorkspaceSettings()
 const showHistory = ref(false)
 const opened = computed(() => store.openedThread)

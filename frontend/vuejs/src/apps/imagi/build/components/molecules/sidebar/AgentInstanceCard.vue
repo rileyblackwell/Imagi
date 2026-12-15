@@ -1,26 +1,22 @@
 <!--
-  AgentInstanceCard.vue — one subagent, as a line in the crew ledger.
+  AgentInstanceCard.vue — one subagent, as a row in the Threads panel.
 
-  Each card is spined by a status rail on its left edge: the rail is the only
-  thing that differs at a glance, so a column of these reads as a single
-  instrument — live work travels down the rail, work waiting on you sits as
-  solid ink, settled work fades to a hairline. The agent's name is set in the
-  brand serif, which makes the list read as a cast of characters rather than
-  another stack of chat rows.
+  The home page's panel rows: the thread's mark and job, then where it stands
+  in the workspace's one status vocabulary (a grey breathing dot while it
+  runs, the orange chip when it wants you, green once its work is in), then
+  a quiet ledger line. Rows are split by hairlines.
 -->
 <template>
   <article
     :class="[
-      'iw-surface group relative flex items-start gap-1.5 pt-[0.4375rem] pr-2 pb-[0.4375rem] pl-3 rounded-iw-md border cursor-pointer overflow-hidden',
-      'hover:[transform:translateY(-1px)] active:[transform:translateY(0)_scale(0.985)] active:[transition-duration:var(--iw-dur-1)]',
-      'motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]',
-      'focus-visible:![outline:none]',
-      isArchived
-        ? 'opacity-[0.72] hover:opacity-100 [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out)]'
-        : '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-2)_var(--iw-ease-out)]',
-      isActive ? CARD_SELECTED : CARD,
-      RAIL_TONE[status.state],
-      status.state === 'working' && WORKING_GLOW
+      'agent-card iw-surface group relative flex items-start gap-2.5 px-3.5 py-3 cursor-pointer',
+      'border-t border-t-[color:var(--fm-panel-line)] first:border-t-transparent',
+      'focus-visible:![outline:none] focus-visible:[box-shadow:inset_0_0_0_2px_var(--sl-focus)]',
+      '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),opacity_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]',
+      isArchived && 'opacity-[0.72] hover:opacity-100',
+      isActive
+        ? 'agent-card--active bg-[color:var(--fm-panel-tint)] [box-shadow:inset_2px_0_0_var(--fm-ink)]'
+        : 'bg-transparent hover:bg-[color:var(--fm-panel-tint)]',
     ]"
     :style="{ '--stagger': `${Math.min(index, 8) * 45}ms` }"
     role="button"
@@ -30,42 +26,23 @@
     @keydown.enter.prevent="emit('select')"
     @keydown.space.prevent="emit('select')"
   >
-    <!-- Hover lifts the card off the column rather than nudging it sideways: a
-         sideways shift re-lays the text out by a pixel, which reads as a wobble
-         in a list this dense. Rising is silent. The press puts it back down,
-         slightly compressed — the whole row behaves like one physical control.
-         Selected wears the soft baby-blue wash the workspace uses for "you are
-         here". -->
-    <!-- The spine: state as a vertical rail, animated while a run is live —
-         ink travels down it (::after, see the styles). -->
-    <span
-      :class="[
-        'agent-card__rail absolute left-0 top-0 bottom-0 w-[0.1875rem] [background:var(--rail)] [transition:background-color_var(--iw-dur-3)_var(--iw-ease-out)]',
-        status.state === 'working' && RAIL_LIVE
-      ]"
-      aria-hidden="true"
-    ></span>
+    <!-- A row in the Threads panel, the home page's panel rows: the thread's
+         mark and job, a status line led by its dot, and a quiet ledger line.
+         Rows are split by hairlines (the panel draws none above the first);
+         hover tints the row, and the selected one keeps the tint with an ink
+         edge for "you are here". -->
+    <span class="iw-avatar iw-avatar--thread" aria-hidden="true"></span>
 
-    <!-- Above the working card's edge glow, which is absolutely positioned
-         and would otherwise paint over this static content. -->
-    <div class="relative z-[1] flex-1 min-w-0">
-      <!-- Name + the two markers that can sit beside it. The name carries the
-           display face, the same face as the pane masthead — a subagent gets a
+    <div class="flex-1 min-w-0">
+      <!-- Name + the two markers that can sit beside it: a subagent gets a
            byline, not a filename. -->
       <div class="flex items-start gap-1.5">
-        <h3
-          :class="[
-            TITLE,
-            isActive
-              ? 'font-[650] text-blue-950 dark:text-white'
-              : 'font-[550] text-ink/[0.86] group-hover:text-blue-950 dark:text-white/[0.82] dark:group-hover:text-white'
-          ]"
-        >{{ instance.title || 'Untitled thread' }}</h3>
+        <h3 :class="TITLE">{{ instance.title || 'Untitled thread' }}</h3>
 
         <!-- One of several parallel takes on the same brief -->
         <span
           v-if="variantCount && variantCount> 1"
-          class="shrink-0 mt-px px-1 rounded bg-ink/[0.07] text-ink/55 text-[0.5625rem] font-semibold leading-[1.05rem] tabular-nums dark:bg-white/[0.08] dark:text-blue-100/60"
+          class="shrink-0 mt-[0.1875rem] px-1.5 rounded-full bg-sl-chip-bg text-sl-muted text-[0.6875rem] font-semibold leading-4 tabular-nums"
           :title="`Take ${variantIndex} of ${variantCount} on the same brief`"
         >{{ variantIndex }}/{{ variantCount }}</span>
 
@@ -74,24 +51,27 @@
              at the list actually announces itself. -->
         <span
           v-if="instance.hasUnread"
-          class="agent-card__unread shrink-0 w-1.5 h-1.5 mt-[0.3125rem] rounded-full bg-blue-950 [box-shadow:0_0_0_2px_rgba(219,238,255,0.9)] dark:bg-[#f3ede2] dark:[box-shadow:0_0_0_2px_rgba(10,10,10,0.9)]"
+          class="agent-card__unread shrink-0 w-[0.4375rem] h-[0.4375rem] mt-[0.4375rem] rounded-full bg-[color:var(--fm-ink)]"
           title="Agent finished while you were away"
         ></span>
       </div>
 
-      <!-- Where this agent stands. While a run is live this carries the
-           agent's own words for what it is doing right now. -->
-      <div class="flex items-center gap-[0.3125rem] mt-[0.1875rem] text-[0.625rem] leading-[1.35] text-[color:var(--status)] [transition:color_var(--iw-dur-3)_var(--iw-ease-out)]">
-        <i :class="[status.icon, 'shrink-0 text-[0.5625rem]']"></i>
-        <span class="truncate">{{ status.label }}</span>
+      <!-- Where this agent stands, led by its dot: green once its work is
+           in, grey while it runs, red if it stopped, and the orange chip
+           when it wants you. While a run is live this carries the agent's
+           own words for what it is doing right now. -->
+      <div class="mt-1 flex min-w-0">
+        <span :class="['agent-card__status max-w-full', statusClass]">
+          <span class="truncate">{{ status.label }}</span>
+        </span>
       </div>
 
       <!-- Ledger line: where it came from on the schedule, what is lined up
            behind it, and when it last moved -->
-      <div class="flex items-center gap-[0.3125rem] min-w-0 mt-0.5 text-[0.625rem] tracking-[0.004em] tabular-nums text-ink/[0.38] dark:text-blue-100/35">
+      <div class="flex items-center gap-[0.3125rem] min-w-0 mt-1 text-[0.75rem] tabular-nums text-sl-faint">
         <template v-if="forkedFrom">
           <span class="inline-flex items-center gap-1 min-w-0" :title="`Started from the conversation of ${forkedFrom}`">
-            <i class="fas fa-code-branch shrink-0 text-[0.5rem]" aria-hidden="true"></i>
+            <i class="fas fa-code-branch shrink-0 text-[0.5625rem]" aria-hidden="true"></i>
             <span class="truncate">{{ forkedFrom }}</span>
           </span>
           <span aria-hidden="true">·</span>
@@ -110,7 +90,7 @@
          clickable, but it does not advertise it. -->
     <i
       :class="[
-        'fas fa-chevron-right relative z-[1] shrink-0 self-center text-[0.5rem] text-ink/30 dark:text-white/35 [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-2)_var(--iw-ease-out)]',
+        'fas fa-chevron-right shrink-0 self-center text-[0.5625rem] text-sl-faint [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-2)_var(--iw-ease-out)]',
         isActive
           ? 'opacity-100 [transform:translateX(0)]'
           : 'opacity-0 [transform:translateX(-4px)] group-hover:opacity-100 group-hover:[transform:translateX(0)] group-focus-visible:opacity-100 group-focus-visible:[transform:translateX(0)]'
@@ -192,64 +172,32 @@ const status = computed(() => {
   }
 })
 
-/* The card's surface, at rest / hovered / focused. */
-const CARD = [
-  'border-ink/[0.07] bg-blue-50/40 hover:bg-blue-50/95 hover:border-ink/[0.13] hover:[box-shadow:var(--iw-shadow-2)]',
-  'active:[box-shadow:var(--iw-shadow-1)] focus-visible:[box-shadow:var(--iw-focus-ring)]',
-  'dark:border-white/[0.09] dark:bg-white/[0.02] dark:hover:bg-white/5 dark:hover:border-white/[0.17]',
-]
-/* Selected: the soft baby-blue wash for "you are here". Its own hover keeps
-   the wash (and outranks the focus ring), and dark mode holds one look. */
-const CARD_SELECTED = [
-  'border-blue-300/85 [background:linear-gradient(155deg,rgba(219,238,255,0.9)_0%,rgba(183,221,247,0.45)_100%)]',
-  '[box-shadow:0_1px_2px_rgba(30,58,138,0.08),0_4px_12px_-5px_rgba(30,58,138,0.16),inset_0_1px_0_rgba(255,255,255,0.6)]',
-  'hover:border-blue-300 hover:[background:linear-gradient(155deg,rgba(219,238,255,1)_0%,rgba(183,221,247,0.55)_100%)]',
-  'hover:[box-shadow:0_2px_4px_rgba(30,58,138,0.1),0_10px_24px_-10px_rgba(30,58,138,0.28),inset_0_1px_0_rgba(255,255,255,0.6)]',
-  'focus-visible:[box-shadow:var(--iw-focus-ring)]',
-  'focus-visible:hover:[box-shadow:0_2px_4px_rgba(30,58,138,0.1),0_10px_24px_-10px_rgba(30,58,138,0.28),inset_0_1px_0_rgba(255,255,255,0.6)]',
-  'dark:border-blue-400/[0.42] dark:[background:linear-gradient(155deg,rgba(96,165,250,0.14)_0%,rgba(96,165,250,0.05)_100%)]',
-  'dark:[box-shadow:0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]',
-  'dark:hover:[box-shadow:0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]',
-]
-
 /*
-  The rail and the status line read their colour from --rail / --status, one
-  pair per state. Live work is the working blue; waiting on you is solid navy
-  ink — a full-height mark you can spot from the top of the list without
-  reading a word; a run that died is warm ink, the one non-navy note in the
-  pane (the work never reached the app, so it is something to clear rather
-  than an alarm); dispatched-but-not-running and scheduled work get a rail
-  that is drawn but not yet filled (it has a place in the line, not a run);
-  settled work recedes to a hairline. In dark, a working card keeps the
-  default rail.
+  The status line, in the workspace's one status vocabulary (workspace.css):
+  a grey breathing dot while a run is live, the orange chip when the thread
+  wants you, red for a run that died, an outlined dot for work that has a
+  place in the line but no run yet, green once its work is in, and a faint
+  dot for the rest.
 */
-const RAIL_TONE = {
-  working:
-    '[--rail:color-mix(in_srgb,var(--sl-work)_32%,transparent)] [--status:var(--sl-work)] dark:[--rail:rgba(255,255,255,0.16)] dark:[--status:rgba(219,234,254,0.6)]',
-  waiting: '[--rail:#172554] [--status:rgba(19,26,44,0.78)] dark:[--rail:#f3ede2] dark:[--status:rgba(243,237,226,0.85)]',
-  stopped: '[--rail:#f59e0b] [--status:#b45309] dark:[--rail:#fcd34d] dark:[--status:#fde68a]',
-  scheduled:
-    '[--rail:repeating-linear-gradient(180deg,rgba(19,26,44,0.3)_0_3px,transparent_3px_7px)] [--status:rgba(19,26,44,0.5)] dark:[--rail:repeating-linear-gradient(180deg,rgba(255,255,255,0.3)_0_3px,transparent_3px_7px)] dark:[--status:rgba(219,234,254,0.5)]',
-  starting:
-    '[--rail:repeating-linear-gradient(180deg,rgba(19,26,44,0.3)_0_3px,transparent_3px_7px)] [--status:rgba(19,26,44,0.5)] dark:[--rail:repeating-linear-gradient(180deg,rgba(255,255,255,0.3)_0_3px,transparent_3px_7px)] dark:[--status:rgba(219,234,254,0.5)]',
-  settled: '[--rail:rgba(19,26,44,0.1)] [--status:rgba(19,26,44,0.42)] dark:[--rail:rgba(255,255,255,0.1)] dark:[--status:rgba(219,234,254,0.4)]',
-} as const
+const statusClass = computed(() => {
+  switch (status.value.state) {
+    case 'working':
+      return 'iw-status iw-status--work !text-[0.8125rem] !font-medium'
+    case 'waiting':
+      return 'iw-ask'
+    case 'stopped':
+      return 'iw-status iw-status--bad !text-[0.8125rem] !font-medium'
+    case 'scheduled':
+    case 'starting':
+      return 'iw-status iw-status--drawn !text-[0.8125rem] !font-medium'
+    default:
+      return props.instance.reviewStatus === 'accepted' && !props.instance.archivedAt
+        ? 'iw-status iw-status--ok !text-[0.8125rem] !font-medium'
+        : 'iw-status iw-status--muted !text-[0.8125rem] !font-medium'
+  }
+})
 
-/* Ink travelling down a working card's rail (animated in the styles) */
-const RAIL_LIVE =
-  "after:content-[''] after:absolute after:inset-0 " +
-  'after:bg-[linear-gradient(180deg,transparent_0%,var(--sl-work)_40%,color-mix(in_srgb,var(--sl-work)_70%,transparent)_60%,transparent_100%)]'
-
-const TITLE =
-  "flex-1 min-w-0 truncate font-sl-display [font-variation-settings:'opsz'_11,'SOFT'_30,'WONK'_1] " +
-  'text-[0.8125rem] leading-[1.25] tracking-[-0.006em] [transition:color_var(--iw-dur-2)_var(--iw-ease-out)]'
-
-/* The glow the rail casts into a working card — light bleeding off a lit
-   edge, so a working agent is legible from the corner of the eye without the
-   row having to shout. It breathes (see the styles). */
-const WORKING_GLOW =
-  "agent-card--working before:content-[''] before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[40%] before:pointer-events-none " +
-  'before:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--sl-work)_10%,transparent)_0%,transparent_100%)]'
+const TITLE = 'flex-1 min-w-0 truncate text-[0.875rem] font-semibold leading-[22px] text-sl-text'
 
 /** The thread this one was forked from, by its job. */
 const forkedFrom = computed(() => props.instance.schedule?.forked_from?.title || '')
@@ -275,28 +223,8 @@ function relativeTime(iso: string): string {
 </script>
 
 <style scoped>
-/* Live run: ink travels down the rail and the card breathes with the faintest
-   left-edge glow — the one moving thing in the list. Keyframed, so CSS. */
-.agent-card--working::before {
-  animation: rail-breathe 3.2s var(--iw-ease-ambient) infinite;
-}
-
-.agent-card--working .agent-card__rail::after {
-  animation: rail-travel 2.6s var(--iw-ease-ambient) infinite;
-}
-
 .agent-card__unread {
   animation: unread-in var(--iw-dur-3) var(--iw-ease-spring) both;
-}
-
-@keyframes rail-travel {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
-}
-
-@keyframes rail-breathe {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
 }
 
 @keyframes unread-in {
@@ -305,14 +233,6 @@ function relativeTime(iso: string): string {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .agent-card--working::before {
-    animation: none;
-    opacity: 0.8;
-  }
-
-  .agent-card--working .agent-card__rail::after {
-    animation: none;
-    background: var(--sl-work);
-  }
+  .agent-card__unread { animation: none; }
 }
 </style>

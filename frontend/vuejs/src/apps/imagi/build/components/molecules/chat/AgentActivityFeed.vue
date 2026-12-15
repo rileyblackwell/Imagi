@@ -21,7 +21,7 @@
     <button
       v-if="!streaming"
       type="button"
-      class="inline-flex items-center gap-1.5 rounded text-ink/50 dark:text-white/45 hover:text-ink/80 dark:hover:text-white/75
+      class="inline-flex items-center gap-1.5 rounded text-sl-faint hover:text-sl-text
         [transition:color_var(--iw-dur-2)_var(--iw-ease-out)] focus-visible:shadow-iw-focus focus-visible:![outline:none]"
       :aria-expanded="expanded"
       @click="expanded = !expanded"
@@ -58,7 +58,7 @@
           <!-- Steps done take the rail's green, like the plan's ticks. -->
           <i v-else class="fas fa-check text-[9px] text-sl-ok"></i>
         </span>
-        <span class="min-w-0 text-ink/70 dark:text-white/65">{{ step.label }}</span>
+        <span class="min-w-0 text-sl-muted">{{ step.label }}</span>
       </li>
     </TransitionGroup>
 
@@ -72,7 +72,7 @@
           <span class="flex w-3.5 shrink-0 items-center justify-center mt-[3px]">
             <i class="fas fa-check text-[9px] text-sl-ok"></i>
           </span>
-          <span class="min-w-0 text-ink/70 dark:text-white/65">{{ step.label }}</span>
+          <span class="min-w-0 text-sl-muted">{{ step.label }}</span>
         </li>
       </ul>
     </FoldTransition>

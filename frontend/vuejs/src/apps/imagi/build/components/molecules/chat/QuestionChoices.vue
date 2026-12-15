@@ -8,36 +8,34 @@
   choices are a shortcut, not the only way.
 -->
 <template>
-  <div class="mt-2 flex flex-col gap-2">
+  <div class="mt-3 flex flex-col gap-2.5">
     <!-- eslint-disable-next-line vue/no-v-html -- sanitized to SVG shapes only -->
     <div
       v-if="safeVisual"
-      class="question-visual overflow-hidden rounded-iw-md border border-ink/[0.08] bg-white/70 p-2 text-ink/80
-        dark:border-white/10 dark:bg-white/[0.04] dark:text-white/[0.82]
+      class="question-visual overflow-hidden rounded-[10px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] p-2 text-sl-text
         [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-56 [&_svg]:w-full"
       role="img"
       aria-label="Sketch for this question"
       v-html="safeVisual"
     ></div>
-    <!-- Stacked rows, one answer each — the rail's list of choices. Hovering
-         one warms it toward the amber of a question waiting; the one picked
-         turns the green of something settled, with a check. -->
-    <div v-if="options.length" class="flex flex-col gap-1.5" role="group" aria-label="Answers">
+    <!-- The ask panel's buttons: pills in a row that wraps. The first answer
+         is the ink pill and the rest hairline pills, as the panel's "Yes" and
+         "Change it"; once answered, the one picked is ink and the rest fade. -->
+    <div v-if="options.length" class="flex flex-wrap gap-2" role="group" aria-label="Answers">
       <button
-        v-for="option in options"
+        v-for="(option, i) in options"
         :key="option"
         type="button"
-        class="question-option iw-press flex w-full items-center gap-2 rounded-[0.625rem] border
-          bg-sl-surface px-3 py-2 text-left text-[0.8125rem] text-sl-text
-          ![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
-          enabled:hover:border-[color:color-mix(in_srgb,var(--sl-wait)_55%,transparent)]
-          enabled:hover:bg-[color:color-mix(in_srgb,var(--sl-wait)_8%,var(--sl-surface))]
-          focus-visible:shadow-iw-focus focus-visible:![outline:none] disabled:cursor-default
-          data-[picked]:before:font-black data-[picked]:before:text-[0.625rem] data-[picked]:before:text-sl-ok
-          data-[picked]:before:content-['\f00c'] data-[picked]:before:[font-family:'Font_Awesome_6_Free']"
-        :class="option === picked
-          ? 'question-option--picked border-[color:color-mix(in_srgb,var(--sl-ok)_55%,transparent)] bg-[color:color-mix(in_srgb,var(--sl-ok)_12%,var(--sl-surface))] font-semibold'
-          : 'border-sl-line-strong font-medium disabled:opacity-[0.45]'"
+        class="question-option iw-press inline-flex min-h-8 max-w-full items-center rounded-2xl border px-3.5 py-[0.3125rem] text-left text-[13px] font-semibold leading-[1.35]
+          ![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),opacity_var(--iw-dur-2)_var(--iw-ease-out)]
+          focus-visible:shadow-iw-focus focus-visible:![outline:none] disabled:cursor-default"
+        :class="[
+          option === picked && 'question-option--picked',
+          inked(option, i)
+            ? 'border-transparent bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] enabled:hover:opacity-[0.86]'
+            : 'border-[color:var(--fm-panel-line)] bg-transparent text-sl-text enabled:hover:border-sl-line-strong enabled:hover:bg-[color:var(--fm-panel-tint)]',
+          disabled && option !== picked && 'opacity-[0.45]',
+        ]"
         :data-picked="option === picked || undefined"
         :disabled="disabled"
         @click="emit('pick', option)"
@@ -65,6 +63,14 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ (e: 'pick', option: string): void }>()
+
+/** Which answer wears the ink pill: the one picked once there is one, the
+ *  first while the question is open. An answered question that was answered
+ *  in the user's own words inks none of them. */
+function inked(option: string, index: number): boolean {
+  if (props.picked) return option === props.picked
+  return !props.disabled && index === 0
+}
 
 /** Plain SVG only: no scripts, no event handlers, no links out, no embedded
  *  HTML or images. What is left is shapes and text, which is all a sketch of

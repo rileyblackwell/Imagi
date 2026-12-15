@@ -4,24 +4,18 @@
     <div ref="messagesContainer" class="iw-scroll iw-surface flex-grow overflow-y-auto overflow-x-hidden px-4 py-6">
       <!-- Empty state: one quiet line, nothing to dismiss or click -->
       <div v-if="!processedMessages.length" class="h-full flex items-center justify-center px-6 py-4 text-center min-h-0">
-        <p class="text-xs text-ink/45 dark:text-bone/45 max-w-[230px] leading-relaxed">
+        <p class="text-[13px] text-sl-muted max-w-[240px] leading-relaxed">
           Describe a change and the agent will build it into your app.
         </p>
       </div>
       
       <template v-if="processedMessages.length> 0">
-        <!-- The rail: the agent's side of the chat hangs off one thin line
-             down the left, a node per step coloured by how it went, so the
-             transcript reads like a log of the work. The user's messages
-             stay as bubbles on the right, off the rail — the rail is the
-             agent's story, the bubbles are the user's. The line is the
-             ::before; nodes are punched out of it by a ring of the floor
-             colour, so it reads as running between them, not through them. -->
-        <div
-          class="relative mx-auto max-w-3xl
-            before:pointer-events-none before:absolute before:bottom-[0.625rem] before:left-[0.5625rem] before:top-[0.625rem] before:w-0.5 before:rounded-[2px] before:content-['']
-            before:bg-[image:linear-gradient(180deg,var(--sl-line-strong),var(--sl-line)_85%,transparent)]"
-        >
+        <!-- The transcript, in the Frame look: the agent speaks under its
+             avatar and name, the way the home page's "ask" panel does, and
+             the user's messages are quiet bubbles on the right. (The rail-*
+             class names are kept as hooks: each entry still has its node,
+             which is now the speaker's avatar.) -->
+        <div class="relative mx-auto max-w-3xl">
           <template v-for="(message, index) in processedMessages" :key="`msg-${message.id || index}`">
             <!-- When a sitting started: before the first message, and again
                  whenever the user comes back after a break. Centred between
@@ -31,11 +25,11 @@
                  timestamps. -->
             <div
               v-if="sessionStarts.has(index)"
-              class="session-break relative z-[1] flex items-center gap-3 bg-canvas py-1.5 [.msg-row+&]:mt-8
+              class="session-break relative z-[1] flex items-center gap-3 py-1.5 [.msg-row+&]:mt-7
                 before:h-px before:flex-1 before:bg-sl-line before:content-[''] after:h-px after:flex-1 after:bg-sl-line after:content-['']"
               role="separator"
             >
-              <span class="shrink-0 text-[0.6875rem] font-semibold uppercase tabular-nums tracking-[0.06em] text-sl-faint">
+              <span class="shrink-0 text-[12px] font-medium tabular-nums text-sl-faint">
                 <time :datetime="sessionIso(message.timestamp)">{{ formatSessionStart(message.timestamp) }}</time>
               </span>
             </div>
@@ -45,7 +39,7 @@
                  than sitting in a user bubble. -->
             <div v-if="isBrief(message, index)"
               :class="['msg-row rail-entry brief-row', ROW, { 'animate-message-in': message.isNew }]">
-              <span :class="['rail-node rail-node--brief', NODE.brief]" aria-hidden="true"><i class="fas fa-share"></i></span>
+              <span :class="['rail-node rail-node--brief', NODE.brief]" aria-hidden="true">i</span>
               <p :class="WHO"><span :class="['rail-name', NAME_QUIET]">From the coordinator</span></p>
               <p :class="['brief-text whitespace-pre-wrap break-words', BRIEF_TEXT]">{{ message.content }}</p>
             </div>
@@ -64,18 +58,16 @@
             <!-- User Message: a single compact bubble that opens the turn, with
                  extra breathing room above it. -->
             <div v-else-if="message.role === 'user'"
-              class="msg-row group flex flex-col items-end [.msg-row+&]:mt-8 [.session-break+&]:mt-3"
+              class="msg-row group flex flex-col items-end [.msg-row+&]:mt-6 [.session-break+&]:mt-3"
               :class="{ 'animate-message-in': message.isNew }"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
-              <!-- The one element that gets a bubble: solid, off the rail on
-                   the right, ink on the daylight floor and a raised surface
-                   on the dark one. Long unbroken strings (paths, URLs) wrap
-                   instead of widening the chat. -->
+              <!-- The one element that gets a bubble: a quiet grey tint on
+                   the right, in the text colour. Long unbroken strings (paths,
+                   URLs) wrap instead of widening the chat. -->
               <div
-                class="user-bubble min-w-0 max-w-[85%] rounded-[1rem_1rem_0.25rem_1rem] border border-transparent bg-[#1c1d26] px-3.5 py-2.5 text-[#f2f2f6] shadow-sl-card [overflow-wrap:anywhere]
-                  dark:border-sl-line-strong dark:bg-sl-surface-2 dark:text-sl-text"
+                class="user-bubble min-w-0 max-w-[85%] rounded-[18px_18px_6px_18px] bg-sl-chip-bg px-3.5 py-2.5 text-sl-text [overflow-wrap:anywhere]"
               >
-                <p class="whitespace-pre-wrap break-words text-sm leading-relaxed">{{ message.content }}</p>
+                <p class="whitespace-pre-wrap break-words text-[14px] leading-[1.5]">{{ message.content }}</p>
               </div>
               <!-- Checkpoint: rewind files + conversation to just before this
                    message. Revealed on hover/focus so the transcript stays
@@ -86,44 +78,42 @@
               <button
                 v-if="message.checkpoint && message.dbId && restoreAllowed"
                 type="button"
-                class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium text-ink/40 dark:text-white/35 hover:text-ink/75 dark:hover:text-white/75 hover:bg-ink/[0.03] dark:hover:bg-white/[0.06] opacity-0 group-hover:opacity-100 focus-visible:opacity-100
+                class="mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium text-sl-faint hover:text-sl-text hover:bg-sl-chip-bg opacity-0 group-hover:opacity-100 focus-visible:opacity-100
                   [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out),background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
                   focus-visible:shadow-iw-focus focus-visible:![outline:none] [@media(hover:none)]:!opacity-[0.55]"
                 title="Restore your app and this conversation to the moment before this message"
                 @click="emit('restore-checkpoint', message)"
               >
-                <i class="fas fa-clock-rotate-left text-[9px]"></i>
                 Restore checkpoint
               </button>
             </div>
 
-            <!-- Assistant Message: the agent's work flows directly on the panel
-                 background — no box, no label. A question still waiting on the user steps off
-                 the rail into an amber tinted box, so it is the one thing in
-                 the log that asks to be read. -->
+            <!-- Assistant Message: the agent's avatar and name, then its words
+                 on the floor — no box. A question still waiting on the user
+                 is the home page's "ask" panel: a card with the orange "Needs
+                 your answer" chip, the question a step larger, and the
+                 answers as pills, so it is the one thing in the log that
+                 asks to be read. -->
             <div v-else-if="message.role === 'assistant'"
-              class="msg-row rail-entry assistant-response min-w-0 text-[0.875rem] leading-[1.6] [overflow-wrap:anywhere] [.msg-row+&]:mt-4 [.session-break+&]:mt-3"
+              class="msg-row rail-entry assistant-response min-w-0 text-[14px] leading-[1.6] [overflow-wrap:anywhere] [.msg-row+&]:mt-5 [.session-break+&]:mt-3"
               :class="[
                 { 'animate-message-in': message.isNew },
                 message.question && isAnswerable(index)
-                  ? 'rail-entry--asking relative -ml-3 rounded-[0.875rem] border border-[color:color-mix(in_srgb,var(--sl-wait)_22%,transparent)] bg-[color:color-mix(in_srgb,var(--sl-wait)_7%,transparent)] py-3 pl-11 pr-3'
-                  : 'relative pl-8',
+                  ? 'rail-entry--asking iw-card relative p-4'
+                  : 'relative',
               ]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
-              <!-- Who is speaking, as the node on the rail: the coordinator's
-                   lit mark, or a thread's blue ring. A question still waiting
-                   on the user lights its node amber instead. -->
-              <span v-if="message.question && isAnswerable(index)" :class="['rail-node rail-node--wait', NODE.wait]" aria-hidden="true">
-                <i class="fas fa-question"></i>
-              </span>
+              <!-- Who is speaking: the coordinator's avatar, or a thread's
+                   quieter hairline mark. In the asking card it sits in the
+                   card's padding. -->
+              <span v-if="message.question && isAnswerable(index)" :class="['rail-node rail-node--wait', NODE_ASK[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
               <span v-else :class="['rail-node', `rail-node--${agentKind}`, NODE[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
               <p :class="WHO">
                 <span :class="['rail-name', NAME]">{{ speakerName }}</span>
-                <!-- A small mono label in the state's colour, the rail's way
-                     of saying how a step went (dispatch cards wear the same). -->
+                <!-- The ask panel's chip: the one orange thing in the log. -->
                 <span
                   v-if="message.question && isAnswerable(index)"
-                  class="rail-tag whitespace-nowrap text-[0.625rem] uppercase tracking-[0.08em] text-sl-wait [font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace]"
+                  class="rail-tag iw-ask ml-auto"
                 >Needs your answer</span>
               </p>
               <AgentActivityFeed
@@ -137,14 +127,18 @@
                 :steps="message.plan"
                 class="mb-2.5"
               />
-              <!-- The reply in Spotlight ink, with ink-tinted list markers
-                   instead of the typography plugin's gray. Markdown inside
-                   is styled in <style> (it arrives via v-html). -->
+              <!-- The reply in the text colour, with faint list markers
+                   instead of the typography plugin's gray. A question waiting
+                   on the user reads a step larger (15px), as the ask panel's
+                   does. Markdown inside is styled in <style> (it arrives via
+                   v-html). -->
               <div
-                class="prose prose-gray dark:prose-invert max-w-none prose-p:my-2 prose-headings:mb-3 prose-headings:mt-4 text-[0.875rem] leading-[1.6] text-sl-text
+                class="prose prose-gray dark:prose-invert max-w-none prose-p:my-2 prose-headings:mb-3 prose-headings:mt-4 prose-headings:font-semibold leading-[1.6] text-sl-text
                   [--tw-prose-body:var(--sl-text)] [--tw-prose-invert-body:var(--sl-text)] [--tw-prose-bold:var(--sl-text)]
                   [--tw-prose-invert-bold:var(--sl-text)] [--tw-prose-headings:var(--sl-text)] [--tw-prose-invert-headings:var(--sl-text)]
-                  marker:text-ink/40 dark:marker:text-blue-100/40"
+                  [--tw-prose-links:var(--sl-text)] [--tw-prose-invert-links:var(--sl-text)]
+                  marker:text-sl-faint"
+                :class="message.question && isAnswerable(index) ? 'text-[15px] prose-p:my-1.5' : 'text-[14px]'"
                 v-if="message.content && message.content.trim().length> 0"
                 v-html="formatMessage(message, index)"
               />
@@ -195,16 +189,15 @@
                 leave-active-class="[transition:opacity_var(--iw-dur-3)_var(--iw-ease-out),transform_var(--iw-dur-3)_var(--iw-ease-out)] motion-reduce:[transition:none]"
                 leave-to-class="-translate-y-0.5 opacity-0"
               >
-                <p v-if="index === handbackIndex" class="handback mt-[0.4375rem] pl-px text-[0.6875rem] leading-[1.5] text-ink/45 dark:text-white/40">
+                <p v-if="index === handbackIndex" class="handback mt-2 text-[12px] leading-[1.5] text-sl-faint">
                   Running in the background — go ahead and send your next message.
                 </p>
               </Transition>
               <div v-if="message.filesChanged?.length" class="mt-2">
                 <span
-                  class="inline-flex items-center gap-1.5 rounded-full border border-blue-100 dark:border-white/[0.08] bg-ink/[0.03] dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-ink/70 dark:text-white/60"
+                  class="inline-flex items-center rounded-full border border-sl-line px-2.5 py-1 text-[12px] font-medium text-sl-muted"
                   :title="message.filesChanged.join('\n')"
                 >
-                  <i class="fas fa-file-pen text-[9px] text-blue-600/70 dark:text-blue-300/70"></i>
                   {{ message.filesChanged.length }} {{ message.filesChanged.length === 1 ? 'file' : 'files' }} updated
                 </span>
               </div>
@@ -216,7 +209,7 @@
               :class="['msg-row rail-entry', ROW, { 'animate-fade-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
               <span :class="['rail-node', NODE.note]" aria-hidden="true"></span>
-              <p class="flex min-h-[1.25rem] items-center text-[0.75rem] leading-[1.45] text-sl-muted">{{ message.content }}</p>
+              <p class="flex min-h-[22px] items-center pl-[30px] text-[13px] leading-[1.45] text-sl-muted">{{ message.content }}</p>
             </div>
           </template>
 
@@ -234,7 +227,7 @@
               <!-- The live node: the workspace's working dot, whose disc, ring
                    and grid come from .iw-live-node (styles/workspace.css). -->
               <span :class="['rail-node iw-live-node', NODE.live]" aria-hidden="true"><span class="iw-live"></span></span>
-              <div class="agent-status flex min-h-[1.25rem] items-center gap-2.5">
+              <div class="agent-status flex min-h-[22px] items-center gap-2.5 pl-[30px]">
                 <!-- Keyed on the reading so each new step cross-fades in
                      place, the same way the pane masthead's status does. -->
                 <Transition
@@ -245,7 +238,7 @@
                   leave-active-class="[transition:opacity_var(--iw-dur-1)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]"
                   leave-to-class="-translate-y-[3px] opacity-0"
                 >
-                  <span :key="statusLabel" class="iw-live-text text-sm font-medium">{{ statusLabel }}</span>
+                  <span :key="statusLabel" class="iw-live-text text-[13px] font-medium">{{ statusLabel }}</span>
                 </Transition>
               </div>
             </div>
@@ -308,40 +301,43 @@ const props = withDefaults(defineProps<{
   agentName?: string
 }>(), { showActivity: true, agentKind: 'coordinator', agentName: '' })
 
-/* ── The rail ─────────────────────────────────────────────────────────────
-   One line down the left edge, and a node on it for every step the agent
-   takes. Every rail entry is indented by the 2rem gutter the nodes sit in;
-   messages within a turn sit 1rem apart, and the first message of a sitting
-   sits just under its time. */
-const ROW = 'relative pl-8 [.msg-row+&]:mt-4 [.session-break+&]:mt-3'
+/* ── The transcript ───────────────────────────────────────────────────────
+   Every agent entry opens on its speaker: a 22px avatar (the node) at the
+   left of a name row, the words flush under it, as in the home page's "ask"
+   panel. Messages within a turn sit 1.25rem apart, and the first message of
+   a sitting sits just under its time. */
+const ROW = 'relative [.msg-row+&]:mt-5 [.session-break+&]:mt-3'
 
-/** A node: 1.25rem, punched out of the line by a 4px ring of the floor. */
-const NODE_AT = 'absolute left-0 top-0 grid h-5 w-5 place-items-center rounded-[50%]'
-const RING = '[box-shadow:0_0_0_4px_rgb(var(--app-canvas))]'
+/** The avatar, at the start of the name row. */
+const NODE_AT = 'absolute left-0 top-0 grid h-[22px] w-[22px] place-items-center rounded-[50%]'
 const NODE: Record<string, string> = {
-  // The coordinator's mark: the Spotlight light, lit.
-  coordinator: `${NODE_AT} bg-sl-grad font-sl-display text-[0.6875rem] font-bold text-sl-on-accent [box-shadow:0_0_0_4px_rgb(var(--app-canvas)),0_0_14px_-2px_var(--sl-glow,rgba(255,120,80,0.3))]`,
-  // A thread: a blue ring, the colour of work in progress.
-  thread: `${NODE_AT} ${RING} border-[1.5px] border-sl-work bg-canvas text-[0.5625rem]`,
-  // Waiting on the user: amber and glowing, the one node asking for a hand —
-  // set into the asking box's padding rather than on the rail.
-  wait: 'absolute left-3 top-3 grid h-5 w-5 place-items-center rounded-[50%] bg-sl-wait text-[0.5625rem] text-canvas [box-shadow:0_0_16px_-2px_var(--sl-wait)]',
-  // The app reporting an error: the stopped colour, quiet.
-  error: `${NODE_AT} ${RING} border-[1.5px] border-sl-bad bg-canvas text-[0.5rem] text-sl-bad`,
-  brief: `${NODE_AT} ${RING} border-[1.5px] border-sl-line-strong bg-canvas text-[0.5rem] text-sl-muted`,
-  // A system note: a small quiet dot centred on the line.
-  note: `${RING} absolute left-[calc(0.5625rem-3px)] top-[0.4375rem] grid h-2 w-2 place-items-center rounded-[50%] bg-sl-faint text-[0.5625rem]`,
+  // The coordinator: the ask panel's avatar, the orange disc with its "i".
+  coordinator: `${NODE_AT} iw-avatar`,
+  // A thread: a quieter hairline disc.
+  thread: `${NODE_AT} iw-avatar iw-avatar--thread`,
+  // The app reporting an error: a red-tinted disc.
+  error: `${NODE_AT} bg-[color:color-mix(in_srgb,var(--sl-bad)_12%,transparent)] text-[0.5625rem] text-sl-bad`,
+  // The coordinator's brief, opening a thread: the coordinator's avatar.
+  brief: `${NODE_AT} iw-avatar`,
+  // A system note: a small quiet dot, centred in the avatar's column.
+  note: 'absolute left-[7.5px] top-[7.5px] h-[7px] w-[7px] rounded-[50%] bg-sl-faint opacity-70',
   // Placement over .iw-live-node, which would make it relative and round.
-  live: `${RING} !absolute left-0 top-0 h-5 w-5 !rounded-[50%] text-[0.5625rem]`,
+  live: '!absolute left-0 top-0',
 }
 
-/** The speaker, on the node's line. */
-const WHO = 'mb-[0.1875rem] flex min-h-[1.25rem] items-center gap-2 text-[0.75rem] leading-[1.3]'
+/** The avatar in the asking card, set in the card's 16px padding. */
+const NODE_ASK: Record<string, string> = {
+  coordinator: 'absolute left-4 top-4 iw-avatar',
+  thread: 'absolute left-4 top-4 iw-avatar iw-avatar--thread',
+}
+
+/** The speaker's row: room for the avatar, then the name. */
+const WHO = 'iw-who mb-1.5 pl-[30px]'
 const NAME = 'font-semibold text-sl-text [overflow-wrap:anywhere]'
 /** The coordinator's brief and the app's errors are quoted, not spoken. */
-const NAME_QUIET = 'font-medium text-sl-faint [overflow-wrap:anywhere]'
-/** The brief a thread opens on: the coordinator's words, quietly boxed. */
-const BRIEF_TEXT = 'rounded-[0.625rem] bg-sl-chip-bg px-3 py-2 text-[0.8125rem] leading-[1.55] text-sl-muted'
+const NAME_QUIET = 'font-medium text-sl-muted [overflow-wrap:anywhere]'
+/** The brief a thread opens on: the coordinator's words, in an inset field. */
+const BRIEF_TEXT = 'rounded-[10px] bg-[color:var(--fm-panel-tint)] px-3 py-2.5 text-[13px] leading-[1.55] text-sl-muted'
 
 const speakerName = computed(() =>
   props.agentName || (props.agentKind === 'thread' ? 'Thread' : 'Coordinator')
@@ -634,39 +630,29 @@ const formatMessage = (message: AIMessage, index: number): string => {
 
 <style scoped>
 /* Markdown arrives via v-html and never gets the scope attribute, so styling
-   it needs :deep. Fenced code renders as a quiet navy-ink chip that scrolls
-   within its own box. */
+   it needs :deep. Fenced code sits in an inset field (the panel tint, a
+   hairline, 10px corners) and scrolls within its own box; inline code is a
+   quiet grey chip in the text colour. */
 .prose :deep(pre) {
-  background: rgba(239, 246, 255, 0.6);
-  border: 1px solid theme('colors.blue.100');
-  border-radius: var(--iw-r-md);
+  background: var(--fm-panel-tint);
+  border: 1px solid var(--sl-line);
+  border-radius: 10px;
   padding: 0.75rem 0.875rem;
   margin: 0.75rem 0;
   overflow-x: auto;
   font-size: 0.75rem;
   line-height: 1.6;
-  color: theme('colors.blue.950');
-}
-
-.dark .prose :deep(pre) {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--sl-text);
 }
 
 .prose :deep(code) {
-  color: theme('colors.orange.700');
-  background: theme('colors.orange.50');
+  color: var(--sl-text);
+  background: var(--sl-chip-bg);
   padding: 0.125rem 0.375rem;
   border-radius: 0.375rem;
+  font-size: 0.85em;
+  font-weight: 500;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  border: 1px solid rgba(254, 215, 170, 0.7);
-}
-
-.dark .prose :deep(code) {
-  color: theme('colors.orange.300');
-  background: rgba(251, 146, 60, 0.1);
-  border-color: rgba(251, 146, 60, 0.2);
 }
 
 /* The typography plugin wraps inline code in backticks — the chip already
@@ -677,8 +663,7 @@ const formatMessage = (message: AIMessage, index: number): string => {
 }
 
 /* Inside a fenced block the inline-code pill styling resets away */
-.prose :deep(pre code),
-.dark .prose :deep(pre code) {
+.prose :deep(pre code) {
   display: block;
   background: transparent;
   border: none;
