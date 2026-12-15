@@ -44,31 +44,27 @@ describe('PricingView (free to build, pay to deploy)', () => {
     for (const price of ['$0', '$10', '$25', '$100']) expect(text).toContain(price)
   })
 
-  it('keeps Free usable today, with no deployments', () => {
+  it('keeps Free for building, with no deployments', () => {
     const free = wrapper().findAll('.tier')[0]
-    expect(free.text()).toContain('Available now')
     expect(free.text()).toContain('No deployments')
     expect(free.find('button.tier__cta').attributes('disabled')).toBeUndefined()
   })
 
-  it('sells nothing yet: every paid plan has a disabled Coming soon button', () => {
+  it('sells nothing yet: every paid plan has a disa  it('names each paid plan on its button, never as coming soon, and keeps it disabled while checkout is off', () => {
     const w = wrapper()
     const paid = w.findAll('.tier').slice(1)
-    for (const card of paid) {
-      const cta = card.find('button.tier__cta')
-      expect(cta.text()).toBe('Coming soon')
-      expect(cta.attributes('disabled')).toBeDefined()
-    }
-    expect(w.text()).toContain('nothing is charged today')
+    expect(paid.map((card) => card.find('button.tier__cta').text())).toEqual(['Choose Hobby', 'Choose Pro', 'Choose Max'])
+    for (const card of paid) expect(card.find('button.tier__cta').attributes('disabled')).toBeDefined()
+    expect(w.text().toLowerCase()).not.toMatch(/coming soon|on sale yet|isn’t available yet|gemini/)
     expect(w.text()).not.toContain('Stripe')
   })
 
-  it('stands Pro in the light as the recommended plan, and tags Free as available now', () => {
+an, and tags Free as available now', () => {
     const cards = wrapper().findAll('.tier')
     expect(cards[2].classes()).toContain('tier--featured')
     expect(cards[2].find('.tier__flag').text()).toBe('Recommended')
     expect(cards.filter((c) => c.classes().includes('tier--featured'))).toHaveLength(1)
-    expect(cards[0].find('.tier__badge').text()).toBe('Available now')
+    expect(cards[0].find('.tier__badge').exists()).toBe(false)
   })
 
   it('compares the plans side by side in an accessible table', () => {
