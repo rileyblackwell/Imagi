@@ -545,6 +545,12 @@
 }
 
 /* The hero headline runs to two lines on a wide screen in this face */
+/* On a page whose opener runs straight into a section (About), the opener's
+   bottom space and the section's top space add up to a gap; keep one of them */
+.spotlight.frame-page .sl-opener + .fm-sec {
+  padding-top: clamp(24px, 3vw, 40px);
+}
+
 .spotlight:is(.frame-home, .frame-page) .sl-opener .sl-h1 {
   max-width: 22ch;
 }
