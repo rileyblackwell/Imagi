@@ -28,19 +28,14 @@ describe('FeaturesSection (step 01, Build)', () => {
     expect(w.findAll('.sl-highlights')).toHaveLength(0)
   })
 
-  it('shows the create form, then the workspace', () => {
+  it('shows the create form as its only screenshot', () => {
     const srcs = wrapper().findAll('.fm-art > img').map((s) => s.attributes('src'))
-    expect(srcs).toEqual([
-      '/product/create-brief.webp',
-      '/product/build-workspace.webp'
-    ])
+    expect(srcs).toEqual(['/product/create-brief.webp'])
   })
 
-  it('keeps the workspace caption and shows close-ups for the three points', () => {
+  it('shows close-ups for the three points with no workspace caption', () => {
     const w = wrapper()
-    expect(w.find('figcaption').text()).toBe(
-      'A real project mid-conversation: Ticker Insights, with one thread finished and one still working.'
-    )
+    expect(w.find('figcaption').exists()).toBe(false)
     expect(w.findAll('product-panel-stub').map((p) => p.attributes('kind'))).toEqual(['ask', 'threads', 'browser'])
   })
 })

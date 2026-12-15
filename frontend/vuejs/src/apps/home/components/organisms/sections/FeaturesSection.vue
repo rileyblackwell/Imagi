@@ -2,8 +2,8 @@
   Step 01 — Build, from the first project to a growing app (the Frame look,
   styles/frame.css).
   It opens on creating a project: one short summary and the create form in a
-  painted frame. Then the workspace that keeps the app growing: its
-  screenshot, three close-ups of the real app, and the three points in words.
+  painted frame. Then the workspace that keeps the app growing: three
+  close-ups of the real app and the three points in words.
 -->
 <template>
   <section class="fm-sec">
@@ -37,7 +37,7 @@
         :height="1718"
       />
 
-      <!-- Then the app keeps growing: the workspace, close-ups, then the three points -->
+      <!-- Then the app keeps growing: close-ups, then the three points -->
       <div class="fm-sub">
         <h3>Keep building by asking</h3>
         <p class="sl-lede">
@@ -46,18 +46,8 @@
         </p>
       </div>
 
-      <ArtFrame
-        tone="lilac"
-        narrow
-        src="/product/build-workspace.webp"
-        alt="The Imagi build workspace: the coordinator has split a request into two threads, one finished and one still working, and on the right the live stock-tracking app it wrote, with a watchlist snapshot of AAPL, TSLA and MSFT prices."
-        :width="2400"
-        :height="1500"
-        caption="A real project mid-conversation: Ticker Insights, with one thread finished and one still working."
-      />
-
       <!-- Close-ups for the three points: asking you, threads at work, testing in a browser -->
-      <ArtFrame tone="sky" class="fm-after-figure">
+      <ArtFrame tone="sky">
         <div class="fm-float fm-float--3">
           <ProductPanel kind="ask" />
           <ProductPanel kind="threads" />

@@ -6,8 +6,8 @@
   hasn't touched it, the placeholder types out an example. As soon as the
   visitor focuses or types, the demo stops and stays out of the way.
 
-  Below it, the build workspace in a large painted frame (the Frame look,
-  styles/frame.css), so the first screen shows what Imagi looks like.
+  The page's screenshots start in the Build section below (the Frame look,
+  styles/frame.css).
 -->
 <template>
   <section class="sl-opener">
@@ -40,16 +40,6 @@
         <span>Build free with your own AI subscription. Pay only when you&rsquo;re ready to go live.</span>
       </div>
 
-      <div class="hero-item fm-show w-full text-left" style="animation-delay: 300ms">
-        <ArtFrame
-          tone="dawn"
-          src="/product/build-workspace.webp"
-          alt="The Imagi build workspace: the coordinator has split a request into two threads, one finished and one still working, and on the right the live stock-tracking app it wrote, with a watchlist snapshot of AAPL, TSLA and MSFT prices."
-          :width="2400"
-          :height="1500"
-          eager
-        />
-      </div>
     </div>
   </section>
 </template>
@@ -57,7 +47,6 @@
 <script>
 import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import IdeaPrompt from '@/apps/home/components/molecules/IdeaPrompt.vue'
-import ArtFrame from '@/apps/home/components/atoms/media/ArtFrame.vue'
 
 // Ideas the placeholder types out while the box is untouched: a side project,
 // a small business site and a personal site, so it's clear Imagi builds more
@@ -82,7 +71,7 @@ const HOLD_MS = 5200
 
 export default defineComponent({
   name: 'HeroSection',
-  components: { IdeaPrompt, ArtFrame },
+  components: { IdeaPrompt },
   setup() {
     const typed = ref(EXAMPLES[0])
     const demoOn = ref(false)
