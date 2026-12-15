@@ -1048,13 +1048,14 @@ async def _authenticate_stream_request(request):
     cross-origin by default, so requiring one closes that off. The frontend
     always authenticates by token.
     """
-    from rest_framework.authentication import TokenAuthentication
     from rest_framework.exceptions import AuthenticationFailed
+
+    from apps.Auth.authentication import SignInTokenAuthentication
 
     if not request.META.get('HTTP_AUTHORIZATION'):
         return None
     try:
-        result = await sync_to_async(TokenAuthentication().authenticate)(request)
+        result = await sync_to_async(SignInTokenAuthentication().authenticate)(request)
     except AuthenticationFailed:
         return None
     return result[0] if result else None

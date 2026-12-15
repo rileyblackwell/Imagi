@@ -125,9 +125,10 @@ class SigninViewTests(APITestCase):
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertIn('token', resp.data)
         self.assertEqual(resp.data['user']['username'], 'frank')
-        # A token row must be created and match the returned key.
-        token = Token.objects.get(user=self.user)
-        self.assertEqual(token.key, resp.data['token'])
+        # The returned key must sign requests in as this account.
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {resp.data['token']}")
+        init = self.client.get(reverse('auth_api:init'))
+        self.assertEqual(init.data['user']['username'], 'frank')
 
     def test_wrong_password_returns_401(self):
         resp = self.client.post(
@@ -140,14 +141,17 @@ class SigninViewTests(APITestCase):
         resp = self.client.post(self.url, {'username': 'frank'})
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_signin_is_idempotent_on_token(self):
+    def test_signing_in_twice_leaves_both_tokens_working(self):
         first = self.client.post(
             self.url, {'username': 'frank', 'password': 'correct-horse-9'}
         )
         second = self.client.post(
             self.url, {'username': 'frank', 'password': 'correct-horse-9'}
         )
-        self.assertEqual(first.data['token'], second.data['token'])
+        for key in (first.data['token'], second.data['token']):
+            self.client.credentials(HTTP_AUTHORIZATION=f'Token {key}')
+            init = self.client.get(reverse('auth_api:init'))
+            self.assertTrue(init.data['isAuthenticated'])
 
 
 class RegisterViewTests(APITestCase):
