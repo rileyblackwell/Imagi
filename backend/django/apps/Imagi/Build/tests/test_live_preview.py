@@ -84,6 +84,9 @@ class WrapperTests(SimpleTestCase):
         self.assertIn("apply: 'serve'", source)  # never in the app's own build
         for key in ('host', 'port', 'clientPort', 'protocol', 'path'):
             self.assertIn(f'delete hmr.{key}', source)
+        # A full reload tells the bridge the page is going away, so updates
+        # it cuts short aren't reported as app errors.
+        self.assertIn('window.__imagiBridge.leaving()', source)
 
     def test_django_wrapper_trusts_the_preview_origin(self):
         source = live.django_wrapper_source('mysite.settings', self.config)
@@ -396,6 +399,13 @@ class EdgeTests(SimpleTestCase):
     def test_edge_proxy(self):
         result = subprocess.run(
             ['node', '--test', os.path.join(HERE, 'preview_edge.test.mjs')],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout[-4000:] + result.stderr[-2000:])
+
+    def test_bridge(self):
+        result = subprocess.run(
+            ['node', '--test', os.path.join(HERE, 'preview_bridge.test.mjs')],
             capture_output=True, text=True, timeout=60,
         )
         self.assertEqual(result.returncode, 0, result.stdout[-4000:] + result.stderr[-2000:])
