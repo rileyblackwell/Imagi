@@ -102,31 +102,36 @@ describe('usage store plan perks', () => {
     apiMock.get.mockReset()
   })
 
-  it("maps this week's usage by AI account", async () => {
+  it("maps each AI subscription's usage", async () => {
     apiMock.get.mockResolvedValue({
       data: {
         plan: { id: 'free', name: 'Free' },
         windows: { weekly: { used_usd: 1, limit_usd: 20, resets_at: null } },
-        by_account: [
-          { account: 'chatgpt', name: 'ChatGPT', replies: 12, share_percent: 80 },
-          { account: 'claude', name: 'Claude', replies: 3, share_percent: null },
+        subscriptions: [
+          { account: 'chatgpt', name: 'ChatGPT', connected: true, replies_5h: 4, replies_week: 12,
+            limit_reached_at: '2026-12-15T20:00:00+00:00' },
+          { account: 'claude', name: 'Claude', connected: false, replies_5h: null, replies_week: 3,
+            limit_reached_at: null },
           { bogus: true },
         ],
       },
     })
     const store = useUsageStore()
     await store.fetchUsage()
-    expect(store.byAccount).toEqual([
-      { account: 'chatgpt', name: 'ChatGPT', replies: 12, sharePercent: 80 },
-      { account: 'claude', name: 'Claude', replies: 3, sharePercent: null },
+    expect(store.subscriptions).toEqual([
+      { account: 'chatgpt', name: 'ChatGPT', connected: true, repliesSession: 4, repliesWeek: 12,
+        limitReachedAt: '2026-12-15T20:00:00+00:00' },
+      { account: 'claude', name: 'Claude', connected: false, repliesSession: 0, repliesWeek: 3,
+        limitReachedAt: null },
     ])
+    expect(store.limitedSubscriptions.map(s => s.account)).toEqual(['chatgpt'])
   })
 
-  it('has no account breakdown when the server sends none', async () => {
+  it('has no subscriptions when the server sends none', async () => {
     apiMock.get.mockResolvedValue({ data: { plan: { id: 'free', name: 'Free' } } })
     const store = useUsageStore()
     await store.fetchUsage()
-    expect(store.byAccount).toEqual([])
+    expect(store.subscriptions).toEqual([])
   })
 
   it('maps the project limit and early access', async () => {

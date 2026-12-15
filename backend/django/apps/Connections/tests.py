@@ -117,3 +117,47 @@ class ConnectorTests(_SignedIn):
         self.assertTrue(Connector.objects.filter(pk=theirs.pk).exists())
         # Someone else having the same address doesn't block you.
         self.assertEqual(self._add(url='https://theirs.example.com').status_code, 201)
+
+
+class PlanLimitTests(_SignedIn):
+    """A connected plan's "usage limit reached" refusal, kept for the pop-up."""
+
+    def test_recognises_the_code_on_the_error_or_its_cause(self):
+        from .plan_limits import is_plan_limit_error
+
+        class APIError(Exception):
+            def __init__(self, body):
+                super().__init__('Error code: 429')
+                self.body = body
+
+        direct = APIError({'error': {'code': 'subscription_sharing_usage_limit_exceeded'}})
+        self.assertTrue(is_plan_limit_error(direct))
+        try:
+            try:
+                raise direct
+            except APIError as inner:
+                raise RuntimeError('model call failed') from inner
+        except RuntimeError as wrapped:
+            self.assertTrue(is_plan_limit_error(wrapped))
+        mid_stream = RuntimeError('response.failed: subscription_sharing_usage_limit_exceeded')
+        self.assertTrue(is_plan_limit_error(mid_stream))
+        self.assertFalse(is_plan_limit_error(APIError({'error': {'code': 'rate_limit_exceeded'}})))
+
+    def test_marks_only_the_callers_own_connection(self):
+        from .plan_limits import mark_plan_limit_reached
+
+        mine = AIAccount.objects.create(user=self.user, provider='openai')
+        theirs = AIAccount.objects.create(user=self.other, provider='openai')
+        mark_plan_limit_reached(self.user, 'openai')
+        mine.refresh_from_db()
+        theirs.refresh_from_db()
+        self.assertIsNotNone(mine.plan_limit_reached_at)
+        self.assertIsNone(theirs.plan_limit_reached_at)
+
+    def test_no_connection_or_no_plan_is_a_no_op(self):
+        from .plan_limits import mark_plan_limit_reached
+
+        mark_plan_limit_reached(self.user, 'openai')
+        mark_plan_limit_reached(self.user, 'anthropic')
+        mark_plan_limit_reached(None, 'openai')
+        self.assertFalse(AIAccount.objects.exists())
