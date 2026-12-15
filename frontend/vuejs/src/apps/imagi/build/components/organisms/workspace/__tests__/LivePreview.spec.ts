@@ -220,6 +220,33 @@ describe('LivePreview', () => {
     expect(wrapper.find('[data-testid=agent-note]').exists()).toBe(false)
   })
 
+  it('says in plain words what the app is doing, and what each server is for', async () => {
+    const badge = wrapper.find('[data-testid=server-status]')
+    expect(badge.text()).toBe('App running')
+    expect(badge.find('.iw-status--ok').exists()).toBe(true)
+
+    await badge.trigger('click')
+    const panel = wrapper.find('[role=dialog]')
+    expect(panel.text()).toContain('Your app is running in this preview')
+    expect(wrapper.find('[data-testid=server-row-frontend]').text()).toContain('Shows your pages')
+    expect(wrapper.find('[data-testid=server-row-backend]').text()).toContain('Saves and serves your data')
+    expect(wrapper.find('[data-testid=server-row-backend]').text()).toContain('Running')
+  })
+
+  it('tells the user when part of the app stops or is picking up a change', async () => {
+    status.mockResolvedValue({ running: true, backend: { state: 'crashed' }, frontend: { state: 'ready' } })
+    await new Promise((r) => setTimeout(r, 2100))
+    await flushPromises()
+    const badge = wrapper.find('[data-testid=server-status]')
+    expect(badge.text()).toBe('App stopped')
+    expect(badge.find('.iw-status--bad').exists()).toBe(true)
+
+    status.mockResolvedValue({ running: true, backend: { state: 'ready' }, frontend: { state: 'reloading' } })
+    await new Promise((r) => setTimeout(r, 2100))
+    await flushPromises()
+    expect(wrapper.find('[data-testid=server-status]').text()).toBe('Updating your app')
+  })
+
   it('turns a picked element into context for the agent', async () => {
     await fromApp({
       type: 'picked', path: '/about',
