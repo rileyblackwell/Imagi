@@ -2,8 +2,8 @@
   Home landing page — "Spotlight".
 
   The story, top to bottom: why build with Imagi (your own AI, launching
-  when you're ready, open source), then 01 Create, 02 Build and
-  03 Deploy, which is still being built and says so.
+  when you're ready, open source), then 01 Build (a short brief, then keep
+  building by asking) and 02 Deploy, and a closing that mirrors the hero.
 
   A lit stage: warm coral-to-amber light falls from above, the prompt sits in
   it like a command bar, and the real product screenshots further down are lit

@@ -1,6 +1,6 @@
 const DEFAULT_TITLE = 'Imagi — The Open Source AI App Builder'
 const DEFAULT_DESCRIPTION =
-  'Imagi is an open-source AI app builder. Describe a website or web app and watch it get built, free. Bringing your own AI accounts and simple deploys are coming soon.'
+  'Imagi is an open-source AI app builder. Describe a website or web app, build it free with the AI you already use, and put it online in one click.'
 
 function setMetaContent(selector: string, content: string): void {
   const el = document.querySelector<HTMLMetaElement>(selector)
