@@ -9,8 +9,8 @@ const stubs = {
 }
 
 /**
- * The footer is a short colophon: wordmark and one line, three groups laid out
- * in rows, and a bottom line with the licence and the theme switch. It sits outside every
+ * The footer is short: the logo and three groups on top, and a bottom line with
+ * what Imagi is, the licence and the theme switch. It sits outside every
  * page's .spotlight root, so it carries its own.
  */
 describe('BaseFooter', () => {
@@ -40,10 +40,19 @@ describe('BaseFooter', () => {
     expect(w.text()).not.toContain('GitHub')
   })
 
-  it('lays each group out as one row rather than a tall column', () => {
+  it('shows the nav bar logo, and group names in ink with links in grey', () => {
     const w = mountFooter()
-    w.findAll('nav ul').forEach((ul) => expect(ul.classes()).toContain('flex'))
-    w.findAll('nav > div').forEach((g) => expect(g.classes()).toContain('flex'))
+    expect(w.find('imagi-logo-stub').exists()).toBe(true)
+    w.findAll('h2').forEach((h) => expect(h.classes()).toContain('text-sl-text'))
+    w.findAll('nav a').forEach((a) => expect(a.classes()).toContain('text-sl-muted'))
+  })
+
+  it('puts the line about Imagi, the copyright and the theme switch on the bottom line', () => {
+    const w = mountFooter()
+    const bar = w.find('.border-t-sl-line.py-4')
+    expect(bar.text()).toContain('Imagi is the open source way to build and deploy apps.')
+    expect(bar.text()).toContain('MIT licensed')
+    expect(bar.find('[aria-label="Theme"]').exists()).toBe(true)
   })
 
   it('names the licence and offers the theme switch', () => {
