@@ -360,6 +360,13 @@ describe('ChatConversation rail', () => {
     expect(wrapper.find('.user-bubble').text()).toBe('hi')
   })
 
+  it("sets the user's own words in ink, apart from everything reported back", () => {
+    const wrapper = mount(ChatConversation, { props: { messages: [user('hi')] } })
+    const bubble = wrapper.find('.user-bubble')
+    expect(bubble.classes()).toContain('bg-[color:var(--fm-ink)]')
+    expect(bubble.classes()).toContain('text-[color:var(--fm-on-ink)]')
+  })
+
   it("opens a thread on the coordinator's brief, then names the thread on its replies", () => {
     const wrapper = mount(ChatConversation, {
       props: {
