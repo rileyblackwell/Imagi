@@ -103,9 +103,9 @@
             tone="lilac"
             narrow
             src="/product/build-workspace.webp"
-            alt="The Imagi build workspace: the coordinator has split a request into two threads, one finished and one still working, and on the right the live stock-tracking app it wrote."
-            :width="2400"
-            :height="1500"
+            alt="The Imagi build workspace for Fade &amp; Co Barbershop: the coordinator's messages and finished threads on the left, and the live barbershop site it built on the right."
+            :width="1389"
+            :height="868"
           />
         </div>
       </section>
