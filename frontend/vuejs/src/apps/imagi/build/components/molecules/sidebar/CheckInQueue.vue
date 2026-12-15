@@ -55,7 +55,9 @@
       >
         <!-- Who is asking: the thread's mark, its job, and the chip -->
         <div class="flex items-start gap-2">
-          <span class="iw-avatar iw-avatar--thread" aria-hidden="true"></span>
+          <!-- The thread's painted colour, the same one it wears in the
+               In progress tray and on its card in the chat. -->
+          <ThreadSwatch :seed="current.task.id" class="check-in__mark h-[22px] w-[22px] rounded-[7px]" />
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
             <!-- The job keeps the byline it has on its card in the chat. It
                  wraps rather than clipping: a name cut off mid-word in a
@@ -174,6 +176,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import QuestionChoices from '../chat/QuestionChoices.vue'
+import ThreadSwatch from './ThreadSwatch.vue'
 import type { CheckInDto } from '../../../types/services'
 
 const props = defineProps<{
