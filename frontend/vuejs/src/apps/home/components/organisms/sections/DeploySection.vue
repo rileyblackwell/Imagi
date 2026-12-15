@@ -1,5 +1,5 @@
 <!--
-  Step 03 — Deploy, which is still being built.
+  Step 02 — Deploy, which is still being built.
   It takes the place step 03 Run used to have on Home. It says plainly that
   deploying isn't available yet, then names what is planned on the homepage's
   step row, so it reads as the direction rather than a live feature. No
@@ -16,12 +16,12 @@
     <div class="sl-wrap">
       <div v-reveal class="sl-head">
         <p class="sl-eyebrow">
-          <span class="sl-grad-text font-bold">03</span><span>Deploy</span><StatusBadge tone="neutral" label="Coming soon" />
+          <span class="sl-grad-text font-bold">02</span><span>Deploy</span>
         </p>
         <h2 class="sl-display sl-h2">Put it online, simply</h2>
         <p class="sl-lede">
-          Deploying from Imagi is being built now. When it&rsquo;s ready, going live will take
-          a few steps and cost less than you&rsquo;d expect.
+          When your app is ready, one click puts it online with its own link. Building is free,
+          and a monthly plan keeps your apps running.
         </p>
       </div>
 
@@ -50,11 +50,9 @@
 <script>
 import { defineComponent } from 'vue'
 import reveal from '@/apps/home/directives/reveal'
-import { StatusBadge } from '@/shared/components'
 
 export default defineComponent({
   name: 'DeploySection',
-  components: { StatusBadge },
   directives: { reveal },
   props: {
     plans: {

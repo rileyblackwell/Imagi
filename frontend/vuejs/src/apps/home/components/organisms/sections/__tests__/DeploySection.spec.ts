@@ -5,14 +5,14 @@ import DeploySection from '../DeploySection.vue'
 const stubs = { StatusBadge: { props: ['label'], template: '<span class="badge-stub">{{ label }}</span>' } }
 const directives = { reveal: {} }
 
-describe('DeploySection (step 03)', () => {
+describe('DeploySection (step 02)', () => {
   const wrapper = () => mount(DeploySection, { global: { stubs, directives } })
 
-  it('is step 03, labelled coming soon', () => {
+  it('is step 02, with no coming soon label', () => {
     const w = wrapper()
-    expect(w.find('.sl-eyebrow').text()).toContain('03')
+    expect(w.find('.sl-eyebrow').text()).toContain('02')
     expect(w.find('.sl-eyebrow').text()).toContain('Deploy')
-    expect(w.find('.badge-stub').text()).toBe('Coming soon')
+    expect(w.text()).not.toContain('Coming soon')
   })
 
   it('names hosting, pricing and importing, with no prices yet', () => {
