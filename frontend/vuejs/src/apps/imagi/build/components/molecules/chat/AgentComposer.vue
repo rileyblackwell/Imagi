@@ -793,9 +793,10 @@ const anyPanelOpen = computed(() => tuneOpen.value || usageOpen.value || micOpen
 function onViewportChange() {
   if (anyPanelOpen.value) measurePopRoom()
 }
+// Measure as the panel opens (sync), so its first frame already fits.
 watch(anyPanelOpen, open => {
   if (open) measurePopRoom()
-})
+}, { flush: 'sync' })
 onMounted(() => {
   window.addEventListener('resize', onViewportChange)
   window.visualViewport?.addEventListener('resize', onViewportChange)

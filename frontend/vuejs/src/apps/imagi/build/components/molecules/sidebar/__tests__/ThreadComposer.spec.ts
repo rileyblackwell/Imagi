@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
 import ThreadComposer from '../ThreadComposer.vue'
 import { useAgentStore } from '@/apps/imagi/build/stores/agentStore'
@@ -127,6 +127,7 @@ describe('ThreadComposer', () => {
     const wrapper = mount(ThreadComposer, { props: { instance: store.instances[0]! }, attachTo: clip })
 
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    await flushPromises()
     const root = wrapper.find('#tune-panel').element.parentElement as HTMLElement
     expect(root.style.getPropertyValue('--pop-room')).toBe('356px')
 
