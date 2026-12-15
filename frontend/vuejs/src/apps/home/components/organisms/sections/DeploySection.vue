@@ -1,9 +1,7 @@
 <!--
-  Step 02 — Deploy, which is still being built.
-  It takes the place step 03 Run used to have on Home. It says plainly that
-  deploying isn't available yet, then names what is planned on the homepage's
-  step row, so it reads as the direction rather than a live feature. No
-  prices: the deploy plans aren't final.
+  Step 02 — Deploy: one click puts your app online, and a monthly plan keeps
+  it running. The step row underneath names where it's hosted, how it's paid
+  for, and importing a project later. Prices live on the pricing page.
 -->
 <template>
   <section
