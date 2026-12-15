@@ -72,13 +72,100 @@
     childList: true, subtree: true, characterData: true,
   })
 
+  // -- hot updates cut short -------------------------------------------------
+  // While agents write files, Vite hot-swaps each one. When the page reloads
+  // (a full reload, the build finishing, the dev server restarting) while an
+  // update is still loading, the browser drops it and Vite logs "Failed to
+  // reload <file>" after the browser's own import error ("Importing a module
+  // script failed." in Safari, "Failed to fetch dynamically imported module"
+  // in Chrome). The file itself is fine, so those are not app errors. Each is
+  // held for a moment and checked: if the page is going away, or the file
+  // loads now, it stays a warning (and the page reloads once to pick up the
+  // latest code). Only a file that really fails to load is reported.
+  var HMR_FAILED_RE = /^\[(?:vite|hmr)\] Failed to reload (\S+?)\.? This could be/
+  var IMPORT_FAILED_RE = /Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module/i
+  var origFetchForCheck = window.fetch
+  var leaving = false
+  var held = []
+  var heldTimer = null
+  var recoverTimer = null
+  function markLeaving() { leaving = true }
+  window.addEventListener('pagehide', markLeaving)
+  window.addEventListener('beforeunload', markLeaving)
+
+  function asWarning(entry, why) {
+    post({ type: 'console', level: 'warn', text: clip(entry.text + ' (' + why + ')'), ts: entry.ts })
+  }
+  function releaseHeld(failedPath) {
+    var batch = held
+    held = []
+    if (heldTimer) { clearTimeout(heldTimer); heldTimer = null }
+    if (!batch.length) return
+    if (!failedPath) {
+      // A lone import error with no hot update behind it is the app's own
+      // (a lazy route that fails to load, say): report it as it is.
+      for (var i = 0; i < batch.length; i++) post(batch[i])
+      return
+    }
+    if (leaving) {
+      for (var j = 0; j < batch.length; j++) asWarning(batch[j], 'page was reloading')
+      return
+    }
+    checkFile(failedPath, batch, 0)
+  }
+  function checkFile(path, batch, attempt) {
+    if (!origFetchForCheck) {
+      for (var i = 0; i < batch.length; i++) post(batch[i])
+      return
+    }
+    origFetchForCheck.call(window, BASE + path, { cache: 'no-store' }).then(function (r) {
+      if (leaving || r.ok) {
+        for (var i = 0; i < batch.length; i++) asWarning(batch[i], leaving ? 'page was reloading' : 'the file loads fine now')
+        if (!leaving) recover()
+      } else {
+        for (var k = 0; k < batch.length; k++) post(batch[k])
+      }
+    }, function () {
+      // The dev server may be restarting: look once more before reporting.
+      if (leaving) {
+        for (var i = 0; i < batch.length; i++) asWarning(batch[i], 'page was reloading')
+      } else if (attempt < 2) {
+        setTimeout(function () { checkFile(path, batch, attempt + 1) }, 2000)
+      } else {
+        for (var k = 0; k < batch.length; k++) post(batch[k])
+      }
+    })
+  }
+  function recover() {
+    // The update that was dropped never reached the page: reload once to
+    // show the latest code.
+    if (recoverTimer) return
+    recoverTimer = setTimeout(function () { leaving = true; location.reload() }, 600)
+  }
+
+  function onError(entry) {
+    var m = HMR_FAILED_RE.exec(entry.text)
+    if (m) {
+      held.push(entry)
+      releaseHeld(m[1])
+      return true
+    }
+    if (IMPORT_FAILED_RE.test(entry.text)) {
+      held.push(entry)
+      if (!heldTimer) heldTimer = setTimeout(function () { heldTimer = null; releaseHeld(null) }, 1500)
+      return true
+    }
+    return false
+  }
+
   // -- console and errors ---------------------------------------------------
   ;['log', 'info', 'warn', 'error', 'debug'].forEach(function (level) {
     var orig = console[level]
     console[level] = function () {
       try {
         var text = Array.prototype.map.call(arguments, fmt).join(' ')
-        post({ type: 'console', level: level === 'debug' ? 'log' : level, text: clip(text), ts: Date.now() })
+        var entry = { type: 'console', level: level === 'debug' ? 'log' : level, text: clip(text), ts: Date.now() }
+        if (!(level === 'error' && onError(entry))) post(entry)
       } catch (e) {}
       return orig.apply(this, arguments)
     }
@@ -282,7 +369,7 @@
     if (e.origin !== parentOrigin) return
     if (d.cmd === 'back') history.back()
     else if (d.cmd === 'forward') history.forward()
-    else if (d.cmd === 'reload') location.reload()
+    else if (d.cmd === 'reload') { leaving = true; location.reload() }
     else if (d.cmd === 'navigate') goto(d.path)
     else if (d.cmd === 'pick') startPicking()
     else if (d.cmd === 'cancel-pick') stopPicking()
@@ -298,6 +385,6 @@
     }
   }, true)
 
-  window.__imagiBridge = { post: post }
+  window.__imagiBridge = { post: post, leaving: markLeaving }
   post({ type: 'loading', path: appPath() })
 })()

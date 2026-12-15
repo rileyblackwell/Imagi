@@ -189,7 +189,10 @@ _HMR_MODULE = """
 const post = (m) => window.__imagiBridge && window.__imagiBridge.post(m)
 if (import.meta.hot) {
   import.meta.hot.on('vite:afterUpdate', (p) => post({ type: 'hmr', files: (p.updates || []).map((u) => u.path) }))
-  import.meta.hot.on('vite:beforeFullReload', () => post({ type: 'full-reload' }))
+  import.meta.hot.on('vite:beforeFullReload', () => {
+    if (window.__imagiBridge && window.__imagiBridge.leaving) window.__imagiBridge.leaving()
+    post({ type: 'full-reload' })
+  })
   import.meta.hot.on('vite:error', (p) => post({ type: 'console', level: 'error', text: String((p && p.err && p.err.message) || 'Build error'), ts: Date.now() }))
 }
 """
