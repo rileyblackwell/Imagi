@@ -40,7 +40,7 @@
             </button>
           </div>
 
-          <div class="iw-scroll max-h-[min(36rem,calc(100vh-8rem))] overflow-y-auto px-5 py-4">
+          <div class="iw-scroll max-h-[min(36rem,calc(100dvh-8rem))] overflow-y-auto px-5 py-4">
             <section aria-labelledby="settings-threads">
               <h3 id="settings-threads" class="text-[0.8125rem] font-semibold text-sl-muted">Threads</h3>
               <p class="mt-0.5 text-[12px] leading-[1.45] text-sl-muted">

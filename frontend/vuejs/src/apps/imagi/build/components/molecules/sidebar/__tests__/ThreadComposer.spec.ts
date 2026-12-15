@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
 import ThreadComposer from '../ThreadComposer.vue'
 import { useAgentStore } from '@/apps/imagi/build/stores/agentStore'
@@ -108,6 +108,36 @@ describe('ThreadComposer', () => {
     const chips = wrapper.findAll('button.control-chip').map(c => c.attributes('aria-label'))
     expect(chips).toEqual(['Model and thinking', 'Usage limits'])
     expect(wrapper.find('button.btn-send').exists()).toBe(true)
+  })
+
+  it('fits the model menu in the room above the composer, not a viewport guess', async () => {
+    // A phone: the pane clips at y=150 (under the top bar and view switcher)
+    // and the composer starts at y=520, so the menu gets the 356px between,
+    // less its gaps, whatever 100vh says.
+    const clip = document.createElement('div')
+    clip.style.overflow = 'hidden'
+    clip.className = 'pane-clip'
+    document.body.appendChild(clip)
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains('pane-clip') ? 150 : 520
+      return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => ({}) } as DOMRect
+    })
+    const store = useAgentStore()
+    store.instances = [makeThread()]
+    const wrapper = mount(ThreadComposer, { props: { instance: store.instances[0]! }, attachTo: clip })
+
+    await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    await flushPromises()
+    // The composer sets the room on itself; the panel's scroll body reads it.
+    let room = ''
+    for (let p = wrapper.find('#tune-panel').element.parentElement; p && !room; p = p.parentElement) {
+      room = p.style.getPropertyValue('--pop-room')
+    }
+    expect(room).toBe('356px')
+
+    wrapper.unmount()
+    rect.mockRestore()
+    clip.remove()
   })
 
   it('changes the model on this thread only', async () => {
