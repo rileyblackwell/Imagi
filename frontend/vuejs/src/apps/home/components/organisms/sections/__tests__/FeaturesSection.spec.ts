@@ -12,6 +12,7 @@ describe('FeaturesSection (step 01, Build)', () => {
     const w = wrapper()
     expect(w.find('.sl-eyebrow').text()).toContain('01')
     expect(w.find('.sl-eyebrow').text()).toContain('Build')
+    expect(w.find('h2').text()).toBe('Build your app')
     expect(w.findAll('.brief-step__title').map((t) => t.text())).toEqual([
       'What is your app?',
       'How does it work?',
