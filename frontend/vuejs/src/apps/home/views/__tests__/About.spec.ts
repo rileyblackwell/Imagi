@@ -6,7 +6,6 @@ const stubs = {
   DefaultLayout: { template: '<div class="layout"><slot /></div>' },
   ClosingSection: { props: ['title', 'secondaryButtonTo'], template: '<div class="closing-stub">{{ title }} {{ secondaryButtonTo }}</div>' },
   ProductShot: { props: ['src'], template: '<img class="shot-stub" :src="src" />' },
-  StatusBadge: { props: ['label'], template: '<span class="badge-stub">{{ label }}</span>' },
 }
 const directives = { reveal: {} }
 
@@ -19,17 +18,21 @@ describe('About (Spotlight)', () => {
     expect(root.classList.contains('dark')).toBe(false)
   })
 
-  it('labels deploying as coming soon and shows one workspace shot', () => {
+  it('follows the homepage: 01 Build, then 02 Deploy, with one workspace shot', () => {
     const w = wrapper()
-    expect(w.findAll('.badge-stub').map((b) => b.text())).toEqual(['Coming soon'])
+    const headings = w.findAll('h2, h3').map((h) => h.text())
+    for (const heading of ['Build your app', 'Start with a short brief', 'Keep building by asking', 'Put it online, simply']) {
+      expect(headings).toContain(heading)
+    }
+    expect(headings.indexOf('Build your app')).toBeLessThan(headings.indexOf('Put it online, simply'))
     expect(w.findAll('.shot-stub').map((s) => s.attributes('src'))).toEqual(['/product/build-workspace.webp'])
   })
 
-  it('says plainly that deploying and your own AI accounts are not live yet', () => {
-    const text = wrapper().text().toLowerCase()
-    expect(text).not.toMatch(/one-click deploy|deploy now/)
-    expect(text).toContain('none of them is live yet')
-    expect(text).toContain('connecting your own ai accounts aren’t available yet')
+  it('uses the homepage wording and no longer calls deploying or your own AI coming soon', () => {
+    const text = wrapper().text()
+    expect(text).toContain('When your app is ready, one click puts it online with its own link.')
+    expect(text).toContain('Bring your own AI')
+    expect(text.toLowerCase()).not.toMatch(/coming soon|not live yet|aren’t available yet/)
   })
 
   it('closes on the Spotlight prompt, pointing at the docs', () => {
