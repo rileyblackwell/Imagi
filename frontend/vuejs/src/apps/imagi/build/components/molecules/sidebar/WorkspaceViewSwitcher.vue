@@ -4,8 +4,9 @@
   On a phone there is room for one thing at a time, so the workspace is three
   views side by side and this is how you move between them: the coordinator
   (the chat you build in), the threads it has started, and the preview of your
-  app. It sits at the far end of the top bar, where it stays put whichever view
-  is showing.
+  app. It sits in a strip just under the top bar, the first thing in each
+  view, so it stays in one place whichever view is showing. `stretch` makes
+  it fill that strip, with the three choices sharing the width.
 
   It holds no state of its own. Which view is showing is derived from the two
   facts the workspace already keeps (which pane the sidebar shows, and whether
@@ -14,7 +15,8 @@
 -->
 <template>
   <div
-    class="ws-views inline-flex items-center gap-0.5 p-0.5 rounded-full border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]"
+    class="ws-views items-center gap-0.5 p-0.5 rounded-full border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]"
+    :class="stretch ? 'flex w-full' : 'inline-flex'"
     role="group"
     aria-label="Workspace view"
   >
@@ -24,7 +26,8 @@
       type="button"
       :aria-pressed="current === v.id"
       :class="[
-        'ws-view iw-press inline-flex items-center gap-1 h-7 px-2.5 min-[400px]:px-3 rounded-full text-[0.75rem] font-medium whitespace-nowrap cursor-pointer',
+        'ws-view iw-press inline-flex items-center justify-center gap-1 h-8 px-2.5 min-[400px]:px-3 rounded-full text-[0.8125rem] font-medium whitespace-nowrap cursor-pointer',
+        stretch && 'flex-1 min-w-0',
         '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]',
         'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
         current === v.id
@@ -59,8 +62,10 @@ const props = withDefaults(
     coordinatorCount?: number
     /** Threads working right now. */
     threadsCount?: number
+    /** Fill the width it is given, the three choices sharing it. */
+    stretch?: boolean
   }>(),
-  { coordinatorCount: 0, threadsCount: 0 }
+  { coordinatorCount: 0, threadsCount: 0, stretch: false }
 )
 
 const emit = defineEmits<{ (e: 'select', view: WorkspaceView): void }>()
