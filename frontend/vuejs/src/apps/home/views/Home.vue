@@ -26,7 +26,15 @@
         <FeaturesSection />
         <div class="sl-divider" aria-hidden="true"></div>
         <DeploySection />
-        <ClosingSection />
+        <ClosingSection
+          eyebrow=""
+          title="Build your app the open way"
+          title-accent="open"
+          description="Describe your idea in a sentence, and Imagi starts building it."
+          prompt-size="lg"
+          :suggestions="suggestions"
+          footnote="Build free with your own AI subscription. Pay only when you’re ready to go live."
+        />
       </div>
     </DefaultLayout>
   </div>
@@ -43,6 +51,7 @@ import {
   DeploySection,
   ClosingSection
 } from '@/apps/home/components/organisms/sections'
+import { SUGGESTIONS } from '@/apps/home/components/organisms/sections/HeroSection.vue'
 import { checkBackendHealth } from '@/apps/home/services/healthService'
 
 export default defineComponent({
@@ -65,6 +74,8 @@ export default defineComponent({
         console.error('Health check failed: unable to reach backend', error)
       }
     })
+
+    return { suggestions: SUGGESTIONS }
   }
 })
 </script>

@@ -59,6 +59,14 @@ export const EXAMPLES = [
   'A personal website with my resume, a few of my projects and a way to get in touch'
 ]
 
+// The starting choices under the prompt. The home page's closing section
+// offers the same ones, so the page ends the way it began.
+export const SUGGESTIONS = [
+  { label: 'Website', text: 'A simple website for my ' },
+  { label: 'Web app', text: 'A web app that helps ' },
+  { label: 'Mobile app', text: 'A mobile app for ' }
+]
+
 const IDLE_PLACEHOLDER = 'Describe what you want to build…'
 const TYPE_MS = 32
 const HOLD_MS = 5200
@@ -75,11 +83,7 @@ export default defineComponent({
     // visitor engages, it goes back to a plain instruction.
     const placeholder = computed(() => (demoOn.value ? typed.value : IDLE_PLACEHOLDER))
 
-    const suggestions = [
-      { label: 'Website', text: 'A simple website for my ' },
-      { label: 'Web app', text: 'A web app that helps ' },
-      { label: 'Mobile app', text: 'A mobile app for ' }
-    ]
+    const suggestions = SUGGESTIONS
 
     const later = (fn, ms) => timers.push(setTimeout(fn, ms))
     const clearTimers = () => {
