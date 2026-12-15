@@ -35,3 +35,15 @@ describe('ImagiLogo', () => {
     expect(mountLogo({ size: 'xl' }).find('.wordmark').classes()).toContain('text-4xl')
   })
 })
+
+describe('ImagiWordmark', () => {
+  it('renders the bare wordmark with no link, and can take the size of the text around it', async () => {
+    const { default: ImagiWordmark } = await import('../ImagiWordmark.vue')
+    const w = mount(ImagiWordmark, { props: { size: 'inherit' } })
+    expect(w.element.tagName).toBe('SPAN')
+    expect(w.find('a').exists()).toBe(false)
+    expect(w.text()).toBe('imagı')
+    expect(w.classes()).toContain('text-[1em]')
+    expect(w.attributes('aria-hidden')).toBe('true')
+  })
+})

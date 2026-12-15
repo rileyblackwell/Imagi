@@ -10,10 +10,21 @@ describe('OpenSection (why build with Imagi)', () => {
 
   it('opens with the title and one line on what Imagi is', () => {
     const w = wrapper()
-    expect(w.find('h2').text()).toBe('Why build with Imagi')
+    const h2 = w.find('h2')
+    // Screen readers hear the plain title; the painted dot wordmark is hidden from them
+    expect(h2.find('.sr-only').text()).toBe('Imagi')
+    expect(h2.text().replace('imag\u0131', '').replace(/\s+/g, ' ').trim()).toBe('Why build with Imagi')
     expect(w.find('.sl-lede').text().replace(/\s+/g, ' ')).toBe(
       'Imagi is an open-source app builder for everyone, whether you code or not. Describe anything from a simple site to a full web app, and Imagi helps you build it with the AI you already use.'
     )
+  })
+
+  it('sets the brand in the title as the nav bar\'s painted dot wordmark, at the heading\'s size', () => {
+    const mark = wrapper().find('h2 .wordmark')
+    expect(mark.exists()).toBe(true)
+    expect(mark.attributes('aria-hidden')).toBe('true')
+    expect(mark.classes()).toContain('text-[1em]')
+    expect(mark.find('.wordmark__dot').exists()).toBe(true)
   })
 
   it('gives three reasons, each a heading and one line, with no labels or sub-points', () => {
