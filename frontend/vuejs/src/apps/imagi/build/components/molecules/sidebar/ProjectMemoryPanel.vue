@@ -41,7 +41,7 @@
       <textarea
         ref="editor"
         v-model="draft"
-        class="w-full min-h-[22rem] py-2.5 px-3 border border-sl-line rounded-[0.625rem] bg-transparent bg-sl-card-bg text-sl-text text-[0.8125rem] leading-[1.55] resize-y
+        class="w-full min-h-[22rem] py-2.5 px-3 border border-sl-line rounded-[0.625rem] bg-transparent bg-sl-card-bg text-sl-text text-[0.8125rem] max-md:text-base leading-[1.55] resize-y
           ![outline:none] [transition:border-color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]
           hover:border-sl-line-strong focus:border-[color:color-mix(in_srgb,var(--sl-text)_45%,transparent)]"
         aria-label="Project memory"

@@ -106,6 +106,15 @@
               @toggle="toggleSidebar"
             />
           </template>
+          <!-- The far end of the bar, for a section that puts its own control
+               there (the workspace's view switcher on a phone). -->
+          <template v-if="$slots['bar-end']" #right>
+            <slot
+              name="bar-end"
+              :isSidebarCollapsed="isSidebarCollapsed"
+              :setSidebarCollapsed="setSidebarCollapsed"
+            ></slot>
+          </template>
         </BaseNavbar>
 
         <!-- Main content area -->

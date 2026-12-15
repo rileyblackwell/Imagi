@@ -110,6 +110,15 @@ describe('WorkspacePaneHeader', () => {
     expect(gutter.findAll('.pane-switch')[1].classes()).toContain('pane-switch--mobile')
   })
 
+  it('leaves a desktop-only switch off a phone', () => {
+    // A phone reaches the other panes from the top bar's view switcher, so
+    // the pane doesn't offer a second way to the same place there.
+    const wrapper = mountWith({
+      switches: [{ id: 'manager', icon: 'fas fa-layer-group', label: 'Threads', desktopOnly: true }],
+    })
+    expect(wrapper.find('button.pane-switch').classes()).toContain('max-md:hidden')
+  })
+
   it('carries no ghost when there is no switch to mirror', () => {
     expect(mountWith({}).find('.pane-header-gutter .pane-switch').exists()).toBe(false)
   })

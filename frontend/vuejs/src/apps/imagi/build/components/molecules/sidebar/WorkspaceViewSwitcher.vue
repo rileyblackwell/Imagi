@@ -1,0 +1,73 @@
+<!--
+  WorkspaceViewSwitcher.vue — the phone's three views of the workspace.
+
+  On a phone there is room for one thing at a time, so the workspace is three
+  views side by side and this is how you move between them: the coordinator
+  (the chat you build in), the threads it has started, and the preview of your
+  app. It sits at the far end of the top bar, where it stays put whichever view
+  is showing.
+
+  It holds no state of its own. Which view is showing is derived from the two
+  facts the workspace already keeps (which pane the sidebar shows, and whether
+  the sidebar is open), and choosing a view goes back through the same writers,
+  so the switcher and the desktop layout can never disagree.
+-->
+<template>
+  <div
+    class="ws-views inline-flex items-center gap-0.5 p-0.5 rounded-full border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]"
+    role="group"
+    aria-label="Workspace view"
+  >
+    <button
+      v-for="v in views"
+      :key="v.id"
+      type="button"
+      :aria-pressed="current === v.id"
+      :class="[
+        'ws-view iw-press inline-flex items-center gap-1 h-7 px-2.5 min-[400px]:px-3 rounded-full text-[0.75rem] font-medium whitespace-nowrap cursor-pointer',
+        '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]',
+        'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
+        current === v.id
+          ? 'bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)]'
+          : 'text-sl-muted hover:text-sl-text',
+      ]"
+      @click="emit('select', v.id)"
+    >
+      {{ v.label }}
+      <span
+        v-if="v.count"
+        :class="[
+          'ws-view-count inline-flex items-center justify-center min-w-[1rem] h-4 px-1 rounded-full text-[0.625rem] font-semibold tabular-nums leading-none',
+          current === v.id
+            ? 'bg-[color:var(--fm-on-ink)] text-[color:var(--fm-ink)]'
+            : 'bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)]',
+        ]"
+      >{{ v.count }}</span>
+    </button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+
+export type WorkspaceView = 'coordinator' | 'threads' | 'preview'
+
+const props = withDefaults(
+  defineProps<{
+    current: WorkspaceView
+    /** Something in the coordinator waits on you (a thread reporting back). */
+    coordinatorCount?: number
+    /** Threads working right now. */
+    threadsCount?: number
+  }>(),
+  { coordinatorCount: 0, threadsCount: 0 }
+)
+
+const emit = defineEmits<{ (e: 'select', view: WorkspaceView): void }>()
+
+const views = computed(() => [
+  { id: 'coordinator' as const, label: 'Coordinator', count: props.coordinatorCount },
+  { id: 'threads' as const, label: 'Threads', count: props.threadsCount },
+  { id: 'preview' as const, label: 'Preview', count: 0 },
+])
+</script>

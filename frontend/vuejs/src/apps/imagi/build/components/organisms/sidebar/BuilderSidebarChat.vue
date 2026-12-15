@@ -115,7 +115,6 @@ const emit = defineEmits<{
   (e: 'open-task', conversationId: number): void
   /** Go and watch the app being built. Only reachable from here below the md
    *  breakpoint; on desktop the preview already sits beside this pane. */
-  (e: 'open-preview'): void
 }>()
 
 const store = useAgentStore()
@@ -151,13 +150,9 @@ const paneSwitches = computed(() => [
     live: store.workingAgentCount > 0,
     count: store.workingAgentCount,
     direction: 'forward' as const,
-  },
-  {
-    id: 'preview',
-    icon: 'fas fa-globe',
-    label: 'Preview',
-    direction: 'forward' as const,
-    mobileOnly: true,
+    // A phone reaches Threads (and the preview) from the view switcher in
+    // the top bar instead.
+    desktopOnly: true,
   },
   // Not a destination but the workspace's settings, so the icon alone.
   {
@@ -172,7 +167,6 @@ const { openSettings } = useWorkspaceSettings()
 
 function onPaneSwitch(id: string) {
   if (id === 'manager') emit('toggleManager')
-  else if (id === 'preview') emit('open-preview')
   else if (id === 'settings') openSettings()
 }
 

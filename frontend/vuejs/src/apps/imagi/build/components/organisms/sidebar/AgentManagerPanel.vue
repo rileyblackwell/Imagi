@@ -90,6 +90,7 @@
         label: 'Coordinator',
         count: store.waitingCheckIns.length,
         direction: 'back',
+        desktopOnly: true,
       }, {
         id: 'memory',
         icon: 'fas fa-book-open',

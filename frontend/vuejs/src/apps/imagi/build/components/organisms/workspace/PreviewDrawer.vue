@@ -45,7 +45,7 @@
       <input
         v-model="filter"
         type="search"
-        class="w-36 h-[1.625rem] px-2.5 rounded-full border border-sl-line bg-transparent text-sl-text text-[0.75rem] [outline:none]
+        class="w-36 h-[1.625rem] px-2.5 rounded-full border border-sl-line bg-transparent text-sl-text text-[0.75rem] max-md:text-base [outline:none]
           transition-[border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:[transition:none]
           hover:border-sl-line-strong focus:border-sl-line-strong placeholder:text-sl-faint"
         :placeholder="tab === 'network' ? 'Filter requests' : 'Filter'"
