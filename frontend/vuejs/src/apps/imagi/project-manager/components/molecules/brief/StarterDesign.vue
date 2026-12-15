@@ -167,8 +167,11 @@ const LABEL = 'text-[13px] font-semibold text-sl-text'
 const LINE = 'm-0 text-[12.5px] leading-[1.45] text-sl-muted'
 // A dropdown in the Frame field look: a hairline 12px box, room on the left
 // for the pick's mark and on the right for the chevron. 16px text on a phone
-// so focusing it doesn't zoom the page.
-const SELECT = 'pm-field pick__select h-[46px] cursor-pointer appearance-none !py-0 pl-[3rem] pr-[2.5rem] text-[14.5px] font-medium max-[640px]:text-[16px] disabled:cursor-not-allowed disabled:opacity-50'
+// so focusing it doesn't zoom the page. The padding and text size are marked
+// important because `.projects-page .pm-field` (two classes) would otherwise
+// win over a single utility class, and the option's text would then run under
+// the mark and the chevron.
+const SELECT = 'pm-field pick__select h-[46px] cursor-pointer appearance-none truncate !py-0 !pl-[3rem] !pr-[2.5rem] !text-[14.5px] !leading-[44px] font-medium max-[640px]:!text-[16px] disabled:cursor-not-allowed disabled:opacity-50'
 const CHEVRON = 'pointer-events-none absolute right-[14px] top-1/2 h-[16px] w-[16px] -translate-y-1/2 text-sl-muted'
 
 const set = <K extends keyof StarterDesign>(key: K, value: StarterDesign[K]) =>
