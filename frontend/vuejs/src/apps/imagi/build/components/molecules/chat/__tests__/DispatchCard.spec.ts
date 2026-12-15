@@ -64,8 +64,8 @@ describe('DispatchCard', () => {
     })
     const wrapper = mountCard(task)
 
-    expect(statusOf(wrapper)).toBe('Stopped before finishing')
-    expect(wrapper.classes()).toContain('dispatch-card--stopped')
+    expect(statusOf(wrapper)).toBe('Waiting')
+    expect(wrapper.classes()).toContain('dispatch-card--asking')
     // What it managed to say before it died is still worth showing.
     expect(await summaryOf(task)).toBe('I started on the contact form and')
   })
@@ -87,7 +87,7 @@ describe('DispatchCard', () => {
       lastMessagePreview: 'Your contact page now has a form people can',
     })
 
-    expect(statusOf(mountCard(task))).toBe('Thread complete')
+    expect(statusOf(mountCard(task))).toBe('Finished')
     expect(await summaryOf(task)).toBe(signOff)
   })
 
@@ -154,7 +154,7 @@ describe('DispatchCard', () => {
 
   it('shows a live run as working whatever its stored status', () => {
     const wrapper = mountCard(makeTask({ reviewStatus: 'failed', isProcessing: true }))
-    expect(statusOf(wrapper)).toBe('Thread working')
+    expect(statusOf(wrapper)).toBe('Working')
   })
 
   it('tells the owner what a working subagent is doing', async () => {
@@ -169,7 +169,7 @@ describe('DispatchCard', () => {
     const task = makeTask({ isProcessing: true, overview })
     const wrapper = await opened(mountCard(task))
 
-    expect(statusOf(wrapper)).toBe('Thread working')
+    expect(statusOf(wrapper)).toBe('Working')
     expect(wrapper.find('.dispatch-card__result').text()).toBe(overview)
     // The job line stays above it: the overview describes the job, it does
     // not replace its name.
@@ -185,7 +185,7 @@ describe('DispatchCard', () => {
       overview: "I'm adding a contact page with a form people can fill in.",
     })
 
-    expect(statusOf(mountCard(task))).toBe('Thread starting')
+    expect(statusOf(mountCard(task))).toBe('Working')
     expect(await summaryOf(task))
       .toBe("I'm adding a contact page with a form people can fill in.")
   })
@@ -206,8 +206,8 @@ describe('DispatchCard', () => {
 
   it('keeps a starting reading for a dispatch whose run has not fired', () => {
     expect(statusOf(mountCard(makeTask({ reviewStatus: 'active' }))))
-      .toBe('Thread starting')
-    expect(statusOf(mountCard(null))).toBe('Thread starting')
+      .toBe('Working')
+    expect(statusOf(mountCard(null))).toBe('Working')
   })
 
   it('says a finished subagent already put its work in the app', () => {
@@ -219,7 +219,7 @@ describe('DispatchCard', () => {
       lastAssistantSummary: 'Your contact page is live.',
     }))
 
-    expect(statusOf(wrapper)).toBe('Thread complete')
+    expect(statusOf(wrapper)).toBe('Finished')
     expect(wrapper.classes()).toContain('dispatch-card--done')
     expect(wrapper.text()).not.toContain('waiting on you')
   })
@@ -228,7 +228,7 @@ describe('DispatchCard', () => {
     // 'ready' is the one state left where finished work waits on the user,
     // and only because they asked to compare versions.
     expect(statusOf(mountCard(makeTask({ reviewStatus: 'ready' }))))
-      .toBe('Thread complete — one of your options')
+      .toBe('Waiting')
   })
 })
 
@@ -246,7 +246,7 @@ describe('DispatchCard disclosure', () => {
     expect(wrapper.find('.dispatch-card__result').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('a form people can fill in')
     // What is left is still the whole answer to the question being asked.
-    expect(statusOf(wrapper)).toBe('Thread working')
+    expect(statusOf(wrapper)).toBe('Working')
     expect(wrapper.find('.dispatch-card__job').text())
       .toBe('Adding a contact page so customers can reach you.')
     // And it says there is more behind it.
@@ -311,7 +311,7 @@ describe('DispatchCard disclosure', () => {
       }),
     })
 
-    expect(statusOf(wrapper)).toBe('Thread complete')
+    expect(statusOf(wrapper)).toBe('Finished')
     expect(wrapper.find('.dispatch-card__result').text()).toBe('Your contact page is live.')
   })
 
@@ -362,7 +362,7 @@ describe('DispatchCard question', () => {
     // composer; the card is its history, with the way into the thread.
     const wrapper = mountCard(asking())
 
-    expect(statusOf(wrapper)).toBe('Needs an answer from you')
+    expect(statusOf(wrapper)).toBe('Waiting')
     expect(wrapper.find('.dispatch-card__question').text()).toBe(QUESTION)
     expect(wrapper.find('.dispatch-card__hint').text()).toBe('Answer it in the queue below.')
     expect(wrapper.find('textarea').exists()).toBe(false)
@@ -392,7 +392,7 @@ describe('DispatchCard on the schedule', () => {
         waits_on: [{ id: 9, title: 'Adding a menu', review_status: 'active', status: 'running' }],
       },
     }))
-    expect(statusOf(wrapper)).toBe('Thread scheduled')
+    expect(statusOf(wrapper)).toBe('Working')
     expect(wrapper.classes()).toContain('dispatch-card--scheduled')
     expect(wrapper.find('.dispatch-card__plan').text()).toBe(
       'Starts after Adding a menu · Builds on the new menu'
@@ -406,7 +406,7 @@ describe('DispatchCard on the schedule', () => {
         waits_on: [{ id: 9, title: 'Adding a menu', review_status: 'failed', status: 'failed' }],
       },
     }))
-    expect(statusOf(wrapper)).toBe('On hold')
+    expect(statusOf(wrapper)).toBe('Waiting')
     expect(wrapper.classes()).toContain('dispatch-card--asking')
     expect(wrapper.find('.dispatch-card__plan').text()).toContain('Adding a menu stopped before finishing')
   })
@@ -419,7 +419,7 @@ describe('DispatchCard on the schedule', () => {
         forked_from: { id: 4, title: 'Redesigning home', review_status: 'active' },
       },
     }))
-    expect(statusOf(wrapper)).toBe('Thread working')
+    expect(statusOf(wrapper)).toBe('Working')
     expect(wrapper.find('.dispatch-card__plan').text()).toBe('Forked from Redesigning home')
   })
 })

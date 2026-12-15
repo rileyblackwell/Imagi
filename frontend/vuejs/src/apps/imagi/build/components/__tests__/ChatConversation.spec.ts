@@ -133,7 +133,7 @@ describe('ChatConversation dispatch card', () => {
 
     const card = wrapper.find('.dispatch-card')
     expect(card.classes()).toContain('dispatch-card--working')
-    expect(card.text()).toContain('Thread working')
+    expect(card.text()).toContain('Working')
     expect(card.find('.dispatch-card__job').text()).toBe(JOB)
     // Nothing has come back yet, so there is no result half at all — and
     // mid-run chatter is not a result.
@@ -176,7 +176,7 @@ describe('ChatConversation dispatch card', () => {
 
     const card = wrapper.find('.dispatch-card')
     expect(card.text()).toContain('Contact page')
-    expect(card.text()).toContain('Thread starting')
+    expect(card.text()).toContain('Working')
   })
 })
 

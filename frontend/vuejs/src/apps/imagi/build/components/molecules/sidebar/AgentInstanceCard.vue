@@ -103,8 +103,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { AgentInstance } from '../../../types/services'
-import { isHeldThread } from '../../../stores/agentStore'
-import { heldStatus } from '../../../utils/threadSchedule'
+import { threadMode, THREAD_MODE_LABEL } from '../../../stores/agentStore'
 
 const props = withDefaults(
   defineProps<{
@@ -121,79 +120,25 @@ const props = withDefaults(
 )
 
 /**
- * One line describing where this agent stands, plus the state token the rail
- * and tones key off. Running beats everything (a re-prompted agent is working
- * again whatever its last outcome was), then the states that want the user,
- * then the settled ones.
+ * Where this thread stands, in one of its three states (see threadMode):
+ * Working, Waiting or Finished. The rail and the status line key off it.
  */
-const status = computed(() => {
-  const instance = props.instance
-  if (instance.isProcessing) {
-    return {
-      state: 'working' as const,
-      // The agent's own account of the current step, when it has one.
-      label: instance.statusText || 'Working…',
-      icon: 'fas fa-circle-notch fa-spin',
-    }
-  }
-  if (instance.archivedAt) {
-    return { state: 'settled' as const, label: 'Archived', icon: 'fas fa-box-archive' }
-  }
-  // Placed by the coordinator to start after other threads' work lands. On
-  // hold (one of those stopped) wants the user, so it wears waiting's ink.
-  if (isHeldThread(instance)) {
-    const blocked = instance.schedule?.status === 'blocked'
-    return {
-      state: blocked ? 'waiting' as const : 'scheduled' as const,
-      label: heldStatus(instance.schedule),
-      icon: blocked ? 'fas fa-pause' : 'fas fa-link',
-    }
-  }
-  switch (instance.reviewStatus) {
-    case 'input':
-      return { state: 'waiting' as const, label: 'Asked you a question', icon: 'fas fa-circle-question' }
-    case 'ready':
-      // One of several takes the user asked to compare — the only state left
-      // where finished work waits on them. A solo subagent applies its own.
-      return { state: 'waiting' as const, label: 'Thread complete — one of your options', icon: 'fas fa-check' }
-    case 'failed':
-      // Its run died. It wants a decision (dismiss, or ask again), so it
-      // reads as waiting rather than settled.
-      return { state: 'stopped' as const, label: 'Stopped before finishing', icon: 'fas fa-triangle-exclamation' }
-    case 'accepted':
-      return { state: 'settled' as const, label: 'Thread complete', icon: 'fas fa-check-double' }
-    case 'dismissed':
-      return { state: 'settled' as const, label: 'Discarded', icon: 'fas fa-xmark' }
-    case 'active':
-      // A dispatched agent between creation and its run starting.
-      return { state: 'starting' as const, label: 'Starting…', icon: 'fas fa-hourglass-start' }
-    default:
-      return { state: 'settled' as const, label: 'Idle', icon: 'fas fa-comments' }
-  }
-})
+const mode = computed(() => threadMode(props.instance))
+const status = computed(() => ({ state: mode.value, label: THREAD_MODE_LABEL[mode.value] }))
 
 /*
-  The status line, in the workspace's one status vocabulary (workspace.css):
-  a grey breathing dot while a run is live, the orange chip when the thread
-  wants you, red for a run that died, an outlined dot for work that has a
-  place in the line but no run yet, green once its work is in, and a faint
-  dot for the rest.
+  The status line, in the workspace's status vocabulary (workspace.css): a
+  grey breathing dot while working, the orange chip when it waits on you, and
+  green once it's finished.
 */
 const statusClass = computed(() => {
-  switch (status.value.state) {
+  switch (mode.value) {
     case 'working':
       return 'iw-status iw-status--work !text-[0.8125rem] !font-medium'
     case 'waiting':
       return 'iw-ask'
-    case 'stopped':
-      return 'iw-status iw-status--bad !text-[0.8125rem] !font-medium'
-    case 'scheduled':
-    case 'starting':
-      return 'iw-status iw-status--drawn !text-[0.8125rem] !font-medium'
     default:
-      return props.instance.reviewStatus === 'accepted' && !props.instance.archivedAt
-        ? 'iw-status iw-status--ok !text-[0.8125rem] !font-medium'
-        : 'iw-status iw-status--muted !text-[0.8125rem] !font-medium'
+      return 'iw-status iw-status--ok !text-[0.8125rem] !font-medium'
   }
 })
 

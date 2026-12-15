@@ -195,6 +195,36 @@ export function isHeldThread(instance: AgentInstance): boolean {
     instance.reviewStatus === 'active' && (status === 'waiting' || status === 'blocked')
 }
 
+/** The three states a thread can be in, everywhere it is shown: working on
+ *  it (running, about to start, or lined up behind other threads), waiting
+ *  on you (a question, a pick between takes, a run that stopped, or a hold),
+ *  or finished (its work is in, discarded, or archived). */
+export type ThreadMode = 'working' | 'waiting' | 'finished'
+
+export const THREAD_MODE_LABEL: Record<ThreadMode, string> = {
+  working: 'Working',
+  waiting: 'Waiting',
+  finished: 'Finished',
+}
+
+export function threadMode(instance: AgentInstance): ThreadMode {
+  if (instance.isProcessing) return 'working'
+  if (instance.archivedAt) return 'finished'
+  if (isHeldThread(instance)) {
+    return instance.schedule?.status === 'blocked' ? 'waiting' : 'working'
+  }
+  switch (instance.reviewStatus) {
+    case 'input':
+    case 'ready':
+    case 'failed':
+      return 'waiting'
+    case 'active':
+      return 'working'
+    default:
+      return 'finished'
+  }
+}
+
 /** The brief a held thread was dispatched with, kept for the moment the
  *  server releases it: the tab then follows its run with that brief as the
  *  opening message, as it does for any dispatch. */

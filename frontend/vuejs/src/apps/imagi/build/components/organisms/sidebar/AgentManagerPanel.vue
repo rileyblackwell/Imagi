@@ -268,8 +268,7 @@ import FoldTransition from '../../molecules/common/FoldTransition.vue'
 import ThreadComposer from '../../molecules/sidebar/ThreadComposer.vue'
 import ProjectMemoryPanel from '../../molecules/sidebar/ProjectMemoryPanel.vue'
 import { timeAgo } from '../../../utils/projectMemory'
-import { heldStatus } from '../../../utils/threadSchedule'
-import { isHeldThread } from '../../../stores/agentStore'
+import { threadMode, THREAD_MODE_LABEL } from '../../../stores/agentStore'
 import { useWorkspaceSettings } from '../../../composables/useWorkspaceSettings'
 import { ChatConversation } from '../../organisms/chat'
 import type { AgentInstance } from '../../../types/services'
@@ -284,14 +283,12 @@ const emit = defineEmits<{
 
 const store = useAgentStore()
 
-/* The fleet meter's three tones: live work drifting, what wants the user in
-   the ask orange, what has not started faint. */
+/* The fleet meter's tones: working drifting, waiting in the ask orange. */
 const SEGMENT: Record<string, string> = {
   working:
     'fleet-meter__seg--working bg-[length:200%_100%] ' +
     'bg-[linear-gradient(90deg,color-mix(in_srgb,var(--sl-work)_65%,transparent)_0%,var(--sl-work)_50%,color-mix(in_srgb,var(--sl-work)_65%,transparent)_100%)]',
   waiting: 'bg-sl-wait',
-  starting: 'bg-[color:var(--sl-line-strong)]',
 }
 
 /* The cards carry their own transition (and position), so the list's
@@ -356,14 +353,18 @@ const finishedHidden = computed(() =>
   showAllFinished.value ? 0 : Math.max(0, store.finishedThreads.length - FINISHED_PREVIEW)
 )
 
+/** The three states a thread can be in, in the order Riley named them.
+ *  Threads lined up behind other threads count as working (the plan is in
+ *  motion); one on hold because a thread it waits on stopped is waiting. */
+const heldWorking = computed(() => store.scheduledThreads.filter(i => threadMode(i) === 'working'))
+const heldWaiting = computed(() => store.scheduledThreads.filter(i => threadMode(i) === 'waiting'))
+
 const sections = computed(() => [
-  { key: 'waiting', label: 'Waiting on you', items: store.waitingThreads },
-  { key: 'working', label: 'Working', items: store.workingThreads },
-  // Placed by the coordinator to start once other threads' work lands.
-  { key: 'scheduled', label: 'Scheduled', items: store.scheduledThreads },
+  { key: 'working', label: THREAD_MODE_LABEL.working, items: [...store.workingThreads, ...heldWorking.value] },
+  { key: 'waiting', label: THREAD_MODE_LABEL.waiting, items: [...store.waitingThreads, ...heldWaiting.value] },
   {
     key: 'finished',
-    label: 'Finished',
+    label: THREAD_MODE_LABEL.finished,
     items: showAllFinished.value
       ? store.finishedThreads
       : store.finishedThreads.slice(0, FINISHED_PREVIEW),
@@ -372,46 +373,37 @@ const sections = computed(() => [
 
 const hasThreads = computed(() => sections.value.some(s => s.items.length > 0))
 
-const workingCount = computed(() => store.workingThreads.length)
+const workingCount = computed(() => store.workingThreads.length + heldWorking.value.length)
+const waitingCount = computed(() => store.waitingThreads.length + heldWaiting.value.length)
 
-/** The fleet at a glance, leading with whoever is actually working. */
+/** The fleet at a glance, in the same three words as the sections. */
 const fleetStatus = computed(() => {
   const working = workingCount.value
-  const waiting = store.waitingThreads.length
-  const scheduled = store.scheduledThreads.length
+  const waiting = waitingCount.value
   if (working === 0 && waiting === 0) {
-    if (scheduled > 0) return `${scheduled} scheduled`
     return store.finishedThreads.length > 0 ? 'All threads finished' : 'No threads yet'
   }
   const parts = []
-  if (working > 0) parts.push(waiting === 0 ? `${working} ${working === 1 ? 'thread' : 'threads'} working` : `${working} working`)
-  if (waiting > 0) parts.push(`${waiting} waiting on you`)
-  if (scheduled > 0) parts.push(`${scheduled} scheduled`)
-  return parts.join(' · ')
+  if (working > 0) parts.push(`${working} working`)
+  if (waiting > 0) parts.push(`${waiting} waiting`)
+  return parts.join(', ')
 })
 
-/** The dot beside that line. Live work outranks the rest — the same precedence
- *  a card applies to its own rail. */
+/** The dot beside that line. Live work outranks the rest, the same
+ *  precedence a card applies to its own rail. */
 const fleetState = computed<'working' | 'waiting' | 'idle'>(() => {
   if (workingCount.value > 0) return 'working'
-  return store.waitingThreads.length > 0 ? 'waiting' : 'idle'
+  return waitingCount.value > 0 ? 'waiting' : 'idle'
 })
 
-/**
- * The meter's segments, in the order the eye should read them: live work
- * first, then what wants the user, then what has not started. Empty segments
- * are dropped so the bar never carries a zero-width sliver.
- */
-const fleetSegments = computed(() => {
-  const working = store.workingThreads.filter(a => a.isProcessing).length
-  const starting = store.workingThreads.length - working
-  const waiting = store.waitingThreads.length
-  return [
-    { key: 'working', count: working },
-    { key: 'waiting', count: waiting },
-    { key: 'starting', count: starting + store.scheduledThreads.length },
+/** The meter's segments: working, then waiting. Empty segments are dropped
+ *  so the bar never carries a zero-width sliver. */
+const fleetSegments = computed(() =>
+  [
+    { key: 'working', count: workingCount.value },
+    { key: 'waiting', count: waitingCount.value },
   ].filter(s => s.count > 0)
-})
+)
 
 /**
  * Parallel takes on one brief share a variant group. A card that is one of
@@ -442,30 +434,14 @@ const openedStatus = computed(() => {
   const instance = opened.value
   if (!instance) return ''
   if (instance.isProcessing) return ''
-  if (isHeldThread(instance)) return heldStatus(instance.schedule)
-  switch (instance.reviewStatus) {
-    case 'input': return 'Asked you a question'
-    case 'ready': return 'Thread complete — one of your options'
-    case 'failed': return 'Stopped before finishing'
-    case 'accepted': return 'Thread complete'
-    case 'dismissed': return 'Discarded'
-    default: return ''
-  }
+  return THREAD_MODE_LABEL[threadMode(instance)]
 })
 
 /** …and the dot that leads it, keyed the same way its card is. Never
  *  'working': there is no line here while a run is live. */
-const openedState = computed<'waiting' | 'idle'>(() => {
-  if (opened.value && isHeldThread(opened.value)) {
-    return opened.value.schedule?.status === 'blocked' ? 'waiting' : 'idle'
-  }
-  const status = opened.value?.reviewStatus
-  // A failed run wants the user too — it is holding a worktree until they
-  // dismiss it — so it leads with the same mark.
-  return status === 'input' || status === 'ready' || status === 'failed'
-    ? 'waiting'
-    : 'idle'
-})
+const openedState = computed<'waiting' | 'idle'>(() =>
+  opened.value && threadMode(opened.value) === 'waiting' ? 'waiting' : 'idle'
+)
 
 /**
  * A card was clicked. A thread opens in place, so the user stays in this
