@@ -1,15 +1,16 @@
 <!--
-  Pricing — on the Spotlight stage.
+  Pricing — in the Frame look (shared/styles/frame.css, .frame-page, set on
+  PaymentLayout's root).
 
-  A lit opener, then four plans: Free for building, and three paid deploy
-  plans, with Pro standing in the light as the recommended one. A comparison table follows the cards. Building is free;
+  A quiet opener, then four plans as product panels: Free for building, and
+  three paid deploy plans, with Pro edged in ink as the recommended one. A
+  comparison table follows the cards, on the same panel. Building is free;
   the paid plans add deploying and a monthly compute allowance for running
   what you deploy. The paid cards' buttons stay disabled unless the backend
-  says checkout is on (GET /v1/payments/plans/), in which case
-  they open Stripe Checkout for the plan's price. Then how building and
-  deploying are paid for. Light and dark come from shared/styles/spotlight.css;
-  the editorial wrapper keeps the shared button and checklist markup, re-lit by
-  its bridge.
+  says checkout is on (GET /v1/payments/plans/), in which case they open
+  Stripe Checkout for the plan's price. Then how building and deploying are
+  paid for, as homepage section heads. Light and dark follow the site theme
+  through the --sl-* and --fm-* tokens.
 -->
 <template>
   <PaymentLayout>
@@ -17,14 +18,10 @@
 
       <!-- Opener -->
       <section class="sl-opener !pb-[clamp(36px,5vw,56px)]">
-        <div class="sl-spot" aria-hidden="true"></div>
-        <div class="sl-dots" aria-hidden="true"></div>
         <div class="sl-wrap sl-opener__inner">
-          <p class="sl-eyebrow sl-pill pricing-rise">
-            <span class="sl-pip" aria-hidden="true"></span>
-            <span>Pricing</span>
-          </p>
-          <h1 class="sl-display sl-h1 pricing-rise !text-[clamp(44px,7.4vw,96px)]">
+          <p class="sl-eyebrow pricing-rise">Pricing</p>
+          <!-- mt is important: .sl-display zeroes the margin -->
+          <h1 class="sl-display sl-h1 pricing-rise !mt-[6px]">
             Free to build. Pay to deploy.
           </h1>
           <p class="sl-lede pricing-rise">
@@ -33,7 +30,7 @@
           </p>
           <p
             v-if="checkoutEnabled && checkoutTestMode"
-            class="sl-eyebrow sl-pill pricing-rise mx-auto mt-5"
+            class="pricing-chip pricing-rise"
             data-testid="pricing-test-mode"
           >
             <span>Test mode: no real charges</span>
@@ -41,11 +38,11 @@
         </div>
       </section>
 
-      <div class="sl-wrap pb-[clamp(72px,9vw,120px)]">
+      <div class="sl-wrap">
         <h2 class="sr-only">Plans</h2>
         <!-- Four plans: four across on wide screens, two on tablets, one on phones -->
         <div
-          class="tiers mx-auto mt-[clamp(16px,3vw,32px)] grid max-w-[76rem] grid-cols-4 items-stretch gap-5
+          class="tiers mx-auto mt-[clamp(8px,2vw,24px)] grid max-w-[76rem] grid-cols-4 items-stretch gap-5
             max-[1100px]:max-w-[52rem] max-[1100px]:grid-cols-2 max-[640px]:max-w-[26rem] max-[640px]:grid-cols-1
             max-[640px]:gap-4"
         >
@@ -74,39 +71,24 @@
           data-testid="pricing-checkout-error"
         >{{ checkoutError }}</p>
 
-        <!-- Compare plans: one row per difference. Scrolls sideways on phones
-             rather than squeezing four columns into a narrow screen. -->
-        <div class="mx-auto mt-[clamp(56px,7vw,96px)] max-w-[76rem]">
-          <h2 class="sl-display m-0 text-center text-[clamp(28px,3.4vw,40px)] leading-[1.08] tracking-[-0.03em]">
-            Compare plans
-          </h2>
-          <div class="compare mt-8 overflow-x-auto rounded-[18px] border border-sl-line bg-sl-card-bg shadow-sl-card">
-            <table class="w-full min-w-[640px] border-collapse text-left text-[15px]">
+        <!-- Compare plans: one row per difference, on a product panel.
+             Scrolls sideways on phones rather than squeezing four columns
+             into a narrow screen. -->
+        <div class="mx-auto mt-[clamp(72px,9vw,120px)] max-w-[76rem]">
+          <h2 class="sl-display sl-h2">Compare plans</h2>
+          <div class="compare mt-[clamp(24px,3vw,36px)]">
+            <table>
               <caption class="sr-only">What each plan includes</caption>
               <thead>
-                <tr class="border-b border-b-sl-line">
-                  <th scope="col" class="px-5 py-4 font-semibold text-sl-muted"><span class="sr-only">Feature</span></th>
-                  <th
-                    v-for="plan in plans"
-                    :key="plan.id"
-                    scope="col"
-                    class="px-5 py-4 font-sl-display text-[17px] font-bold tracking-[-0.01em]"
-                    :class="plan.featured ? 'text-sl-coral' : 'text-sl-text'"
-                  >{{ plan.name }}</th>
+                <tr>
+                  <th scope="col"><span class="sr-only">Feature</span></th>
+                  <th v-for="plan in plans" :key="plan.id" scope="col">{{ plan.name }}</th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="(row, r) in compareRows"
-                  :key="row.label"
-                  :class="{ 'border-t border-t-sl-line': r > 0 }"
-                >
-                  <th scope="row" class="px-5 py-3.5 font-medium text-sl-muted">{{ row.label }}</th>
-                  <td
-                    v-for="plan in plans"
-                    :key="plan.id"
-                    class="compare__cell px-5 py-3.5 tabular-nums text-sl-text"
-                  >{{ row.cell(plan) }}</td>
+                <tr v-for="row in compareRows" :key="row.label">
+                  <th scope="row">{{ row.label }}</th>
+                  <td v-for="plan in plans" :key="plan.id" class="compare__cell">{{ row.cell(plan) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -114,22 +96,17 @@
         </div>
       </div>
 
-      <!-- How building and deploying are paid for -->
-      <section class="sl-sec !pt-0">
-        <div class="sl-divider" aria-hidden="true"></div>
-        <div
-          v-for="(item, i) in howItWorks"
-          :key="item.title"
-          class="sl-wrap grid gap-5 min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] min-[900px]:[align-items:start] min-[900px]:gap-16"
-          :class="i === 0 ? 'pt-[clamp(64px,8vw,110px)]' : 'pt-[clamp(48px,6vw,80px)]'"
-        >
-          <div class="flex flex-col gap-4">
-            <p class="sl-eyebrow"><span class="sl-grad-text">{{ String(i + 1).padStart(2, '0') }}</span><span>{{ item.eyebrow }}</span></p>
-            <h2 class="sl-display text-[clamp(34px,4.4vw,54px)] leading-[1.02] tracking-[-0.03em]">
-              {{ item.title }}
-            </h2>
+      <!-- How building and deploying are paid for: homepage section heads,
+           the headline on the left and its lede on the right -->
+      <section class="fm-sec pb-[clamp(72px,9vw,120px)]">
+        <div class="sl-wrap">
+          <div v-for="(item, i) in howItWorks" :key="item.title" class="fm-head">
+            <div>
+              <p class="fm-step"><b>{{ String(i + 1).padStart(2, '0') }}</b><span>{{ item.eyebrow }}</span></p>
+              <h2 class="sl-display sl-h2">{{ item.title }}</h2>
+            </div>
+            <p class="sl-lede">{{ item.body }}</p>
           </div>
-          <p class="sl-lede pt-1.5">{{ item.body }}</p>
         </div>
       </section>
     </div>
@@ -352,6 +329,73 @@ async function choosePlan(plan: Plan) {
 </script>
 
 <style scoped>
+/* Test mode, as a quiet chip: the panels' tint, no colour */
+.pricing-chip {
+  display: inline-flex;
+  margin: 4px 0 0;
+  padding: 4px 11px;
+  border: 1px solid var(--fm-panel-line);
+  border-radius: 999px;
+  background: var(--fm-panel-tint);
+  color: var(--sl-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The comparison table, on the product panel's surface: rows on hairlines,
+   each row's label muted on the left, the plans' values beside it. */
+.compare {
+  overflow-x: auto;
+  border: 1px solid var(--fm-panel-line);
+  border-radius: 18px;
+  background: var(--fm-panel);
+  color: var(--fm-panel-text);
+  box-shadow: var(--fm-panel-shadow);
+}
+
+.compare table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.compare th,
+.compare td {
+  padding: 12px 20px;
+}
+
+.compare thead th {
+  padding-top: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fm-panel-line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fm-panel-text);
+}
+
+.compare tbody tr + tr {
+  border-top: 1px solid var(--fm-panel-line);
+}
+
+.compare tbody th {
+  font-weight: 400;
+  color: var(--fm-panel-muted);
+}
+
+.compare__cell {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .compare th,
+  .compare td {
+    padding-inline: 16px;
+  }
+}
+
 /* The opener's staggered rise: keyframes stay in CSS (scoped names are hashed). */
 .pricing-rise {
   animation: pricing-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;

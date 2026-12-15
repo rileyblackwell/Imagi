@@ -53,6 +53,16 @@ describe('SubscriptionTierCard', () => {
     expect(wrapper.find('.tier__badge').exists()).toBe(false)
   })
 
+  it('edges the featured plan in ink with an ink button, and keeps the others quiet', () => {
+    const featured = mount(SubscriptionTierCard, { props: { ...free, isPopular: true, flag: 'Recommended' } })
+    expect(featured.classes()).toContain('tier--featured')
+    expect(featured.find('button.tier__cta').classes()).toContain('tier__cta--ink')
+    const quiet = mount(SubscriptionTierCard, { props: free })
+    expect(quiet.classes()).not.toContain('tier--featured')
+    expect(quiet.find('button.tier__cta').classes()).not.toContain('tier__cta--ink')
+    expect(featured.html()).not.toMatch(/uppercase|sl-coral/)
+  })
+
   it('emits start from its button', async () => {
     const wrapper = mount(SubscriptionTierCard, { props: free })
     const cta = wrapper.find('button.tier__cta')
