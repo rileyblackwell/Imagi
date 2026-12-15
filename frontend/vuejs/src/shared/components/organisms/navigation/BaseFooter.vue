@@ -17,7 +17,7 @@
       <div class="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-6">
         <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <ImagiLogo size="md" />
-          <p class="m-0 text-[14px] leading-[1.5] text-sl-muted">The open source way to build websites and web apps.</p>
+          <p class="m-0 text-[14px] leading-[1.5] text-sl-muted">Imagi is the open source way to build and deploy apps.</p>
         </div>
 
         <nav class="flex flex-wrap items-baseline gap-x-8 gap-y-2" aria-label="Footer">

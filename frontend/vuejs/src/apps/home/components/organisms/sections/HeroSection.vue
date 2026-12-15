@@ -13,8 +13,8 @@
   <section class="sl-opener">
     <div class="sl-wrap sl-opener__inner">
       <!-- mt is important: .sl-display zeroes the margin -->
-      <h1 class="hero-item sl-display sl-h1 max-w-[13ch] !mt-[6px]" style="animation-delay: 60ms">
-        The open way to build apps
+      <h1 class="hero-item sl-display sl-h1 max-w-[13ch] text-balance !mt-[6px]" style="animation-delay: 60ms">
+        The open source way to build and deploy apps
       </h1>
 
       <p class="hero-item sl-lede hero-lede" style="animation-delay: 120ms">
