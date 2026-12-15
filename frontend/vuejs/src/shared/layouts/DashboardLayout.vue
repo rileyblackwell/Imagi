@@ -33,6 +33,12 @@
         class="[transition:transform_0.32s_var(--app-ease)] will-change-transform motion-reduce:[transition:none] fixed bottom-0 left-0 z-30 flex flex-col top-nav border-r border-ink/[0.08] dark:border-white/[0.08] bg-canvas/80 backdrop-blur-xl max-md:shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] dark:max-md:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]"
         :class="[
           asideWidthClass,
+          // An app shell's panel fills a phone's screen, so there is nothing
+          // behind it to see through the glass. The blur still has to be
+          // recomputed on every frame the panel's contents scroll, which on
+          // iOS Safari is what made the builder's chat judder, so on a phone
+          // the panel is solid instead.
+          appShell && 'max-md:bg-canvas max-md:backdrop-blur-none',
           isSidebarCollapsed ? '-translate-x-full pointer-events-none' : 'translate-x-0'
         ]"
         :aria-hidden="isSidebarCollapsed ? 'true' : undefined"

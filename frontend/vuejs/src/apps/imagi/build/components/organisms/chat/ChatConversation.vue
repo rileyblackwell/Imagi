@@ -15,7 +15,7 @@
              the user's messages are quiet bubbles on the right. (The rail-*
              class names are kept as hooks: each entry still has its node,
              which is now the speaker's avatar.) -->
-        <div class="relative mx-auto max-w-3xl">
+        <div ref="messagesContent" class="relative mx-auto max-w-3xl">
           <template v-for="(message, index) in processedMessages" :key="`msg-${message.id || index}`">
             <!-- When a sitting started: before the first message, and again
                  whenever the user comes back after a break. Centred between
@@ -254,7 +254,7 @@
 <script setup lang="ts">
 import { marked } from 'marked'
 import DOMPurify from 'isomorphic-dompurify'
-import { ref, nextTick, watch, onMounted, onBeforeUnmount, computed } from 'vue'
+import { ref, nextTick, watch, onMounted, onBeforeUnmount, onActivated, onDeactivated, computed } from 'vue'
 import type { AgentInstance, AIMessage } from '@/apps/imagi/build/types/services'
 import AgentActivityFeed from '@/apps/imagi/build/components/molecules/chat/AgentActivityFeed.vue'
 import AgentPlanChecklist from '@/apps/imagi/build/components/molecules/chat/AgentPlanChecklist.vue'
@@ -513,21 +513,82 @@ function isStreamingMessage(index: number): boolean {
 const PIN_THRESHOLD_PX = 80
 const isPinnedToBottom = ref(true)
 
+/** The transcript itself, inside the scroll box. Its height is what grows
+ *  when a card, a font or a code block finishes laying out after the jump to
+ *  the bottom; the box's own size does not change then. */
+const messagesContent = ref<HTMLElement | null>(null)
+
+/** A smooth scroll of our own is under way. Its scroll events start far from
+ *  the bottom, so read naively they would unpin the transcript before it got
+ *  there, and anything that grew meanwhile would never be followed. */
+let autoScrolling = false
+/** A finger is on the transcript (phones). Following then would yank the
+ *  page out from under the drag, which is what made it feel jumpy. */
+let touching = false
+
+function distanceFromBottom(el: HTMLElement): number {
+  return el.scrollHeight - el.scrollTop - el.clientHeight
+}
+
 function handleScroll() {
   const el = messagesContainer.value
   if (!el) return
-  isPinnedToBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight <= PIN_THRESHOLD_PX
+  const atBottom = distanceFromBottom(el) <= PIN_THRESHOLD_PX
+  if (atBottom) {
+    isPinnedToBottom.value = true
+    // Close enough that what is left of our own glide no longer matters.
+    if (distanceFromBottom(el) <= 1) autoScrolling = false
+    return
+  }
+  // Mid-glide, the distance says nothing about where the user wants to be.
+  if (autoScrolling) return
+  isPinnedToBottom.value = false
+}
+
+/** The user took hold of the transcript: whatever glide we started is theirs
+ *  to interrupt, and from here their scrolling decides what is pinned. */
+const USER_SCROLL_EVENTS = ['wheel', 'keydown', 'pointerdown'] as const
+function onUserScrollIntent() {
+  autoScrolling = false
+}
+
+function onTouchStart() {
+  touching = true
+  autoScrolling = false
+}
+
+function onTouchEnd() {
+  touching = false
+  // Momentum may still be carrying the list; the scroll events it fires
+  // settle the pin. If they left it at the bottom, catch up on anything that
+  // arrived while the finger was down.
+  if (isPinnedToBottom.value) scheduleScrollToBottom('auto')
 }
 
 // rAF-throttled: at most one scroll per frame, measured after Vue has
 // patched the DOM (render flush happens in a microtask, before the frame).
+// An instant jump asked for in the same frame as a glide wins: it is the
+// request that has to land exactly.
+// `frameQueued`, not the frame id, says whether one is waiting: a frame that
+// runs at once (a test's stub) would otherwise leave its id behind and block
+// every later scroll.
 let scrollFrame: number | null = null
+let frameQueued = false
+let pendingBehavior: ScrollBehavior = 'auto'
 function scheduleScrollToBottom(behavior: ScrollBehavior) {
-  if (scrollFrame !== null) return
+  if (frameQueued) {
+    if (behavior === 'auto') pendingBehavior = 'auto'
+    return
+  }
+  frameQueued = true
+  pendingBehavior = behavior
   scrollFrame = requestAnimationFrame(() => {
+    frameQueued = false
     scrollFrame = null
+    const behavior = pendingBehavior
     const el = messagesContainer.value
-    if (!el) return
+    if (!el || touching) return
+    autoScrolling = behavior === 'smooth'
     if (typeof el.scrollTo === 'function') {
       el.scrollTo({ top: el.scrollHeight, behavior })
     } else {
@@ -537,46 +598,67 @@ function scheduleScrollToBottom(behavior: ScrollBehavior) {
   })
 }
 
-function followConversation() {
+function followConversation(behavior?: ScrollBehavior) {
   if (isPinnedToBottom.value) {
     // Instant jumps while streaming; smooth for one-off additions
-    scheduleScrollToBottom(props.isProcessing ? 'auto' : 'smooth')
+    scheduleScrollToBottom(behavior ?? (props.isProcessing ? 'auto' : 'smooth'))
   }
 }
 
 // New messages: track the count for entry animations, then follow
-watch(() => props.messages.length, (newLength) => {
+watch(() => props.messages.length, (newLength, oldLength) => {
   // Only update the animation state after rendering is complete
   nextTick(() => {
     previousMessageCount.value = newLength
-    followConversation()
+    // A transcript arriving all at once (opening the workspace, the history
+    // loading in) jumps straight to its end: a long smooth glide is slow on a
+    // phone and lands short if anything grows on the way.
+    followConversation(!oldLength ? 'auto' : undefined)
   })
 }, { immediate: true })
 
 // Streaming deltas: watch the last message's size instead of deep-watching
 // (and re-serializing) the whole conversation on every SSE event. Activity
 // steps count too so the feed growing keeps the view pinned.
+// A new message changes this too; the count watcher above owns that case.
 watch(() => {
   const last = props.messages[props.messages.length - 1]
-  return `${last?.content?.length ?? 0}:${last?.activity?.length ?? 0}`
-}, () => {
+  return `${props.messages.length}:${last?.content?.length ?? 0}:${last?.activity?.length ?? 0}`
+}, (now, before) => {
+  if (now.split(':')[0] !== before?.split(':')[0]) return
   followConversation()
 })
 
-// The viewport itself shrinks when something docks under it (the threads
-// queue appearing above the composer, a taller draft). No scroll event fires,
-// so without this the newest message (often a question waiting on the user)
-// ends up hidden under whatever docked.
+// Two things change size without a scroll event. The viewport shrinks when
+// something docks under it (the threads queue appearing above the composer, a
+// taller draft), and the transcript grows after it is drawn (a thread card or
+// a font settling in, a code block laying out). Either way, without this the
+// newest message (often a question waiting on the user) ends up hidden under
+// the composer.
 let viewportObserver: ResizeObserver | null = null
+
+watch(messagesContent, (el, old) => {
+  if (old) viewportObserver?.unobserve(old)
+  if (el) viewportObserver?.observe(el)
+})
 
 // Initial scroll when component is mounted
 onMounted(() => {
-  messagesContainer.value?.addEventListener('scroll', handleScroll, { passive: true })
-  if (typeof ResizeObserver !== 'undefined' && messagesContainer.value) {
+  const el = messagesContainer.value
+  if (el) {
+    el.addEventListener('scroll', handleScroll, { passive: true })
+    // Wheel, keys and the scrollbar: any of them means the user is steering.
+    for (const type of USER_SCROLL_EVENTS) el.addEventListener(type, onUserScrollIntent, { passive: true })
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchend', onTouchEnd, { passive: true })
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true })
+  }
+  if (typeof ResizeObserver !== 'undefined' && el) {
     viewportObserver = new ResizeObserver(() => {
       if (isPinnedToBottom.value) scheduleScrollToBottom('auto')
     })
-    viewportObserver.observe(messagesContainer.value)
+    viewportObserver.observe(el)
+    if (messagesContent.value) viewportObserver.observe(messagesContent.value)
   }
   nextTick(() => {
     // Initialize previous message count
@@ -585,14 +667,36 @@ onMounted(() => {
   })
 })
 
+// The workspace keeps this pane alive while a phone shows Threads or the
+// preview, and a box taken out of the page loses its scroll position. Coming
+// back, land where the user left off: the newest message if they were
+// following, their place in the history if they had scrolled up to read.
+let savedScrollTop: number | null = null
+onDeactivated(() => {
+  savedScrollTop = messagesContainer.value?.scrollTop ?? null
+  touching = false
+  autoScrolling = false
+})
+onActivated(() => {
+  if (isPinnedToBottom.value) {
+    scheduleScrollToBottom('auto')
+  } else if (savedScrollTop !== null && messagesContainer.value) {
+    messagesContainer.value.scrollTop = savedScrollTop
+  }
+})
+
 onBeforeUnmount(() => {
-  messagesContainer.value?.removeEventListener('scroll', handleScroll)
+  const el = messagesContainer.value
+  el?.removeEventListener('scroll', handleScroll)
+  for (const type of USER_SCROLL_EVENTS) el?.removeEventListener(type, onUserScrollIntent)
+  el?.removeEventListener('touchstart', onTouchStart)
+  el?.removeEventListener('touchend', onTouchEnd)
+  el?.removeEventListener('touchcancel', onTouchEnd)
   viewportObserver?.disconnect()
   viewportObserver = null
-  if (scrollFrame !== null) {
-    cancelAnimationFrame(scrollFrame)
-    scrollFrame = null
-  }
+  if (frameQueued && scrollFrame !== null) cancelAnimationFrame(scrollFrame)
+  frameQueued = false
+  scrollFrame = null
 })
 
 // Rendered-HTML cache: markdown parsing + sanitization run once per
