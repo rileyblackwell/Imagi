@@ -119,7 +119,7 @@ describe('Projects (Brief)', () => {
   it('asks about the app, with one Create app button and no summary card', async () => {
     const wrapper = mountPage()
     await flushPromises()
-    expect(wrapper.find('h1').text()).toBe('Start a new app')
+    expect(wrapper.find('h1').text()).toBe('Projects')
     expect(wrapper.find('label[for="project-description"]').text()).toBe('What is your app?')
     expect(wrapper.find('label[for="project-details"]').text()).toBe('How does it work?')
     expect(wrapper.find('.create-submit').text()).toBe('Create app')

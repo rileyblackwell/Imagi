@@ -44,13 +44,13 @@
           <!-- Signed out: the page's own opening statement -->
           <section v-if="showAuthError" :class="OPENER">
             <div class="sl-wrap flex flex-col items-start gap-[14px]">
-              <p class="rise-item sl-eyebrow">Your workspace</p>
+              <p class="rise-item sl-eyebrow">Your apps</p>
               <h1 class="rise-item sl-display sl-h1" style="animation-delay: 60ms">
                 Projects
               </h1>
               <p class="rise-item sl-lede" style="animation-delay: 120ms">
-                Every app you build on Imagi lives in a project, along with the tools to turn it
-                into a business when you want to.
+                Start a new project here, or open one you already have and keep building it in
+                its workspace.
               </p>
             </div>
           </section>
@@ -94,7 +94,7 @@
                    and not one of the numbered steps. -->
               <section :class="OPENER">
                 <div class="sl-wrap flex flex-col items-start gap-[18px]">
-                  <h1 class="sr-only">Start a new app</h1>
+                  <h1 class="sr-only">Projects</h1>
                   <p class="rise-item sl-eyebrow">New app</p>
                   <!-- The app's name, typed into the headline. One hairline under it,
                        drawn in ink from left to right (::after) once there is a name. -->

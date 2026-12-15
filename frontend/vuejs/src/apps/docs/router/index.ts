@@ -31,7 +31,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Models & Reasoning',
-      description: 'Compare Claude and OpenAI models, speed modes, and reasoning effort levels in the Imagi Build workspace.'
+      description: 'Compare Claude and OpenAI models, speed modes, and reasoning effort levels in the Imagi workspace.'
     }
   },
   {

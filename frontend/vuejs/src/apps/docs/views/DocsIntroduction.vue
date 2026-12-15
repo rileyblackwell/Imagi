@@ -67,7 +67,7 @@
           </li>
           <li>
             <span><strong class="ink-strong">Keep building by asking</strong> — ask for
-              changes in plain words in the Build workspace; the preview updates as the agents work.</span>
+              changes in plain words in the workspace; the preview updates as the agents work.</span>
           </li>
           <li>
             <span><strong class="ink-strong">Put it online</strong> — when your app is
