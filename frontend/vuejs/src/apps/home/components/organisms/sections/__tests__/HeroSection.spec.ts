@@ -42,6 +42,13 @@ describe('HeroSection', () => {
     expect(text).not.toContain('Online store')
   })
 
+  it('says under the prompt that building is free and paying starts at going live', () => {
+    mockReducedMotion(true)
+    expect(mount(HeroSection, { global: { stubs } }).text()).toContain(
+      'Build free with your own AI subscription. Pay only when you’re ready to go live.',
+    )
+  })
+
   it('has nothing below the prompt but its own meta line', () => {
     mockReducedMotion(true)
     expect(mount(HeroSection, { global: { stubs } }).find('.outputs').exists()).toBe(false)

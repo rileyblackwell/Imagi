@@ -40,7 +40,7 @@
           text-sl-muted max-[560px]:flex-col max-[560px]:gap-3"
         style="animation-delay: 240ms"
       >
-        <span>Free to build. No card needed.</span>
+        <span>Build free with your own AI subscription. Pay only when you&rsquo;re ready to go live.</span>
         <span class="h-1 w-1 rounded-[50%] bg-sl-faint max-[560px]:hidden" aria-hidden="true"></span>
         <button
           id="hero-see-how-it-works"
