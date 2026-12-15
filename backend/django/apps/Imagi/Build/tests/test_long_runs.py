@@ -329,3 +329,26 @@ class OutOfCreditTests(_TaskRunTestCase):
         self.assertEqual(self.task.review_status, 'failed')
         body = AgentCheckIn.objects.get(conversation=self.task, status='pending').body
         self.assertIn('run out of credit', body)
+
+
+class PlanLimitTests(_TaskRunTestCase):
+    """The person's own AI plan says it is at its usage limit."""
+
+    def test_the_thread_stops_says_why_and_marks_the_plan(self):
+        from apps.Connections.models import AIAccount
+
+        account = AIAccount.objects.create(user=self.user, provider='openai')
+        error = _openai_error(
+            openai.RateLimitError, 429, 'Your plan has reached its usage limit.',
+            {'message': 'Your plan has reached its usage limit.',
+             'type': 'usage_limit', 'code': 'subscription_sharing_usage_limit_exceeded'},
+        )
+
+        events = self._collect(_RaisingStreamedRun(error))
+
+        self.assertEqual(events[-1]['code'], 'plan_limit_reached')
+        self.assertIn('ChatGPT plan has reached its usage limit', events[-1]['error'])
+        account.refresh_from_db()
+        self.assertIsNotNone(account.plan_limit_reached_at)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.review_status, 'failed')

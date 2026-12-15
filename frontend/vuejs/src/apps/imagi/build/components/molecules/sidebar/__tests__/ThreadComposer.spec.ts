@@ -192,19 +192,49 @@ describe('ThreadComposer', () => {
     expect(wrapper.find('[data-testid="usage-chip-text"]').text()).toBe('15% used')
   })
 
-  it('lists where the week went by AI account', async () => {
+  it('shows a card per AI subscription with Imagi\'s own counts', async () => {
     const usage = useUsageStore()
     vi.spyOn(usage, 'fetchUsage').mockResolvedValue()
-    usage.byAccount = [
-      { account: 'chatgpt', name: 'ChatGPT', replies: 12, sharePercent: 80 },
-      { account: 'claude', name: 'Claude', replies: 1, sharePercent: 20 },
+    usage.subscriptions = [
+      { account: 'chatgpt', name: 'ChatGPT', connected: true, repliesSession: 1, repliesWeek: 12, limitReachedAt: null },
+      { account: 'gemini', name: 'Gemini', connected: true, repliesSession: 0, repliesWeek: 0, limitReachedAt: null },
     ]
     const { wrapper } = mountFor(makeThread())
     await wrapper.find('button[aria-label="Usage limits"]').trigger('click')
-    const rows = wrapper.findAll('[data-testid="usage-account-row"]').map(r => r.text())
-    expect(rows[0]).toContain('ChatGPT')
-    expect(rows[0]).toContain('12 replies · 80%')
-    expect(rows[1]).toContain('1 reply · 20%')
+    const cards = wrapper.findAll('[data-testid="usage-subscription"]')
+    expect(cards).toHaveLength(2)
+    expect(cards[0]!.text()).toContain('ChatGPT')
+    expect(cards[0]!.text()).toContain('Your plan')
+    expect(cards[0]!.find('[data-testid="usage-session"]').text()).toBe('1 reply')
+    expect(cards[0]!.find('[data-testid="usage-week"]').text()).toBe('12 replies')
+    expect(cards[0]!.find('a').attributes('href')).toBe('https://chatgpt.com/')
+    expect(cards[1]!.text()).toContain('Gemini')
+    expect(cards[1]!.find('a').exists()).toBe(false)
+    // Never a bar: no provider says how much of a plan is used.
+    expect(cards[0]!.find('[style*="width"]').exists()).toBe(false)
+  })
+
+  it('says when a plan hit its limit, on the card and the chip', async () => {
+    const usage = useUsageStore()
+    vi.spyOn(usage, 'fetchUsage').mockResolvedValue()
+    usage.weekly = { usedUsd: 3, limitUsd: 20, resetsAt: null }
+    usage.subscriptions = [
+      { account: 'chatgpt', name: 'ChatGPT', connected: true, repliesSession: 5, repliesWeek: 5,
+        limitReachedAt: new Date().toISOString() },
+    ]
+    const { wrapper } = mountFor(makeThread())
+    expect(wrapper.find('[data-testid="usage-chip-text"]').text()).toBe('Limit reached')
+    await wrapper.find('button[aria-label="Usage limits"]').trigger('click')
+    expect(wrapper.find('[data-testid="usage-subscription-status"]').text()).toBe('Limit reached')
+    expect(wrapper.find('[data-testid="usage-limit-note"]').text()).toContain('Your ChatGPT plan hit its usage limit at')
+  })
+
+  it('says how to see subscriptions when none is connected', async () => {
+    const usage = useUsageStore()
+    vi.spyOn(usage, 'fetchUsage').mockResolvedValue()
+    const { wrapper } = mountFor(makeThread())
+    await wrapper.find('button[aria-label="Usage limits"]').trigger('click')
+    expect(wrapper.find('[data-testid="usage-no-subscriptions"]').text()).toContain('Connect ChatGPT or Gemini')
   })
 
   it('refreshes usage when the last run finishes', async () => {
