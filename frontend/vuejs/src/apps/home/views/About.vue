@@ -1,12 +1,11 @@
 <!--
   About page — on the home page's Spotlight stage.
 
-  Deeper than the homepage, lighter than the docs. It follows the homepage's
-  story (why Imagi, 01 Start, 02 Build, 03 Deploy), then what it costs. What isn't built yet (your own
-  AI accounts, deploying) is labelled as coming, never as live. It borrows
-  the homepage's shapes: centred section heads, the step row on a hairline,
-  Spotlight cards with highlights, one workspace shot on stage, and the fact
-  row. Light and dark come from shared/styles/spotlight.css.
+  Deeper than the homepage, lighter than the docs. It tells the homepage's
+  story in the same order and words (why Imagi, 01 Build, 02 Deploy), then
+  what it costs. It borrows the homepage's shapes: centred section heads, the
+  step row on a hairline, one workspace shot on stage, and the fact row.
+  Light and dark come from shared/styles/spotlight.css.
 -->
 <template>
   <div class="spotlight about-page">
@@ -26,8 +25,9 @@
             An idea is <em class="sl-run">enough</em>
           </h1>
           <p class="about-rise sl-lede" style="animation-delay: 120ms">
-            Imagi is an open-source workspace where anyone can make a website or web app
-            by describing it. Here is how it works today, and where it&rsquo;s headed.
+            Imagi is an open-source app builder for everyone, whether you code or not. You build
+            your app with the AI you already use, then put it online when it&rsquo;s ready. Here
+            is how it works.
           </p>
         </div>
       </section>
@@ -41,7 +41,7 @@
             <p class="sl-lede">
               AI app builders have shown that anyone can make software by describing it. Most
               are closed, and charging for AI at API prices means your usage runs out fast.
-              Imagi is open source, and it&rsquo;s moving to the AI accounts you already pay for.
+              Imagi is open source, and you build with the AI subscription you already pay for.
             </p>
           </div>
 
@@ -56,16 +56,24 @@
 
       <div class="sl-divider" aria-hidden="true"></div>
 
-      <!-- 01 Start -->
+      <!-- 01 Build: a short brief, then keep building by asking -->
       <section class="sl-sec" :class="stepSection">
         <div class="sl-wrap">
           <div v-reveal class="sl-head">
-            <p class="sl-eyebrow"><span class="sl-grad-text font-bold">01</span><span>Start</span></p>
-            <h2 class="sl-display sl-h2">From a brief to a first version</h2>
+            <p class="sl-eyebrow"><span class="sl-grad-text font-bold">01</span><span>Build</span></p>
+            <h2 class="sl-display sl-h2">Build your app</h2>
             <p class="sl-lede">
-              A project starts with four questions: your app&rsquo;s name, what it is, how it
-              works, and, if you like, how it should look. Once you create it, Imagi builds
-              without waiting on you.
+              Describe your app in a few words and Imagi builds the first version. Then keep
+              building by asking, with your own AI doing the work.
+            </p>
+          </div>
+
+          <!-- mt is important: .sl-display zeroes the margin -->
+          <div v-reveal="{ delay: 60 }" class="sl-head !mt-[clamp(48px,6vw,72px)]">
+            <h3 class="sl-display sl-h2 !text-[length:clamp(28px,3.2vw,40px)]">Start with a short brief</h3>
+            <p class="sl-lede">
+              Name your app and say what it is and how it should work, in your own words. Pick a
+              look if you like, then choose Create app and the first version starts building.
             </p>
           </div>
 
@@ -76,20 +84,13 @@
               <p :class="rowBody">{{ item.body }}</p>
             </li>
           </ol>
-        </div>
-      </section>
 
-      <div class="sl-divider" aria-hidden="true"></div>
-
-      <!-- 02 Build -->
-      <section class="sl-sec" :class="stepSection">
-        <div class="sl-wrap">
-          <div v-reveal class="sl-head">
-            <p class="sl-eyebrow"><span class="sl-grad-text font-bold">02</span><span>Build</span></p>
-            <h2 class="sl-display sl-h2">How the workspace works</h2>
+          <!-- mt is important: .sl-display zeroes the margin -->
+          <div v-reveal class="sl-head !mt-[clamp(80px,10vw,128px)]">
+            <h3 class="sl-display sl-h2 !text-[length:clamp(28px,3.2vw,40px)]">Keep building by asking</h3>
             <p class="sl-lede">
-              Your conversation sits on the left and your running app on the right. Behind
-              the chat, a coordinator and its threads share the work.
+              Ask for changes in plain words. A coordinator plans the work, threads build it side
+              by side, and your app runs live beside the chat so you and Imagi can test it.
             </p>
           </div>
 
@@ -115,22 +116,20 @@
 
       <div class="sl-divider" aria-hidden="true"></div>
 
-      <!-- 03 Deploy, and the rest of the direction: none of it is live yet -->
+      <!-- 02 Deploy -->
       <section class="sl-sec" :class="stepSection">
         <div class="sl-wrap">
           <div v-reveal class="sl-head">
-            <p class="sl-eyebrow">
-              <span class="sl-grad-text font-bold">03</span><span>Deploy</span><StatusBadge tone="neutral" label="Coming soon" />
-            </p>
-            <h2 class="sl-display sl-h2">Where Imagi is headed</h2>
+            <p class="sl-eyebrow"><span class="sl-grad-text font-bold">02</span><span>Deploy</span></p>
+            <h2 class="sl-display sl-h2">Put it online, simply</h2>
             <p class="sl-lede">
-              These are being built now. None of them is live yet, and the details may change
-              as they take shape.
+              When your app is ready, one click puts it online with its own link. Building is free,
+              and a monthly plan keeps your apps running.
             </p>
           </div>
 
-          <ul v-reveal="{ delay: 60 }" :class="[row, 'grid-cols-3 gap-y-0']">
-            <li v-for="(item, i) in roadmap" :key="item.title" :class="rowItem(i, 3)">
+          <ul v-reveal="{ delay: 60 }" :class="[row, 'grid-cols-4 max-[900px]:gap-y-6']">
+            <li v-for="(item, i) in deploy" :key="item.title" :class="rowItem(i, 4)">
               <span :class="label">{{ item.when }}</span>
               <h3 :class="rowTitle">{{ item.title }}</h3>
               <p :class="rowBody">{{ item.body }}</p>
@@ -141,15 +140,15 @@
 
       <div class="sl-divider" aria-hidden="true"></div>
 
-      <!-- What it costs, and what isn't here yet -->
+      <!-- What it costs -->
       <section class="sl-sec" :class="stepSection">
         <div class="sl-wrap">
           <div v-reveal class="sl-head">
             <p class="sl-eyebrow">Good to know</p>
-            <h2 class="sl-display sl-h2">What it costs today</h2>
+            <h2 class="sl-display sl-h2">What it costs</h2>
             <p class="sl-lede">
-              Building on Imagi is free. You build with the AI account you already pay for, like ChatGPT or Gemini,
-              so we never bill you for AI. Paid plans, from $10 a month, are only for putting apps online.
+              Building on Imagi is free. You build with the AI subscription you already pay for,
+              so there&rsquo;s no extra AI bill. A monthly plan, from $10, keeps your apps online.
             </p>
           </div>
 
@@ -176,19 +175,6 @@
               <p class="m-0 max-w-[30ch] text-[15px] text-sl-muted text-pretty">{{ fact.caption }}</p>
             </div>
           </dl>
-
-          <!-- What isn't built yet: one quiet line under the facts -->
-          <p
-            v-reveal="{ delay: 120 }"
-            class="mx-auto mb-0 mt-8 flex max-w-[760px] flex-wrap items-baseline justify-center gap-x-4 gap-y-2
-              text-center text-[15px] text-sl-muted text-pretty"
-          >
-            <span :class="label">Not yet</span>
-            <span>
-              Publishing your app to the web from Imagi and connecting your own AI accounts
-              aren&rsquo;t available yet. Both are being built now.
-            </span>
-          </p>
         </div>
       </section>
 
@@ -208,7 +194,6 @@ import { defineComponent } from 'vue'
 import { DefaultLayout } from '@/shared/layouts'
 import { ClosingSection } from '@/apps/home/components/organisms/sections'
 import { ProductShot } from '@/apps/home/components/atoms'
-import { StatusBadge } from '@/shared/components'
 import reveal from '@/apps/home/directives/reveal'
 
 export default defineComponent({
@@ -216,46 +201,46 @@ export default defineComponent({
   components: {
     DefaultLayout,
     ClosingSection,
-    ProductShot,
-    StatusBadge
+    ProductShot
   },
   directives: { reveal },
   setup() {
+    // The homepage's three reasons, plus who Imagi is for
     const principles = [
-      { title: 'Open source', body: 'Imagi’s code is public under the MIT license. Read it, run it yourself or help build it.' },
-      { title: 'Your AI, your plan', body: 'Soon you’ll connect AI accounts like ChatGPT or Gemini and build on the plan you already have.' },
-      { title: 'For everybody', body: 'Technical or not. Requests are plain words, and every app is a real React and Django codebase.' },
-      { title: 'Cheap to go live', body: 'Building is free. Deploying is coming, hosted on Railway, on simple plans.' }
+      { title: 'Bring your own AI', body: 'Connect the AI subscription you already pay for, so there’s no extra AI bill.' },
+      { title: 'Launch when you’re ready', body: 'One click puts your app online with its own link.' },
+      { title: 'Open and transparent', body: 'Imagi’s code is public under the MIT license, so nothing’s hidden and you’re never locked in.' },
+      { title: 'For everyone', body: 'Whether you code or not. You ask in plain words, and every app is a real React and Django codebase.' }
     ]
 
     const firstBuild = [
-      { when: 'About 5 seconds', title: 'The home page', body: 'Your app opens in the workspace with its home page on screen, and a fuller version replaces it moments later.' },
-      { when: 'Side by side', title: 'The rest of the plan', body: 'Imagi works out the other pages your app needs, usually five to twenty, and builds them at once.' },
-      { when: 'Built in', title: 'Secure sign-in', body: 'Sign-in and register pages come prebuilt and tested, then get restyled to match your home page.' },
-      { when: 'A few minutes', title: 'A first version', body: 'Pages appear in your app as they finish. From there you keep shaping it by chatting.' }
+      { when: 'Right away', title: 'The home page', body: 'Your app opens in the workspace with its home page on screen, and a fuller version replaces it moments later.' },
+      { when: 'Side by side', title: 'The rest of the plan', body: 'Imagi works out the other pages your app needs and builds them at the same time.' },
+      { when: 'Built in', title: 'Secure sign-in', body: 'Sign-in and register pages come ready and tested, then get restyled to match your home page.' },
+      { when: 'Then', title: 'A first version', body: 'Pages appear in your app as they finish. From there you keep shaping it by asking.' }
     ]
 
+    // The homepage's three workspace cards first, then three more details
     const workspace = [
-      { title: 'The coordinator', body: 'Your one conversation. It answers questions itself and turns each request into a job for a thread.' },
-      { title: 'Threads', body: 'Each job gets its own thread, up to five at a time. Open one to follow or steer it. It keeps going if you close the tab.' },
-      { title: 'A live preview', body: 'Your app runs beside the chat and changes as files are written. The agents click and type in it to check their own work.' },
-      { title: 'Questions, not guesses', body: 'When a decision is yours, the agent asks in the chat, often with answers you can tap.' },
-      { title: 'Errors get fixed', body: 'If your app throws an error, it goes back to the thread that caused it, or to a new thread that fixes it.' },
-      { title: 'Your choice of model', body: 'Pick a Claude or OpenAI model and how hard it thinks, with faster speeds on OpenAI. Opus 5.5 at Medium is the default.' }
+      { title: 'You stay in charge', body: 'When something is yours to decide, the coordinator asks, and you answer in a tap.' },
+      { title: 'Work keeps going', body: 'Threads keep building if you close the tab. Open one to follow or steer it.' },
+      { title: 'Imagi tests like a person', body: 'It clicks and types through your app in its own browser to check its work.' },
+      { title: 'A live preview', body: 'Your app runs beside the chat and changes as Imagi writes it.' },
+      { title: 'Errors get fixed', body: 'If your app shows an error, it goes back to the thread that caused it, or to a new thread that fixes it.' },
+      { title: 'Your choice of model', body: 'Pick which model does the work and how hard it thinks.' }
     ]
 
-    const roadmap = [
-      { when: 'Coming soon', title: 'Connect your AI accounts', body: 'Sign in to the AI subscriptions you already have, like ChatGPT or Gemini, and build with them instead of paying API prices.' },
-      { when: 'Coming soon', title: 'Deploy in a few steps', body: 'Put your site or app online on Railway, with the servers and database set up for you.' },
-      { when: 'Coming soon', title: 'Free to build, pay to deploy', body: 'Building stays free. Simple paid plans start only when your app is online.' },
-      { when: 'Planned', title: 'Sign in with Google', body: 'Sign in to Imagi with your Google account, alongside email and password.' },
-      { when: 'Later', title: 'Mobile apps', body: 'Build mobile apps the same way you build sites and web apps today.' },
-      { when: 'Later', title: 'Import a project', body: 'Bring in an app you started with another tool and keep building it here.' }
+    // The homepage's Deploy row, plus mobile apps as a later step
+    const deploy = [
+      { when: 'Hosting', title: 'Runs on Railway', body: 'Your site or app goes live on Railway, with the servers and database set up for you.' },
+      { when: 'Pricing', title: 'Free to build, pay to deploy', body: 'Building and connecting your AI accounts cost nothing. You only pay once your app is online.' },
+      { when: 'Later', title: 'Bring a project in', body: 'Started an app with another tool? Import it and keep building it here.' },
+      { when: 'Later', title: 'Mobile apps', body: 'Build mobile apps the same way you build sites and web apps.' }
     ]
 
     const facts = [
       { label: 'To build', value: 'Free', caption: 'No card needed, with as many projects as you need.' },
-      { label: 'AI', value: 'Yours', caption: 'Connect your ChatGPT or Gemini account. We never bill you for AI.' },
+      { label: 'AI', value: 'Yours', caption: 'Connect the AI subscription you already pay for, like ChatGPT.' },
       { label: 'Source code', value: 'Open', caption: 'MIT licensed and public on GitHub.' }
     ]
 
@@ -288,7 +273,7 @@ export default defineComponent({
       i === 1 && 'max-[560px]:border-t max-[560px]:border-t-sl-line'
     ]
 
-    return { principles, firstBuild, workspace, roadmap, facts, stepSection, row, label, rowTitle, rowBody, rowItem }
+    return { principles, firstBuild, workspace, deploy, facts, stepSection, row, label, rowTitle, rowBody, rowItem }
   }
 })
 </script>

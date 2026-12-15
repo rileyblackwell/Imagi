@@ -22,7 +22,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'About',
-      description: 'Why Imagi is open source, how it turns a plain-language brief into a real Vue and Django web app, and where it is headed: your own AI accounts and simple deploys.'
+      description: 'Why Imagi is open source, how you build a real web app with the AI you already use, and how one click puts it online.'
     }
   },
   {
