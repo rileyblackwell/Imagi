@@ -1,29 +1,24 @@
-<!-- The site footer, kept short and laid out across the width: the wordmark
-     and one line on the left, the Product, Company and Legal groups on the
-     right with each group's links in a row, and a thin bottom line with the
-     copyright, the licence and the theme switch.
+<!-- The site footer, kept short. On top, the nav bar's logo on its own and
+     the Product, Company and Legal groups, each name in ink with its links in
+     grey right under it. A thin bottom line carries what Imagi is on the left,
+     and the copyright and a small theme switch on the right.
 
      It renders outside every page's .spotlight root, so it is its own: that
      brings the --sl-* tokens and the page floor (--sl-bg) in both themes.
      `.site-frame` (shared/styles/site-frame.css) sets them to the homepage's
-     Frame look on every page: white or near-black, Instrument Sans, ink links
-     and grey labels in sentence case. -->
+     Frame look on every page. -->
 <template>
-  <footer class="spotlight site-frame border-t border-t-sl-line">
+  <footer class="spotlight site-frame sf-footer border-t border-t-sl-line">
     <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-      <!-- One band laid out across the width: the wordmark and its line on the
-           left, and each group on the right as a single row (its name, then
-           its links side by side), so nothing stacks into tall columns -->
-      <div class="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-6">
-        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <ImagiLogo size="md" />
-          <p class="m-0 text-[14px] leading-[1.5] text-sl-muted">Imagi is the open source way to build and deploy apps.</p>
-        </div>
+      <!-- Top: the same logo as the nav bar on its own, and the three groups,
+           each name in ink with its links in grey right under it -->
+      <div class="flex flex-col gap-8 pt-10 pb-9 min-[760px]:flex-row min-[760px]:items-start min-[760px]:justify-between">
+        <ImagiLogo size="md" />
 
-        <nav class="flex flex-wrap items-baseline gap-x-8 gap-y-2" aria-label="Footer">
-          <div v-for="col in columns" :key="col.title" class="flex items-baseline gap-x-3">
-            <h2 class="m-0 text-[13.5px] font-normal text-sl-muted">{{ col.title }}</h2>
-            <ul class="m-0 p-0 list-none flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <nav class="grid grid-cols-3 gap-x-8 sm:gap-x-16" aria-label="Footer">
+          <div v-for="col in columns" :key="col.title">
+            <h2 class="m-0 mb-3 text-[13.5px] font-medium text-sl-text">{{ col.title }}</h2>
+            <ul class="m-0 p-0 list-none grid gap-2">
               <li v-for="link in col.links" :key="link.label">
                 <router-link :to="link.to" :class="linkClass">{{ link.label }}</router-link>
               </li>
@@ -32,9 +27,14 @@
         </nav>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-y-2 gap-x-6 py-3 border-t border-t-sl-line">
-        <p class="m-0 text-[13px] text-sl-muted">&copy; {{ currentYear }} Imagi. MIT licensed.</p>
-        <ThemeToggle />
+      <!-- Bottom line: what Imagi is on the left; the copyright and the theme
+           switch on the right -->
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 border-t border-t-sl-line">
+        <p class="m-0 text-[13px] text-sl-muted">Imagi is the open source way to build and deploy apps.</p>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <p class="m-0 text-[13px] text-sl-muted">&copy; {{ currentYear }} Imagi. MIT licensed.</p>
+          <ThemeToggle />
+        </div>
       </div>
     </div>
   </footer>
@@ -48,7 +48,7 @@ import { ImagiLogo } from '@/shared/components/molecules'
 const currentYear = computed(() => new Date().getFullYear())
 
 const linkClass =
-  'text-[14px] text-sl-text rounded-[2px] [transition:color_0.2s_cubic-bezier(0.22,1,0.36,1)] hover:text-sl-muted'
+  'text-[14px] text-sl-muted rounded-[2px] [transition:color_0.2s_cubic-bezier(0.22,1,0.36,1)] hover:text-sl-text'
 
 const columns: { title: string; links: { label: string; to: string }[] }[] = [
   {
