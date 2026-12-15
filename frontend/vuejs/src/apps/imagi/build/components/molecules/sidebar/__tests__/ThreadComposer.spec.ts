@@ -110,6 +110,31 @@ describe('ThreadComposer', () => {
     expect(wrapper.find('button.btn-send').exists()).toBe(true)
   })
 
+  it('fits the model menu in the room above the composer, not a viewport guess', async () => {
+    // A phone: the pane clips at y=150 (under the top bar and view switcher)
+    // and the composer starts at y=520, so the menu gets the 356px between,
+    // less its gaps, whatever 100vh says.
+    const clip = document.createElement('div')
+    clip.style.overflow = 'hidden'
+    clip.className = 'pane-clip'
+    document.body.appendChild(clip)
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains('pane-clip') ? 150 : 520
+      return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => ({}) } as DOMRect
+    })
+    const store = useAgentStore()
+    store.instances = [makeThread()]
+    const wrapper = mount(ThreadComposer, { props: { instance: store.instances[0]! }, attachTo: clip })
+
+    await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
+    const root = wrapper.find('#tune-panel').element.parentElement as HTMLElement
+    expect(root.style.getPropertyValue('--pop-room')).toBe('356px')
+
+    wrapper.unmount()
+    rect.mockRestore()
+    clip.remove()
+  })
+
   it('changes the model on this thread only', async () => {
     const { store, wrapper } = mountFor(makeThread())
     const setModel = vi.spyOn(store, 'setInstanceModel').mockImplementation(() => {})
