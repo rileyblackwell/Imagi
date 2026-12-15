@@ -2,6 +2,10 @@
   Closing — a Spotlight page ends where the home page began: under a
   spotlight, with the same prompt box. Pricing (or the page's own sibling)
   stays one quiet link away. Home, About, Terms and Privacy all close here.
+
+  On the home page it mirrors the hero, so the page ends the way it began:
+  a headline with one lit word, the full-size prompt with its starting
+  choices, and the same line about what's free (Home passes these in).
 -->
 <template>
   <section
@@ -23,13 +27,27 @@
 
     <div class="sl-wrap">
       <div v-reveal class="sl-head">
-        <p class="sl-eyebrow">Get started</p>
-        <h2 class="sl-display sl-h2 !text-[length:clamp(42px,6.4vw,88px)]">{{ title }}</h2>
+        <p v-if="eyebrow" class="sl-eyebrow">{{ eyebrow }}</p>
+        <h2 class="sl-display sl-h2 !text-[length:clamp(42px,6.4vw,88px)]">
+          <template v-for="(part, index) in titleParts" :key="index">
+            <em v-if="part.lit" class="sl-run">{{ part.text }}</em>
+            <template v-else>{{ part.text }}</template>
+          </template>
+        </h2>
         <p class="sl-lede">{{ description }}</p>
       </div>
 
-      <div v-reveal="{ delay: 80 }" class="mx-auto mb-0 mt-[34px] max-w-[620px] text-left">
-        <IdeaPrompt input-id="closing-idea" size="md" :submit-label="primaryButtonText" />
+      <div
+        v-reveal="{ delay: 80 }"
+        class="mx-auto mb-0 mt-[34px] text-left"
+        :class="promptSize === 'lg' ? 'max-w-[760px]' : 'max-w-[620px]'"
+      >
+        <IdeaPrompt
+          input-id="closing-idea"
+          :size="promptSize"
+          :suggestions="suggestions"
+          :submit-label="primaryButtonText"
+        />
       </div>
 
       <div v-reveal="{ delay: 120 }" class="mt-[26px] flex flex-col items-center gap-[14px] text-[15px] text-sl-muted">
@@ -45,7 +63,7 @@
 </template>
 
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, computed } from 'vue'
 import reveal from '@/apps/home/directives/reveal'
 import IdeaPrompt from '@/apps/home/components/molecules/IdeaPrompt.vue'
 
@@ -54,7 +72,12 @@ export default defineComponent({
   components: { IdeaPrompt },
   directives: { reveal },
   props: {
+    eyebrow: { type: String, default: 'Get started' },
     title: { type: String, default: 'Start building today' },
+    // A word in the title to light in coral, as the hero lights "open"
+    titleAccent: { type: String, default: '' },
+    promptSize: { type: String, default: 'md', validator: (v) => ['lg', 'md'].includes(v) },
+    suggestions: { type: Array, default: () => [] },
     description: {
       type: String,
       default: 'A sentence about your idea is all it takes.'
@@ -63,6 +86,19 @@ export default defineComponent({
     secondaryButtonText: { type: String, default: 'See pricing' },
     secondaryButtonTo: { type: [String, Object], default: '/payments/pricing' },
     footnote: { type: String, default: 'Free to build. No card needed.' }
+  },
+  setup(props) {
+    const titleParts = computed(() => {
+      const at = props.titleAccent ? props.title.indexOf(props.titleAccent) : -1
+      if (at < 0) return [{ text: props.title, lit: false }]
+      const end = at + props.titleAccent.length
+      return [
+        { text: props.title.slice(0, at), lit: false },
+        { text: props.titleAccent, lit: true },
+        { text: props.title.slice(end), lit: false }
+      ].filter((part) => part.text)
+    })
+    return { titleParts }
   }
 })
 </script>
