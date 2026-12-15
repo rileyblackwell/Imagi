@@ -1,0 +1,348 @@
+/*
+ * Sign in and register in the Frame look (shared/styles/frame.css).
+ *
+ * The form reads like one of the homepage's product panels: a single flat
+ * card with one hairline and a soft drop, quiet Instrument Sans, hairline
+ * fields with an ink focus ring, a full-width ink pill to submit and Google
+ * as a quiet hairline pill. No coral, glow or gradient.
+ *
+ * The page root is `.spotlight.frame-page.auth-frame`, so the --sl-* and
+ * --fm-* tokens carry the light and dark values. The field, button and
+ * requirement pieces (`.af-*`) are also used by Settings' change-password
+ * form, which has only the --sl-* tokens, so each --fm-* token they read
+ * falls back to its --sl-* neighbour.
+ */
+
+/* --- Page and card --------------------------------------------------------- */
+
+.auth-frame .auth-stage {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: calc(56px + clamp(28px, 7vh, 80px)) 16px clamp(48px, 8vh, 96px);
+}
+
+.auth-frame .auth-panel {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  border: 1px solid var(--fm-panel-line);
+  border-radius: 18px;
+  background: var(--fm-panel);
+  color: var(--fm-panel-text);
+  box-shadow: var(--fm-panel-shadow);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (max-width: 560px) {
+  .auth-frame .auth-panel {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+}
+
+.auth-frame .auth-head {
+  margin-bottom: 24px;
+}
+
+.auth-frame .auth-title {
+  margin: 18px 0 0;
+  font-family: var(--sl-font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--sl-text);
+  text-wrap: balance;
+}
+
+.auth-frame .auth-sub {
+  margin: 6px 0 0;
+  color: var(--sl-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (max-width: 560px) {
+  .auth-frame .auth-title {
+    font-size: 25px;
+  }
+}
+
+/* Keyboard focus anywhere on the page rings in the text colour, not the
+   app's accent. Fields keep their own ring (below). */
+.auth-frame :focus-visible:not(input):not(textarea):not(select) {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 2px;
+}
+
+/* An inset tile inside the card: the password checklist, the terms box */
+.auth-frame .auth-tile {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--fm-panel-tint);
+}
+
+/* The way to the other form, on its own hairline row at the card's foot */
+.auth-frame .auth-foot {
+  padding-top: 18px;
+  border-top: 1px solid var(--fm-panel-line);
+}
+
+/* The card rises in once */
+.auth-frame .auth-rise {
+  animation: auth-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-frame .auth-rise {
+    animation: none;
+  }
+}
+
+/* --- Fields ---------------------------------------------------------------- */
+
+.af-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--sl-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.af-input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--sl-line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--sl-text);
+  font-family: var(--sl-font-body);
+  font-size: 15px;
+  line-height: 1.2;
+  appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.af-input--toggle {
+  padding-right: 48px;
+}
+
+.af-input::placeholder {
+  color: var(--sl-placeholder, var(--sl-faint));
+  opacity: 1;
+}
+
+.af-input::-moz-focus-inner {
+  border: 0;
+}
+
+.af-input:hover:not(:disabled):not(:focus) {
+  border-color: color-mix(in srgb, var(--sl-text) 32%, transparent);
+}
+
+/* The ring: the border turns to the text colour and a 1px edge of the same
+   colour sits flush outside it, so the two read as one 2px line, with a faint
+   halo beyond. */
+.af-input:focus {
+  outline: none;
+  border-color: var(--sl-text);
+  box-shadow: 0 0 0 1px var(--sl-text), 0 0 0 4px color-mix(in srgb, var(--sl-text) 9%, transparent);
+}
+
+.af-input[aria-invalid='true'] {
+  border-color: var(--sl-bad);
+}
+
+.af-input[aria-invalid='true']:focus {
+  border-color: var(--sl-bad);
+  box-shadow: 0 0 0 1px var(--sl-bad), 0 0 0 4px color-mix(in srgb, var(--sl-bad) 12%, transparent);
+}
+
+.af-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Show or hide the password, inside the field's right edge */
+.af-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sl-muted);
+  font-size: 14px;
+  transform: translateY(-50%);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.af-toggle:hover {
+  color: var(--sl-text);
+  background: var(--fm-panel-tint, var(--sl-chip-bg));
+}
+
+.af-toggle:focus-visible {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 0;
+}
+
+/* A field's own message, under it */
+.af-error {
+  margin: 6px 0 0;
+  color: var(--sl-bad);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* The server's message above the submit button */
+.af-alert {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--sl-bad) 22%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sl-bad) 7%, transparent);
+  color: var(--sl-bad);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+/* --- Buttons ---------------------------------------------------------------- */
+
+.af-btn {
+  display: inline-flex;
+  width: 100%;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--sl-font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.af-btn:disabled {
+  cursor: not-allowed;
+}
+
+/* The one primary: an ink pill, black in light and white in dark */
+.af-btn--ink {
+  background: var(--fm-ink, var(--sl-text));
+  color: var(--fm-on-ink, var(--sl-bg));
+}
+
+.af-btn--ink:hover:not(:disabled) {
+  opacity: 0.86;
+}
+
+.af-btn--ink:disabled {
+  opacity: 0.5;
+}
+
+/* A quiet pill: transparent with a hairline */
+.af-btn--quiet {
+  border-color: var(--sl-line-strong);
+  background: transparent;
+  color: var(--sl-text);
+}
+
+.af-btn--quiet:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--sl-text) 32%, transparent);
+  background: var(--fm-panel-tint, var(--sl-chip-bg));
+}
+
+.af-btn--quiet:disabled {
+  opacity: 0.6;
+}
+
+/* --- Password checklist ------------------------------------------------------ */
+
+.af-req {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--fm-panel-muted, var(--sl-muted));
+  font-size: 13px;
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+
+/* Unmet: a hollow ring. Met: the panels' green status dot. */
+.af-req__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--sl-line-strong);
+  border-radius: 50%;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.af-req--met {
+  color: var(--sl-text);
+}
+
+.af-req--met .af-req__dot {
+  border-color: var(--fm-ok, var(--sl-ok));
+  background: var(--fm-ok, var(--sl-ok));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fm-ok, var(--sl-ok)) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-input,
+  .af-btn,
+  .af-toggle,
+  .af-req,
+  .af-req__dot {
+    transition: none;
+  }
+}
+
+/* --- Links ------------------------------------------------------------------ */
+
+.af-link {
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--sl-line-strong);
+  color: var(--sl-text);
+  font-weight: 500;
+  transition: border-color 0.15s ease;
+}
+
+.af-link:hover {
+  border-bottom-color: var(--sl-text);
+}
+
+.af-link:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 2px;
+}

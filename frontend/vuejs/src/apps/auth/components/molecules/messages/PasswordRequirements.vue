@@ -1,7 +1,7 @@
 <template>
   <div class="w-full">
     <!-- Requirements Grid -->
-    <div class="grid grid-cols-2 gap-x-8 gap-y-2">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-2">
       <!-- Left column -->
       <div class="space-y-2">
         <RequirementItem

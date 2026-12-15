@@ -12,19 +12,29 @@ const stubs = {
   RouterView: true
 }
 
-describe('AuthLayout (Spotlight)', () => {
+describe('AuthLayout (Frame)', () => {
   const wrapper = () => mount(AuthLayout, { global: { stubs } })
 
-  it('sits on the Spotlight stage and follows the site theme', () => {
+  it('sits on the Frame page theme and follows the site theme', () => {
     const root = wrapper().element as HTMLElement
     expect(root.classList.contains('spotlight')).toBe(true)
+    expect(root.classList.contains('frame-page')).toBe(true)
+    expect(root.classList.contains('auth-frame')).toBe(true)
     expect(root.classList.contains('dark')).toBe(false)
   })
 
-  it('keeps the form in one centered card, titled from the route', () => {
+  it('keeps the form in one card, titled from the route', () => {
     const w = wrapper()
     expect(w.findAll('.auth-panel')).toHaveLength(1)
     expect(w.find('.auth-panel h1').text()).toBe('Welcome Back')
-    expect(w.find('.auth-panel .sl-lede').text()).toBe('Sign in to continue')
+    expect(w.find('.auth-panel .auth-sub').text()).toBe('Sign in to continue')
+  })
+
+  it('draws no Spotlight light, dot grid or gradient edge', () => {
+    const w = wrapper()
+    expect(w.find('.sl-spot').exists()).toBe(false)
+    expect(w.find('.sl-dots').exists()).toBe(false)
+    expect(w.html()).not.toContain('sl-prompt-edge')
+    expect(w.html()).not.toContain('sl-coral')
   })
 })
