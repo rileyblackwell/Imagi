@@ -61,11 +61,11 @@ describe('HeroSection', () => {
     expect(mount(HeroSection, { global: { stubs } }).find('.outputs').exists()).toBe(false)
   })
 
-  it('shows the build workspace in one painted frame below the prompt', () => {
+  it('shows no screenshot below the prompt', () => {
     mockReducedMotion(true)
-    const imgs = mount(HeroSection, { global: { stubs } }).findAll('.fm-art > img')
-    expect(imgs.map((i) => i.attributes('src'))).toEqual(['/product/build-workspace.webp'])
-    expect(imgs[0].attributes('loading')).toBe('eager')
+    const w = mount(HeroSection, { global: { stubs } })
+    expect(w.findAll('img')).toHaveLength(0)
+    expect(w.find('.fm-art').exists()).toBe(false)
   })
 
   it('keeps every word of the headline plain, with none highlighted', () => {

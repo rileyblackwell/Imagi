@@ -537,17 +537,6 @@
 
 /* --- Spacing between pieces ---------------------------------------------- */
 
-/* The hero's workspace frame sits well below the prompt */
-.spotlight.frame-home .fm-show {
-  max-width: none;
-  margin-top: clamp(40px, 6vw, 80px);
-}
-
-/* A frame that follows a captioned figure */
-.spotlight.frame-home .fm-after-figure {
-  margin-top: clamp(40px, 6vw, 64px);
-}
-
 /* The hero headline runs to two lines on a wide screen in this face */
 .spotlight.frame-home .sl-opener .sl-h1 {
   max-width: 22ch;
