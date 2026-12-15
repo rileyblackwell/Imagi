@@ -13,18 +13,15 @@ describe('FeaturesSection (step 01, Build)', () => {
     expect(w.find('.sl-eyebrow').text()).toContain('01')
     expect(w.find('.sl-eyebrow').text()).toContain('Build')
     expect(w.find('h2').text()).toBe('Build your app')
-    expect(w.findAll('.brief-step__title').map((t) => t.text())).toEqual([
-      'What is your app?',
-      'How does it work?',
-      'Set the look'
-    ])
+    expect(w.find('.create-summary__title').text()).toBe('Start with a short brief')
+    expect(w.findAll('.brief-step__title')).toHaveLength(0)
+    expect(w.text()).not.toContain('See the look before it')
   })
 
-  it('shows the create form, the starter-design step and the workspace, in that order', () => {
+  it('shows the create form, then the workspace', () => {
     const srcs = wrapper().findAll('product-shot-stub').map((s) => s.attributes('src'))
     expect(srcs).toEqual([
       '/product/create-brief.webp',
-      '/product/create-look.webp',
       '/product/build-workspace.webp'
     ])
   })
