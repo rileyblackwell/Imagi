@@ -20,8 +20,8 @@
         </p>
         <h2 class="sl-display sl-h2">Put it online, simply</h2>
         <p class="sl-lede">
-          Deploying from Imagi is being built now. When it&rsquo;s ready, going live will take
-          a few steps and cost less than you&rsquo;d expect.
+          When your app is ready, one click puts it online with its own link. Building is free,
+          and a monthly plan keeps your apps running.
         </p>
       </div>
 
