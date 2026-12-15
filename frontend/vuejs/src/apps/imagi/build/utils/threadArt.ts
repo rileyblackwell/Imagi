@@ -27,7 +27,7 @@ export function threadArt(id: number | string | null | undefined): ThreadArt {
     n = 0
     for (const ch of String(id)) n = (Math.imul(n, 31) + ch.charCodeAt(0)) >>> 0
   }
-  return THREAD_ARTS[n % THREAD_ARTS.length]
+  return THREAD_ARTS[n % THREAD_ARTS.length]!
 }
 
 /** The class pair for an element that wears a thread's colour. */

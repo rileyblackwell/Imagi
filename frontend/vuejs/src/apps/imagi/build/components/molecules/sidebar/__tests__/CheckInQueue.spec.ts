@@ -50,6 +50,13 @@ describe('CheckInQueue questions', () => {
     expect(wrapper.emitted('view')?.[0]).toEqual([checkIn])
   })
 
+  it('wears the painted colour of the thread that asks', () => {
+    const wrapper = mount(CheckInQueue, { props: { queue: [question()] } })
+    const mark = wrapper.find('.check-in__mark')
+    expect(mark.classes()).toContain('iw-art-mark')
+    expect(mark.classes()).toContain('iw-art--lilac') // task id 3
+  })
+
   it('sends a typed answer back', async () => {
     const checkIn = question()
     const wrapper = mount(CheckInQueue, { props: { queue: [checkIn] } })
