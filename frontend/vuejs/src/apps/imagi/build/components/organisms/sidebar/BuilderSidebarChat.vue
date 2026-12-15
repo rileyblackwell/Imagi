@@ -31,14 +31,9 @@
 
     <!-- Conversation Area (scrollable) -->
     <div class="flex-1 min-h-0 overflow-hidden flex flex-col">
-      <!-- The Desk's In progress tray: every open job as a painted tile,
-           the ones that need you first. Only on the coordinator, and only
-           while something is going on. -->
-      <ProgressTray
-        v-if="isLeadThread"
-        :threads="store.activeAgentInstances"
-        @open="onOpenTask"
-      />
+      <!-- No strip of open threads above the transcript: the conversation
+           gets the whole pane, so it always opens on the newest message.
+           Open threads live on the Threads tab and as cards in the chat. -->
       <!-- Keyed by instance so switching remounts the conversation: scroll
            position and the pinned-to-bottom state belong to one transcript
            and must not leak into another (a fresh mount lands at the latest
@@ -102,7 +97,6 @@ import { threadMode, THREAD_MODE_LABEL } from '../../../stores/agentStore'
 import '../../../styles/workspace.css'
 import { ChatConversation } from '../../organisms/chat'
 import CheckInQueue from '../../molecules/sidebar/CheckInQueue.vue'
-import ProgressTray from '../../molecules/sidebar/ProgressTray.vue'
 import WorkspacePaneHeader from '../../molecules/sidebar/WorkspacePaneHeader.vue'
 import ThreadComposer from '../../molecules/sidebar/ThreadComposer.vue'
 import AgentComposer from '../../molecules/chat/AgentComposer.vue'

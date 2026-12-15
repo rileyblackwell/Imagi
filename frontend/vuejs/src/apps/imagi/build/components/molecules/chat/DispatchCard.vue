@@ -47,7 +47,7 @@
   >
     <!-- Desk: a finished job's card carries the thread's painted colour as a
          band along its top, so the result reads as that thread's, the same
-         colour it wore in the In progress tray. -->
+         colour it wears on the Threads tab. -->
     <ThreadSwatch
       v-if="state.tone === 'done' && instance"
       :seed="seed"
