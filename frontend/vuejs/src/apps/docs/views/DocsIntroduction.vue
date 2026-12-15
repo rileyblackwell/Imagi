@@ -20,8 +20,9 @@
             everyone, whether or not you write code.
           </p>
           <p>
-            Building is free. Soon you'll be able to put your app online from Imagi on a paid plan, and connect the AI
-            accounts you already pay for, like ChatGPT or Gemini.
+            Imagi does two things. You <strong class="ink-strong">build</strong> your app with the AI subscription you
+            already pay for, like ChatGPT, and building is free. Then you <strong class="ink-strong">deploy</strong> it:
+            when your app is ready, one click puts it online with its own link, and a monthly plan keeps it running.
           </p>
         </div>
       </section>
@@ -52,8 +53,14 @@
         <ul class="space-y-3">
           <li class="flex items-start gap-3">
             <div class="checklist__tick mt-2.5" aria-hidden="true"></div>
-            <span class="text-lg leading-relaxed"><strong class="ink-strong">Create a project</strong> — give your business a
-              name, describe what it does, and optionally say how the app should work and the look you want.</span>
+            <span class="text-lg leading-relaxed"><strong class="ink-strong">Connect your AI</strong> — connect your ChatGPT
+              plan so Imagi builds with it. You can skip this and connect it later in Settings.</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <div class="checklist__tick mt-2.5" aria-hidden="true"></div>
+            <span class="text-lg leading-relaxed"><strong class="ink-strong">Start with a short brief</strong> — name your
+              app and say what it is and how it should work, in your own words. Pick a look if you like, then choose
+              Create app.</span>
           </li>
           <li class="flex items-start gap-3">
             <div class="checklist__tick mt-2.5" aria-hidden="true"></div>
@@ -63,8 +70,13 @@
           </li>
           <li class="flex items-start gap-3">
             <div class="checklist__tick mt-2.5" aria-hidden="true"></div>
-            <span class="text-lg leading-relaxed"><strong class="ink-strong">Keep building by chatting</strong> — open the
-              Build workspace and ask for changes; the preview updates as the agents work.</span>
+            <span class="text-lg leading-relaxed"><strong class="ink-strong">Keep building by asking</strong> — ask for
+              changes in plain words in the Build workspace; the preview updates as the agents work.</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <div class="checklist__tick mt-2.5" aria-hidden="true"></div>
+            <span class="text-lg leading-relaxed"><strong class="ink-strong">Put it online</strong> — when your app is
+              ready, choose Deploy and it goes online with its own link.</span>
           </li>
         </ul>
       </section>
@@ -75,12 +87,17 @@
           How Does Imagi Work?
         </h2>
         <p class="lede lede--section">
-          You build your app in the Build workspace:
+          Two steps: build your app, then put it online.
         </p>
         <div class="rule-cols rule-cols--2">
-          <DocsCard title="Build">
+          <DocsCard title="01 Build">
             Describe what you want in plain language and Imagi's AI agents generate the pages, styling, and logic
             for your product—refining it live in an interactive preview, with no coding or server setup required.
+            Your own AI does the work.
+          </DocsCard>
+          <DocsCard title="02 Deploy">
+            When your app is ready, one click puts it online with its own link, hosted on Railway with the servers and
+            database set up for you. Building is free, and a monthly plan keeps your apps running.
           </DocsCard>
         </div>
       </section>
@@ -99,12 +116,12 @@
             Imagi's own code is open source under the MIT License, so anyone can read it, run it and help improve it.
           </DocsCard>
           <DocsCard title="Free to Build, Pay to Deploy">
-            Building is free: you build with the AI account you connect, so Imagi never bills you for AI. Paid plans,
-            from $10 a month, are for putting apps online and are coming soon.
+            Building is free, and Imagi never bills you for AI. You only pay once your app is online: paid plans start
+            at $10 a month.
           </DocsCard>
-          <DocsCard title="Your Own AI Accounts (Coming Soon)">
-            Soon you'll connect the AI subscriptions you already pay for and build with them, instead of paying again at
-            API prices.
+          <DocsCard title="Bring Your Own AI">
+            Connect the ChatGPT plan you already pay for, so there's no extra AI bill. Claude subscriptions can't be
+            connected, because Anthropic doesn't let other apps use them.
           </DocsCard>
           <DocsCard title="Room to Grow">
             As your business scales, your app grows with you. Imagi builds it with React and Django—standard,
@@ -122,12 +139,6 @@
           These aren't available yet. They're where Imagi is headed:
         </p>
         <div class="rule-cols rule-cols--2">
-          <DocsCard title="Connect your AI accounts">
-            Build with the ChatGPT, Gemini or other AI subscriptions you already have.
-          </DocsCard>
-          <DocsCard title="Deploy in a few steps">
-            Put your app online from Imagi on Railway, with paid plans from $10 a month.
-          </DocsCard>
           <DocsCard title="Mobile apps (later)">
             Build mobile apps as well as websites and web apps.
           </DocsCard>
