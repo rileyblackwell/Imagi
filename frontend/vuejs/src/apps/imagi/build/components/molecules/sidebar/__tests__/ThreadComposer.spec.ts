@@ -128,10 +128,12 @@ describe('ThreadComposer', () => {
 
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
     await flushPromises()
-    const root = wrapper.find('#tune-panel').element.parentElement as HTMLElement
-    const cs = getComputedStyle(clip)
-    console.log('POPDIAG', JSON.stringify({ o: cs.overflow, oy: cs.overflowY, clipTop: clip.getBoundingClientRect().top, rootTop: root.getBoundingClientRect().top, style: root.getAttribute('style'), chain: (() => { const a: string[] = []; for (let p = root.parentElement; p; p = p.parentElement) a.push(`${p.tagName}.${p.className}|${getComputedStyle(p).overflow}|${getComputedStyle(p).overflowY}`); return a })() }))
-    expect(root.style.getPropertyValue('--pop-room')).toBe('356px')
+    // The composer sets the room on itself; the panel's scroll body reads it.
+    let room = ''
+    for (let p = wrapper.find('#tune-panel').element.parentElement; p && !room; p = p.parentElement) {
+      room = p.style.getPropertyValue('--pop-room')
+    }
+    expect(room).toBe('356px')
 
     wrapper.unmount()
     rect.mockRestore()
