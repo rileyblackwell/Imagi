@@ -26,4 +26,10 @@ describe('WorkspaceViewSwitcher', () => {
     })
     expect(wrapper.findAll('.ws-view-count').map(c => c.text())).toEqual(['2', '3'])
   })
+
+  it('fills its strip when stretched, the three choices sharing the width', () => {
+    const wrapper = mount(WorkspaceViewSwitcher, { props: { current: 'preview', stretch: true } })
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['flex', 'w-full']))
+    expect(wrapper.findAll('button').every((b) => b.classes().includes('flex-1'))).toBe(true)
+  })
 })

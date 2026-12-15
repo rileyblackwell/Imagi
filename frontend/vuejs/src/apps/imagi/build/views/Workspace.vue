@@ -28,26 +28,28 @@
       app-shell
       hide-toggle-on-mobile
     >
-      <!-- A phone's three views — coordinator, threads, preview — switched
-           from the top bar, which stays put whichever one is showing. From
-           md up the panes sit beside the preview and switch from their own
-           headers, so this is phone-only. -->
-      <template #bar-end="{ isSidebarCollapsed, setSidebarCollapsed }">
-        <WorkspaceViewSwitcher
-          class="md:hidden"
-          :current="mobileView(isSidebarCollapsed)"
-          :coordinator-count="store.waitingCheckIns.length"
-          :threads-count="store.workingAgentCount"
-          @select="selectMobileView($event, setSidebarCollapsed)"
-        />
-      </template>
 
       <!-- Sidebar Content: one pane at a time (the mobile pattern promoted
            to desktop) — the agent manager (team view) OR the active
            instance's chat. The preview lives in the main slot, so swapping
            panes never unmounts it. -->
       <template #sidebar-content="{ isSidebarCollapsed, setSidebarCollapsed }">
-        <div v-if="!isSidebarCollapsed" class="h-full overflow-hidden">
+        <div v-if="!isSidebarCollapsed" class="h-full overflow-hidden flex flex-col">
+          <!-- A phone's three views (coordinator, threads, preview), switched
+               from a strip just under the top bar. The preview carries the
+               same strip in the same place, so it stays put whichever view is
+               showing. From md up the panes sit beside the preview and switch
+               from their own headers, so this is phone-only. -->
+          <div class="ws-views-strip md:hidden flex-none px-3 py-2 border-b border-[color:var(--fm-panel-line)]">
+            <WorkspaceViewSwitcher
+              stretch
+              :current="mobileView(isSidebarCollapsed)"
+              :coordinator-count="store.waitingCheckIns.length"
+              :threads-count="store.workingAgentCount"
+              @select="selectMobileView($event, setSidebarCollapsed)"
+            />
+          </div>
+          <div class="flex-1 min-h-0 overflow-hidden">
           <!-- KeepAlive keeps the hidden pane's component state alive across
                swaps — most importantly the composer's typed-but-unsent draft,
                which a plain v-if unmount would silently destroy. -->
@@ -87,6 +89,7 @@
               />
             </KeepAlive>
           </Transition>
+          </div>
         </div>
       </template>
 
@@ -107,8 +110,21 @@
             <!-- paused mirrors the max-md:invisible class below: on mobile the
                  pane is hidden while the sidebar overlay is open, so frame
                  polling drops to a keep-alive. Desktop never pauses. -->
-            <!-- On a phone the way back to the panes is the view switcher in
-                 the top bar; on desktop the panes are beside the preview. -->
+            <!-- On a phone the way back to the panes is the view switcher,
+                 in the same strip under the top bar as on the panes; on
+                 desktop the panes are beside the preview. -->
+            <div
+              v-if="isSidebarCollapsed"
+              class="ws-views-strip md:hidden flex-none px-3 py-2 border-b border-[color:var(--fm-panel-line)]"
+            >
+              <WorkspaceViewSwitcher
+                stretch
+                :current="mobileView(isSidebarCollapsed)"
+                :coordinator-count="store.waitingCheckIns.length"
+                :threads-count="store.workingAgentCount"
+                @select="selectMobileView($event, setSidebarCollapsed)"
+              />
+            </div>
             <!-- The live preview (the app itself in an iframe) where the
                  server has it on; the screenshot preview otherwise. -->
             <LivePreview
