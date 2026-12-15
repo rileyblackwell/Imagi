@@ -2,9 +2,11 @@
   IdeaPrompt — the home page's call to action, shaped like the product.
 
   Instead of a "Start building" button, the visitor types what they want to
-  build straight away. Submitting carries the text to the "Start a project" form
-  (see utils/pendingIdea), sending signed-out visitors through sign-in first.
-  An empty submit still goes to the projects page, like the old button did.
+  build straight away. Submitting opens Imagi the usual way: Connect your AI if
+  no account is connected yet, otherwise the projects page. Signed-out visitors
+  go through sign-in first. The text waits (see utils/pendingIdea) and fills the
+  create form once they press Create new app on the projects page, which is the
+  only way into that form.
 
   Enter submits; Shift+Enter adds a line. The textarea grows with its content.
 
@@ -151,8 +153,8 @@ export default defineComponent({
       savePendingIdea(text.value)
       router.push(
         authStore.isAuthenticated
-          ? { name: 'project-create' }
-          : { name: 'login', query: { redirect: '/imagi/projects/new' } }
+          ? { name: 'projects' }
+          : { name: 'login', query: { redirect: '/imagi/projects' } }
       )
     }
 

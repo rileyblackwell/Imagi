@@ -75,3 +75,44 @@ describe('router: AI accounts setup comes before the projects page', () => {
     expect(router.currentRoute.value.name).toBe('login')
   })
 })
+
+/**
+ * Opening Imagi always lands on Connect your AI or Projects. The create page
+ * opens only from the projects page's Create new app button.
+ */
+describe('router: the create page opens only from the projects page', () => {
+  beforeEach(async () => {
+    localStorage.clear()
+    sessionStorage.clear()
+    auth.isAuthenticated = true
+    auth.user = { id: 3, username: 'ada' }
+    accounts.connected = ['chatgpt']
+    await router.push('/about')
+  })
+
+  it('opens from the projects page', async () => {
+    await router.push('/imagi/projects')
+    await router.push('/imagi/projects/new')
+    expect(router.currentRoute.value.name).toBe('project-create')
+  })
+
+  it('lands on projects when the create page is opened from anywhere else', async () => {
+    await router.push('/imagi/projects/new')
+    expect(router.currentRoute.value.name).toBe('projects')
+
+    await router.push('/settings')
+    await router.push('/imagi/projects/new')
+    expect(router.currentRoute.value.name).toBe('projects')
+  })
+
+  it('shows Connect your AI first when nothing is connected', async () => {
+    accounts.connected = []
+    await router.push('/imagi/projects/new')
+    expect(router.currentRoute.value.name).toBe('ai-setup')
+  })
+
+  it('opens Imagi on projects from /imagi for someone with an AI connected', async () => {
+    await router.push('/imagi')
+    expect(router.currentRoute.value.name).toBe('projects')
+  })
+})

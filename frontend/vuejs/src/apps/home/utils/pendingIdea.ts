@@ -1,6 +1,6 @@
 /**
  * The business idea a visitor typed into the home page's prompt, carried over
- * to the create-an-app page.
+ * to the create-an-app page, which they reach from the projects page.
  *
  * Signed-out visitors detour through sign-in (or registration, which lands
  * back on the home page) on the way, so the idea can't ride along in component

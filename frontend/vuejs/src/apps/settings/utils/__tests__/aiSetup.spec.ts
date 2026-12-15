@@ -18,6 +18,7 @@ describe('the Connect your AI step guard', () => {
   it('points a signed-in person heading into the product at the screen', () => {
     expect(aiSetupRedirect({ name: 'projects' }, signedIn)).toEqual({ name: 'ai-setup' })
     expect(aiSetupRedirect({ name: 'builder' }, signedIn)).toEqual({ name: 'ai-setup' })
+    expect(aiSetupRedirect({ name: 'project-create' }, signedIn)).toEqual({ name: 'ai-setup' })
   })
 
   it('lets them in for the rest of the visit once they skip, in this tab only', () => {
