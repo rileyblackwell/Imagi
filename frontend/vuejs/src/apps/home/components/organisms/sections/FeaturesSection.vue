@@ -31,10 +31,10 @@
       <ArtFrame
         tone="peach"
         narrow
-        src="/product/create-brief.webp"
-        alt="The Imagi create form for Ticker Insights: the app's name as the headline, its first two steps checked off, and a live preview of the app beside them with the Create app button."
-        :width="1168"
-        :height="750"
+        src="/product/create-app.webp"
+        alt="The Imagi Create an app page for Ticker Insights: the app's name as the headline, its first two steps checked off, and a live preview of the app beside them with the Create app button."
+        :width="1160"
+        :height="748"
       />
 
       <!-- Then the app keeps growing: the workspace, then the three points -->
@@ -49,7 +49,7 @@
       <ArtFrame
         tone="lilac"
         narrow
-        src="/product/build-workspace.webp"
+        src="/product/workspace.webp"
         alt="The Imagi build workspace for Fade &amp; Co Barbershop: on the left the coordinator's messages and finished threads, and on the right the live barbershop site it built, with its booking button."
         :width="1389"
         :height="868"
