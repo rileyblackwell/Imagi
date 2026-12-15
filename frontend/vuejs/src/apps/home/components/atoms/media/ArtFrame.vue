@@ -1,5 +1,5 @@
 <!--
-  ArtFrame — the home page's painted frame (the Frame look, styles/frame.css).
+  ArtFrame — the home page's painted frame (the Frame look, shared/styles/frame.css).
 
   A large rounded panel of soft colour that holds either one real screenshot
   or a few product panels (the default slot), with an optional caption below.

@@ -1,6 +1,6 @@
 <!--
   Step 02 — Deploy: one click puts your app online, and a monthly plan keeps
-  it running (the Frame look, styles/frame.css). A painted frame shows the
+  it running (the Frame look, shared/styles/frame.css). A painted frame shows the
   app and its database online and what costs what; the three points
   underneath name where it's hosted, how it's paid for, and importing a
   project later. Prices live on the pricing page.

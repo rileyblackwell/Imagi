@@ -1,7 +1,7 @@
 <!--
   Why build with Imagi, straight after the hero: what Imagi is in one line,
   then the three reasons, shown first as pieces of the real app in a painted
-  frame and then in words (the Frame look, styles/frame.css).
+  frame and then in words (the Frame look, shared/styles/frame.css).
 -->
 <template>
   <section class="fm-sec scroll-mt-14">

@@ -11,7 +11,7 @@
   in light, near-black with dusk-coloured frames in dark.
 
   The page sits on the Spotlight base (shared/styles/spotlight.css, scoped to
-  .spotlight) and styles/frame.css restyles it for this page only, so About,
+  .spotlight) and shared/styles/frame.css restyles it for this page only, so About,
   Terms and Privacy keep their look.
 -->
 <template>
@@ -48,7 +48,6 @@ import {
 } from '@/apps/home/components/organisms/sections'
 import { SUGGESTIONS } from '@/apps/home/components/organisms/sections/HeroSection.vue'
 import { checkBackendHealth } from '@/apps/home/services/healthService'
-import '@/apps/home/styles/frame.css'
 
 export default defineComponent({
   name: 'HomePage',

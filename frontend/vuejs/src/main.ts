@@ -24,6 +24,9 @@ import '@/shared/styles/editorial.css'
 // public pages moving onto it. Scoped to `.spotlight`, light and dark.
 import '@/shared/styles/spotlight.css'
 import '@/shared/styles/site-frame.css'
+// Frame, the site's look: the home page (.frame-home) and every other page
+// moved onto it (.frame-page).
+import '@/shared/styles/frame.css'
 
 // Note: icons are rendered as <i class="fas fa-…"> against the Font Awesome
 // stylesheet loaded in index.html. The Vue component packages were registered
