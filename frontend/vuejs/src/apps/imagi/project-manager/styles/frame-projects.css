@@ -1,0 +1,207 @@
+/*
+ * The projects page (views/Projects.vue) in the Frame look.
+ *
+ * The page root is `.spotlight.frame-page`, so the type, the ink and every
+ * --sl-* and --fm-* token come from shared/styles/frame.css. This file adds
+ * the page's own pieces in the shape of Riley's product panels: flat panels
+ * on one hairline with a soft deep drop, rows split by hairlines, ink pill
+ * buttons, and hairline fields. Every colour is a token, so light and dark
+ * follow the site theme with no rules of their own.
+ */
+
+/* --- Panels ---------------------------------------------------------------- */
+
+.projects-page .pm-panel {
+  border: 1px solid var(--fm-panel-line);
+  border-radius: 18px;
+  background: var(--fm-panel);
+  color: var(--fm-panel-text);
+  box-shadow: var(--fm-panel-shadow);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.projects-page .pm-panel__title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fm-panel-muted);
+}
+
+/* --- Buttons --------------------------------------------------------------- */
+
+/* The ink pill (black in light, white in dark), and a quiet one on a hairline */
+.projects-page .pm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--fm-ink);
+  border-radius: 999px;
+  background: var(--fm-ink);
+  color: var(--fm-on-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.projects-page .pm-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.projects-page .pm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.projects-page .pm-btn--sm {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.projects-page .pm-btn--quiet {
+  border-color: var(--fm-panel-line);
+  background: transparent;
+  color: var(--fm-panel-text);
+}
+
+.projects-page .pm-btn--quiet:hover:not(:disabled) {
+  opacity: 1;
+  border-color: var(--sl-line-strong);
+  background: var(--fm-panel-tint);
+}
+
+/* --- Signed out ------------------------------------------------------------ */
+
+.projects-page .pm-signin {
+  max-width: 30rem;
+  padding: 20px;
+}
+
+.projects-page .pm-signin__title {
+  margin: 0;
+  font-family: var(--sl-font-display);
+  font-size: clamp(22px, 2.4vw, 26px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.projects-page .pm-signin__text {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--fm-panel-muted);
+  text-wrap: pretty;
+}
+
+/* --- Connect your AI note -------------------------------------------------- */
+
+.projects-page .pm-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 16px 14px 20px;
+  box-shadow: none;
+}
+
+/* --- The studio: the pinned preview and Create app ------------------------- */
+
+.projects-page .pm-studio {
+  display: grid;
+  gap: 0;
+  padding: 16px;
+}
+
+.projects-page .pm-studio__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fm-panel-muted);
+}
+
+.projects-page .pm-studio__foot {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fm-panel-line);
+}
+
+/* --- Your projects --------------------------------------------------------- */
+
+.projects-page .pm-state {
+  margin: 0;
+  padding: 18px 20px;
+  box-shadow: none;
+}
+
+.projects-page .pm-list {
+  padding: 0;
+  overflow: hidden;
+}
+
+.projects-page .pm-list > li + li {
+  border-top: 1px solid var(--fm-panel-line);
+}
+
+/* --- Fields in the starter design ------------------------------------------ */
+
+.projects-page .pm-field {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--sl-line-strong);
+  border-radius: 12px;
+  background: var(--fm-panel);
+  color: var(--sl-text);
+  font-size: 14px;
+  line-height: 1.55;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.projects-page .pm-field::placeholder {
+  color: var(--sl-placeholder);
+}
+
+.projects-page .pm-field:hover:not(:disabled) {
+  border-color: var(--sl-muted);
+}
+
+.projects-page .pm-field:focus {
+  outline: none;
+  border-color: var(--sl-text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-text) 7%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-page .pm-btn,
+  .projects-page .pm-field {
+    transition: none;
+  }
+}
+
+/* Phone: the panels sit a little closer to the edge, and Create app spans */
+@media (max-width: 560px) {
+  .projects-page .pm-studio {
+    padding: 14px;
+  }
+
+  .projects-page .pm-studio__foot .create-submit {
+    width: 100%;
+  }
+
+  .projects-page .pm-nudge {
+    padding: 14px 16px;
+  }
+}

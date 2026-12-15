@@ -1,0 +1,62 @@
+/*
+ * Connect your AI (AiSetup.vue) in the Frame look. The page root is
+ * `.spotlight.frame-page`, so the opener's type and every token come from
+ * shared/styles/frame.css; the accounts panel is ai-accounts.css. This file
+ * only places the pieces and draws the two buttons under the panel.
+ */
+
+.ai-setup-page .ai-setup__opener {
+  padding-bottom: clamp(32px, 4.5vw, 52px);
+}
+
+.ai-setup-page .ai-setup__opener .sl-lede {
+  max-width: 46ch;
+}
+
+.ai-setup-page .ai-setup__body {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+/* The way on: an ink pill and a quiet one, then where to change it later */
+.ai-setup-page .ai-setup__next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--sl-line);
+  text-align: center;
+}
+
+.ai-setup-page .ai-setup__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--fm-ink);
+  border-radius: 999px;
+  background: var(--fm-ink);
+  color: var(--fm-on-ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.ai-setup-page .ai-setup__btn:hover {
+  opacity: 0.88;
+}
+
+.ai-setup-page .ai-setup__btn--quiet {
+  border-color: var(--sl-line-strong);
+  background: transparent;
+  color: var(--sl-text);
+}
+
+.ai-setup-page .ai-setup__btn--quiet:hover {
+  opacity: 1;
+  background: var(--sl-chip-bg);
+}

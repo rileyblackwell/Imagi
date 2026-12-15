@@ -11,13 +11,13 @@
   <div
     class="w-full overflow-hidden bg-sl-surface"
     :class="tile
-      ? 'rounded-[0.55rem] [border:0] shadow-[0_0_0_1px_var(--sl-line)]'
-      : 'rounded-[0.9rem] border border-sl-line-strong shadow-sl-card'"
+      ? 'rounded-[8px] [border:0] shadow-[0_0_0_1px_var(--sl-line)]'
+      : 'rounded-[12px] border border-[color:var(--fm-panel-line)]'"
     role="img"
     :aria-label="label"
   >
     <!-- A tile is a thumbnail: no browser bar, a hairline ring for an edge. -->
-    <div v-if="!tile" class="flex h-[26px] items-center gap-[6px] border-b border-b-sl-line bg-sl-chrome-bg px-[12px]" aria-hidden="true">
+    <div v-if="!tile" class="flex h-[26px] items-center gap-[6px] border-b border-b-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] px-[12px]" aria-hidden="true">
       <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-chrome-dot"></i>
       <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-chrome-dot"></i>
       <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-chrome-dot"></i>
