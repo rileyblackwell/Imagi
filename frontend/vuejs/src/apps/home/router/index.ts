@@ -12,7 +12,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       title: 'Home',
-      description: 'Imagi is an open-source AI app builder. Describe a website or web app, build it free with the AI you already use, and put it online in one click.'
+      description: 'Imagi is the open source way to build and deploy apps. Describe a website or web app, build it free with the AI you already use, and put it online in one click.'
     }
   },
   {
