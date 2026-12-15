@@ -129,35 +129,47 @@
       <!-- The servers' health and the tools. On a narrow pane this is the
            top row: health on the left, the tools on the right. -->
       <div class="lp-tools-row flex items-center gap-1.5 shrink-0">
-      <!-- Health of the two dev servers; details and actions on click. A dot
-           with a soft halo, and the word. -->
+      <!-- Health of the two dev servers, in plain words: the workspace's
+           status line (a dot and the words in the state's colour) on a
+           hairline pill. Opens the servers' details and actions. -->
       <div ref="statusRoot" class="relative shrink-0 [@container_lp_(max-width:560px)]:mr-auto">
         <button
           type="button"
-          class="inline-flex items-center gap-[0.4375rem] h-[1.875rem] pl-2.5 pr-3 rounded-full border border-sl-line
-            text-[0.6875rem] font-semibold text-sl-text whitespace-nowrap
-            transition-[border-color] duration-200 ease-[var(--lp-ease)] motion-reduce:[transition:none] hover:border-sl-line-strong"
+          data-testid="server-status"
+          class="iw-btn iw-btn--quiet !min-h-0 h-[1.875rem] !gap-2 !pl-3 !pr-2.5"
           :aria-expanded="statusOpen"
           aria-haspopup="dialog"
           :title="overall.title"
           @click="statusOpen = !statusOpen"
         >
-          <span :class="[DOT, overall.tone === 'idle' ? 'bg-sl-faint' : DOT_TONE[overall.tone]]" aria-hidden="true"></span>
-          <span>{{ overall.label }}</span>
+          <span :class="['iw-status !text-[0.75rem]', STATUS_CLASS[overall.tone]]">{{ overall.label }}</span>
+          <i
+            class="fas fa-chevron-down text-[0.5625rem] text-sl-faint transition-transform duration-200 ease-[var(--lp-ease)] motion-reduce:[transition:none]"
+            :class="statusOpen && 'rotate-180'"
+            aria-hidden="true"
+          ></i>
         </button>
         <div
           v-if="statusOpen"
-          :class="['top-[calc(100%+0.375rem)] right-0 w-64 p-3 [@container_lp_(max-width:560px)]:left-0 [@container_lp_(max-width:560px)]:right-auto', POPOVER]"
+          :class="['top-[calc(100%+0.375rem)] right-0 w-72 p-3 [@container_lp_(max-width:560px)]:left-0 [@container_lp_(max-width:560px)]:right-auto', POPOVER]"
           role="dialog"
           aria-label="Your app's servers"
         >
-          <p class="mb-2 text-[0.8125rem] font-semibold text-sl-muted">Your app's servers</p>
-          <div v-for="row in serverRows" :key="row.key" class="flex items-center gap-2 py-[0.3125rem] text-[0.8125rem]">
-            <span :class="[DOT, DOT_TONE[row.tone]]" aria-hidden="true"></span>
-            <span class="flex-1">{{ row.name }}</span>
-            <span class="text-sl-muted text-[0.75rem]">{{ row.label }}</span>
+          <p class="text-[0.8125rem] font-semibold text-sl-text">Your app's servers</p>
+          <p class="mt-0.5 mb-1.5 text-[0.75rem] leading-snug text-sl-muted">{{ overall.detail }}</p>
+          <div
+            v-for="row in serverRows"
+            :key="row.key"
+            class="flex items-center justify-between gap-3 py-1.5 border-t border-t-sl-line first-of-type:border-t-0"
+            :data-testid="`server-row-${row.key}`"
+          >
+            <div class="min-w-0">
+              <p class="text-[0.8125rem] font-medium text-sl-text">{{ row.name }}</p>
+              <p class="text-[0.6875rem] text-sl-muted">{{ row.hint }}</p>
+            </div>
+            <span :class="['iw-status !text-[0.75rem]', STATUS_CLASS[row.tone]]">{{ row.label }}</span>
           </div>
-          <p v-if="lastReload" class="mt-1.5 text-[0.75rem] text-sl-muted">Last reloaded {{ lastReload }}</p>
+          <p v-if="lastReload" class="mt-1 text-[0.75rem] text-sl-muted">Last updated {{ lastReload }}</p>
           <div class="grid gap-1 mt-2.5 pt-2.5 border-t border-t-sl-line">
             <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('restart_frontend')">Restart frontend</button>
             <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('restart_backend')">Restart backend</button>
@@ -744,36 +756,95 @@ function onAddressKeydown(e: KeyboardEvent) {
 
 type Tone = 'ok' | 'work' | 'bad' | 'idle'
 
+/** The workspace's status line (styles/workspace.css) per tone. */
+const STATUS_CLASS: Record<Tone, string> = {
+  ok: 'iw-status--ok',
+  work: 'iw-status--work',
+  bad: 'iw-status--bad',
+  idle: 'iw-status--drawn',
+}
+
 const SERVER_STOPPED: [string, Tone] = ['Stopped', 'bad']
 const SERVER_LABELS: Record<string, [string, Tone]> = {
   ready: ['Running', 'ok'],
-  reloading: ['Reloading', 'work'],
+  reloading: ['Updating', 'work'],
   starting: ['Starting', 'work'],
   crashed: ['Crashed', 'bad'],
   stopped: ['Stopped', 'bad'],
 }
 
+/** What each server does, for people who have never run one. */
+const SERVER_HINTS = { frontend: 'Shows your pages', backend: 'Saves and serves your data' } as const
+
 const serverRows = computed(() =>
   (['frontend', 'backend'] as const).map((key) => {
-    const state = status.value?.[key]?.state || (phase.value === 'starting' ? 'starting' : 'stopped')
+    // Before the first status poll lands, go by the preview's own phase, so
+    // the rows agree with the badge.
+    const fallback = phase.value === 'starting' ? 'starting' : phase.value === 'ready' ? 'ready' : 'stopped'
+    const state = status.value?.[key]?.state || fallback
     const [label, tone] = SERVER_LABELS[state] ?? SERVER_STOPPED
-    return { key, name: key === 'frontend' ? 'Frontend' : 'Backend', label, tone }
+    return { key, name: key === 'frontend' ? 'Frontend' : 'Backend', hint: SERVER_HINTS[key], label, tone }
   })
 )
 
-const overall = computed<{ label: string; tone: Tone; title: string }>(() => {
-  if (phase.value === 'starting') return { label: 'Starting', tone: 'work', title: 'Your app is starting' }
-  if (phase.value === 'error') return { label: 'Failed', tone: 'bad', title: 'Your app could not start' }
-  if (phase.value !== 'ready') return { label: 'Stopped', tone: 'idle', title: 'Your app is not running' }
+/** The badge: a short label, a tooltip, and the line under the popover's
+ *  heading that says what is going on and what to do about it. */
+const overall = computed<{ label: string; tone: Tone; title: string; detail: string }>(() => {
+  if (phase.value === 'starting') {
+    return {
+      label: 'Starting your app',
+      tone: 'work',
+      title: 'Your app is starting up so you can preview it',
+      detail: 'Your app is starting up. The preview shows it as soon as it is ready.',
+    }
+  }
+  if (phase.value === 'error') {
+    return {
+      label: "Couldn't start",
+      tone: 'bad',
+      title: "Your app couldn't start. Open for details.",
+      detail: "Your app couldn't start. Try again, or ask the agent to fix it.",
+    }
+  }
+  if (phase.value === 'stopped') {
+    return {
+      label: 'Asleep',
+      tone: 'idle',
+      title: 'Your preview went to sleep after a quiet spell',
+      detail: 'Your preview went to sleep after a quiet spell. Wake it up to keep going.',
+    }
+  }
+  if (phase.value !== 'ready') {
+    return {
+      label: 'Not running',
+      tone: 'idle',
+      title: "Your app isn't running yet",
+      detail: "Your app isn't running yet. It starts when the preview opens.",
+    }
+  }
   const states = serverRows.value.map((r) => status.value?.[r.key]?.state)
   if (states.some((s) => s === 'crashed' || s === 'stopped')) {
-    return { label: 'Crashed', tone: 'bad', title: 'A server stopped. Open for details.' }
+    return {
+      label: 'App stopped',
+      tone: 'bad',
+      title: 'Part of your app stopped. Open to restart it.',
+      detail: 'Part of your app stopped working. Restart it below, or ask the agent to fix it.',
+    }
   }
   if (states.some((s) => s === 'reloading')) {
-    const which = serverRows.value.find((r) => status.value?.[r.key]?.state === 'reloading')
-    return { label: `${which?.name || 'App'} reloading`, tone: 'work', title: 'Picking up an edit' }
+    return {
+      label: 'Updating your app',
+      tone: 'work',
+      title: 'Your app is picking up the latest changes',
+      detail: 'Your app is picking up the latest changes. The preview refreshes when it is done.',
+    }
   }
-  return { label: 'Live', tone: 'ok', title: 'Your app is running' }
+  return {
+    label: 'App running',
+    tone: 'ok',
+    title: 'Your app is running in this preview. Open for details.',
+    detail: 'Your app is running in this preview. Changes show up here as they are made.',
+  }
 })
 
 const lastReload = computed(() => {
