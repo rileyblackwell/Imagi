@@ -36,13 +36,23 @@
 -->
 <template>
   <article
-    class="iw-card relative flex w-full flex-col gap-1.5 px-4 pb-3 pt-3.5 text-left
+    class="iw-card relative flex w-full flex-col overflow-hidden text-left
       [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-3)_var(--iw-ease-out)]"
     :class="[
-      'dispatch-card', `dispatch-card--${state.tone}`, { 'dispatch-card--question': isQuestion },
+      'dispatch-card', `dispatch-card--${state.tone}`,
+      { 'dispatch-card--question': isQuestion, 'dispatch-card--compact': compact },
+      compact ? 'gap-1 px-3 pb-2 pt-2.5' : 'gap-1.5 px-4 pb-3 pt-3.5',
       CARD_TONE[state.tone],
     ]"
   >
+    <!-- Desk: a finished job's card carries the thread's painted colour as a
+         band along its top, so the result reads as that thread's, the same
+         colour it wore in the In progress tray. -->
+    <ThreadSwatch
+      v-if="state.tone === 'done' && instance"
+      :seed="seed"
+      class="dispatch-card__band pointer-events-none absolute inset-x-0 top-0 h-1.5"
+    />
     <!-- The ask panel's card: flat surface, one hairline, a soft drop. Where
          the thread stands leads (a dot and the words, or the orange chip when
          it needs the user), then the job, then what came of it; the foot is
@@ -50,7 +60,13 @@
     <!-- Where it stands. Working breathes a grey dot, complete is the
          panel's green, stopped is red, and a thread that needs the user
          wears the orange chip, the one orange thing in the chat. -->
-    <p class="flex min-h-[22px] items-center">
+    <!-- Desk: the thread's painted mark leads, so a card in the chat, its
+         tile in the tray and its question in the queue all match. -->
+    <p class="flex min-h-[22px] items-center gap-2">
+      <ThreadSwatch
+        :seed="seed"
+        :class="['dispatch-card__mark', compact ? 'h-[18px] w-[18px] rounded-[6px]' : 'h-[22px] w-[22px] rounded-[7px]']"
+      />
       <span :class="['dispatch-card__status', STATUS[state.tone]]">{{ state.label }}</span>
     </p>
 
@@ -59,7 +75,10 @@
          means nothing without the job it answers. It wraps: no clamp, no
          ellipsis. -->
     <p
-      class="dispatch-card__job text-[15px] font-semibold leading-[1.35] tracking-[-0.01em] text-sl-text [overflow-wrap:anywhere]"
+      :class="[
+        'dispatch-card__job font-semibold tracking-[-0.01em] text-sl-text [overflow-wrap:anywhere]',
+        compact ? 'text-[14px] leading-[1.4]' : 'text-[15px] leading-[1.35]',
+      ]"
     >{{ state.job }}</p>
 
     <!-- How the coordinator placed it, when that is more than "alongside
@@ -106,7 +125,14 @@
     </template>
 
     <!-- The foot, split off by a hairline like a panel row. -->
-    <div class="mt-1.5 flex items-center justify-between gap-2 border-t border-t-[color:var(--fm-panel-line)] pt-3">
+    <!-- A job still under way is a quiet record here (the tray above shows
+         it live), so its foot is a plain row with no hairline. -->
+    <div
+      :class="[
+        'flex items-center justify-between gap-2',
+        compact ? 'pt-0.5' : 'mt-1.5 border-t border-t-[color:var(--fm-panel-line)] pt-3',
+      ]"
+    >
       <!-- The retry, on a stopped card: the ink pill, because it is the one
            thing on the card the reader most needs to reach. -->
       <button
@@ -146,6 +172,15 @@
       <!-- The way into the thread: the ask panel's hairline pill. Always at
            the right of the foot, so it is in the same place on every card. -->
       <button
+        v-if="compact"
+        type="button"
+        :class="['dispatch-card__go ml-auto', FOLD_BUTTON]"
+        @click="emit('open')"
+      >
+        Go to thread
+      </button>
+      <button
+        v-else
         type="button"
         class="dispatch-card__go iw-btn iw-btn--quiet iw-press ml-auto"
         @click="emit('open')"
@@ -161,16 +196,21 @@ import { computed, ref } from 'vue'
 import type { AgentInstance } from '../../../types/services'
 import { isHeldThread } from '../../../stores/agentStore'
 import { scheduleLine } from '../../../utils/threadSchedule'
+import { threadArtSeed } from '../../../utils/threadArt'
+import ThreadSwatch from '../sidebar/ThreadSwatch.vue'
 
 /** The card per tone. Starting and scheduled work is drawn but not lit
  *  (a dashed hairline on the panel tint, no drop); discarded work recedes —
  *  it is a record, not news. The rest is the plain panel card. (`!` because
  *  .iw-card is a stylesheet rule that loads after the utilities.) */
-const DRAWN = '!border-dashed !border-[color:var(--sl-line-strong)] !bg-[color:var(--fm-panel-tint)] !shadow-none'
+const DRAWN = '!border-dashed !border-[color:var(--sl-line-strong)] !bg-[color:var(--fm-panel-tint)] !shadow-none !rounded-[14px]'
+/** Desk: a job under way is a quiet record in the chat, since the In
+ *  progress tray shows it live. Panel tint, no drop, a smaller radius. */
+const QUIET = '!bg-[color:var(--fm-panel-tint)] !shadow-none !rounded-[14px]'
 const CARD_TONE: Record<string, string> = {
   starting: DRAWN,
   scheduled: DRAWN,
-  working: '',
+  working: QUIET,
   asking: '',
   done: '',
   stopped: '',
@@ -351,6 +391,14 @@ const planReason = computed(() =>
 const isQuestion = computed(
   () => !!props.instance && !props.instance.isProcessing && props.instance.reviewStatus === 'input'
 )
+
+/** What the thread's painted colour is picked from, keyed like its tile in
+ *  the tray and its row on the Threads tab. */
+const seed = computed(() => (props.instance ? threadArtSeed(props.instance) : null))
+
+/** Under way (starting, working or lined up): drawn small, since the tray
+ *  above carries it live and the chat only needs the record. */
+const compact = computed(() => ['starting', 'working', 'scheduled'].includes(state.value.tone))
 
 /** A run that died, and is not already running again. */
 const retryable = computed(

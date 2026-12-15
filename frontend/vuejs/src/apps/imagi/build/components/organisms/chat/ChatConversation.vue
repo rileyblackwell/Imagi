@@ -61,11 +61,13 @@
               class="msg-row group flex flex-col items-end [.msg-row+&]:mt-6 [.session-break+&]:mt-3"
               :class="{ 'animate-message-in': message.isNew }"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
-              <!-- The one element that gets a bubble: a quiet grey tint on
-                   the right, in the text colour. Long unbroken strings (paths,
-                   URLs) wrap instead of widening the chat. -->
+              <!-- The one element that gets a bubble. Desk: the user's own
+                   words are ink (Frame's ink, the colour of the main button),
+                   so what you said stands apart from everything the
+                   coordinator and its threads report. Long unbroken strings
+                   (paths, URLs) wrap instead of widening the chat. -->
               <div
-                class="user-bubble min-w-0 max-w-[85%] rounded-[18px_18px_6px_18px] bg-sl-chip-bg px-3.5 py-2.5 text-sl-text [overflow-wrap:anywhere]"
+                class="user-bubble min-w-0 max-w-[85%] rounded-[18px_18px_6px_18px] bg-[color:var(--fm-ink)] px-3.5 py-2.5 text-[color:var(--fm-on-ink)] [overflow-wrap:anywhere]"
               >
                 <p class="whitespace-pre-wrap break-words text-[14px] leading-[1.5]">{{ message.content }}</p>
               </div>

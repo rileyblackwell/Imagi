@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { threadArt } from '@/apps/imagi/build/utils/threadArt'
 import DispatchCard from '../DispatchCard.vue'
 import type { AgentInstance } from '@/apps/imagi/build/types/services'
 
@@ -421,5 +422,32 @@ describe('DispatchCard on the schedule', () => {
     }))
     expect(statusOf(wrapper)).toBe('Working')
     expect(wrapper.find('.dispatch-card__plan').text()).toBe('Forked from Redesigning home')
+  })
+})
+
+describe('DispatchCard in the Desk design', () => {
+  it('wears its thread\'s painted colour, keyed like its tile in the tray', () => {
+    const task = makeTask({ isProcessing: true })
+    const mark = mountCard(task).find('.dispatch-card__mark')
+    expect(mark.attributes('data-art')).toBe(threadArt(task.conversationId))
+  })
+
+  it('draws a job under way small, since the tray shows it live', () => {
+    for (const instance of [makeTask({ isProcessing: true }), makeTask({ reviewStatus: 'active' })]) {
+      expect(mountCard(instance).classes()).toContain('dispatch-card--compact')
+    }
+    for (const instance of [
+      makeTask({ reviewStatus: 'accepted', lastAssistantSummary: 'Done.' }),
+      makeTask({ reviewStatus: 'input', lastAssistantSummary: 'Which colour?' }),
+      makeTask({ reviewStatus: 'failed' }),
+    ]) {
+      expect(mountCard(instance).classes()).not.toContain('dispatch-card--compact')
+    }
+  })
+
+  it('puts the colour band only on a finished job', () => {
+    expect(mountCard(makeTask({ reviewStatus: 'accepted', lastAssistantSummary: 'Done.' }))
+      .find('.dispatch-card__band').exists()).toBe(true)
+    expect(mountCard(makeTask({ isProcessing: true })).find('.dispatch-card__band').exists()).toBe(false)
   })
 })
