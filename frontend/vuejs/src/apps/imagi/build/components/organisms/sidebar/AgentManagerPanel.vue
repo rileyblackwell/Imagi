@@ -80,7 +80,12 @@
          looking under the hood of the main thread, and the main thread is
          where everything is driven from. The preview is a hop further out —
          you get there through the main agent, the same as everything else. -->
+    <!-- On a phone this plate's job is done by the view strip above it: the
+         switcher already says you are in Threads, and the memory and
+         settings buttons sit at the strip's right end. What is left of it
+         there is the fleet reading, one level down (below). -->
     <WorkspacePaneHeader
+      class="max-md:hidden"
       title="Threads"
       :status="fleetStatus"
       :state="fleetState"
@@ -97,14 +102,26 @@
         label: 'Project memory',
         iconOnly: true,
         fresh: store.memoryFresh,
+        desktopOnly: true,
       }, {
         id: 'settings',
         icon: 'fas fa-gear',
         label: 'Workspace settings',
         iconOnly: true,
+        desktopOnly: true,
       }]"
       @switch="onListSwitch"
     />
+
+    <!-- Phone only: the fleet reading, a level below the view strip. The
+         same dot and words the desktop header's status line carries. -->
+    <div class="ws-fleet-line md:hidden flex items-center gap-[0.375rem] px-3.5 pt-2.5">
+      <span
+        :class="['shrink-0 w-[0.4375rem] h-[0.4375rem] rounded-full', FLEET_DOT[fleetState]]"
+        aria-hidden="true"
+      ></span>
+      <p :class="['min-w-0 truncate text-[0.75rem] leading-[1.3]', FLEET_TEXT[fleetState]]">{{ fleetStatus }}</p>
+    </div>
 
     <!-- Fleet meter: the same numbers as the status line, drawn. Segments are
          proportional, so a glance says whether the crew is busy or the pile of
@@ -328,6 +345,26 @@ const { openSettings } = useWorkspaceSettings()
 const showHistory = ref(false)
 const opened = computed(() => store.openedThread)
 const memoryOpen = ref(false)
+
+/** Open the project memory (the phone's view strip has its button). A
+ *  thread open in this pane is closed first, since it would cover the memory. */
+function openMemory() {
+  if (opened.value) closeOpened()
+  memoryOpen.value = true
+}
+
+defineExpose({ openMemory })
+
+const FLEET_DOT = {
+  idle: 'bg-[color:var(--sl-line-strong)]',
+  waiting: 'bg-sl-wait',
+  working: 'bg-sl-work',
+}
+const FLEET_TEXT = {
+  idle: 'text-sl-faint',
+  waiting: 'text-sl-wait',
+  working: 'text-sl-work',
+}
 
 function onListSwitch(id: string) {
   if (id === 'settings') openSettings()

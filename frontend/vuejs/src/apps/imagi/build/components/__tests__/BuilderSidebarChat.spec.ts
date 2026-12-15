@@ -900,3 +900,25 @@ describe('BuilderSidebarChat check-in queue', () => {
     wrapper.unmount()
   })
 })
+
+describe('BuilderSidebarChat header on a phone', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it("hands the coordinator's settings button to the phone's view strip", () => {
+    const wrapper = mountWith()
+    const header = wrapper.findComponent({ name: 'WorkspacePaneHeader' })
+    // The main thread's plate is hidden below md: the view strip above it
+    // carries the switcher and the gear on one row.
+    expect(header.classes()).toContain('max-md:hidden')
+    const switches = header.props('switches') as { id: string; desktopOnly?: boolean }[]
+    expect(switches.find(s => s.id === 'settings')?.desktopOnly).toBe(true)
+    wrapper.unmount()
+  })
+
+  it("keeps a thread's own plate, which names the thread", () => {
+    const wrapper = mountWith(instance({ id: 'task-1', kind: 'task', title: 'Fix the footer' }))
+    const header = wrapper.findComponent({ name: 'WorkspacePaneHeader' })
+    expect(header.classes()).not.toContain('max-md:hidden')
+    wrapper.unmount()
+  })
+})

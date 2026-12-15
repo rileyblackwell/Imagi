@@ -32,4 +32,13 @@ describe('WorkspaceViewSwitcher', () => {
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['flex', 'w-full']))
     expect(wrapper.findAll('button').every((b) => b.classes().includes('flex-1'))).toBe(true)
   })
+
+  it('lets each choice take its own word first when it shares a row', () => {
+    const wrapper = mount(WorkspaceViewSwitcher, {
+      props: { current: 'threads', stretch: true, snug: true },
+    })
+    const buttons = wrapper.findAll('button')
+    expect(buttons.every((b) => b.classes().includes('flex-auto'))).toBe(true)
+    expect(buttons.some((b) => b.classes().includes('flex-1'))).toBe(false)
+  })
 })

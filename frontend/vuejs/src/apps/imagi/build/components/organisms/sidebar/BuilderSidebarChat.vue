@@ -16,7 +16,12 @@
          This is the workspace's junction: everything else in it is one hop
          from here, which is why the main thread is the only pane offering more
          than one destination. -->
+    <!-- On a phone the main thread's header is the view strip above it
+         (the switcher, then the settings button), so its own plate goes:
+         it would only repeat the waiting count the Coordinator pill carries.
+         A thread opened here keeps its plate, since that names the thread. -->
     <WorkspacePaneHeader
+      :class="isLeadThread && 'max-md:hidden'"
       :title="headerTitle"
       :status="headerStatus"
       :state="headerState"
@@ -161,6 +166,8 @@ const paneSwitches = computed(() => [
     icon: 'fas fa-gear',
     label: 'Workspace settings',
     iconOnly: true,
+    // On a phone the gear sits on the view strip, beside the switcher.
+    desktopOnly: true,
   },
 ])
 
