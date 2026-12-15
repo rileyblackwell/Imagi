@@ -1,51 +1,45 @@
 <template>
   <DocsLayout>
-    <div class="max-w-5xl mx-auto">
+    <div class="docs-page">
       <DocsPageHeader
-        badge-text="PRICING"
+        badge-text="Pricing"
         title="Plans & Usage"
         description="Imagi is free to build with and paid to deploy. Here are the four plans, and how AI usage works."
       />
 
       <!-- The plans -->
-      <section class="mb-16">
-        <h2 class="display display--section">
+      <section class="docs-section">
+        <h2 class="docs-h2">
           Four Plans
         </h2>
-        <p class="lede lede--section">
+        <p class="docs-lede">
           Building is free on every account. The paid plans are for putting your apps online, and each one includes its
           price in compute to run them. You only pay once your app is online.
         </p>
-        <div class="rule-cols rule-cols--2">
+        <div class="docs-cards docs-cards--2">
           <DocsCard
             v-for="plan in plans"
             :key="plan.name"
             :title="plan.title"
           >
-            <p class="mb-3">{{ plan.summary }}</p>
-            <ul class="space-y-2">
-              <li
-                v-for="item in plan.items"
-                :key="item"
-                class="flex items-start gap-2.5"
-              >
-                <span class="checklist__tick mt-2" aria-hidden="true"></span><span>{{ item }}</span>
-              </li>
+            <p>{{ plan.summary }}</p>
+            <ul class="docs-card__rows">
+              <li v-for="item in plan.items" :key="item">{{ item }}</li>
             </ul>
           </DocsCard>
         </div>
-        <p class="mt-8 text-[color:var(--ink-55)] text-lg leading-relaxed transition-colors duration-300">
-          The <router-link to="/pricing" class="text-sl-text font-medium border-b border-sl-line-strong hover:border-sl-coral pb-px transition-colors duration-200">pricing page</router-link>
+        <p class="docs-prose">
+          The <router-link to="/pricing" class="docs-link">pricing page</router-link>
           compares the plans side by side.
         </p>
       </section>
 
       <!-- AI usage -->
-      <section class="mb-16">
-        <h2 class="display display--section">
+      <section class="docs-section">
+        <h2 class="docs-h2">
           AI Usage
         </h2>
-        <div class="rule-cols rule-cols--2">
+        <div class="docs-cards docs-cards--2">
           <DocsCard title="Your AI, your plan">
             Imagi builds with the AI account you connect, so we never bill you for AI. The usage meter in the workspace
             shows how much you've used this week. If you reach a limit, a run in progress stops with its progress saved,
@@ -61,16 +55,16 @@
       </section>
 
       <!-- How usage works -->
-      <section class="mb-16">
-        <h2 class="display display--section">
+      <section class="docs-section">
+        <h2 class="docs-h2">
           How Usage Works
         </h2>
-        <div class="space-y-4 text-[color:var(--ink-55)] text-lg leading-relaxed mb-8 transition-colors duration-300">
+        <div class="docs-prose">
           <p>
             Every run is metered in dollars of AI work, at the AI providers' own list prices with no markup. What a run
             costs depends on the model you pick and how hard you ask it to think. A quick edit on the light model costs a
             fraction of a cent; a long build on the flagship model at high reasoning effort costs far more
-            (see <router-link to="/docs/models" class="text-sl-text font-medium border-b border-sl-line-strong hover:border-sl-coral pb-px transition-colors duration-200">Models &amp; Reasoning</router-link>).
+            (see <router-link to="/docs/models" class="docs-link">Models &amp; Reasoning</router-link>).
           </p>
           <p>
             Follow-up messages in a conversation cost less than the first, because the parts of your project the model has
@@ -78,11 +72,11 @@
             (its automatic first build) and voice dictation are metered too.
           </p>
         </div>
-        <div class="callout">
-          <h3 class="callout__title">
+        <div class="docs-note">
+          <h3 class="docs-note__title">
             The Usage panel
           </h3>
-          <p class="callout__body">
+          <p class="docs-note__body">
             In the Build workspace, the Usage button in the chat toolbar shows how much of your weekly allowance is
             used and when the oldest usage frees up. A lighter model or lower reasoning effort makes it go further.
           </p>
@@ -90,11 +84,11 @@
       </section>
 
       <!-- Next steps -->
-      <section class="mb-16">
-        <h2 class="display display--section">
+      <section class="docs-section">
+        <h2 class="docs-h2">
           Next Steps
         </h2>
-        <div class="rule-cols rule-cols--2">
+        <div class="docs-cards docs-cards--2">
           <DocsNavigationCard
             to="/docs/models"
             title="Models & Reasoning"

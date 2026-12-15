@@ -1,0 +1,198 @@
+/*
+ * The Privacy Policy and Terms of Service in the Frame look
+ * (shared/styles/frame.css, .frame-page).
+ *
+ * Long-form legal reading: one left-aligned column at a comfortable measure
+ * (about 68 characters), Instrument Sans headings at weight 500 with tight
+ * tracking, a hairline before each section, and the "On this page" list drawn
+ * as a product panel (flat surface, one hairline, rows split by hairlines).
+ * No coral, no glow, no uppercase labels.
+ *
+ * Everything reads the Frame tokens (--sl-*, --fm-*), which follow the site
+ * theme (`.dark` on <html>), so no rule here needs a dark twin.
+ */
+
+/* The reading column: the opener, the list and the text share one left edge */
+.legal-page .legal-col {
+  --legal-pad: clamp(20px, 5vw, 32px);
+  width: 100%;
+  max-width: calc(68ch + 2 * var(--legal-pad));
+  margin-inline: auto;
+  padding-inline: var(--legal-pad);
+  font-size: 17px;
+}
+
+/* --- Opener --------------------------------------------------------------- */
+
+.spotlight.legal-page .legal-opener {
+  padding-bottom: clamp(36px, 5vw, 56px);
+}
+
+.legal-page .legal-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+}
+
+.spotlight.legal-page .legal-title {
+  font-size: clamp(40px, 5.4vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--sl-text);
+}
+
+.spotlight.legal-page .legal-head .sl-lede {
+  max-width: 60ch;
+}
+
+.legal-page .legal-updated {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--sl-muted);
+}
+
+/* --- On this page: a product panel ---------------------------------------- */
+
+.legal-page .legal-body {
+  padding-bottom: clamp(72px, 9vw, 112px);
+}
+
+.legal-page .legal-toc {
+  padding: 16px 18px 6px;
+  border: 1px solid var(--fm-panel-line);
+  border-radius: 18px;
+  background: var(--fm-panel);
+  box-shadow: var(--sl-card-shadow);
+  color: var(--fm-panel-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.legal-page .legal-toc__title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fm-panel-muted);
+}
+
+.legal-page .legal-toc__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal-page .legal-toc__list > li {
+  min-width: 0;
+  border-top: 1px solid var(--fm-panel-line);
+}
+
+.legal-page .legal-toc__list > li.legal-toc__first {
+  border-top: 0;
+}
+
+/* Two columns read down, then across, once there is room */
+@media (min-width: 640px) {
+  .legal-page .legal-toc__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--legal-toc-rows), auto);
+    grid-auto-flow: column;
+    column-gap: 28px;
+  }
+
+  .legal-page .legal-toc__list > li.legal-toc__col-top {
+    border-top: 0;
+  }
+}
+
+.legal-page .legal-toc__link {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  font-weight: 500;
+  color: var(--fm-panel-text);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.legal-page .legal-toc__link:hover {
+  color: var(--fm-panel-muted);
+}
+
+.legal-page .legal-toc__num {
+  flex: none;
+  min-width: 2ch;
+  font-size: 13px;
+  color: var(--fm-panel-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- The text ------------------------------------------------------------- */
+
+.legal-page .legal-prose {
+  color: var(--sl-muted);
+  line-height: 1.7;
+}
+
+.legal-page .legal-prose h2 {
+  margin: clamp(44px, 5.5vw, 60px) 0 0;
+  padding-top: clamp(36px, 4.5vw, 48px);
+  border-top: 1px solid var(--sl-line);
+  font-family: var(--sl-font-display);
+  font-size: clamp(23px, 2.3vw, 28px);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  color: var(--sl-text);
+  text-wrap: balance;
+}
+
+/* Section 01, Section 02: a quiet label over each heading */
+.legal-page .legal-prose .sec-num {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--sl-font-body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+  color: var(--sl-muted);
+}
+
+.legal-page .legal-prose h3 {
+  margin: 28px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--sl-text);
+}
+
+.legal-page .legal-prose p {
+  margin: 14px 0 0;
+  text-wrap: pretty;
+}
+
+.legal-page .legal-prose h2 + p {
+  margin-top: 16px;
+}
+
+.legal-page .legal-prose h3 + p {
+  margin-top: 6px;
+}
+
+/* --- Phone ---------------------------------------------------------------- */
+
+@media (max-width: 560px) {
+  .legal-page .legal-col {
+    font-size: 16px;
+  }
+
+  .legal-page .legal-toc {
+    padding-inline: 16px;
+  }
+}

@@ -1,25 +1,18 @@
 <!--
-  Docs page masthead — the Spotlight pill eyebrow, headline and lede, at the
-  scale a documentation page wants. No coloured word in the title; the light
-  is carried by the pill's pip alone.
+  Docs page masthead in the Frame look: a quiet sentence-case label, the page
+  title and its lede, closed by a hairline.
 -->
 <template>
-  <header class="docs-header mb-12 md:mb-14">
-    <p class="sl-eyebrow sl-pill">
-      <span class="sl-pip" aria-hidden="true"></span>
-      <span>{{ badgeText }}</span>
-    </p>
+  <header class="docs-header">
+    <p class="sl-eyebrow">{{ badgeText }}</p>
 
-    <!-- `!` beats .sl-display / .sl-lede's `margin: 0` -->
-    <h1 class="sl-display !mt-6 text-[clamp(40px,5.6vw,68px)] leading-none tracking-[-0.035em] text-sl-text">
+    <h1 class="docs-title">
       {{ title }}
     </h1>
 
-    <p class="sl-lede !mt-5">
+    <p class="sl-lede">
       {{ description }}
     </p>
-
-    <div class="section-rule mt-10" aria-hidden="true"></div>
   </header>
 </template>
 
