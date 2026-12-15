@@ -1,16 +1,13 @@
 <!--
-  A numbered step. The numeral is set in Fraunces against a hairline rule
-  rather than in a tinted tile, matching the step eyebrows on the home page.
+  A numbered step on a hairline. The number sits quietly beside the title, as
+  on the homepage's step line (01 Build).
 -->
 <template>
-  <section class="mt-7 flex items-baseline gap-6 border-t border-t-ed-rule pt-7">
-    <p
-      class="w-8 flex-none font-[family-name:var(--font-display)] text-[1.25rem] font-extrabold
-        tabular-nums text-sl-coral"
-    >{{ number }}</p>
-    <div class="flex-1">
-      <h3 class="text-[1.25rem] font-semibold tracking-[-0.01em] text-ed-ink">{{ title }}</h3>
-      <div class="mt-[0.65rem] leading-[1.7] text-ed-ink-55 text-pretty">
+  <section class="docs-step">
+    <p class="docs-step__num">{{ number }}</p>
+    <div class="min-w-0">
+      <h3 class="docs-step__title">{{ title }}</h3>
+      <div class="docs-step__body">
         <slot></slot>
       </div>
     </div>

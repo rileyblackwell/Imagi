@@ -1,76 +1,72 @@
 <!--
   Privacy policy.
 
-  Long-form legal text on the Spotlight stage: a lit opener, then the
-  editorial prose measure (a hairline before each section, no cards), re-lit
-  by the bridge in shared/styles/spotlight.css.
+  Long-form legal text in the Frame look (shared/styles/frame.css,
+  .frame-page, plus ../styles/legal-frame.css): a left-aligned opener, an
+  "On this page" panel, then the text at a reading measure with a hairline
+  before each section.
 -->
 <template>
-  <div class="spotlight legal-page">
+  <div class="spotlight frame-page legal-page">
   <DefaultLayout>
-    <div class="editorial relative min-h-screen">
-      <div class="relative">
+    <div class="relative min-h-screen">
+      <!-- Opener -->
+      <section class="sl-opener legal-opener">
+        <div class="legal-col legal-head">
+          <p class="sl-eyebrow legal-rise">Legal</p>
+          <h1 class="sl-display legal-title legal-rise">Privacy Policy</h1>
+          <p class="sl-lede legal-rise">
+            How Imagi handles your data — what we collect, how it is stored, who it is shared with, and the control you have over it.
+          </p>
+          <p class="legal-updated legal-rise">Last updated: December 13, 2026</p>
+        </div>
+      </section>
 
-        <!-- Opener (the ! utilities override .sl-opener's padding and .sl-h1's size) -->
-        <section class="sl-opener !pb-[clamp(40px,6vw,72px)]">
-          <div class="sl-spot" aria-hidden="true"></div>
-          <div class="sl-dots" aria-hidden="true"></div>
-          <div class="sl-wrap sl-opener__inner">
-            <p class="sl-eyebrow sl-pill legal-rise"><span class="sl-pip" aria-hidden="true"></span>Legal</p>
-            <h1 class="sl-display sl-h1 !text-[length:clamp(44px,7.4vw,96px)] legal-rise">Privacy Policy</h1>
-            <p class="sl-lede legal-rise">
-              How Imagi handles your data — what we collect, how it is stored, who it is shared with, and the control you have over it.
-            </p>
-            <p
-              class="legal-updated legal-rise mx-0 mb-0 mt-1 rounded-[999px] border border-sl-line px-3 py-[6px] text-[13px]
-                text-sl-faint"
-            >Last updated: December 13, 2026</p>
-          </div>
-        </section>
-
-        <!-- Sections -->
-        <section class="relative pt-2 pb-20 md:pb-28">
-          <nav aria-label="On this page" class="prose-shell mb-10">
-            <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-sl-faint">On this page</p>
-            <ol class="m-0 flex flex-wrap gap-2 p-0 list-none">
-              <li v-for="section in sections" :key="section.badge">
-                <a
-                  :href="`#${sectionId(section.badge)}`"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-sl-line bg-sl-chip-bg px-3 py-1.5 text-[13px] font-medium text-sl-muted transition-colors duration-200 hover:border-sl-line-strong hover:bg-sl-chip-bg-hover hover:text-sl-text"
-                >
-                  <span class="text-[11px] font-semibold tabular-nums text-sl-coral">{{ sectionNum(section.badge) }}</span>
+      <!-- Sections -->
+      <section class="legal-body">
+        <nav aria-label="On this page" class="legal-col">
+          <div class="legal-toc">
+            <p class="legal-toc__title">On this page</p>
+            <ol class="legal-toc__list" :style="{ '--legal-toc-rows': tocRows }">
+              <li
+                v-for="(section, i) in sections"
+                :key="section.badge"
+                :class="{ 'legal-toc__first': i === 0, 'legal-toc__col-top': i === tocRows }"
+              >
+                <a :href="`#${sectionId(section.badge)}`" class="legal-toc__link">
+                  <span class="legal-toc__num">{{ sectionNum(section.badge) }}</span>
                   <span>{{ parseBadge(section.badge).title }}</span>
                 </a>
               </li>
             </ol>
-          </nav>
+          </div>
+        </nav>
 
-          <div class="prose-shell prose">
-            <template v-for="section in sections" :key="section.badge">
-              <h2 :id="sectionId(section.badge)" class="scroll-mt-20">
-                <span class="sec-num">{{ parseBadge(section.badge).eyebrow }}</span>
-                {{ parseBadge(section.badge).title }}
-              </h2>
-              <p v-if="section.description">{{ section.description }}</p>
+        <div class="legal-col legal-prose">
+          <template v-for="section in sections" :key="section.badge">
+            <h2 :id="sectionId(section.badge)" class="scroll-mt-20">
+              <span class="sec-num">{{ parseBadge(section.badge).eyebrow }}</span>
+              {{ parseBadge(section.badge).title }}
+            </h2>
+            <p v-if="section.description">{{ section.description }}</p>
 
-              <template v-if="section.items">
-                <template v-for="item in section.items" :key="item.title">
-                  <h3>{{ item.title }}</h3>
-                  <p>{{ item.text }}</p>
-                </template>
+            <template v-if="section.items">
+              <template v-for="item in section.items" :key="item.title">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.text }}</p>
               </template>
             </template>
-          </div>
-        </section>
+          </template>
+        </div>
+      </section>
 
-        <ClosingSection
-          title="Ready to start?"
-          description="Your data stays yours. Describe what you want to build, and have a working web app the same afternoon."
-          primary-button-text="Start building"
-          secondary-button-text="Terms of Service"
-          secondary-button-to="/terms"
-        />
-      </div>
+      <ClosingSection
+        title="Ready to start?"
+        description="Your data stays yours. Describe what you want to build, and have a working web app the same afternoon."
+        primary-button-text="Start building"
+        secondary-button-text="Terms of Service"
+        secondary-button-to="/terms"
+      />
     </div>
   </DefaultLayout>
   </div>
@@ -80,6 +76,7 @@
 import { defineComponent } from 'vue'
 import { DefaultLayout } from '@/shared/layouts'
 import { ClosingSection } from '@/apps/home/components/organisms/sections'
+import '../styles/legal-frame.css'
 
 export default defineComponent({
   name: 'PrivacyPolicy',
@@ -186,8 +183,12 @@ export default defineComponent({
       }
     ]
 
+    // The "On this page" panel reads down two columns: rows in the first
+    const tocRows = Math.ceil(sections.length / 2)
+
     return {
       sections,
+      tocRows,
       parseBadge,
       sectionNum,
       sectionId
