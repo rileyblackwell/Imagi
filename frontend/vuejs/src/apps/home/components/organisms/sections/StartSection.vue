@@ -7,7 +7,6 @@
 -->
 <template>
   <section
-    id="how-it-works"
     class="sl-sec scroll-mt-14 isolate overflow-hidden
       before:pointer-events-none before:absolute before:left-1/2 before:top-0 before:z-[-1] before:h-[560px]
       before:w-[min(1100px,140vw)] before:-translate-x-1/2 before:content-['']
