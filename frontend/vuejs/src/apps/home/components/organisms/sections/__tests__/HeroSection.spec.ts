@@ -35,6 +35,13 @@ describe('HeroSection', () => {
     )
   })
 
+  it('offers website, web app and mobile app as starting points', () => {
+    mockReducedMotion(true)
+    const text = mount(HeroSection, { global: { stubs } }).text()
+    for (const label of ['Website', 'Web app', 'Mobile app']) expect(text).toContain(label)
+    expect(text).not.toContain('Online store')
+  })
+
   it('has nothing below the prompt but its own meta line', () => {
     mockReducedMotion(true)
     expect(mount(HeroSection, { global: { stubs } }).find('.outputs').exists()).toBe(false)

@@ -67,12 +67,13 @@
 import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import IdeaPrompt from '@/apps/home/components/molecules/IdeaPrompt.vue'
 
-// Ideas the placeholder types out while the box is untouched: a web app, a
-// simple site and a shop, so it's clear Imagi builds more than one kind.
+// Ideas the placeholder types out while the box is untouched: a side project,
+// a small business site and a personal site, so it's clear Imagi builds more
+// than one kind.
 export const EXAMPLES = [
   'A stock tracker for everyday investors, with a watchlist and AI-written weekly summaries',
   'A one-page site for my dog-grooming studio, with prices, photos and a booking form',
-  'An online shop for small-batch hot sauce, with a monthly tasting box for subscribers'
+  'A personal website with my resume, a few of my projects and a way to get in touch'
 ]
 
 const IDLE_PLACEHOLDER = 'Describe what you want to build…'
@@ -94,7 +95,7 @@ export default defineComponent({
     const suggestions = [
       { label: 'Website', text: 'A simple website for my ' },
       { label: 'Web app', text: 'A web app that helps ' },
-      { label: 'Online store', text: 'An online store that sells ' }
+      { label: 'Mobile app', text: 'A mobile app for ' }
     ]
 
     const later = (fn, ms) => timers.push(setTimeout(fn, ms))
