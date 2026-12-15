@@ -11,7 +11,6 @@ const stubs = {
   DefaultLayout: { template: '<div class="layout"><slot /></div>' },
   HeroSection: true,
   OpenSection: true,
-  StartSection: true,
   FeaturesSection: true,
   DeploySection: true,
   ClosingSection: true
@@ -40,7 +39,7 @@ describe('Home (Spotlight)', () => {
 
   it('keeps the sections in order and closes on the Spotlight closing section', () => {
     const html = mount(Home, { global: { stubs } }).html()
-    const order = ['hero-section', 'open-section', 'start-section', 'features-section', 'deploy-section', 'closing-section']
+    const order = ['hero-section', 'open-section', 'features-section', 'deploy-section', 'closing-section']
       .map((tag) => html.indexOf(`<${tag}-stub`))
     expect(order.every((i) => i >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)

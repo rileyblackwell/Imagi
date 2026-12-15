@@ -21,7 +21,6 @@
         <div class="sl-divider" aria-hidden="true"></div>
         <OpenSection />
         <div class="sl-divider" aria-hidden="true"></div>
-        <StartSection />
         <div class="sl-divider" aria-hidden="true"></div>
         <FeaturesSection />
         <div class="sl-divider" aria-hidden="true"></div>
@@ -46,7 +45,6 @@ import { DefaultLayout } from '@/shared/layouts'
 import {
   HeroSection,
   OpenSection,
-  StartSection,
   FeaturesSection,
   DeploySection,
   ClosingSection
@@ -60,7 +58,6 @@ export default defineComponent({
     DefaultLayout,
     HeroSection,
     OpenSection,
-    StartSection,
     FeaturesSection,
     DeploySection,
     ClosingSection
