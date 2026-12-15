@@ -1,15 +1,10 @@
 <template>
   <div>
-    <label v-if="label" :for="id" class="sr-only">{{ label }}</label>
-    <div class="relative group">
-      <span class="absolute inset-y-0 left-0 flex items-center pl-4 z-10 pointer-events-none">
-        <i class="fas fa-lock text-sl-faint transition-colors duration-200"></i>
-      </span>
-      <!-- The field wears the auth panel's Spotlight colours (its only home):
-           one chip-coloured fill, a hairline that deepens on hover and turns
-           to the focus colour with a soft amber halo on focus. `!` on the halo
-           so it still replaces the autofill inset below. An error is told by
-           the message under the field; the panel never tinted the field. -->
+    <label v-if="label" :for="id" class="af-label">{{ label }}</label>
+    <div class="relative">
+      <!-- A hairline field with an ink focus ring (.af-input in
+           apps/auth/styles/auth-frame.css). An error turns the hairline red;
+           the message itself sits under the field. -->
       <input
         :id="id"
         :value="modelValue"
@@ -23,26 +18,15 @@
         :required="required"
         :disabled="disabled"
         :aria-invalid="hasError ? 'true' : undefined"
-        class="w-full py-4 pl-12 pr-12 rounded-[14px] appearance-none [&::-moz-focus-inner]:border-0
-               font-sl-body text-sl-text placeholder:text-sl-faint
-               disabled:opacity-50 disabled:cursor-not-allowed
-               transition-colors duration-200 motion-reduce:[transition:none]
-               border bg-sl-chip-bg backdrop-blur-sm
-               focus:outline-none"
-        :class="hasError
-          ? 'border-sl-bad focus:border-sl-bad focus:![box-shadow:0_0_0_4px_color-mix(in_srgb,var(--sl-bad)_16%,transparent)]'
-          : 'border-sl-line-strong hover:border-[color:color-mix(in_srgb,var(--sl-text)_28%,transparent)] focus:border-sl-focus focus:![box-shadow:0_0_0_4px_color-mix(in_srgb,var(--sl-amber)_16%,transparent)]'"
+        class="af-input af-input--toggle"
       >
       <button
         type="button"
         @click="togglePassword"
         :aria-label="isVisible ? 'Hide password' : 'Show password'"
-        class="absolute inset-y-2 right-2 flex items-center justify-center w-9 my-auto rounded-lg
-               text-sl-faint hover:text-sl-text
-               focus-ring
-               transition-colors duration-200 motion-reduce:[transition:none] z-10"
+        class="af-toggle"
       >
-        <i :class="['fas', isVisible ? 'fa-eye-slash' : 'fa-eye']"></i>
+        <i :class="['fas', isVisible ? 'fa-eye-slash' : 'fa-eye']" aria-hidden="true"></i>
       </button>
     </div>
   </div>
@@ -50,6 +34,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import '@/apps/auth/styles/auth-frame.css'
 
 const isVisible = ref(false)
 
@@ -102,25 +87,33 @@ defineEmits(['update:modelValue', 'blur', 'change'])
 </script>
 
 <style scoped>
-/* Stays CSS: autofill is a browser state with its own !important border, and
-   the light/dark pair would be unreadable as arbitrary variants.
-   Autofill styling for light mode (Spotlight stage) */
+/* Stays CSS: autofill is a browser state with its own background. The inset
+   paints the field in the card's colour (Frame: white in light, #1b1b1f in
+   dark) so a filled-in password does not turn yellow. */
 input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #14151c;
-  -webkit-box-shadow: 0 0 0px 1000px #f8f7f4 inset;
+input:-webkit-autofill:hover {
+  -webkit-text-fill-color: #141414;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
   transition: background-color 5000s ease-in-out 0s;
-  border-color: rgba(20, 21, 30, 0.24) !important;
 }
 
-/* Autofill styling for dark mode (Spotlight surface) */
-:root.dark input:-webkit-autofill,
-:root.dark input:-webkit-autofill:hover,
-:root.dark input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #eef0f6;
-  -webkit-box-shadow: 0 0 0px 1000px #1a1d28 inset;
+/* The fill is a box-shadow too, so the focus ring goes on after it */
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #141414;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 1px var(--sl-text),
+    0 0 0 4px color-mix(in srgb, var(--sl-text) 9%, transparent);
   transition: background-color 5000s ease-in-out 0s;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+:root.dark input:-webkit-autofill,
+:root.dark input:-webkit-autofill:hover {
+  -webkit-text-fill-color: #f1f1f2;
+  -webkit-box-shadow: 0 0 0 1000px #1b1b1f inset;
+}
+
+:root.dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f1f1f2;
+  -webkit-box-shadow: 0 0 0 1000px #1b1b1f inset, 0 0 0 1px var(--sl-text),
+    0 0 0 4px color-mix(in srgb, var(--sl-text) 9%, transparent);
 }
 </style>

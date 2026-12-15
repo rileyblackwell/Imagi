@@ -1,37 +1,28 @@
+<!-- The way to the other form, in quiet muted text with the link in the text
+     colour on a hairline underline (.af-link in apps/auth/styles/auth-frame.css). -->
 <template>
-  <div class="space-y-4">
-    <!-- Enhanced Links Section -->
-    <div class="text-center">
-      <!-- Alternate Auth Action -->
-      <p class="text-sm" style="color: var(--ink-55)">
-        <template v-if="isLoginPage">
-          New to Imagi?
-          <router-link
-            to="/auth/register"
-            class="ml-1 pb-px font-medium text-ed-ink border-b border-b-ed-rule-strong [transition:border-color_0.18s_ease] hover:border-b-ed-accent
-                   focus-visible:![outline:2px_solid_var(--accent)] focus-visible:![outline-offset:3px]"
-          >
-            Create an account
-          </router-link>
-        </template>
-        <template v-else>
-          Already have an account?
-          <router-link
-            to="/auth/signin"
-            class="ml-1 pb-px font-medium text-ed-ink border-b border-b-ed-rule-strong [transition:border-color_0.18s_ease] hover:border-b-ed-accent
-                   focus-visible:![outline:2px_solid_var(--accent)] focus-visible:![outline-offset:3px]"
-          >
-            Sign in here
-          </router-link>
-        </template>
-      </p>
-    </div>
+  <div class="text-center">
+    <p class="m-0 text-[14px] leading-[1.5] text-sl-muted">
+      <template v-if="isLoginPage">
+        New to Imagi?
+        <router-link to="/auth/register" class="af-link ml-1">
+          Create an account
+        </router-link>
+      </template>
+      <template v-else>
+        Already have an account?
+        <router-link to="/auth/signin" class="af-link ml-1">
+          Sign in here
+        </router-link>
+      </template>
+    </p>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import '@/apps/auth/styles/auth-frame.css'
 
 const route = useRoute()
 const isLoginPage = computed(() => route.path === '/auth/signin')

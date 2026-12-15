@@ -1,13 +1,12 @@
 <template>
-  <div class="space-y-6">
+  <div class="grid gap-5">
     <!-- Google first, then the hairline "or", then username and password -->
     <GoogleSignInButton id="register-google" :disabled="authStore.loading || isSubmitting" />
     <AuthDivider />
 
-    <Form v-slot="{ submitCount: formSubmitCount }" class="space-y-5" @submit="handleSubmit">
-      <!-- Username input with premium styling -->
-      <div class="relative group">
-        <Field name="username" rules="required|username" :validateOnBlur="false" v-slot="{ errorMessage, field }">
+    <Form v-slot="{ submitCount: formSubmitCount }" class="grid gap-4" @submit="handleSubmit">
+      <Field name="username" rules="required|username" :validateOnBlur="false" v-slot="{ errorMessage, field }">
+        <div>
           <FormInput
             id="register-username"
             :modelValue="field.value || ''"
@@ -22,17 +21,13 @@
             :hasError="!!errorMessage && formSubmitCount> 0"
           />
           <transition v-bind="fadeUp">
-            <div v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
-              <i class="fas fa-exclamation-circle text-xs"></i>
-              <span>{{ errorMessage }}</span>
-            </div>
+            <p v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="af-error">{{ errorMessage }}</p>
           </transition>
-        </Field>
-      </div>
+        </div>
+      </Field>
 
-      <!-- Email input with premium styling -->
-      <div class="relative group">
-        <Field name="email" rules="required|email" :validateOnBlur="false" v-slot="{ errorMessage, field }">
+      <Field name="email" rules="required|email" :validateOnBlur="false" v-slot="{ errorMessage, field }">
+        <div>
           <FormInput
             id="register-email"
             :modelValue="field.value || ''"
@@ -47,107 +42,82 @@
             :hasError="!!errorMessage && formSubmitCount> 0"
           />
           <transition v-bind="fadeUp">
-            <div v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
-              <i class="fas fa-exclamation-circle text-xs"></i>
-              <span>{{ errorMessage }}</span>
-            </div>
+            <p v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="af-error">{{ errorMessage }}</p>
           </transition>
-        </Field>
-      </div>
-
-      <!-- Password section -->
-      <div class="space-y-4">
-        <!-- Password input -->
-        <div class="relative group">
-          <Field name="password" rules="required|registration_password" :validateOnBlur="false" v-slot="{ errorMessage, field, value }">
-            <PasswordInput
-              id="register-password"
-              :modelValue="field.value || ''"
-              @update:modelValue="field.onChange"
-              @blur="field.onBlur"
-              name="password"
-              label="Password"
-              autocomplete="new-password"
-              placeholder="Create password"
-              :disabled="authStore.loading || isSubmitting"
-              :hasError="!!errorMessage && formSubmitCount> 0"
-            />
-            <!-- Password requirements on an inset chip panel -->
-            <div class="mt-4 p-4 rounded-xl border border-sl-line bg-sl-chip-bg transition-colors duration-300">
-              <PasswordRequirements 
-                :password="value || ''"
-                ref="passwordRequirements"
-                class="text-sm"
-              />
-            </div>
-          </Field>
         </div>
+      </Field>
 
-        <!-- Confirm password input -->
-        <div class="relative group">
-          <Field name="password_confirmation" rules="required|password_confirmation:@password" :validateOnBlur="false" v-slot="{ errorMessage, field }">
-            <PasswordInput
-              id="register-password-confirm"
-              :modelValue="field.value || ''"
-              @update:modelValue="field.onChange"
-              @blur="field.onBlur"
-              name="password_confirmation"
-              label="Confirm password"
-              autocomplete="new-password"
-              placeholder="Confirm password"
-              :disabled="authStore.loading || isSubmitting"
-              :hasError="!!errorMessage && formSubmitCount> 0"
+      <Field name="password" rules="required|registration_password" :validateOnBlur="false" v-slot="{ errorMessage, field, value }">
+        <div>
+          <PasswordInput
+            id="register-password"
+            :modelValue="field.value || ''"
+            @update:modelValue="field.onChange"
+            @blur="field.onBlur"
+            name="password"
+            label="Password"
+            autocomplete="new-password"
+            placeholder="Create password"
+            :disabled="authStore.loading || isSubmitting"
+            :hasError="!!errorMessage && formSubmitCount> 0"
+          />
+          <!-- The requirements tick off on an inset tile as you type -->
+          <div class="auth-tile mt-3">
+            <PasswordRequirements
+              :password="value || ''"
+              ref="passwordRequirements"
             />
-            <transition v-bind="fadeUp">
-              <div v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
-                <i class="fas fa-exclamation-circle text-xs"></i>
-                <span>{{ errorMessage }}</span>
-              </div>
-            </transition>
-          </Field>
+          </div>
         </div>
-      </div>
+      </Field>
 
-      <!-- Bottom section -->
-      <div class="space-y-5 pt-2">
-        <!-- Terms checkbox on an inset chip panel -->
-        <div class="p-4 rounded-xl border border-sl-line bg-sl-chip-bg transition-colors duration-300">
+      <Field name="password_confirmation" rules="required|password_confirmation:@password" :validateOnBlur="false" v-slot="{ errorMessage, field }">
+        <div>
+          <PasswordInput
+            id="register-password-confirm"
+            :modelValue="field.value || ''"
+            @update:modelValue="field.onChange"
+            @blur="field.onBlur"
+            name="password_confirmation"
+            label="Confirm password"
+            autocomplete="new-password"
+            placeholder="Confirm password"
+            :disabled="authStore.loading || isSubmitting"
+            :hasError="!!errorMessage && formSubmitCount> 0"
+          />
+          <transition v-bind="fadeUp">
+            <p v-if="errorMessage && formSubmitCount> 0" aria-live="polite" class="af-error">{{ errorMessage }}</p>
+          </transition>
+        </div>
+      </Field>
+
+      <!-- Terms on an inset tile, the server's message, then the ink submit pill -->
+      <div class="grid gap-4 pt-1">
+        <div class="auth-tile">
           <Field name="agreeToTerms" :rules="{ required: { allowFalse: false } }" :validateOnBlur="false" v-slot="{ errorMessage }">
-            <FormCheckbox 
-              name="agreeToTerms" 
+            <FormCheckbox
+              name="agreeToTerms"
               :disabled="authStore.loading || isSubmitting"
             >
               I agree to the
-              <router-link to="/terms" class="font-medium text-sl-text border-b border-sl-line-strong hover:border-sl-focus pb-0.5 transition-colors duration-200 rounded-sm focus-ring">
+              <router-link to="/terms" class="af-link">
                 Terms of Service
               </router-link>
               and
-              <router-link to="/privacy" class="font-medium text-sl-text border-b border-sl-line-strong hover:border-sl-focus pb-0.5 transition-colors duration-200 rounded-sm focus-ring">
+              <router-link to="/privacy" class="af-link">
                 Privacy Policy
               </router-link>
             </FormCheckbox>
-            <div v-if="(errorMessage || !hasAcceptedTerms) && formSubmitCount> 0" aria-live="polite" class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
-              <i class="fas fa-exclamation-circle text-xs"></i>
-              <span>You must accept the terms to continue</span>
-            </div>
+            <p v-if="(errorMessage || !hasAcceptedTerms) && formSubmitCount> 0" aria-live="polite" class="af-error ml-7">You must accept the terms to continue</p>
           </Field>
         </div>
 
-        <!-- Error message with premium styling -->
         <transition v-bind="fadeUp">
-          <div v-if="serverError"
-               role="alert"
-               class="p-4 rounded-xl border border-red-500/20 dark:border-red-400/25 bg-red-50 dark:bg-red-500/10 backdrop-blur-sm transition-colors duration-300">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-500/20 border border-red-200 dark:border-red-500/30 flex items-center justify-center flex-shrink-0 transition-colors duration-300">
-                <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-sm transition-colors duration-300"></i>
-              </div>
-              <p class="text-sm font-medium text-red-600 dark:text-red-400 whitespace-pre-line transition-colors duration-300">{{ serverError }}</p>
-            </div>
+          <div v-if="serverError" role="alert" class="af-alert">
+            <p class="m-0">{{ serverError }}</p>
           </div>
         </transition>
 
-        <!-- Premium gradient button -->
         <GradientButton
           id="register-submit"
           type="submit"
@@ -161,8 +131,8 @@
       </div>
     </Form>
 
-    <!-- Auth Links -->
-    <div class="pt-2">
+    <!-- The way to sign in, on the card's foot row -->
+    <div class="auth-foot">
       <AuthLinks />
     </div>
   </div>
@@ -191,8 +161,8 @@ const passwordRequirements = ref<PasswordRequirementsRef | null>(null)
 defineOptions({
   name: 'Register'
 })
-// Error messages fade up into place. `!` because the server-error box carries
-// its own transition-colors, which the enter/leave transition must replace.
+// Error messages fade up into place. `!` so the enter/leave transition wins
+// over any transition the message carries on its own.
 const fadeUp = {
   enterActiveClass: '![transition:all_0.4s_cubic-bezier(0.4,0,0.2,1)] motion-reduce:![transition:none]',
   leaveActiveClass: '![transition:all_0.4s_cubic-bezier(0.4,0,0.2,1)] motion-reduce:![transition:none]',

@@ -1,6 +1,7 @@
-<!-- Continue with Google: the outline pill above the username and password
-     form on sign-in and register. It is never the lit button; the form's own
-     submit keeps that.
+<!-- Continue with Google: a quiet hairline pill above the username and
+     password form on sign-in and register (.af-btn--quiet in
+     apps/auth/styles/auth-frame.css). It is never the ink button; the form's
+     own submit keeps that.
 
      Google sign-in isn't set up on the server yet, so today a press asks the
      server (POST /v1/auth/google/), gets a 503 with a plain sentence, and
@@ -14,11 +15,7 @@
     <button
       :id="id"
       type="button"
-      class="w-full inline-flex items-center justify-center gap-3 h-[3.25rem] px-6 rounded-full
-             border border-sl-line-strong bg-sl-chip-bg text-sl-text text-[0.9375rem] font-semibold
-             [transition:background-color_0.2s_ease,border-color_0.2s_ease]
-             hover:enabled:bg-sl-chip-bg-hover hover:enabled:border-sl-text
-             disabled:opacity-60 disabled:cursor-not-allowed focus-ring"
+      class="af-btn af-btn--quiet rounded-full"
       :disabled="pending || disabled"
       :aria-busy="pending ? 'true' : undefined"
       @click="continueWithGoogle"
@@ -36,7 +33,7 @@
       v-if="message"
       :id="`${id}-message`"
       role="status"
-      class="mt-3 mb-0 text-center text-[0.875rem] leading-[1.5] text-sl-muted text-pretty"
+      class="mt-3 mb-0 text-center text-[13px] leading-[1.5] text-sl-muted text-pretty"
     >{{ message }}</p>
   </div>
 </template>
@@ -47,6 +44,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { GoogleSignInAPI } from '@/apps/auth/services/googleSignIn'
 import { useAuthStore } from '@/shared/stores/auth'
 import { safeRedirect } from '@/apps/auth/utils/redirect'
+import '@/apps/auth/styles/auth-frame.css'
 
 withDefaults(
   defineProps<{

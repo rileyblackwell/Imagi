@@ -1,3 +1,5 @@
+<!-- A checkbox with its sentence beside it. The box takes the text colour
+     (ink in light, white in dark) and the sentence reads muted. -->
 <template>
   <div class="flex items-start">
     <div class="flex items-center h-5">
@@ -11,20 +13,15 @@
           type="checkbox"
           v-bind="field"
           :disabled="disabled"
-          class="w-4 h-4 rounded
-                 accent-blue-950 dark:accent-blue-400
-                 border-blue-950/[0.25] dark:border-white/25
-                 bg-white/70 dark:bg-white/[0.05]
-                 text-blue-950 dark:text-blue-400
-                 disabled:opacity-50 disabled:cursor-not-allowed
-                 transition-all duration-300
-                 checked:bg-blue-950 checked:border-blue-950 dark:checked:bg-blue-400 dark:checked:border-blue-400"
+          class="w-4 h-4 m-0 rounded cursor-pointer
+                 accent-[color:var(--sl-text)]
+                 disabled:opacity-50 disabled:cursor-not-allowed"
           :class="controlFocus"
         >
       </Field>
     </div>
     <div class="ml-3">
-      <label class="text-sm text-blue-950/65 dark:text-blue-100/65 leading-relaxed">
+      <label class="text-[13.5px] leading-[1.5] text-sl-muted">
         <slot></slot>
       </label>
     </div>
