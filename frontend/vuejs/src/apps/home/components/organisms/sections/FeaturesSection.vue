@@ -32,9 +32,9 @@
         tone="peach"
         narrow
         src="/product/create-brief.webp"
-        alt="The Imagi create form for Ticker Insights: the app's name as the headline, its steps checked off on a lit rail, and a live preview of the app beside them with the Create app button."
-        :width="2312"
-        :height="1718"
+        alt="The Imagi create form for Ticker Insights: the app's name as the headline, its first two steps checked off, and a live preview of the app beside them with the Create app button."
+        :width="1168"
+        :height="750"
       />
 
       <!-- Then the app keeps growing: the workspace, then the three points -->
@@ -50,10 +50,10 @@
         tone="lilac"
         narrow
         src="/product/build-workspace.webp"
-        alt="The Imagi build workspace: the coordinator has split a request into two threads, one finished and one still working, and on the right the live stock-tracking app it wrote, with a watchlist snapshot of AAPL, TSLA and MSFT prices."
-        :width="2400"
-        :height="1500"
-        caption="A real project mid-conversation: Ticker Insights, with one thread finished and one still working."
+        alt="The Imagi build workspace for Fade &amp; Co Barbershop: on the left the coordinator's messages and finished threads, and on the right the live barbershop site it built, with its booking button."
+        :width="1389"
+        :height="868"
+        caption="A real project: Fade &amp; Co Barbershop, a booking site built by a coordinator and its threads."
       />
 
       <ul class="fm-cols">

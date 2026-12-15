@@ -39,7 +39,7 @@ describe('FeaturesSection (step 01, Build)', () => {
   it('keeps the workspace caption and shows no coordinator close-ups', () => {
     const w = wrapper()
     expect(w.find('figcaption').text()).toBe(
-      'A real project mid-conversation: Ticker Insights, with one thread finished and one still working.'
+      'A real project: Fade & Co Barbershop, a booking site built by a coordinator and its threads.'
     )
     expect(w.findAll('product-panel-stub')).toHaveLength(0)
     expect(w.text()).not.toContain('Needs your answer')
