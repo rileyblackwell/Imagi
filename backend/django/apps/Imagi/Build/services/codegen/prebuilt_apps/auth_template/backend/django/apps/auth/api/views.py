@@ -5,12 +5,12 @@ from django.core.cache import cache
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import status
-from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from .serializers import RegisterSerializer, UserSerializer
+from .tokens import issue_token, revoke_token
 from .throttles import (
     GlobalRegisterRateThrottle,
     LoginRateThrottle,
@@ -90,9 +90,8 @@ def signin_view(request):
 
     cache.delete(failure_key)
     login(request, user)
-    token, _ = Token.objects.get_or_create(user=user)
     return Response({
-        'token': token.key,
+        'token': issue_token(user),
         'user': UserSerializer(user).data,
     })
 
@@ -116,9 +115,8 @@ def register_view(request):
 
     user = serializer.save()
     login(request, user)
-    token, _ = Token.objects.get_or_create(user=user)
     return Response(
-        {'token': token.key, 'user': UserSerializer(user).data},
+        {'token': issue_token(user), 'user': UserSerializer(user).data},
         status=status.HTTP_201_CREATED,
     )
 
@@ -126,10 +124,7 @@ def register_view(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout_view(request):
-    try:
-        request.user.auth_token.delete()
-    except (Token.DoesNotExist, AttributeError):
-        pass
+    revoke_token(request)
     logout(request)
     return Response({'detail': 'Successfully logged out.'})
 

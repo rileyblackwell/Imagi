@@ -1,3 +1,5 @@
+import secrets
+
 from django.conf import settings
 from django.db import models
 
@@ -43,3 +45,28 @@ class SocialIdentity(models.Model):
 
     def __str__(self):
         return f'{self.provider}:{self.user_id}'
+
+
+def _new_token_key():
+    return secrets.token_hex(20)
+
+
+class SignInToken(models.Model):
+    """One sign-in's API token: each device that signs in gets its own.
+
+    Signing out deletes only the token that device used, so the account stays
+    signed in everywhere else. Sent as ``Authorization: Token <key>``, the same
+    header DRF's account-wide token used, and read by
+    ``apps.Auth.authentication.SignInTokenAuthentication``.
+    """
+
+    key = models.CharField(max_length=40, primary_key=True, default=_new_token_key, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='sign_in_tokens',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Sign-in token for {self.user}'
