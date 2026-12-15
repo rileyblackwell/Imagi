@@ -569,15 +569,21 @@ function onTouchEnd() {
 // patched the DOM (render flush happens in a microtask, before the frame).
 // An instant jump asked for in the same frame as a glide wins: it is the
 // request that has to land exactly.
+// `frameQueued`, not the frame id, says whether one is waiting: a frame that
+// runs at once (a test's stub) would otherwise leave its id behind and block
+// every later scroll.
 let scrollFrame: number | null = null
+let frameQueued = false
 let pendingBehavior: ScrollBehavior = 'auto'
 function scheduleScrollToBottom(behavior: ScrollBehavior) {
-  if (scrollFrame !== null) {
+  if (frameQueued) {
     if (behavior === 'auto') pendingBehavior = 'auto'
     return
   }
+  frameQueued = true
   pendingBehavior = behavior
   scrollFrame = requestAnimationFrame(() => {
+    frameQueued = false
     scrollFrame = null
     const behavior = pendingBehavior
     const el = messagesContainer.value
@@ -688,10 +694,9 @@ onBeforeUnmount(() => {
   el?.removeEventListener('touchcancel', onTouchEnd)
   viewportObserver?.disconnect()
   viewportObserver = null
-  if (scrollFrame !== null) {
-    cancelAnimationFrame(scrollFrame)
-    scrollFrame = null
-  }
+  if (frameQueued && scrollFrame !== null) cancelAnimationFrame(scrollFrame)
+  frameQueued = false
+  scrollFrame = null
 })
 
 // Rendered-HTML cache: markdown parsing + sanitization run once per
