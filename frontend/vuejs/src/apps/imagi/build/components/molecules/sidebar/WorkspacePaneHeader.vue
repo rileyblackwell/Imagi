@@ -287,6 +287,13 @@ const props = withDefaults(
        * there, so a button to "go to" it would be a button to go nowhere.
        */
       mobileOnly?: boolean
+      /**
+       * Only offered from the md breakpoint up. For destinations the phone
+       * reaches through the workspace's own view switcher in the top bar
+       * (coordinator, threads, preview), so the pane doesn't offer a second
+       * way to the same place.
+       */
+      desktopOnly?: boolean
       /** Something changed over there since it was last opened (project
        *  memory saved new lines): a still dot, quieter than `live`. */
       fresh?: boolean
@@ -344,6 +351,7 @@ function switchClass(s: PaneSwitch) {
     // A destination that is already on screen on desktop (the preview, which
     // sits beside the panes there) — offered only where it replaces this pane.
     s.mobileOnly && 'pane-switch--mobile md:hidden',
+    s.desktopOnly && 'pane-switch--desktop max-md:hidden',
   ]
 }
 

@@ -28,6 +28,20 @@
       app-shell
       hide-toggle-on-mobile
     >
+      <!-- A phone's three views — coordinator, threads, preview — switched
+           from the top bar, which stays put whichever one is showing. From
+           md up the panes sit beside the preview and switch from their own
+           headers, so this is phone-only. -->
+      <template #bar-end="{ isSidebarCollapsed, setSidebarCollapsed }">
+        <WorkspaceViewSwitcher
+          class="md:hidden"
+          :current="mobileView(isSidebarCollapsed)"
+          :coordinator-count="store.waitingCheckIns.length"
+          :threads-count="store.workingAgentCount"
+          @select="selectMobileView($event, setSidebarCollapsed)"
+        />
+      </template>
+
       <!-- Sidebar Content: one pane at a time (the mobile pattern promoted
            to desktop) — the agent manager (team view) OR the active
            instance's chat. The preview lives in the main slot, so swapping
@@ -65,7 +79,6 @@
                 :is-collapsed="false"
                 :resolving-check-in="resolvingCheckIn"
                 @toggle-manager="setSidebarView('manager')"
-                @open-preview="showPreview(setSidebarCollapsed)"
                 @stop="handleStop"
                 @restore-checkpoint="onRestoreCheckpoint"
                 @check-in-accept="handleCheckInAccept"
@@ -94,10 +107,8 @@
             <!-- paused mirrors the max-md:invisible class below: on mobile the
                  pane is hidden while the sidebar overlay is open, so frame
                  polling drops to a keep-alive. Desktop never pauses. -->
-            <!-- The way back is a phone-only control. Below md the preview
-                 replaces the panes and the top bar's sidebar toggle is hidden,
-                 so the toolbar's pill is the only way back; on desktop that
-                 toggle is right there and owns the job. -->
+            <!-- On a phone the way back to the panes is the view switcher in
+                 the top bar; on desktop the panes are beside the preview. -->
             <!-- The live preview (the app itself in an iframe) where the
                  server has it on; the screenshot preview otherwise. -->
             <LivePreview
@@ -105,26 +116,20 @@
               ref="previewRef"
               :project-id="projectId"
               :paused="isMobile && !isSidebarCollapsed"
-              :can-return-to-chat="isMobile && isSidebarCollapsed"
-              :return-count="store.queuedCheckIns.length"
               :building="buildingHome"
               class="flex-1 min-h-0"
               :class="isSidebarCollapsed ? '' : 'max-md:invisible'"
               @errors-routed="handleErrorsRouted"
               @pick-element="handlePickElement"
-              @return-to-chat="showPane('chat', setSidebarCollapsed)"
             />
             <WorkspacePreview
               v-else-if="projectId && previewMode === 'stream'"
               ref="previewRef"
               :project-id="projectId"
               :paused="isMobile && !isSidebarCollapsed"
-              :can-return-to-chat="isMobile && isSidebarCollapsed"
-              :return-count="store.queuedCheckIns.length"
               class="flex-1 min-h-0"
               :class="isSidebarCollapsed ? '' : 'max-md:invisible'"
               @errors-routed="handleErrorsRouted"
-              @return-to-chat="showPane('chat', setSidebarCollapsed)"
             />
           </div>
         </div>
@@ -146,6 +151,7 @@ import { useAuthStore } from '@/shared/stores/auth'
 import { useUsageStore } from '@/shared/stores/usage'
 import { useNotification } from '@/shared/composables/useNotification'
 import { useIsMobile } from '../composables/useWindowSize'
+import WorkspaceViewSwitcher, { type WorkspaceView } from '../components/molecules/sidebar/WorkspaceViewSwitcher.vue'
 import { LivePreviewService, type PreviewMode } from '../services/livePreviewService'
 import { useConfirm } from '../composables/useConfirm'
 import { useSidebarPane } from '../composables/useSidebarPane'
@@ -263,6 +269,20 @@ const {
   showPreview,
   showPane,
 } = useSidebarPane()
+
+/** The phone's view switcher. Which view is showing is read off the two
+ *  facts the workspace already keeps (the sidebar's pane, and whether the
+ *  sidebar covers the preview), and choosing one goes through the same
+ *  writers the panes use, so there is no second piece of state to drift. */
+function mobileView(isSidebarCollapsed: boolean): WorkspaceView {
+  if (isSidebarCollapsed) return 'preview'
+  return sidebarView.value === 'manager' ? 'threads' : 'coordinator'
+}
+
+function selectMobileView(view: WorkspaceView, setSidebarCollapsed: (collapsed: boolean) => void) {
+  if (view === 'preview') showPreview(setSidebarCollapsed)
+  else showPane(view === 'threads' ? 'manager' : 'chat', setSidebarCollapsed)
+}
 
 /** A conversation the user can talk in was clicked in the manager — open it
  *  in the chat pane. Threads don't come through here: they open inside the

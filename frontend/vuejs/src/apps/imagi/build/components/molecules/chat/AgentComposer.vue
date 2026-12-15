@@ -460,7 +460,7 @@
         @input="autoResizeTextarea"
         :disabled="!instance"
         rows="4"
-        class="w-full bg-transparent text-sl-text placeholder:text-sl-faint text-[14px] px-3.5 pt-3 pb-1 resize-none leading-relaxed
+        class="w-full bg-transparent text-sl-text placeholder:text-sl-faint text-[14px] max-md:text-base px-3.5 pt-3 pb-1 resize-none leading-relaxed
           ![border:none] ![box-shadow:none] ![outline:0_none_transparent] ![outline-offset:0] ![transition:none] ![-webkit-tap-highlight-color:transparent]"
         style="min-height: 92px; max-height: 240px;"
       ></textarea>

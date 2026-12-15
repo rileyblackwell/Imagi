@@ -117,7 +117,7 @@
             v-model="answer"
             rows="2"
             :placeholder="current.options?.length ? 'Or type your own answer…' : 'Answer to send back…'"
-            class="mt-2 w-full resize-none rounded-[10px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] px-3 py-2 text-[13px] leading-[1.5] text-sl-text placeholder:text-sl-faint
+            class="mt-2 w-full resize-none rounded-[10px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] px-3 py-2 text-[13px] max-md:text-base leading-[1.5] text-sl-text placeholder:text-sl-faint
               [outline:none] [transition:border-color_var(--iw-dur-2)_var(--iw-ease-out)]
               focus:border-sl-line-strong"
             @keydown.enter.exact.prevent="sendAnswer"

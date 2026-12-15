@@ -76,7 +76,7 @@
         <input
           ref="addressInput"
           v-model="addressText"
-          class="lp-address-input flex-1 min-w-0 h-full [border:0] ![outline:none] bg-transparent text-sl-text text-[0.8125rem] tabular-nums"
+          class="lp-address-input flex-1 min-w-0 h-full [border:0] ![outline:none] bg-transparent text-sl-text text-[0.8125rem] max-md:text-base tabular-nums"
           type="text"
           spellcheck="false"
           autocomplete="off"
