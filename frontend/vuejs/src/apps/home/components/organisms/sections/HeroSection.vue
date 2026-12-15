@@ -15,11 +15,6 @@
     <div class="sl-dots" aria-hidden="true"></div>
 
     <div class="sl-wrap sl-opener__inner">
-      <p class="hero-item sl-eyebrow sl-pill" style="animation-delay: 0ms">
-        <span class="sl-pip" aria-hidden="true"></span>
-        <span>Open source AI app builder</span>
-      </p>
-
       <!-- mt is important: .sl-display zeroes the margin -->
       <h1 class="hero-item sl-display sl-h1 max-w-[13ch] !mt-[6px]" style="animation-delay: 60ms">
         The <em class="hero-accent sl-run">open</em> way to build apps

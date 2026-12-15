@@ -19,11 +19,12 @@ describe('HeroSection', () => {
     vi.unstubAllGlobals()
   })
 
-  it('opens with the marquee label, its lit rule hidden from screen readers', () => {
+  it('opens on the headline, with no badge above it', () => {
     mockReducedMotion(true)
-    const label = mount(HeroSection, { global: { stubs } }).find('.sl-pill')
-    expect(label.text()).toBe('Open source AI app builder')
-    expect(label.find('.sl-pip').attributes('aria-hidden')).toBe('true')
+    const wrapper = mount(HeroSection, { global: { stubs } })
+    expect(wrapper.find('.sl-pill').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Open source AI app builder')
+    expect(wrapper.find('h1').exists()).toBe(true)
   })
 
   it('has nothing below the prompt but its own meta line', () => {
