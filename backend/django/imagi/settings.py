@@ -462,10 +462,13 @@ IMAGI_BUILDER = {
     # Luna is small, so its pages run at OpenAI's top effort, xhigh (Riley,
     # 2026-10-16). Claude's 'max' would be capped to xhigh on a GPT model.
     'INITIAL_BUILD_REASONING_EFFORT': 'xhigh',
-    # One more thread builds the app's backend while the pages are written,
-    # on the same model, tier and effort, then connects the pages to it once
-    # they are in (Riley, 2026-10-16; ProjectManager/services/backend_build_service.py).
-    'INITIAL_BUILD_BACKEND': True,
+    # Off: the first build writes the pages only and stops. The project keeps
+    # its prebuilt Django backend (with sign-in at /api/v1/auth/), not built
+    # out, and the founder can ask the coordinator for backend work later. A
+    # backend thread on every new app took a long time and burned tokens
+    # (Riley, 2026-12-15). True brings back the thread that builds the backend
+    # beside the pages and then connects them (backend_build_service.py).
+    'INITIAL_BUILD_BACKEND': False,
     # Cost and turns are runaway backstops now, not the operative limit — the
     # time budget stops a normal build long before either binds. Both are PER
     # PAGE, so the ceiling for a whole build is this times the page count.
