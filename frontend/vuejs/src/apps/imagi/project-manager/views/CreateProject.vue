@@ -2,16 +2,15 @@
   CreateProject.vue — the create-an-app page (/imagi/projects/new).
 
   Reached from the Create new app button on Projects. It asks four things in
-  order: the app's name (typed straight into the page's headline), then three
-  numbered steps on a hairline rail: what is it, how does it work, and how
-  does it look (optional). A panel beside the steps keeps a live preview of
+  order, as numbered steps on a hairline rail: what the app is called, what
+  is it, how does it work, and how does it look (optional). A panel beside the steps keeps a live preview of
   the app pinned while it is described, with the ink Create app button under
   it. Create app has the AI build the app and opens its workspace.
 
   Design: "Studio" in the Frame look (.frame-page, shared/styles/frame.css,
   with the shared pieces in styles/frame-projects.css). How does it look is
-  the starter design (components/molecules/brief/StarterDesign.vue): a style
-  and a colour scheme, drawn in the pinned preview.
+  the starter design (components/molecules/brief/StarterDesign.vue): a Style
+  and a Colours dropdown, drawn in the pinned preview.
 
   This sits inside step 2 of 3 (Connect your AI, Projects, Workspace). While
   the server says no AI account is connected, a quiet note above the form
@@ -37,11 +36,9 @@
           </div>
 
           <form id="create-project" novalidate @submit.prevent="createProject">
-            <!-- The name first: the page's headline, typed into directly,
-                 and not one of the numbered steps. -->
+            <!-- The page's title, under the way back to Projects. -->
             <section :class="OPENER">
-              <div class="sl-wrap flex flex-col items-start gap-[18px]">
-                <h1 class="sr-only">Create an app</h1>
+              <div class="sl-wrap flex flex-col items-start gap-[14px]">
                 <!-- Where this page sits: under Projects, with the way back. -->
                 <nav aria-label="Breadcrumb" class="rise-item create-crumbs">
                   <ol class="m-0 flex list-none items-center gap-2 p-0 text-[14px] text-sl-muted">
@@ -56,47 +53,18 @@
                     <li aria-current="page" class="text-sl-text">New app</li>
                   </ol>
                 </nav>
-                <!-- The app's name, typed into the headline. One hairline under it,
-                     drawn in ink from left to right (::after) once there is a name. -->
-                <div
-                  class="rise-item app-name relative w-full after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px]
-                    after:origin-[left_center] after:content-[''] after:[transition:transform_0.5s_cubic-bezier(0.22,1,0.36,1)] motion-reduce:after:[transition:none]"
-                  :class="[
-                    { 'is-filled': nameDone, 'is-invalid': fieldErrors.name },
-                    fieldErrors.name ? 'after:bg-sl-bad' : 'after:bg-sl-text',
-                    nameDone ? 'after:scale-x-100' : 'after:scale-x-0 focus-within:after:scale-x-100',
-                  ]"
-                  style="animation-delay: 60ms"
-                >
-                  <label class="sr-only" for="project-name">App name</label>
-                  <input
-                    id="project-name"
-                    ref="projectNameInput"
-                    v-model="newProjectName"
-                    type="text"
-                    class="block w-full appearance-none rounded-none bg-transparent px-0 pb-[0.7rem] pt-[0.1rem] font-sl-display text-[clamp(36px,5vw,60px)] font-medium leading-[1.05] tracking-[-0.035em] text-sl-text
-                      [border-style:none_none_solid] [border-width:0_0_1px] [transition:border-color_0.2s_ease]
-                      placeholder:text-sl-faint placeholder:opacity-70 enabled:hover:border-b-sl-muted focus:![outline:none] disabled:opacity-50 disabled:cursor-not-allowed"
-                    :class="fieldErrors.name
-                      ? '[border-color:currentcolor_currentcolor_var(--sl-bad)]'
-                      : '[border-color:currentcolor_currentcolor_var(--sl-line-strong)]'"
-                    placeholder="Name your app"
-                    :aria-describedby="fieldErrors.name ? 'project-name-error project-name-hint' : 'project-name-hint'"
-                    :aria-invalid="fieldErrors.name ? 'true' : undefined"
-                    autocomplete="off"
-                    :disabled="isCreating"
-                  >
-                </div>
-                <p id="project-name-hint" class="rise-item -mt-[0.4rem] text-[14px] text-sl-muted" style="animation-delay: 90ms">
-                  The name of your app. You can change it later.
+                <h1 class="rise-item m-0 font-sl-display text-[clamp(32px,4.2vw,48px)] font-medium leading-[1.08] tracking-[-0.03em] text-sl-text" style="animation-delay: 60ms">
+                  Create an app
+                </h1>
+                <p class="rise-item m-0 text-[15px] text-sl-muted" style="animation-delay: 90ms">
+                  Four short steps, then Imagi builds the first version.
                 </p>
-                <p v-if="fieldErrors.name" id="project-name-error" class="field-error -mt-[0.85rem]" :class="FIELD_ERROR">{{ fieldErrors.name }}</p>
               </div>
             </section>
 
             <!-- The steps on the left, the app pinned on the right -->
             <section class="relative pb-[clamp(72px,9vw,112px)]">
-              <!-- The three steps on the left; on the right, the app as it is being
+              <!-- The four steps on the left; on the right, the app as it is being
                    described, pinned under the navbar while the steps scroll,
                    with the button that creates it. One column below 960px,
                    the preview after the look. -->
@@ -108,11 +76,39 @@
                      each step's node sits on. The segment below a node lights
                      once that step has its answer. -->
                 <div class="grid min-w-0">
-                  <!-- 01 — What the app is: what, who for, and its goal. -->
+                  <!-- 01 — The app's name: a plain one-line field. -->
                   <div class="step" :class="[stepClass(1), stepRail(1), 'pb-[2.25rem]']">
                     <span class="step__node" :class="stepNode(1)" aria-hidden="true">
-                      <svg v-if="descriptionDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      <svg v-if="nameDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                       <template v-else>01</template>
+                    </span>
+                    <label :class="STEP_TITLE" for="project-name">What&rsquo;s your app called?</label>
+                    <p id="project-name-hint" :class="STEP_HINT">The name people will see. You can change it later.</p>
+                    <div class="app-name" :class="[litField(fieldErrors.name), { 'is-filled': nameDone, 'is-invalid': fieldErrors.name }]">
+                      <input
+                        id="project-name"
+                        ref="projectNameInput"
+                        v-model="newProjectName"
+                        type="text"
+                        :class="NAME_INPUT"
+                        class="disabled:opacity-50 disabled:cursor-not-allowed"
+                        placeholder="Pocket Portfolio"
+                        :aria-describedby="fieldErrors.name ? 'project-name-hint project-name-error' : 'project-name-hint'"
+                        :aria-invalid="fieldErrors.name ? 'true' : undefined"
+                        autocomplete="off"
+                        :disabled="isCreating"
+                        @focus="focusedStep = 1"
+                        @blur="focusedStep = null"
+                      >
+                    </div>
+                    <p v-if="fieldErrors.name" id="project-name-error" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors.name }}</p>
+                  </div>
+
+                  <!-- 02 — What the app is: what, who for, and its goal. -->
+                  <div class="step" :class="[stepClass(2), stepRail(2), 'pb-[2.25rem]']">
+                    <span class="step__node" :class="stepNode(2)" aria-hidden="true">
+                      <svg v-if="descriptionDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      <template v-else>02</template>
                     </span>
                     <label :class="STEP_TITLE" for="project-description">What is your app?</label>
                     <p id="project-description-hint" :class="STEP_HINT">
@@ -130,7 +126,7 @@
                         :aria-describedby="`project-description-hint project-description-meter${fieldErrors.description ? ' project-description-error' : ''}`"
                         :aria-invalid="fieldErrors.description ? 'true' : undefined"
                         :disabled="isCreating"
-                        @focus="focusedStep = 1"
+                        @focus="focusedStep = 2"
                         @blur="focusedStep = null"
                       ></textarea>
                     </div>
@@ -150,12 +146,12 @@
                     <p v-if="fieldErrors.description" id="project-description-error" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors.description }}</p>
                   </div>
 
-                  <!-- 02 — How the app works. Required: it is the functional
+                  <!-- 03 — How the app works. Required: it is the functional
                        spec the first build plans every page from. -->
-                  <div class="step" :class="[stepClass(2), stepRail(2), 'pb-[2.25rem]']">
-                    <span class="step__node" :class="stepNode(2)" aria-hidden="true">
+                  <div class="step" :class="[stepClass(3), stepRail(3), 'pb-[2.25rem]']">
+                    <span class="step__node" :class="stepNode(3)" aria-hidden="true">
                       <svg v-if="detailsDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                      <template v-else>02</template>
+                      <template v-else>03</template>
                     </span>
                     <label :class="STEP_TITLE" for="project-details">How does it work?</label>
                     <p id="project-details-hint" :class="STEP_HINT">
@@ -174,7 +170,7 @@
                         :aria-describedby="`project-details-hint project-details-meter${fieldErrors.app_details ? ' project-details-error' : ''}`"
                         :aria-invalid="fieldErrors.app_details ? 'true' : undefined"
                         :disabled="isCreating"
-                        @focus="focusedStep = 2"
+                        @focus="focusedStep = 3"
                         @blur="focusedStep = null"
                       ></textarea>
                     </div>
@@ -194,12 +190,12 @@
                     <p v-if="fieldErrors.app_details" id="project-details-error" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors.app_details }}</p>
                   </div>
 
-                  <!-- 03 — The starter design: the app's first design system.
+                  <!-- 04 — The starter design: the app's first design system.
                        Its large preview is the pinned one beside the steps. -->
-                  <div class="step" :class="[stepClass(3), stepRail(3), 'pb-0 before:hidden']">
-                    <span class="step__node" :class="stepNode(3)" aria-hidden="true">
+                  <div class="step" :class="[stepClass(4), stepRail(4), 'pb-0 before:hidden']">
+                    <span class="step__node" :class="stepNode(4)" aria-hidden="true">
                       <svg v-if="designDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                      <template v-else>03</template>
+                      <template v-else>04</template>
                     </span>
                     <p :class="STEP_TITLE">
                       How does it look?
@@ -207,7 +203,7 @@
                     </p>
                     <!-- "let Imagi choose" clears the look, so the build picks one itself. -->
                     <p :class="STEP_HINT">
-                      Pick a style and a colour scheme and see your app take shape. Or
+                      Pick a style and colours and watch the preview change. Or
                       <button
                         type="button"
                         class="step__link p-0 [border:0] [font:inherit] text-sl-text underline decoration-sl-line-strong underline-offset-[3px] [transition:text-decoration-color_0.2s_ease] focus-ring
@@ -221,7 +217,7 @@
                       :disabled="isCreating"
                       hide-preview
                       compact
-                      @focus="focusedStep = 3"
+                      @focus="focusedStep = 4"
                       @blur="focusedStep = null"
                     />
                   </div>
@@ -352,8 +348,7 @@ const atProjectLimit = computed(() =>
   !usageStore.canCreateProject(projectStore.projects.length)
 )
 
-// Shared class lists. The opener is left-aligned; its headline is the app's
-// name field.
+// Shared class lists. The opener is left-aligned: the way back, then the title.
 const OPENER = 'sl-opener !pb-[clamp(36px,5vw,56px)]'
 const FIELD_ERROR = 'text-[13px] leading-[1.5] text-sl-bad'
 const CREATE_FOOT = 'pm-studio__foot flex flex-wrap items-center gap-x-[1.25rem] gap-y-[0.75rem]'
@@ -414,8 +409,8 @@ const focusField = (field?: Field) => {
   input?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
 }
 
-// The name sits above the steps; the three steps below it are done once their
-// answer is enough to build from. The current one is the field being typed
+// A step is done once its answer is enough to build from (any name at all
+// for the first). The current one is the field being typed
 // in, or else the first that still needs an answer.
 const nameDone = computed(() => Boolean(newProjectName.value.trim()))
 const descriptionLength = computed(() => newProjectDescription.value.trim().length)
@@ -423,12 +418,13 @@ const descriptionDone = computed(() => descriptionLength.value >= MIN_DESCRIPTIO
 const detailsLength = computed(() => newProjectDetails.value.trim().length)
 const detailsDone = computed(() => detailsLength.value >= MIN_DETAILS_LENGTH)
 const designDone = computed(() => designIsSet(newProjectDesign.value))
-type Step = 1 | 2 | 3
+type Step = 1 | 2 | 3 | 4
 const focusedStep = ref<Step | null>(null)
 const currentStep = computed(() =>
-  focusedStep.value ?? (!descriptionDone.value ? 1 : !detailsDone.value ? 2 : 3)
+  focusedStep.value ??
+    (!nameDone.value ? 1 : !descriptionDone.value ? 2 : !detailsDone.value ? 3 : 4)
 )
-const stepDone = { 1: descriptionDone, 2: detailsDone, 3: designDone } as const
+const stepDone = { 1: nameDone, 2: descriptionDone, 3: detailsDone, 4: designDone } as const
 const stepClass = (step: Step) => ({
   'is-done': stepDone[step].value,
   'is-current': currentStep.value === step,
@@ -456,6 +452,8 @@ const litField = (invalid?: string) => [
     ? 'border-sl-bad focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-bad)_12%,transparent)]'
     : 'border-sl-line-strong hover:border-sl-muted focus-within:!border-sl-text focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-text)_7%,transparent)]',
 ]
+// The name: the same field, one line high.
+const NAME_INPUT = 'block w-full rounded-[12px] bg-transparent px-4 py-[13px] text-[16px] font-medium leading-[1.4] text-sl-text [border:0] placeholder:font-normal placeholder:text-sl-placeholder focus:![outline:none]'
 const LIT_INPUT = 'block min-h-[7.5rem] w-full rounded-[12px] bg-transparent px-4 py-[14px] text-[15px] leading-[1.6] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
 // How close an answer is to enough to build from.
 const meterLabelClass = (done: boolean) => [
