@@ -41,22 +41,32 @@ export interface UsagePlanLimits {
   weeklyUsd: number | null
 }
 
-/** This week's usage on one connected AI account (ChatGPT, Claude, ...). */
-export interface AccountUsage {
+/**
+ * How one AI subscription (ChatGPT, Gemini, ...) is tracking in Imagi.
+ *
+ * ChatGPT and Gemini don't tell apps how much of a plan is used or when it
+ * frees up, so these are Imagi's own counts of replies on the account, plus
+ * when the plan last refused a reply for being at its limit.
+ */
+export interface SubscriptionUsage {
   account: string
   name: string
-  /** Replies (agent runs) this week on the account */
-  replies: number
-  /** The account's part of this week's usage, 0-100; null = unknown */
-  sharePercent: number | null
+  /** Whether the person connected this account's plan to Imagi */
+  connected: boolean
+  /** Replies (agent runs) on the account in the last five hours */
+  repliesSession: number
+  /** Replies on the account in the last seven days */
+  repliesWeek: number
+  /** When the plan said it was at its limit (ISO); null while it isn't */
+  limitReachedAt: string | null
 }
 
 interface UsageState {
   plan: UsagePlan | null
   plans: UsagePlanLimits[]
   weekly: UsageWindow | null
-  /** This week's usage by AI account, busiest first */
-  byAccount: AccountUsage[]
+  /** Each AI subscription's usage in Imagi, in menu order */
+  subscriptions: SubscriptionUsage[]
   loading: boolean
   error: string | null
 }
@@ -105,7 +115,7 @@ export const useUsageStore = defineStore('usage', {
     plan: null,
     plans: [],
     weekly: null,
-    byAccount: [],
+    subscriptions: [],
     loading: false,
     error: null,
   }),
@@ -116,6 +126,11 @@ export const useUsageStore = defineStore('usage', {
       const w = state.weekly
       if (!w || w.usedUsd === null || w.limitUsd === null || w.limitUsd <= 0) return null
       return Math.min(100, Math.round((w.usedUsd / w.limitUsd) * 100))
+    },
+
+    /** The subscriptions whose plan said it is at its usage limit. */
+    limitedSubscriptions(state): SubscriptionUsage[] {
+      return state.subscriptions.filter(s => s.limitReachedAt !== null)
     },
 
     /** 'week' once the weekly allowance is spent, else null. Kept as a union
@@ -162,14 +177,16 @@ export const useUsageStore = defineStore('usage', {
             }))
           : []
         this.weekly = toWindow(data.windows?.weekly)
-        this.byAccount = Array.isArray(data.by_account)
-          ? data.by_account
+        this.subscriptions = Array.isArray(data.subscriptions)
+          ? data.subscriptions
               .filter((r: any) => r && typeof r.name === 'string')
-              .map((r: any): AccountUsage => ({
+              .map((r: any): SubscriptionUsage => ({
                 account: String(r.account ?? r.name),
                 name: r.name,
-                replies: toNumber(r.replies) ?? 0,
-                sharePercent: toNumber(r.share_percent),
+                connected: r.connected === true,
+                repliesSession: toNumber(r.replies_5h) ?? 0,
+                repliesWeek: toNumber(r.replies_week) ?? 0,
+                limitReachedAt: typeof r.limit_reached_at === 'string' ? r.limit_reached_at : null,
               }))
           : []
       } catch (error: any) {

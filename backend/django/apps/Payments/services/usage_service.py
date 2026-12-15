@@ -16,7 +16,7 @@ import logging
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import Count, Min, Sum
+from django.db.models import Min, Sum
 from django.utils import timezone
 
 from ..models import UsageEvent
@@ -123,45 +123,76 @@ AI_ACCOUNTS = {
 }
 
 
-def _account_breakdown(user, window, now):
-    """The window's usage split by AI account, for showing as you go.
+# Short enough to show what a sitting has used: the five hours ChatGPT's own
+# plans count by, though Imagi can only count its own replies, not the plan's.
+SESSION_WINDOW = timedelta(hours=5)
 
-    One row per account used in the window, busiest first:
-    {'account', 'name', 'replies', 'share_percent'}. 'replies' counts the
-    runs that answered (one usage event each); 'share_percent' is the
-    account's part of the window's metered usage, so the rows add up to
-    about 100. Runs on a model the registry no longer knows are left out of
-    the rows (they still count against the allowance above).
+# The connection (AIAccount.provider) a person makes for each AI account.
+# Claude has none: Anthropic doesn't let other apps use a person's plan.
+ACCOUNT_CONNECTIONS = {
+    'chatgpt': 'openai',
+    'gemini': 'gemini',
+}
+
+
+def _subscription_usage(user, now):
+    """How each of the person's AI subscriptions is tracking in Imagi.
+
+    Neither ChatGPT nor Gemini tells an app how much of a plan is used or when
+    it frees up, so each row counts Imagi's own replies on the account (in the
+    last five hours and in the last week) and says whether the plan last
+    refused a reply for being at its limit. One row per connected account,
+    plus any account with replies this week, in menu order:
+    {'account', 'name', 'connected', 'replies_5h', 'replies_week',
+     'limit_reached_at'}. Runs on models the registry no longer knows are left
+    out (they still count against the allowance above).
     """
+    from apps.Connections.models import AIAccount
+
+    connections = {
+        a.provider: a for a in AIAccount.objects.filter(user=user)
+    }
     rows = (
-        UsageEvent.objects.filter(user=user, created_at__gte=now - window)
-        .values('model_name')
-        .annotate(cost=Sum('cost_usd'), runs=Count('id'))
+        UsageEvent.objects.filter(user=user, created_at__gte=now - WEEKLY_WINDOW)
+        .values('model_name', 'created_at')
     )
-    totals = {}
+    counts = {}
     for row in rows:
         model_id, _tier = split_pricing_id(row['model_name'])
         model = get_model_by_id(model_id)
         account = AI_ACCOUNTS.get(model.get('provider')) if model else None
         if not account:
             continue
-        entry = totals.setdefault(account, {'cost': Decimal('0'), 'runs': 0})
-        entry['cost'] += row['cost'] or Decimal('0')
-        entry['runs'] += row['runs']
-    grand = sum((e['cost'] for e in totals.values()), Decimal('0'))
-    breakdown = [
-        {
+        entry = counts.setdefault(account[0], {'week': 0, 'session': 0, 'last': None})
+        entry['week'] += 1
+        if row['created_at'] >= now - SESSION_WINDOW:
+            entry['session'] += 1
+        if entry['last'] is None or row['created_at'] > entry['last']:
+            entry['last'] = row['created_at']
+
+    subscriptions = []
+    for account_id, name in AI_ACCOUNTS.values():
+        connection = connections.get(ACCOUNT_CONNECTIONS.get(account_id))
+        entry = counts.get(account_id)
+        if connection is None and entry is None:
+            continue
+        reached = connection.plan_limit_reached_at if connection else None
+        # A refusal stands until a later reply on the account goes through,
+        # and no longer than a week (every plan window has turned by then).
+        if reached and (
+            reached < now - WEEKLY_WINDOW
+            or (entry and entry['last'] and entry['last'] > reached)
+        ):
+            reached = None
+        subscriptions.append({
             'account': account_id,
             'name': name,
-            'replies': entry['runs'],
-            'share_percent': (
-                round(float(entry['cost'] / grand * 100)) if grand > 0 else None
-            ),
-        }
-        for (account_id, name), entry in totals.items()
-    ]
-    breakdown.sort(key=lambda r: (-(r['share_percent'] or 0), -r['replies']))
-    return breakdown
+            'connected': connection is not None,
+            'replies_5h': entry['session'] if entry else 0,
+            'replies_week': entry['week'] if entry else 0,
+            'limit_reached_at': reached.isoformat() if reached else None,
+        })
+    return subscriptions
 
 
 def get_usage_status(user):
@@ -187,9 +218,9 @@ def get_usage_status(user):
                 user, WEEKLY_WINDOW, plan['weekly_usd'], now
             ),
         },
-        # This week's usage by AI account (ChatGPT, Claude, ...), so the
-        # workspace can show where it went.
-        'by_account': _account_breakdown(user, WEEKLY_WINDOW, now),
+        # How each AI subscription (ChatGPT, Gemini, ...) is tracking in
+        # Imagi, for the workspace's usage pop-up.
+        'subscriptions': _subscription_usage(user, now),
     }
 
 

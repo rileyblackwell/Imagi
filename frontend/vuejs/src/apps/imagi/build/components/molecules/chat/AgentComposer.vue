@@ -272,7 +272,86 @@
          so the panel never grows past the top of the sidebar; the calc
          budget covers the navbar + composer + panel header. -->
     <div class="iw-scroll max-h-[min(20rem,calc(var(--pop-room,calc(100dvh-19rem))-2.25rem))] overflow-y-auto">
-      <div class="px-3 py-2.5 space-y-3">
+      <!-- One card per AI subscription, in menu order. ChatGPT and Gemini
+           don't tell apps how much of a plan is used or when it frees up,
+           so each card counts Imagi's own replies on the account and says
+           when the plan last refused one for being at its limit. No bars:
+           a bar would claim a share of the plan nobody has reported. -->
+      <div class="px-3 py-2.5" data-testid="usage-subscriptions">
+        <p
+          v-if="usageStore.subscriptions.length === 0"
+          class="text-[11px] leading-snug text-sl-muted"
+          data-testid="usage-no-subscriptions"
+        >
+          Connect ChatGPT or Gemini in Settings to see how each plan is tracking here.
+        </p>
+        <div v-else class="space-y-2">
+          <div
+            v-for="sub in usageStore.subscriptions"
+            :key="sub.account"
+            :class="[
+              'rounded-[10px] border px-2.5 py-2',
+              sub.limitReachedAt ? 'border-sl-wait' : 'border-iw-hairline',
+            ]"
+            data-testid="usage-subscription"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] font-semibold text-sl-text">{{ sub.name }}</span>
+              <span
+                :class="[
+                  'inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em]',
+                  sub.limitReachedAt ? 'text-sl-wait' : 'text-sl-muted',
+                ]"
+                data-testid="usage-subscription-status"
+              >
+                <span
+                  :class="[
+                    'h-1.5 w-1.5 rounded-full',
+                    sub.limitReachedAt ? 'bg-sl-wait' : sub.connected ? 'bg-sl-ok' : 'bg-sl-faint',
+                  ]"
+                  aria-hidden="true"
+                ></span>
+                {{ subscriptionStatus(sub) }}
+              </span>
+            </div>
+            <div class="mt-1.5 grid grid-cols-2 divide-x divide-iw-hairline">
+              <div class="pr-2">
+                <p class="text-[10px] text-sl-muted">Last 5 hours</p>
+                <p class="text-[13px] font-semibold tabular-nums text-sl-text" data-testid="usage-session">
+                  {{ repliesText(sub.repliesSession) }}
+                </p>
+              </div>
+              <div class="pl-2">
+                <p class="text-[10px] text-sl-muted">This week</p>
+                <p class="text-[13px] font-semibold tabular-nums text-sl-text" data-testid="usage-week">
+                  {{ repliesText(sub.repliesWeek) }}
+                </p>
+              </div>
+            </div>
+            <p
+              v-if="sub.limitReachedAt"
+              class="mt-1.5 text-[11px] leading-snug text-sl-wait"
+              data-testid="usage-limit-note"
+            >
+              {{ limitNote(sub) }}
+            </p>
+            <a
+              v-if="sub.connected && PLAN_USAGE_LINKS[sub.account]"
+              :href="PLAN_USAGE_LINKS[sub.account]!.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-1.5 inline-block text-[11px] font-medium text-sl-muted underline decoration-iw-hairline underline-offset-2 hover:text-sl-text"
+            >
+              {{ PLAN_USAGE_LINKS[sub.account]!.label }}
+            </a>
+          </div>
+          <p class="text-[10px] leading-snug text-sl-faint">
+            Counts are Imagi's own. ChatGPT and Gemini don't share how much of a plan is left.
+          </p>
+        </div>
+      </div>
+      <!-- Imagi's own weekly allowance, below the subscriptions. -->
+      <div class="border-t border-t-iw-hairline px-3 py-2.5 space-y-3">
         <div v-for="meter in usageMeters" :key="meter.key">
           <div class="flex items-baseline justify-between gap-2">
             <span class="text-[12px] font-medium text-sl-muted">
@@ -296,39 +375,6 @@
           <p v-if="meter.resetsAt" class="mt-1 text-[10px] text-sl-faint">
             Resets {{ meter.resetsAt }}
           </p>
-        </div>
-      </div>
-      <!-- Where this week's usage went, one row per AI account, busiest
-           first. Kept up to date as runs finish. -->
-      <div
-        v-if="usageStore.byAccount.length > 0"
-        class="border-t border-t-iw-hairline px-3 py-2.5"
-        data-testid="usage-by-account"
-      >
-        <p class="text-[12px] font-medium text-sl-muted">
-          This week by AI account
-        </p>
-        <div
-          v-for="row in usageStore.byAccount"
-          :key="row.account"
-          class="mt-2"
-          data-testid="usage-account-row"
-        >
-          <div class="flex items-baseline justify-between gap-2">
-            <span class="text-[11px] font-medium text-sl-text">{{ row.name }}</span>
-            <span class="text-[11px] tabular-nums text-sl-muted">
-              {{ row.replies }} {{ row.replies === 1 ? 'reply' : 'replies' }}<template v-if="row.sharePercent !== null"> · {{ row.sharePercent }}%</template>
-            </span>
-          </div>
-          <div
-            v-if="row.sharePercent !== null"
-            class="relative mt-1 h-1 overflow-hidden rounded-full bg-sl-chip-bg"
-          >
-            <div
-              class="absolute inset-y-0 left-0 rounded-full bg-sl-faint [transition:width_var(--iw-dur-4)_var(--iw-ease-out)]"
-              :style="{ width: `${row.sharePercent}%` }"
-            ></div>
-          </div>
         </div>
       </div>
     </div>
@@ -574,7 +620,7 @@ import { useAgentStore } from '../../../stores/agentStore'
 // radii, elevation, focus ring). A var(--iw-*) with no token behind it
 // resolves to nothing, which would leave the popovers transparent.
 import '../../../styles/workspace.css'
-import { useUsageStore, formatResetTime } from '@/shared/stores/usage'
+import { useUsageStore, formatResetTime, type SubscriptionUsage } from '@/shared/stores/usage'
 import { useAIAccountsStore } from '../../../stores/aiAccountsStore'
 import { accountForModel, offeredAccounts, type AIAccountId } from '../../../utils/aiAccounts'
 import { isBuiltInInput, useDictation } from '../../../composables/useDictation'
@@ -806,10 +852,34 @@ onBeforeUnmount(() => {
   window.visualViewport?.removeEventListener('resize', onViewportChange)
 })
 
-/** The usage chip: "12% used" once the week's usage is known. */
-const usageChipText = computed(() =>
-  usageStore.weeklyPercent !== null ? `${usageStore.weeklyPercent}% used` : 'Usage'
-)
+/** The usage chip: "Limit reached" while a connected plan says it is at its
+ *  limit, else "12% used" once the week's usage is known. */
+const usageChipText = computed(() => {
+  if (usageStore.limitedSubscriptions.length > 0) return 'Limit reached'
+  return usageStore.weeklyPercent !== null ? `${usageStore.weeklyPercent}% used` : 'Usage'
+})
+
+/** Where each provider shows a plan's real usage. Gemini has none we can
+ *  point to yet, so its card has no link. */
+const PLAN_USAGE_LINKS: Record<string, { href: string; label: string } | undefined> = {
+  chatgpt: { href: 'https://chatgpt.com/', label: 'Full plan usage: ChatGPT, Settings > Usage' },
+}
+
+function repliesText(count: number): string {
+  return `${count} ${count === 1 ? 'reply' : 'replies'}`
+}
+
+function subscriptionStatus(sub: SubscriptionUsage): string {
+  if (sub.limitReachedAt) return 'Limit reached'
+  return sub.connected ? 'Your plan' : 'Not connected'
+}
+
+/** "Your ChatGPT plan hit its limit at 3:12 PM." The provider doesn't say
+ *  when it frees up, so neither does this. */
+function limitNote(sub: SubscriptionUsage): string {
+  const when = formatResetTime(sub.limitReachedAt)
+  return `Your ${sub.name} plan hit its usage limit${when ? ` at ${when}` : ''}. It clears once a reply goes through again.`
+}
 
 // Usage as you go: load it with the composer, refresh it a moment after the
 // last run in the workspace finishes (coordinator or thread; the delay lets
@@ -854,7 +924,7 @@ const planSummary = computed(() =>
  *  Missing data renders as unknown (em-dash, no bar) — never as 0%. */
 const usageMeters = computed(() => {
   const rows = [
-    { key: 'week', label: 'Weekly limit', win: usageStore.weekly, percent: usageStore.weeklyPercent },
+    { key: 'week', label: 'Imagi weekly limit', win: usageStore.weekly, percent: usageStore.weeklyPercent },
   ]
   return rows.map(({ key, label, win, percent }) => {
     // Known usage with no limit would be an unlimited plan (none exists

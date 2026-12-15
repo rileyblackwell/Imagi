@@ -305,24 +305,43 @@ class UsageWindowTests(APITestCase):
         self.assertEqual(windows['weekly']['used_usd'], 0)
 
 
-class UsageByAccountTests(APITestCase):
-    """This week's usage split by AI account, for the workspace."""
+class SubscriptionUsageTests(APITestCase):
+    """How each AI subscription is tracking in Imagi, for the usage pop-up."""
 
     def setUp(self):
         self.user = make_user()
 
-    def test_empty_without_usage(self):
-        self.assertEqual(get_usage_status(self.user)['by_account'], [])
+    def subscriptions(self):
+        return get_usage_status(self.user)['subscriptions']
 
-    def test_groups_runs_by_account_busiest_first(self):
+    def connect(self, provider='openai', **fields):
+        from apps.Connections.models import AIAccount
+        return AIAccount.objects.create(user=self.user, provider=provider, **fields)
+
+    def test_empty_without_connections_or_usage(self):
+        self.assertEqual(self.subscriptions(), [])
+
+    def test_a_connected_account_shows_with_no_replies_yet(self):
+        self.connect()
+        self.assertEqual(self.subscriptions(), [{
+            'account': 'chatgpt', 'name': 'ChatGPT', 'connected': True,
+            'replies_5h': 0, 'replies_week': 0, 'limit_reached_at': None,
+        }])
+
+    def test_counts_replies_in_five_hours_and_the_week_per_account(self):
+        self.connect()
         record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.30)
         record_usage(self.user, 'gpt-6-luna:fast', 1000, 0, cost_usd=0.30)
+        earlier = record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.30)
+        UsageEvent.objects.filter(pk=earlier.pk).update(
+            created_at=timezone.now() - timedelta(hours=6)
+        )
         record_usage(self.user, 'claude-opus-5-5', 1000, 0, cost_usd=0.20)
-        rows = get_usage_status(self.user)['by_account']
-        self.assertEqual(rows, [
-            {'account': 'chatgpt', 'name': 'ChatGPT', 'replies': 2, 'share_percent': 75},
-            {'account': 'claude', 'name': 'Claude', 'replies': 1, 'share_percent': 25},
-        ])
+        rows = self.subscriptions()
+        self.assertEqual(
+            [(r['account'], r['connected'], r['replies_5h'], r['replies_week']) for r in rows],
+            [('chatgpt', True, 2, 3), ('claude', False, 1, 1)],
+        )
 
     def test_only_this_week_and_only_this_user(self):
         old = record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=1.0)
@@ -331,19 +350,32 @@ class UsageByAccountTests(APITestCase):
         )
         record_usage(make_user('other'), 'claude-opus-5-5', 1000, 0, cost_usd=1.0)
         record_usage(self.user, 'claude-opus-5-5', 1000, 0, cost_usd=0.5)
-        rows = get_usage_status(self.user)['by_account']
-        self.assertEqual([(r['account'], r['replies']) for r in rows], [('claude', 1)])
+        rows = self.subscriptions()
+        self.assertEqual([(r['account'], r['replies_week']) for r in rows], [('claude', 1)])
 
     def test_unknown_models_are_left_out(self):
         record_usage(self.user, 'mystery-model', 1000, 0, cost_usd=0.5)
-        self.assertEqual(get_usage_status(self.user)['by_account'], [])
+        self.assertEqual(self.subscriptions(), [])
+
+    def test_limit_reached_shows_until_a_later_reply_goes_through(self):
+        record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.1)
+        reached = timezone.now()
+        self.connect(plan_limit_reached_at=reached)
+        self.assertEqual(self.subscriptions()[0]['limit_reached_at'], reached.isoformat())
+        record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.1)
+        self.assertIsNone(self.subscriptions()[0]['limit_reached_at'])
+
+    def test_limit_reached_over_a_week_ago_is_dropped(self):
+        self.connect(plan_limit_reached_at=timezone.now() - timedelta(days=8))
+        self.assertIsNone(self.subscriptions()[0]['limit_reached_at'])
 
     def test_usage_endpoint_includes_it(self):
         record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.1)
         self.client.force_authenticate(self.user)
         response = self.client.get(reverse('api-usage-status'))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data['by_account'][0]['name'], 'ChatGPT')
+        self.assertEqual(response.data['subscriptions'][0]['name'], 'ChatGPT')
+        self.assertNotIn('by_account', response.data)
 
 
 class FallbackRateTests(APITestCase):
