@@ -38,6 +38,16 @@ describe('StarterDesign', () => {
     expect(w.find('.tile').exists()).toBe(false)
   })
 
+  it('keeps each dropdown\'s text clear of its mark and chevron', () => {
+    // .projects-page .pm-field sets its own padding and size, so the
+    // dropdowns' room for the mark and chevron has to be important.
+    const w = mountWith()
+    for (const id of ['design-style', 'design-colour']) {
+      const classes = w.find(`#${id}`).classes()
+      expect(classes).toEqual(expect.arrayContaining(['!pl-[3rem]', '!pr-[2.5rem]', '!text-[14.5px]']))
+    }
+  })
+
   it('picks a style from the dropdown and goes back to Let Imagi choose', async () => {
     const w = mountWith()
     await w.find('#design-style').setValue('friendly')
