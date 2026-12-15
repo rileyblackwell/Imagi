@@ -10,7 +10,7 @@
       <!-- Overview -->
       <section class="docs-section">
         <h2 class="docs-h2">
-          The Build Workspace
+          The Workspace
         </h2>
         <div class="docs-prose">
           <p>

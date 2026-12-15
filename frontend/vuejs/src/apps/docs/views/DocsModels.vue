@@ -11,7 +11,7 @@
       <section class="docs-section">
         <div class="docs-prose">
           <p>
-            Every message you send in the Build workspace is handled by an AI model. Imagi gives you two simple settings in
+            Every message you send in the workspace is handled by an AI model. Imagi gives you two simple settings in
             the chat toolbar—a <strong class="ink-strong">model</strong> and a
             <strong class="ink-strong">reasoning effort</strong>—picked from one menu that lists every option in
             <em>Faster → Smarter</em> order, with a line on what each one is for.
@@ -178,7 +178,7 @@
           <DocsNavigationCard
             to="/docs/building"
             title="Building with AI"
-            description="Put your model and reasoning choices to work in the Build workspace."
+            description="Put your model and reasoning choices to work in the workspace."
           />
         </div>
       </section>

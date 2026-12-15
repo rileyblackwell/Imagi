@@ -77,7 +77,7 @@
             The Usage panel
           </h3>
           <p class="docs-note__body">
-            In the Build workspace, the Usage button in the chat toolbar shows how much of your weekly allowance is
+            In the workspace, the Usage button in the chat toolbar shows how much of your weekly allowance is
             used and when the oldest usage frees up. A lighter model or lower reasoning effort makes it go further.
           </p>
         </div>
