@@ -407,6 +407,7 @@ describe('ChatConversation keeps the newest message in view', () => {
     vi.stubGlobal('ResizeObserver', class {
       constructor(cb: () => void) { onResize = cb }
       observe() {}
+      unobserve() {}
       disconnect() {}
     })
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { cb(0); return 1 })
@@ -421,6 +422,96 @@ describe('ChatConversation keeps the newest message in view', () => {
     onResize!()
 
     expect(el.scrollTop).toBe(900)
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  /** A transcript with a real-looking scroll box: 2000px of messages in a
+   *  500px window, a scrollTo spy, and a handle on the size observer. */
+  function mountScrollable(messages: AIMessage[], isProcessing = false) {
+    let onResize: (() => void) | null = null
+    const observed: Element[] = []
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(cb: () => void) { onResize = cb }
+      observe(target: Element) { observed.push(target) }
+      unobserve() {}
+      disconnect() {}
+    })
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { cb(0); return 1 })
+    const wrapper = mount(ChatConversation, {
+      props: { messages, isProcessing },
+      attachTo: document.body,
+    })
+    const el = wrapper.find('.iw-scroll').element as HTMLElement
+    Object.defineProperty(el, 'scrollHeight', { configurable: true, value: 2000 })
+    Object.defineProperty(el, 'clientHeight', { configurable: true, value: 500 })
+    const scrollTo = vi.fn()
+    ;(el as any).scrollTo = scrollTo
+    return { wrapper, el, scrollTo, observed, resize: () => onResize!() }
+  }
+
+  const scrollEvent = (el: HTMLElement, top: number) => {
+    el.scrollTop = top
+    el.dispatchEvent(new Event('scroll'))
+  }
+
+  it('watches the transcript growing, not just the window around it', async () => {
+    // A thread card or a font settling in after the jump makes the list
+    // taller without resizing the scroll box; that used to strand the newest
+    // message under the composer.
+    const { wrapper, el, scrollTo, observed, resize } = mountScrollable([user('hi'), assistant('Done.')])
+    await wrapper.vm.$nextTick()
+    expect(observed).toContain(el)
+    expect(observed.some(t => t !== el && el.contains(t))).toBe(true)
+
+    scrollTo.mockClear()
+    resize()
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2000, behavior: 'auto' })
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  it('jumps straight to the end when the history loads in', async () => {
+    const { wrapper, scrollTo } = mountScrollable([])
+    scrollTo.mockClear()
+    await wrapper.setProps({ messages: [user('hi'), assistant('Done.')] })
+    await wrapper.vm.$nextTick()
+    expect(scrollTo).toHaveBeenCalledWith({ top: 2000, behavior: 'auto' })
+    expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }))
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  it('does not let its own glide to the bottom unpin the transcript', async () => {
+    const { wrapper, el, scrollTo, resize } = mountScrollable([user('hi'), assistant('Done.')])
+    await wrapper.vm.$nextTick()
+    scrollEvent(el, 1500) // at the bottom
+    await wrapper.setProps({ messages: [user('hi'), assistant('Done.'), { ...assistant('One more thing.'), id: 'a2' }] })
+    await wrapper.vm.$nextTick()
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2000, behavior: 'smooth' })
+
+    // Partway through the glide: far from the bottom, but not the user's doing.
+    scrollEvent(el, 900)
+    scrollTo.mockClear()
+    resize()
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2000, behavior: 'auto' })
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  it('stops following once the user scrolls up, and holds still under a finger', async () => {
+    const { wrapper, el, scrollTo, resize } = mountScrollable([user('hi'), assistant('Done.')], true)
+    await wrapper.vm.$nextTick()
+    el.dispatchEvent(new Event('touchstart'))
+    scrollTo.mockClear()
+    // A streaming delta while the finger is down must not yank the list.
+    resize()
+    expect(scrollTo).not.toHaveBeenCalled()
+
+    scrollEvent(el, 600) // dragged up to read
+    el.dispatchEvent(new Event('touchend'))
+    resize()
+    expect(scrollTo).not.toHaveBeenCalled()
     wrapper.unmount()
     vi.unstubAllGlobals()
   })
