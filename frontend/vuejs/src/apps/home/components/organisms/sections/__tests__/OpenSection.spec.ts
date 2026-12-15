@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import OpenSection from '../OpenSection.vue'
 
-const stubs = { LineIcon: true }
+const stubs = { ProductPanel: true }
 const directives = { reveal: {} }
 
 describe('OpenSection (why build with Imagi)', () => {
@@ -17,18 +17,23 @@ describe('OpenSection (why build with Imagi)', () => {
   })
 
   it('gives three reasons, each a heading and one line, with no labels or sub-points', () => {
-    const cards = wrapper().findAll('.sl-card')
-    expect(cards.map((c) => c.find('.sl-card__title').text())).toEqual([
+    const cards = wrapper().findAll('.fm-cols li')
+    expect(cards.map((c) => c.find('h3').text())).toEqual([
       'Bring your own AI',
       'Launch when you\u2019re ready',
       'Open and transparent'
     ])
-    expect(cards.map((c) => c.find('.sl-card__body').text())).toEqual([
+    expect(cards.map((c) => c.find('p').text())).toEqual([
       'Connect the AI subscription you already pay for, so there\u2019s no extra AI bill.',
       'One click puts your app online with its own link.',
       'Imagi is open source, so nothing\u2019s hidden, you\u2019re never locked in, and you\u2019re free to change Imagi itself to make it your own.'
     ])
     expect(wrapper().find('.sl-highlights').exists()).toBe(false)
-    expect(wrapper().text()).not.toContain('Coming soon')
+  })
+
+  it('shows the reasons as pieces of the app, not icons', () => {
+    const w = wrapper()
+    expect(w.findAll('product-panel-stub').map((p) => p.attributes('kind'))).toEqual(['ai', 'deploy', 'repo'])
+    expect(w.find('.sl-card__icon').exists()).toBe(false)
   })
 })

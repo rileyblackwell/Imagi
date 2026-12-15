@@ -22,6 +22,7 @@ describe('Home (Spotlight)', () => {
     // `.dark` class the theme store puts on <html>, so the page never forces dark.
     const root = mount(Home, { global: { stubs } }).element as HTMLElement
     expect(root.classList.contains('spotlight')).toBe(true)
+    expect(root.classList.contains('frame-home')).toBe(true)
     expect(root.classList.contains('dark')).toBe(false)
     expect(root.querySelector('.layout')).not.toBeNull()
   })

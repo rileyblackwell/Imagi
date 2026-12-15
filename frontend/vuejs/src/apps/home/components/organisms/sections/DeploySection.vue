@@ -1,57 +1,50 @@
 <!--
   Step 02 — Deploy: one click puts your app online, and a monthly plan keeps
-  it running. The step row underneath names where it's hosted, how it's paid
-  for, and importing a project later. Prices live on the pricing page.
+  it running (the Frame look, styles/frame.css). A painted frame shows the
+  app and its database online and what costs what; the three points
+  underneath name where it's hosted, how it's paid for, and importing a
+  project later. Prices live on the pricing page.
 -->
 <template>
-  <section
-    id="deploy"
-    class="sl-sec scroll-mt-14 isolate overflow-hidden
-      before:pointer-events-none before:absolute before:left-1/2 before:top-0 before:z-[-1] before:h-[560px]
-      before:w-[min(1100px,140vw)] before:-translate-x-1/2 before:content-['']
-      before:bg-[radial-gradient(ellipse_50%_60%_at_50%_0%,var(--sl-section-glow),transparent_70%)]"
-  >
+  <section id="deploy" class="fm-sec scroll-mt-14">
     <div class="sl-wrap">
-      <div v-reveal class="sl-head">
-        <p class="sl-eyebrow">
-          <span class="sl-grad-text font-bold">02</span><span>Deploy</span>
-        </p>
-        <h2 class="sl-display sl-h2">Put it online, simply</h2>
+      <div class="fm-head">
+        <div>
+          <p class="fm-step"><b>02</b><span>Deploy</span></p>
+          <h2 class="sl-display sl-h2">Put it online, simply</h2>
+        </div>
         <p class="sl-lede">
           When your app is ready, one click puts it online with its own link. Building is free,
           and a monthly plan keeps your apps running.
         </p>
       </div>
 
-      <ol
-        v-reveal="{ delay: 60 }"
-        class="mx-0 mb-0 mt-[clamp(48px,6vw,72px)] grid list-none grid-cols-3 gap-0 border-t border-t-sl-line p-0
-          max-[560px]:grid-cols-1 max-[560px]:gap-y-5"
-      >
-        <li
-          v-for="(item, index) in plans"
-          :key="item.title"
-          class="flex min-w-0 flex-col gap-2 pb-0 pr-[clamp(16px,2vw,28px)] pt-6 max-[560px]:pr-0"
-          :class="index > 0
-            ? 'border-l border-l-sl-line pl-[clamp(16px,2vw,28px)] max-[560px]:pl-0 max-[560px]:[border-left:0] max-[560px]:border-t max-[560px]:border-t-sl-line max-[560px]:pt-5'
-            : 'pl-0'"
-        >
-          <span class="text-[12px] font-semibold uppercase tracking-[0.18em] text-sl-muted">{{ item.when }}</span>
-          <h3 class="deploy-step__title m-0 text-[18px] font-semibold tracking-[-0.01em]">{{ item.title }}</h3>
-          <p class="m-0 text-[15px] text-sl-muted text-pretty">{{ item.body }}</p>
+      <ArtFrame tone="dawn">
+        <div class="fm-float fm-float--2">
+          <ProductPanel kind="services" />
+          <ProductPanel kind="costs" />
+        </div>
+      </ArtFrame>
+
+      <ul class="fm-cols">
+        <li v-for="item in plans" :key="item.title">
+          <span class="fm-label">{{ item.when }}</span>
+          <h3 class="deploy-step__title">{{ item.title }}</h3>
+          <p>{{ item.body }}</p>
         </li>
-      </ol>
+      </ul>
     </div>
   </section>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
-import reveal from '@/apps/home/directives/reveal'
+import ArtFrame from '@/apps/home/components/atoms/media/ArtFrame.vue'
+import ProductPanel from '@/apps/home/components/molecules/ProductPanel.vue'
 
 export default defineComponent({
   name: 'DeploySection',
-  directives: { reveal },
+  components: { ArtFrame, ProductPanel },
   props: {
     plans: {
       type: Array,

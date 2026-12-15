@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import FeaturesSection from '../FeaturesSection.vue'
 
-const stubs = { ProductShot: true, LineIcon: true }
+const stubs = { ProductPanel: true }
 const directives = { reveal: {} }
 
 describe('FeaturesSection (step 01, Build)', () => {
@@ -10,8 +10,8 @@ describe('FeaturesSection (step 01, Build)', () => {
 
   it('is step 01, Build, and takes in creating a project', () => {
     const w = wrapper()
-    expect(w.find('.sl-eyebrow').text()).toContain('01')
-    expect(w.find('.sl-eyebrow').text()).toContain('Build')
+    expect(w.find('.fm-step').text()).toContain('01')
+    expect(w.find('.fm-step').text()).toContain('Build')
     expect(w.find('h2').text()).toBe('Build your app')
     expect(w.find('.create-summary__title').text()).toBe('Start with a short brief')
     expect(w.findAll('.brief-step__title')).toHaveLength(0)
@@ -29,10 +29,18 @@ describe('FeaturesSection (step 01, Build)', () => {
   })
 
   it('shows the create form, then the workspace', () => {
-    const srcs = wrapper().findAll('product-shot-stub').map((s) => s.attributes('src'))
+    const srcs = wrapper().findAll('.fm-art > img').map((s) => s.attributes('src'))
     expect(srcs).toEqual([
       '/product/create-brief.webp',
       '/product/build-workspace.webp'
     ])
+  })
+
+  it('keeps the workspace caption and shows close-ups for the three points', () => {
+    const w = wrapper()
+    expect(w.find('figcaption').text()).toBe(
+      'A real project mid-conversation: Ticker Insights, with one thread finished and one still working.'
+    )
+    expect(w.findAll('product-panel-stub').map((p) => p.attributes('kind'))).toEqual(['ask', 'threads', 'browser'])
   })
 })

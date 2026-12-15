@@ -18,23 +18,30 @@ describe('ClosingSection', () => {
     expect(w.text()).toContain('Free to build. No card needed.')
   })
 
-  it('on the home page, mirrors the hero: lit word, starting choices, the same free line', () => {
+  it('on the home page, mirrors the hero: plain title, starting choices, the same free line', () => {
     const w = mount(ClosingSection, {
       global: { stubs, directives },
       props: {
         eyebrow: '',
         title: 'Build your app the open way',
-        titleAccent: 'open',
         promptSize: 'lg',
         suggestions: [{ label: 'Website', text: 'A simple website for my ' }],
         footnote: 'Build free with your own AI subscription.'
       }
     })
     expect(w.find('h2').text()).toBe('Build your app the open way')
-    expect(w.find('h2 em.sl-run').text()).toBe('open')
+    expect(w.find('h2 em').exists()).toBe(false)
     expect(w.find('.sl-eyebrow').exists()).toBe(false)
     expect(w.text()).toContain('Website')
     expect(w.text()).toContain('Build free with your own AI subscription.')
+  })
+
+  it('still lights a word when a page asks for one', () => {
+    const w = mount(ClosingSection, {
+      global: { stubs, directives },
+      props: { title: 'Build your app the open way', titleAccent: 'open' }
+    })
+    expect(w.find('h2 em.sl-run').text()).toBe('open')
   })
 
   it('keeps its plain look elsewhere: eyebrow, unlit title, no starting choices', () => {
