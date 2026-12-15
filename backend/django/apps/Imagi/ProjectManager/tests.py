@@ -1088,8 +1088,18 @@ class ParallelInitialBuildTests(TransactionTestCase):
         self._run()
         self.queue_auth_restyle.assert_called_once_with(self.project.pk, self.user.pk)
 
-    def test_the_backend_is_built_beside_the_pages_then_connected_to_the_ones_that_landed(self):
-        self._run({'contact': 'fail'})
+    def test_the_first_build_is_pages_only_by_default(self):
+        self.assertFalse(settings.IMAGI_BUILDER.get('INITIAL_BUILD_BACKEND', False))
+        self._run()
+        self.queue_backend_build.assert_not_called()
+        self.queue_page_wiring.assert_not_called()
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.generation_status, 'completed')
+
+    def test_the_backend_is_built_beside_the_pages_when_switched_on(self):
+        builder = {**settings.IMAGI_BUILDER, 'INITIAL_BUILD_BACKEND': True}
+        with self.settings(IMAGI_BUILDER=builder):
+            self._run({'contact': 'fail'})
 
         self.queue_backend_build.assert_called_once()
         project_id, user_id, plan = self.queue_backend_build.call_args.args
@@ -1100,13 +1110,6 @@ class ParallelInitialBuildTests(TransactionTestCase):
         project_id, user_id, backend_task, landed = self.queue_page_wiring.call_args.args
         self.assertIs(backend_task, self.queue_backend_build.return_value)
         self.assertEqual([p.slug for p in landed], ['home', 'about'])
-
-    def test_the_backend_thread_can_be_switched_off(self):
-        builder = {**settings.IMAGI_BUILDER, 'INITIAL_BUILD_BACKEND': False}
-        with self.settings(IMAGI_BUILDER=builder):
-            self._run()
-        self.queue_backend_build.assert_not_called()
-        self.queue_page_wiring.assert_not_called()
 
     def test_home_asks_with_the_prompt_sent_when_create_was_clicked(self):
         from apps.Imagi.Build.services import head_start

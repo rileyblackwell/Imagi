@@ -58,9 +58,11 @@ more thread restyles those pages to match it, in the background and outside
 this build's deadline (auth_restyle_service).
 
 The pages are presentational and call no API, so each one lands on its own.
-The server side of the app's first features is built beside them: once the
-pages are planned, one more thread builds the backend, and once every page
-is in, that thread connects the pages to it (backend_build_service).
+The first build stops there: the project keeps its prebuilt Django backend,
+not built out, and backend work comes later when the founder asks the
+coordinator for it (Riley, 2026-12-15). With IMAGI_BUILDER's
+INITIAL_BUILD_BACKEND on, one more thread builds the backend beside the pages
+and then connects them to it (backend_build_service).
 
 Build progress is tracked on the existing Project.generation_status field
 ('generating' -> 'completed'/'failed'). Because each page stands alone, this is
@@ -879,10 +881,11 @@ def _run_initial_build(project_id: int, user_id: int) -> None:
             for task in rest_tasks:
                 futures[submit(task)] = task
 
-            # The app's server side is built while the pages are written,
-            # then connected to them once they are in (backend_build_service).
+            # Off by default: the first build is pages only. When switched
+            # on, the app's server side is built while the pages are
+            # written, then connected to them (backend_build_service).
             backend_task = None
-            if builder.get('INITIAL_BUILD_BACKEND', True):
+            if builder.get('INITIAL_BUILD_BACKEND', False):
                 backend_task = queue_backend_build(project_id, user_id, plan)
 
             for future in as_completed(futures):
