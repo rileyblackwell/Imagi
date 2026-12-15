@@ -125,8 +125,10 @@
         </main>
 
         <!-- Footer (hidden for full-screen app-shell views like the builder);
-             BaseFooter supplies its own white / dark #0a0a0a canvas + hairline. -->
-        <BaseFooter v-if="!appShell" />
+             BaseFooter supplies its own canvas + hairline. It sits on its own
+             layer (relative z-10), as in DefaultLayout, so a section's fixed
+             page floor (the docs' bg-sl-bg layer at z-0) can't paint over it. -->
+        <BaseFooter v-if="!appShell" class="relative z-10" />
       </div>
 
       <!-- Mobile scrim: dims the content behind the drawer and taps to close.

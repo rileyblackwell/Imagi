@@ -30,4 +30,16 @@ describe('DashboardLayout', () => {
     expect(bar.exists()).toBe(true)
     expect(bar.find('.sidebar-toggle').exists()).toBe(true)
   })
+
+  // The docs paint a fixed page floor at z-0; the footer must sit above it,
+  // or the floor hides everything in it but the logo.
+  it('puts the footer on its own layer above the page floor', () => {
+    const footer = mountLayout({ siteNav: true }).find('footer')
+    expect(footer.exists()).toBe(true)
+    expect(footer.classes()).toEqual(expect.arrayContaining(['relative', 'z-10']))
+  })
+
+  it('leaves the footer out of an app shell', () => {
+    expect(mountLayout({ appShell: true }).find('footer').exists()).toBe(false)
+  })
 })
