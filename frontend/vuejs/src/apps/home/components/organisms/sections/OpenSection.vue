@@ -1,16 +1,12 @@
 <!--
   Why build with Imagi, straight after the hero: what Imagi is in one line,
-  then three reasons to use it as Spotlight cards.
+  then the three reasons, shown first as pieces of the real app in a painted
+  frame and then in words (the Frame look, styles/frame.css).
 -->
 <template>
-  <section
-    class="sl-sec scroll-mt-14 isolate overflow-hidden
-      before:pointer-events-none before:absolute before:left-1/2 before:top-0 before:z-[-1] before:h-[560px]
-      before:w-[min(1100px,140vw)] before:-translate-x-1/2 before:content-['']
-      before:bg-[radial-gradient(ellipse_50%_60%_at_50%_0%,var(--sl-section-glow),transparent_70%)]"
-  >
+  <section class="fm-sec scroll-mt-14">
     <div class="sl-wrap">
-      <div v-reveal class="sl-head">
+      <div class="fm-head">
         <h2 class="sl-display sl-h2">Why build with Imagi</h2>
         <p class="sl-lede">
           Imagi is an open-source app builder for everyone, whether you code or not. Describe
@@ -19,31 +15,32 @@
         </p>
       </div>
 
-      <div class="sl-cards">
-        <article
-          v-for="(card, index) in cards"
-          :key="card.title"
-          v-reveal="{ delay: 80 + index * 80 }"
-          class="sl-card"
-        >
-          <span class="sl-card__icon"><LineIcon :name="card.icon" /></span>
+      <ArtFrame tone="sky">
+        <div class="fm-float fm-float--3">
+          <ProductPanel kind="ai" />
+          <ProductPanel kind="deploy" />
+          <ProductPanel kind="repo" />
+        </div>
+      </ArtFrame>
+
+      <ul class="fm-cols">
+        <li v-for="card in cards" :key="card.title">
           <h3 class="sl-card__title">{{ card.title }}</h3>
-          <p class="sl-card__body">{{ card.description }}</p>
-        </article>
-      </div>
+          <p>{{ card.description }}</p>
+        </li>
+      </ul>
     </div>
   </section>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
-import reveal from '@/apps/home/directives/reveal'
-import { LineIcon } from '@/shared/components'
+import ArtFrame from '@/apps/home/components/atoms/media/ArtFrame.vue'
+import ProductPanel from '@/apps/home/components/molecules/ProductPanel.vue'
 
 export default defineComponent({
   name: 'OpenSection',
-  components: { LineIcon },
-  directives: { reveal },
+  components: { ArtFrame, ProductPanel },
   props: {
     cards: {
       type: Array,

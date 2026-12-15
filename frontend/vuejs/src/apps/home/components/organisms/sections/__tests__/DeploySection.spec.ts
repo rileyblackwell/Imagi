@@ -10,8 +10,8 @@ describe('DeploySection (step 02)', () => {
 
   it('is step 02, with no coming soon label', () => {
     const w = wrapper()
-    expect(w.find('.sl-eyebrow').text()).toContain('02')
-    expect(w.find('.sl-eyebrow').text()).toContain('Deploy')
+    expect(w.find('.fm-step').text()).toContain('02')
+    expect(w.find('.fm-step').text()).toContain('Deploy')
     expect(w.text()).not.toContain('Coming soon')
   })
 

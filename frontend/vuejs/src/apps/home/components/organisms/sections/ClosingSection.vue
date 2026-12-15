@@ -4,8 +4,8 @@
   stays one quiet link away. Home, About, Terms and Privacy all close here.
 
   On the home page it mirrors the hero, so the page ends the way it began:
-  a headline with one lit word, the full-size prompt with its starting
-  choices, and the same line about what's free (Home passes these in).
+  the headline, the full-size prompt with its starting choices, and the same
+  line about what's free (Home passes these in).
 -->
 <template>
   <section

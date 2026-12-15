@@ -61,9 +61,18 @@ describe('HeroSection', () => {
     expect(mount(HeroSection, { global: { stubs } }).find('.outputs').exists()).toBe(false)
   })
 
-  it('keeps the hero free of product shots', () => {
+  it('shows the build workspace in one painted frame below the prompt', () => {
     mockReducedMotion(true)
-    expect(mount(HeroSection, { global: { stubs } }).find('img').exists()).toBe(false)
+    const imgs = mount(HeroSection, { global: { stubs } }).findAll('.fm-art > img')
+    expect(imgs.map((i) => i.attributes('src'))).toEqual(['/product/build-workspace.webp'])
+    expect(imgs[0].attributes('loading')).toBe('eager')
+  })
+
+  it('keeps every word of the headline plain, with none highlighted', () => {
+    mockReducedMotion(true)
+    const h1 = mount(HeroSection, { global: { stubs } }).find('h1')
+    expect(h1.text()).toBe('The open way to build apps')
+    expect(h1.find('em').exists()).toBe(false)
   })
 
   it('keeps a plain instruction in the box when motion is reduced', async () => {
