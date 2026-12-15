@@ -84,53 +84,26 @@ export const FileService = {
    */
   async getProjectFiles(projectId: string): Promise<ProjectFile[]> {
     console.debug('File API - getting project files:', { projectId })
-    
+
     try {
-      // Try to get all files from the consolidated API endpoint first (backward compatibility)
-      try {
-        const response = await api.get(`/v1/builder/${projectId}/directories/`)
-        
-        // Check if response is HTML instead of JSON
-        const contentType = response.headers['content-type'] || '';
-        if (contentType.includes('text/html') || 
-            (typeof response.data === 'string' && response.data.trim().startsWith('<!DOCTYPE'))) {
-          console.error('Received HTML response instead of JSON:', {
-            contentType,
-            dataStart: typeof response.data === 'string' ? response.data.substring(0, 50) : 'not a string'
-          });
-          throw new Error('Invalid response format: received HTML instead of JSON');
-        }
-        
-        if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-          console.debug('File API - retrieved files using directories endpoint:', response.data.length)
-          return response.data || []
-        }
-      } catch (dirError) {
-        console.warn('File API - directories endpoint failed, trying separate endpoints:', dirError)
+      const response = await api.get(`/v1/builder/${projectId}/directories/`)
+
+      // Check if response is HTML instead of JSON
+      const contentType = response.headers['content-type'] || '';
+      if (contentType.includes('text/html') ||
+          (typeof response.data === 'string' && response.data.trim().startsWith('<!DOCTYPE'))) {
+        console.error('Received HTML response instead of JSON:', {
+          contentType,
+          dataStart: typeof response.data === 'string' ? response.data.substring(0, 50) : 'not a string'
+        });
+        throw new Error('Invalid response format: received HTML instead of JSON');
       }
-      
-      // If the directories endpoint failed or returned empty, try the new separate endpoints
-      console.debug('File API - trying separate template and static endpoints')
-      
-      const detailsResponse = await api.get(`/v1/builder/${projectId}/details/`)
-      
-      if (detailsResponse.data && detailsResponse.data.file_counts) {
-        console.log('File API - project details retrieved:', detailsResponse.data)
-      }
-      
-      // Get templates first
-      const templatesResponse = await api.get(`/v1/builder/${projectId}/templates/`)
-      const templates = templatesResponse.data || []
-      
-      // Then get static files
-      const staticResponse = await api.get(`/v1/builder/${projectId}/static/`)
-      const staticFiles = staticResponse.data || []
-      
-      // Combine results
-      const combinedFiles = [...templates, ...staticFiles]
-      
-      console.debug('File API - retrieved files using separate endpoints:', combinedFiles.length)
-      return combinedFiles
+
+      // The directories endpoint is the only file listing the backend serves.
+      // The details/templates/static fallback that used to follow a failure
+      // here called routes that no longer exist, so every failure (a lapsed
+      // sign-in, say) turned into a second error and a 404.
+      return Array.isArray(response.data) ? response.data : []
     } catch (error) {
       console.error('File API - error getting project files:', error)
       throw error

@@ -6,6 +6,8 @@ import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { validationPlugin } from '@/apps/auth/plugins/validation'
 import config from '@/shared/config'
+import { useAuthStore } from '@/shared/stores/auth'
+import { installSessionExpiryHandler } from '@/shared/services/sessionExpiry'
 
 // Import Tailwind styles
 import 'tailwindcss/tailwind.css'
@@ -56,6 +58,10 @@ app.config.globalProperties.$axios = axios
 app.use(pinia)
 app.use(router)
 app.use(validationPlugin)
+
+// A sign-in the server no longer accepts goes back to the sign-in page
+// instead of leaving every request on the page failing.
+installSessionExpiryHandler(router, () => useAuthStore())
 
 // Mount app
 app.mount('#app')
