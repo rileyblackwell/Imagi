@@ -1,7 +1,7 @@
 /**
  * projectBrief.ts — the starter design behind the projects page's create form.
  *
- * The form's last step, "Set the look", is the app's first design system, and
+ * The form's last step, "How does it look?", is the app's first design system, and
  * it asks for two things only: a style and a colour scheme. A style carries
  * its own fonts, corners and card treatment; a scheme carries its colours and
  * whether the app is light or dark. The choice is sent as plain text in

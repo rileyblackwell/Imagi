@@ -4,7 +4,7 @@ import StarterDesign from '../molecules/brief/StarterDesign.vue'
 import { emptyDesign, CUSTOM_SCHEME_ID, type StarterDesign as Design } from '../../utils/projectBrief'
 
 /**
- * Set the look asks two things: a style (tiles that each picture the app) and
+ * How does it look asks two things: a style (tiles that each picture the app) and
  * a colour scheme (a row of dots). Each tap picks, a second tap undoes, and
  * the large preview only appears once something is picked.
  */

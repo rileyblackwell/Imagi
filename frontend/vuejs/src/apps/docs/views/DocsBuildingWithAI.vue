@@ -72,15 +72,16 @@
           Getting Started
         </h2>
 
-        <DocsStepCard :number="1" title="Create a Project">
+        <DocsStepCard :number="1" title="Create an app">
           <p>
-            From your Projects page, type your app's name at the top, then answer three steps:
+            On your Projects page, choose <strong class="ink-strong">Create new app</strong>. On the page that opens,
+            type your app's name at the top, then answer three steps:
             <strong class="ink-strong">What is your app?</strong>, <strong class="ink-strong">How does it
-            work?</strong>, and, optionally, <strong class="ink-strong">Set the look</strong>. Under What is your app?,
+            work?</strong>, and, optionally, <strong class="ink-strong">How does it look?</strong>. Under What is your app?,
             say in a few sentences what your app is, who it's for, and what it should help them do. Under How does it
             work?, get into the details: what people can do on it, the steps they go through, and what it needs to keep
-            track of. Imagi turns your answer into the plan for your app. Both answers need at least 20 characters. Set
-            the look is your app's starter design, and it asks for two things: a style (such as Professional, Friendly
+            track of. Imagi turns your answer into the plan for your app. Both answers need at least 20 characters. How
+            does it look is your app's starter design, and it asks for two things: a style (such as Professional, Friendly
             or Retro, each shown as a small picture of your app) and a colour scheme (light or dark, or one built around
             your own brand colour). Fonts and shapes come with the style. A preview beside the steps shows your app's
             name and description in that look as you go, a quick prototype before the build makes the full app, and you can add a note in
@@ -102,10 +103,10 @@
           </div>
           <div class="docs-rule" aria-hidden="true"></div>
           <router-link
-            to="/imagi/projects"
+            to="/imagi/projects/new"
             class="docs-btn"
           >
-            <span>Create a Project</span>
+            <span>Create an app</span>
           </router-link>
         </DocsStepCard>
 

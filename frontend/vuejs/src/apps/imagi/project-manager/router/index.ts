@@ -1,10 +1,11 @@
 import type { RouteRecordRaw } from 'vue-router'
 import Projects from '../views/Projects.vue'
+import CreateProject from '../views/CreateProject.vue'
 
 /**
  * Project-manager routes: the projects page, step 2 of Imagi's three steps
- * (Connect your AI, Projects, Workspace). Opening a project goes straight to
- * its workspace (build module).
+ * (Connect your AI, Projects, Workspace), and its create-an-app page. Opening
+ * a project goes straight to its workspace (build module).
  *
  * The old per-project hub addresses (/imagi/project/<name>, and the tool pages
  * under it) now forward to that project's workspace so saved links keep
@@ -28,6 +29,15 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       title: 'Projects'
+    }
+  },
+  {
+    path: '/imagi/projects/new',
+    name: 'project-create',
+    component: CreateProject,
+    meta: {
+      requiresAuth: true,
+      title: 'Create an app'
     }
   },
   {
