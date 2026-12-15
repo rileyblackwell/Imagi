@@ -33,7 +33,7 @@ describe('About (Frame)', () => {
       expect(headings).toContain(heading)
     }
     expect(headings.indexOf('Build your app')).toBeLessThan(headings.indexOf('Put it online, simply'))
-    expect(w.findAll('.shot-stub').map((s) => s.attributes('src'))).toEqual(['/product/build-workspace.webp'])
+    expect(w.findAll('.shot-stub').map((s) => s.attributes('src'))).toEqual(['/product/workspace.webp'])
   })
 
   it('uses the homepage wording and no longer calls deploying or your own AI coming soon', () => {

@@ -12,11 +12,11 @@
 -->
 <template>
   <div v-if="kind === 'threads'" class="fm-crop fm-crop--threads" aria-hidden="true">
-    <img src="/product/build-workspace.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async" />
+    <img src="/product/workspace.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async" />
   </div>
 
   <div v-else-if="kind === 'browser'" class="fm-crop fm-crop--browser" aria-hidden="true">
-    <img src="/product/build-workspace.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async" />
+    <img src="/product/workspace.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async" />
     <svg class="fm-crop__pointer" viewBox="0 0 20 24">
       <path d="M2 1.5v18.5l5-4.6 3.4 7 3.1-1.5-3.3-6.8H17z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" />
     </svg>
