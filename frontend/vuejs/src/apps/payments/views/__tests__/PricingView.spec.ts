@@ -59,12 +59,19 @@ describe('PricingView (free to build, pay to deploy)', () => {
     expect(w.text()).not.toContain('Stripe')
   })
 
-  it('stands Pro in the light as the recommended plan', () => {
+  it('marks Pro as the recommended plan', () => {
     const cards = wrapper().findAll('.tier')
     expect(cards[2].classes()).toContain('tier--featured')
     expect(cards[2].find('.tier__flag').text()).toBe('Recommended')
     expect(cards.filter((c) => c.classes().includes('tier--featured'))).toHaveLength(1)
     expect(cards[0].find('.tier__badge').exists()).toBe(false)
+  })
+
+  it('carries no coral light, gradient text or uppercase labels (the Frame look)', () => {
+    const html = wrapper().html()
+    for (const cls of ['sl-coral', 'sl-grad-text', 'sl-spot', 'sl-dots', 'sl-pip', 'uppercase']) {
+      expect(html).not.toContain(cls)
+    }
   })
 
   it('compares the plans side by side in an accessible table', () => {

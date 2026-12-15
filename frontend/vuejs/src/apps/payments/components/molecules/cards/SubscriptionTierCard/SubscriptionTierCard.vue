@@ -1,71 +1,44 @@
+<!-- A plan card in the Frame look: a flat product panel with one hairline
+     and a soft drop, rows on hairlines, and an ink pill button. The
+     recommended plan is edged in ink and carries a small label. -->
 <template>
-  <!-- A plan card on the Spotlight stage. The plans are quiet cards; the
-       recommended one stands in the light, edged with the glowing gradient of
-       the home page's prompt bar. -->
-  <div
-    class="tier relative flex min-w-0 flex-col rounded-[22px] border pt-[30px] px-7 pb-7
-      [transition:border-color_0.25s_ease,transform_0.25s_ease] hover:-translate-y-0.5
-      max-[560px]:pt-6 max-[560px]:px-[22px] max-[560px]:pb-[22px]
-      motion-reduce:[transition:none] motion-reduce:hover:transform-none"
-    :class="isPopular
-      ? 'tier--featured border-transparent [background:var(--sl-prompt-bg)_padding-box,var(--sl-prompt-edge)_border-box] shadow-sl-prompt'
-      : 'border-sl-line hover:border-sl-line-strong bg-sl-card-bg shadow-sl-card'"
-  >
+  <div class="tier" :class="{ 'tier--featured': isPopular }">
     <!-- Name, and the one mark that distinguishes the recommended plan. A
          plan that isn't featured can still carry a quiet status tag. -->
-    <div class="flex min-h-7 items-center justify-between gap-4">
-      <h3 class="tier__name m-0 font-sl-display text-[22px] font-bold tracking-[-0.02em] text-sl-text">{{ name }}</h3>
-      <span
-        v-if="isPopular"
-        class="tier__flag whitespace-nowrap rounded-[999px] border border-sl-warm-line bg-sl-chip-bg px-2.5 py-1
-          text-[10.5px] font-[650] uppercase tracking-[0.14em] text-sl-coral"
-      >{{ flag ?? 'Most popular' }}</span>
-      <span
-        v-else-if="badge"
-        class="tier__badge whitespace-nowrap rounded-[999px] border border-sl-line bg-sl-chip-bg px-2.5 py-1
-          text-[10.5px] font-[650] uppercase tracking-[0.14em] text-sl-muted"
-      >{{ badge }}</span>
+    <div class="tier__head">
+      <h3 class="tier__name">{{ name }}</h3>
+      <span v-if="isPopular" class="tier__flag">{{ flag ?? 'Most popular' }}</span>
+      <span v-else-if="badge" class="tier__badge">{{ badge }}</span>
     </div>
 
     <!-- Who the plan is for, in a few words -->
-    <p v-if="tagline" class="tier__tagline mb-0 mt-1.5 text-[15px] text-sl-muted">{{ tagline }}</p>
+    <p v-if="tagline" class="tier__tagline">{{ tagline }}</p>
 
     <!-- Price -->
-    <p
-      class="mt-[18px] font-sl-display text-[clamp(44px,4.6vw,56px)] font-extrabold leading-none tracking-[-0.04em]
-        tabular-nums text-sl-text [font-variation-settings:'opsz'_96]"
-    >
-      ${{ price }}<span class="ml-[0.4rem] font-sl-body text-[15px] font-medium tracking-normal text-sl-faint">/month</span>
-    </p>
+    <p class="tier__price">${{ price }}<span class="tier__per">/month</span></p>
 
-    <!-- The plan's headline allowance, when it has one -->
-    <dl
-      v-if="limit ?? weeklyLimit"
-      class="tier__limits mt-[22px] rounded-[14px] border border-sl-line bg-sl-chip-bg px-4 py-3.5"
-    >
+    <!-- The plan's headline allowance, when it has one: an inset field -->
+    <dl v-if="limit ?? weeklyLimit" class="tier__limits">
       <div>
-        <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-sl-faint">{{ limitLabel ?? 'Per week' }}</dt>
-        <dd class="mt-1 text-[15.5px] font-semibold text-sl-text">{{ limit ?? weeklyLimit }}</dd>
+        <dt>{{ limitLabel ?? 'Per week' }}</dt>
+        <dd>{{ limit ?? weeklyLimit }}</dd>
       </div>
     </dl>
 
-    <!-- `!mt-6` beats `.editorial .checklist`'s `margin-top: auto`: the CTA
-         below owns the auto margin, so the buttons line up across plans
-         regardless of how many features each one lists. -->
-    <ul class="checklist !mt-6 mb-7 text-sl-muted">
-      <li v-for="feature in features" :key="feature">
-        <span class="checklist__tick" aria-hidden="true"></span>
-        <span>{{ feature }}</span>
-      </li>
+    <!-- Features, one to a row on a hairline -->
+    <ul class="tier__features">
+      <li v-for="feature in features" :key="feature">{{ feature }}</li>
     </ul>
 
     <!-- A plan that isn't on sale yet keeps its button, disabled, so the
-         cards still line up and it's plain that nothing can be bought. -->
+         cards still line up and it's plain that nothing can be bought. The
+         button takes the card's leftover height, so buttons line up across
+         plans whatever the number of features. -->
     <button
       :id="ctaId"
       type="button"
-      class="tier__cta mt-auto w-full justify-center disabled:cursor-not-allowed disabled:opacity-55"
-      :class="isPopular ? 'btn-primary' : 'btn-outline'"
+      class="tier__cta"
+      :class="{ 'tier__cta--ink': isPopular }"
       :disabled="disabled"
       @click="$emit('start')"
     >
@@ -103,3 +76,188 @@ defineEmits<{
   start: []
 }>()
 </script>
+
+<style scoped>
+/* The product panel's shape (shared/styles/frame.css, .fm-panel): the --fm-*
+   tokens come from the page's .spotlight.frame-page root and follow the
+   site theme, so light and dark need no rules of their own. */
+.tier {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--fm-panel-line);
+  border-radius: 18px;
+  background: var(--fm-panel);
+  color: var(--fm-panel-text);
+  box-shadow: var(--fm-panel-shadow);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* The recommended plan: a quiet ink edge, no light */
+.tier--featured {
+  border-color: var(--fm-ink);
+}
+
+.tier__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 24px;
+}
+
+.tier__name {
+  margin: 0;
+  font-family: var(--sl-font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--fm-panel-text);
+}
+
+.tier__flag,
+.tier__badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--fm-panel-tint);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tier__flag {
+  color: var(--fm-panel-text);
+}
+
+.tier__badge {
+  color: var(--fm-panel-muted);
+}
+
+.tier__tagline {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--fm-panel-muted);
+}
+
+.tier__price {
+  margin: 18px 0 0;
+  font-family: var(--sl-font-display);
+  font-size: clamp(36px, 3.4vw, 44px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fm-panel-text);
+}
+
+.tier__per {
+  margin-left: 4px;
+  font-family: var(--sl-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--fm-panel-muted);
+}
+
+/* The allowance reads like the panel's inset web address */
+.tier__limits {
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--fm-panel-tint);
+}
+
+.tier__limits dt {
+  font-size: 12.5px;
+  color: var(--fm-panel-muted);
+}
+
+.tier__limits dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fm-panel-text);
+}
+
+.tier__features {
+  margin: 14px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.tier__features li {
+  padding: 9px 0;
+  border-top: 1px solid var(--fm-panel-line);
+  font-size: 13.5px;
+  color: var(--fm-panel-text);
+  text-wrap: pretty;
+}
+
+.tier__features li:first-child {
+  border-top: 0;
+}
+
+/* The panel's pill: quiet (hairline) by default, ink on the recommended plan */
+.tier__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 32px;
+  margin-top: auto;
+  padding: 0 14px;
+  border: 1px solid var(--fm-panel-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fm-panel-text);
+  font-family: var(--sl-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.18s ease, opacity 0.18s ease;
+}
+
+.tier__cta:hover:not(:disabled) {
+  border-color: var(--sl-line-strong);
+}
+
+.tier__cta--ink {
+  border-color: var(--fm-ink);
+  background: var(--fm-ink);
+  color: var(--fm-on-ink);
+}
+
+.tier__cta--ink:hover:not(:disabled) {
+  border-color: var(--fm-ink);
+  opacity: 0.88;
+}
+
+.tier__cta:focus-visible {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 2px;
+}
+
+.tier__cta:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Phones: a little less padding, and a taller button for a thumb */
+@media (max-width: 560px) {
+  .tier {
+    padding: 16px;
+  }
+
+  .tier__cta {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tier__cta {
+    transition: none;
+  }
+}
+</style>

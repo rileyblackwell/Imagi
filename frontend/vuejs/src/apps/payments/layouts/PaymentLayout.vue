@@ -1,8 +1,8 @@
-<!-- Payment layout — the Spotlight stage shared by the pricing page and the
-     checkout return pages. The .spotlight root sits outside DefaultLayout so
-     the navbar and footer take the stage's colours too. -->
+<!-- Payment layout — the Frame page (shared/styles/frame.css, .frame-page)
+     shared by the pricing page and the checkout return pages. The root sits
+     outside DefaultLayout so the navbar and footer take its colours too. -->
 <template>
-  <div class="spotlight payment-root">
+  <div class="spotlight frame-page payment-root">
   <DefaultLayout>
     <div class="payment-layout brand-selection relative min-h-screen">
       <div class="relative min-h-screen">
@@ -26,8 +26,9 @@ export default defineComponent({
 </script>
 
 <!-- The checkout return pages' motion (their styling is Tailwind, in
-     payStage.ts). Keyframe animations stay CSS; unscoped so the views, which
-     render inside this layout's slot, can use them. -->
+     payStage.ts), and their quiet button. Keyframe animations stay CSS;
+     unscoped so the views, which render inside this layout's slot, can use
+     them. -->
 <style>
 .payment-root .pay-spinner {
   animation: pay-spin 0.9s linear infinite;
@@ -48,5 +49,17 @@ export default defineComponent({
 
 @media (prefers-reduced-motion: reduce) {
   .payment-root .pay-rise { animation: none; }
+}
+
+/* The second button reads as the panels' quiet pill: transparent, one
+   hairline. (The primary is already ink on a Frame page.) */
+.spotlight.frame-page.payment-root .btn-outline {
+  background: transparent;
+  border-color: var(--sl-line-strong);
+}
+
+.spotlight.frame-page.payment-root .btn-outline:hover {
+  background: transparent;
+  border-color: var(--sl-text);
 }
 </style>

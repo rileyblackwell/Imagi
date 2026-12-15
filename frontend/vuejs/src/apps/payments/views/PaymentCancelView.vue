@@ -1,14 +1,10 @@
-<!-- Checkout canceled — on the Spotlight stage (class lists in
+<!-- Checkout canceled — on the Frame page (class lists in
      ../layouts/payStage.ts). -->
 <template>
   <PaymentLayout>
     <div class="editorial payment-cancel-view">
       <section :class="pay.stage">
-        <div class="sl-spot" aria-hidden="true"></div>
-        <div class="sl-dots" aria-hidden="true"></div>
-
         <div class="pay-rise" :class="pay.inner">
-          <div class="text-sl-wait" :class="pay.mark"><i class="fas fa-arrow-rotate-left" aria-hidden="true"></i></div>
           <h1 class="sl-display" :class="pay.title">Payment cancelled</h1>
           <p class="sl-lede" :class="pay.lede">
             Your payment has been cancelled and you have not been charged.
@@ -22,11 +18,9 @@
 
           <div :class="pay.actions">
             <router-link to="/payments/pricing" class="btn-primary">
-              <i class="fas fa-redo"></i>
               <span>Try again</span>
             </router-link>
             <router-link to="/" class="btn-outline">
-              <i class="fas fa-home"></i>
               <span>Back to home</span>
             </router-link>
           </div>
