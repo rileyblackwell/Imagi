@@ -16,7 +16,7 @@
     <div class="sl-wrap">
       <div v-reveal class="sl-head">
         <p class="sl-eyebrow">
-          <span class="sl-grad-text font-bold">02</span><span>Deploy</span><StatusBadge tone="neutral" label="Coming soon" />
+          <span class="sl-grad-text font-bold">02</span><span>Deploy</span>
         </p>
         <h2 class="sl-display sl-h2">Put it online, simply</h2>
         <p class="sl-lede">
@@ -50,11 +50,9 @@
 <script>
 import { defineComponent } from 'vue'
 import reveal from '@/apps/home/directives/reveal'
-import { StatusBadge } from '@/shared/components'
 
 export default defineComponent({
   name: 'DeploySection',
-  components: { StatusBadge },
   directives: { reveal },
   props: {
     plans: {
