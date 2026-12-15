@@ -50,7 +50,7 @@ describe('PricingView (free to build, pay to deploy)', () => {
     expect(free.find('button.tier__cta').attributes('disabled')).toBeUndefined()
   })
 
-  it('sells nothing yet: every paid plan has a disa  it('names each paid plan on its button, never as coming soon, and keeps it disabled while checkout is off', () => {
+  it('names each paid plan on its button, never as coming soon, and keeps it disabled while checkout is off', () => {
     const w = wrapper()
     const paid = w.findAll('.tier').slice(1)
     expect(paid.map((card) => card.find('button.tier__cta').text())).toEqual(['Choose Hobby', 'Choose Pro', 'Choose Max'])
@@ -59,7 +59,7 @@ describe('PricingView (free to build, pay to deploy)', () => {
     expect(w.text()).not.toContain('Stripe')
   })
 
-an, and tags Free as available now', () => {
+  it('stands Pro in the light as the recommended plan', () => {
     const cards = wrapper().findAll('.tier')
     expect(cards[2].classes()).toContain('tier--featured')
     expect(cards[2].find('.tier__flag').text()).toBe('Recommended')
