@@ -41,21 +41,14 @@
       leave-to-class="opacity-0 scale-95 -translate-y-2"
     >
       <div v-show="isOpen" class="absolute left-1/2 -translate-x-1/2 pt-3 w-max origin-top z-50">
-        <!-- The panel is its own small Spotlight stage: `.spotlight` brings the
-             --sl-* tokens for both themes (the navbar sits outside every
-             page's .spotlight root), and .nav-menu lights it — a warm
-             gradient hairline and a pool of light falling from the top edge,
-             the same treatment as the homepage's prompt bar and screenshots.
-             The hairline: the surface on the padding box, the warm edge on the
-             border box showing through the transparent border; `!` so it
-             outranks `.spotlight`'s own page background. The ::before is the
-             light from above, kept faint so the item reads first. -->
+        <!-- The panel is a plain Frame card: `.spotlight` brings the --sl-*
+             tokens (the navbar sits outside every page's .spotlight root) and
+             `.site-frame` sets them to the Frame look, so it is a flat surface
+             with a hairline edge and a soft shadow. `!` so the surface
+             outranks `.spotlight`'s own page background. -->
         <div
-          class="spotlight nav-menu relative min-w-[300px] p-[6px] border border-transparent rounded-[18px]
-                 ![background:linear-gradient(var(--sl-surface),var(--sl-surface))_padding-box,var(--sl-win-edge)_border-box]
-                 [box-shadow:var(--sl-win-shadow)] overflow-hidden isolate
-                 before:content-[''] before:absolute before:inset-0 before:z-[-1] before:pointer-events-none
-                 before:[background:radial-gradient(ellipse_70%_90%_at_50%_-30%,var(--sl-spot-mid)_0%,transparent_70%)]"
+          class="spotlight site-frame nav-menu relative min-w-[300px] p-[6px] border border-sl-line rounded-[18px]
+                 !bg-sl-surface [box-shadow:var(--sf-panel-shadow)] overflow-hidden isolate"
         >
           <slot name="menu"></slot>
         </div>

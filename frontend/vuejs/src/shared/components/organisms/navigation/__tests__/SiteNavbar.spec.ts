@@ -102,6 +102,16 @@ describe('SiteNavbar', () => {
     expect(w.find('a[href="/named/builder"]').text()).toContain('Imagi')
   })
 
+  it('wears the Frame look: plain menu wording, no highlighted word or coral', () => {
+    auth.isAuthenticated = true
+    const w = mountBar()
+    const item = w.find('#site-nav-product-imagi')
+    expect(item.text().replace(/\s+/g, ' ')).toContain('Your projects and workspace')
+    expect(item.find('em').exists()).toBe(false)
+    expect(w.html()).not.toContain('coral')
+    expect(w.findAll('.spotlight').every((el) => el.classes().includes('site-frame'))).toBe(true)
+  })
+
   it('opens and closes the phone menu, and closes it on navigation', async () => {
     auth.isAuthenticated = true
     const w = mountBar()

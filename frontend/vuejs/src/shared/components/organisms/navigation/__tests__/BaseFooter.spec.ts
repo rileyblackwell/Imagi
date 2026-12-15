@@ -19,8 +19,16 @@ describe('BaseFooter', () => {
     return mount(BaseFooter, { global: { stubs } })
   }
 
-  it('is its own Spotlight surface', () => {
-    expect(mountFooter().find('footer').classes()).toContain('spotlight')
+  it('is its own Spotlight surface, in the Frame look', () => {
+    const classes = mountFooter().find('footer').classes()
+    expect(classes).toContain('spotlight')
+    expect(classes).toContain('site-frame')
+  })
+
+  it('labels its columns in sentence case, with no coral on hover', () => {
+    const w = mountFooter()
+    w.findAll('h2').forEach((h) => expect(h.classes()).not.toContain('uppercase'))
+    expect(w.html()).not.toContain('coral')
   })
 
   it('groups its links under Product, Company and Legal', () => {

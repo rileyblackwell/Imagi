@@ -3,19 +3,22 @@
      copyright, the licence and the theme switch.
 
      It renders outside every page's .spotlight root, so it is its own: that
-     brings the --sl-* tokens and the page floor (--sl-bg) in both themes. -->
+     brings the --sl-* tokens and the page floor (--sl-bg) in both themes.
+     `.site-frame` (shared/styles/site-frame.css) sets them to the homepage's
+     Frame look on every page: white or near-black, Instrument Sans, ink links
+     and grey labels in sentence case. -->
 <template>
-  <footer class="spotlight border-t border-t-sl-line">
+  <footer class="spotlight site-frame border-t border-t-sl-line">
     <div class="max-w-7xl mx-auto px-6 pt-14 sm:px-8 lg:px-12 lg:pt-16">
       <div class="grid gap-10 pb-12 min-[900px]:grid-cols-[1.15fr_2fr] min-[900px]:gap-12">
         <div class="grid gap-[0.875rem] [align-content:start] justify-items-start">
           <ImagiLogo size="lg" />
-          <p class="m-0 max-w-[30ch] text-[15.5px] leading-[1.55] text-sl-muted">The open source way to build websites and web apps.</p>
+          <p class="m-0 max-w-[30ch] text-[15px] leading-[1.55] text-sl-muted">The open source way to build websites and web apps.</p>
         </div>
 
         <nav class="grid grid-cols-2 gap-8 min-[560px]:grid-cols-3" aria-label="Footer">
           <div v-for="col in columns" :key="col.title">
-            <h2 class="m-0 mb-[0.875rem] text-[11.5px] font-semibold tracking-[0.16em] uppercase text-sl-muted">{{ col.title }}</h2>
+            <h2 class="m-0 mb-[0.875rem] text-[14px] font-normal text-sl-muted">{{ col.title }}</h2>
             <ul class="m-0 p-0 list-none grid gap-[0.7rem]">
               <li v-for="link in col.links" :key="link.label">
                 <router-link :to="link.to" :class="linkClass">{{ link.label }}</router-link>
@@ -41,7 +44,7 @@ import { ImagiLogo } from '@/shared/components/molecules'
 const currentYear = computed(() => new Date().getFullYear())
 
 const linkClass =
-  'text-[14.5px] text-sl-text rounded-[2px] [transition:color_0.2s_cubic-bezier(0.22,1,0.36,1)] hover:text-sl-coral'
+  'text-[15px] text-sl-text rounded-[2px] [transition:color_0.2s_cubic-bezier(0.22,1,0.36,1)] hover:text-sl-muted'
 
 const columns: { title: string; links: { label: string; to: string }[] }[] = [
   {

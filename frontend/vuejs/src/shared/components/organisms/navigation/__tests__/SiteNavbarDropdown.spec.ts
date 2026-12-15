@@ -18,6 +18,7 @@ describe('SiteNavbarDropdown', () => {
   it('renders its panel as a Spotlight surface', () => {
     const panel = mountMenu(true).find('.nav-menu')
     expect(panel.classes()).toContain('spotlight')
+    expect(panel.classes()).toContain('site-frame')
     expect(panel.text()).toContain('Imagi')
   })
 

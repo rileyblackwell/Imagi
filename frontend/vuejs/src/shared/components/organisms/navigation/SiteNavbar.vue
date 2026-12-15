@@ -10,7 +10,9 @@
 
      The bar sits outside every page's .spotlight root, so the link groups and
      the sheet carry their own `.spotlight` for the --sl-* tokens, as the
-     Product menu's panel does. -->
+     Product menu's panel does. `.site-frame` (shared/styles/site-frame.css)
+     sets those tokens to the homepage's Frame look on every page: Instrument
+     Sans, ink and grey, no coral. -->
 <template>
   <BaseNavbar fluid v-bind="$attrs">
     <!-- Passed through for layouts that pin a control before the wordmark
@@ -23,7 +25,7 @@
          !bg-transparent outranks `.spotlight`'s own page background: these
          groups only borrow the tokens. -->
     <template #center>
-      <div v-if="isAuthenticated" class="spotlight !bg-transparent hidden md:flex items-center gap-1">
+      <div v-if="isAuthenticated" class="spotlight site-frame !bg-transparent hidden md:flex items-center gap-1">
         <SiteNavbarDropdown v-model="isProductsMenuOpen" :active="isActive('/imagi')">
           Product
 
@@ -40,11 +42,11 @@
             >
               <span class="min-w-0 flex-1">
                 <span class="block font-sl-display text-[15px] font-semibold tracking-[-0.01em] text-sl-text">Imagi</span>
-                <span class="block mt-px text-[13px] text-sl-muted">Your <em class="sl-run">projects</em> and workspace</span>
+                <span class="block mt-px text-[13px] text-sl-muted">Your projects and workspace</span>
               </span>
               <i
                 class="fas fa-arrow-right ml-2 text-[11px] text-sl-faint [transition:transform_0.2s_ease,color_0.2s_ease]
-                       group-hover:translate-x-[3px] group-hover:text-sl-coral group-focus-visible:translate-x-[3px] group-focus-visible:text-sl-coral"
+                       group-hover:translate-x-[3px] group-hover:text-sl-text group-focus-visible:translate-x-[3px] group-focus-visible:text-sl-text"
                 aria-hidden="true"
               ></i>
             </router-link>
@@ -64,7 +66,7 @@
     </template>
 
     <template #right>
-      <div class="spotlight !bg-transparent flex items-center gap-3">
+      <div class="spotlight site-frame !bg-transparent flex items-center gap-3">
         <template v-if="isAuthenticated">
           <div class="hidden md:flex items-center gap-1">
             <router-link
@@ -106,12 +108,12 @@
       <div class="fixed inset-x-0 top-14 bottom-0 z-40 bg-[rgba(8,9,13,0.35)] backdrop-blur-[3px]" @click="isMobileMenuOpen = false"></div>
       <div
         id="site-nav-sheet"
-        class="spotlight fixed top-nav left-0 right-0 z-[45] max-h-[calc(100dvh-3.5rem-1px)] overflow-y-auto grid gap-0
+        class="spotlight site-frame fixed top-nav left-0 right-0 z-[45] max-h-[calc(100dvh-3.5rem-1px)] overflow-y-auto grid gap-0
                pt-2 pb-[1.4rem] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pl-[max(1.25rem,env(safe-area-inset-left,0px))]
                !bg-sl-surface border-b border-b-sl-line-strong [box-shadow:0_24px_50px_-22px_rgba(0,0,0,0.45)]"
       >
         <div class="grid gap-[2px] pt-3 pb-[0.85rem] border-b border-b-sl-line">
-          <p class="mb-1 text-[11px] font-semibold tracking-[0.16em] uppercase text-sl-muted">Product</p>
+          <p class="mb-1 text-[14px] text-sl-muted">Product</p>
           <router-link
             :to="{ name: 'builder' }"
             :class="[sheetLink, isActive('/imagi') ? 'is-active text-sl-text' : 'text-sl-muted hover:text-sl-text']"
@@ -127,7 +129,7 @@
         </div>
 
         <div class="grid gap-[2px] pt-3 pb-[0.85rem] border-b border-b-sl-line">
-          <p class="mb-1 text-[11px] font-semibold tracking-[0.16em] uppercase text-sl-muted">Account</p>
+          <p class="mb-1 text-[14px] text-sl-muted">Account</p>
           <router-link
             id="site-nav-sheet-settings"
             :to="{ name: 'settings' }"
