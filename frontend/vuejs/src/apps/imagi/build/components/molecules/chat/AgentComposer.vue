@@ -14,7 +14,7 @@
 <!-- Chat Input Section (fixed at bottom). Relative so the usage panel
      can anchor to the full section width — the sidebar clips overflow,
      so a panel anchored to its narrow button couldn't fit. -->
-<div class="shrink-0 relative bg-canvas transition-colors duration-300">
+<div ref="composerRoot" class="shrink-0 relative bg-canvas transition-colors duration-300" :style="popRoomStyle">
   <!-- Model + reasoning menu (opens upward above the composer). The
        model is a short list — three tiers, each with what it is for and
        a check on the one in use — and reasoning effort is a four-bar
@@ -44,7 +44,7 @@
   >
     <!-- Body scrolls on short viewports so the panel never grows past the
          top of the sidebar (the usage panel's recipe). -->
-    <div class="iw-scroll max-h-[min(26rem,calc(100vh-19rem))] overflow-y-auto">
+    <div class="iw-scroll max-h-[min(26rem,var(--pop-room,calc(100dvh-19rem)))] overflow-y-auto">
       <div class="flex items-center justify-between gap-2 border-b border-b-iw-hairline px-3 py-2">
         <span id="tune-model-heading" class="text-[12px] font-semibold text-sl-muted">
           Model
@@ -271,7 +271,7 @@
     <!-- Body scrolls on short viewports (like the version-history list)
          so the panel never grows past the top of the sidebar; the calc
          budget covers the navbar + composer + panel header. -->
-    <div class="iw-scroll max-h-[min(20rem,calc(100vh-19rem))] overflow-y-auto">
+    <div class="iw-scroll max-h-[min(20rem,calc(var(--pop-room,calc(100dvh-19rem))-2.25rem))] overflow-y-auto">
       <!-- One card per AI subscription, in menu order. ChatGPT and Gemini
            don't tell apps how much of a plan is used or when it frees up,
            so each card counts Imagi's own replies on the account and says
@@ -796,6 +796,61 @@ function toggleTune() {
   closeControlPanels()
   tuneOpen.value = next
 }
+
+// --- Room above the composer for the panels ---
+//
+// The panels open upward inside the pane, which clips its overflow, so a
+// panel taller than the space between the composer and the pane's top edge
+// loses its top. A viewport sum can't say how much space that is: on a phone
+// the view switcher adds a row, and 100vh there is the viewport with the
+// browser's bars hidden, taller than what shows. So each opening measures the
+// actual space and hands it to the panels as --pop-room; until then (and in
+// tests, where nothing has a size) they fall back to a 100dvh sum.
+const composerRoot = ref<HTMLElement | null>(null)
+const popRoom = ref<number | null>(null)
+/** The gap the panel keeps from the composer (mb-1.5) and from the clip edge. */
+const POP_GAP = 6 + 8
+
+/** The nearest ancestor that clips, whose top edge the panel must stay under. */
+function clipTop(el: HTMLElement): number {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const { overflowY, overflow } = getComputedStyle(p)
+    if (/(hidden|clip|auto|scroll)/.test(`${overflowY} ${overflow}`)) {
+      return p.getBoundingClientRect().top
+    }
+  }
+  return window.visualViewport?.offsetTop ?? 0
+}
+
+function measurePopRoom() {
+  const el = composerRoot.value
+  if (!el) return
+  const top = el.getBoundingClientRect().top
+  const room = Math.floor(top - clipTop(el) - POP_GAP)
+  // A zero means no layout (a hidden pane, a test DOM): keep the fallback.
+  popRoom.value = room > 0 ? Math.max(room, 160) : null
+}
+
+const popRoomStyle = computed(() =>
+  popRoom.value !== null ? { '--pop-room': `${popRoom.value}px` } : undefined
+)
+
+const anyPanelOpen = computed(() => tuneOpen.value || usageOpen.value || micOpen.value)
+function onViewportChange() {
+  if (anyPanelOpen.value) measurePopRoom()
+}
+// Measure as the panel opens (sync), so its first frame already fits.
+watch(anyPanelOpen, open => {
+  if (open) measurePopRoom()
+}, { flush: 'sync' })
+onMounted(() => {
+  window.addEventListener('resize', onViewportChange)
+  window.visualViewport?.addEventListener('resize', onViewportChange)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onViewportChange)
+  window.visualViewport?.removeEventListener('resize', onViewportChange)
+})
 
 /** The usage chip: "Limit reached" while a connected plan says it is at its
  *  limit, else "12% used" once the week's usage is known. */
