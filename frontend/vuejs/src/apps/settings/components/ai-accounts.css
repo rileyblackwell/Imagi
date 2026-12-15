@@ -1,0 +1,212 @@
+/*
+ * The AI accounts panel (AiAccountList.vue) in the Frame look: Riley's
+ * "Your AI accounts" product panel made real. One flat panel on a hairline,
+ * a row per account split by hairlines, the name on the left and its status
+ * or an ink pill on the right.
+ *
+ * It reads Frame's panel tokens (shared/styles/frame.css) on a .frame-page
+ * (the Connect your AI screen). Settings is still a plain Spotlight page, so
+ * each token falls back to its Spotlight twin there and the panel keeps the
+ * same shape in either. Every colour is a token, so light and dark follow
+ * the site theme with no rules of their own.
+ */
+
+.ai-accounts {
+  --aa-panel: var(--fm-panel, var(--sl-surface));
+  --aa-text: var(--fm-panel-text, var(--sl-text));
+  --aa-muted: var(--fm-panel-muted, var(--sl-muted));
+  --aa-line: var(--fm-panel-line, var(--sl-line));
+  --aa-tint: var(--fm-panel-tint, var(--sl-chip-bg));
+  --aa-shadow: var(--fm-panel-shadow, var(--sl-card-shadow));
+  --aa-ink: var(--fm-ink, var(--sl-text));
+  --aa-on-ink: var(--fm-on-ink, var(--sl-bg));
+  --aa-ok: var(--fm-ok, var(--sl-ok));
+}
+
+.ai-accounts__panel {
+  padding: 6px 20px;
+  border: 1px solid var(--aa-line);
+  border-radius: 18px;
+  background: var(--aa-panel);
+  color: var(--aa-text);
+  box-shadow: var(--aa-shadow);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* The page's own title in the panel: Your AI accounts */
+.ai-accounts__title {
+  margin: 0;
+  padding: 12px 0 4px;
+  font-family: var(--sl-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--aa-muted);
+}
+
+/* Rows split by hairlines */
+.ai-accounts__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--aa-line);
+}
+
+.ai-accounts__title + .ai-accounts__rows > .ai-accounts__row:first-child,
+.ai-accounts__rows:first-child > .ai-accounts__row:first-child {
+  border-top: 0;
+}
+
+.ai-account__name {
+  margin: 0;
+  font-family: var(--sl-font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--aa-text);
+}
+
+.ai-account__line {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--aa-muted);
+  text-wrap: pretty;
+}
+
+/* Status, then the buttons, on the right */
+.ai-account__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.ai-account__status {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--aa-muted);
+}
+
+/* Connected: the green dot and green text */
+.ai-account__status.is-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--aa-ok);
+}
+
+.ai-account__status.is-ok::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+/* What happened after a sign-in, across the whole row on a tinted inset */
+.ai-account__message {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--aa-tint);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--aa-text);
+}
+
+/* Buttons: an ink pill, or a quiet one on a hairline */
+.ai-accounts__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--aa-ink);
+  border-radius: 999px;
+  background: var(--aa-ink);
+  color: var(--aa-on-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.ai-accounts__btn:hover:enabled {
+  opacity: 0.86;
+}
+
+.ai-accounts__btn--quiet {
+  border-color: var(--aa-line);
+  background: transparent;
+  color: var(--aa-text);
+}
+
+.ai-accounts__btn--quiet:hover:enabled {
+  opacity: 1;
+  border-color: var(--sl-line-strong);
+  background: var(--aa-tint);
+}
+
+.ai-accounts__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Loading placeholders */
+.ai-accounts__ph {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--sl-chip-bg-hover);
+  animation: ai-accounts-pulse 1.6s ease-in-out infinite;
+}
+
+.ai-accounts__ph--soft {
+  height: 10px;
+  background: var(--sl-chip-bg);
+}
+
+@keyframes ai-accounts-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-accounts__ph {
+    animation: none;
+  }
+}
+
+.ai-accounts__foot {
+  margin-top: 16px;
+  padding-inline: 4px;
+}
+
+/* Phone: the status and buttons go under the name */
+@media (max-width: 560px) {
+  .ai-accounts__panel {
+    padding-inline: 16px;
+  }
+
+  .ai-accounts__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ai-account__side {
+    justify-content: flex-start;
+  }
+
+  .ai-account__message {
+    margin-top: 0;
+  }
+}

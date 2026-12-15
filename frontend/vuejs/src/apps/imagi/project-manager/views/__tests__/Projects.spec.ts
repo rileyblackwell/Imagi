@@ -104,6 +104,18 @@ describe('Projects (Brief)', () => {
     expect(wrapper.findAll('.step__node').map((n) => n.text())).toEqual(['01', '02', '03'])
   })
 
+  it('is a Frame page: an ink Create app pill in the studio panel, and no lit rail', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['spotlight', 'frame-page', 'projects-page']))
+    expect(wrapper.find('.studio__side').classes()).toContain('pm-panel')
+    expect(wrapper.find('.create-submit').classes()).toContain('pm-btn')
+    expect(wrapper.find('.create-submit').classes()).not.toContain('btn-primary')
+    expect(wrapper.html()).not.toContain('sl-grad')
+    expect(wrapper.html()).not.toContain('sl-amber')
+    expect(wrapper.find('.sl-spot').exists()).toBe(false)
+  })
+
   it('asks about the app, with one Create app button and no summary card', async () => {
     const wrapper = mountPage()
     await flushPromises()

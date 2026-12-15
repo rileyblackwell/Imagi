@@ -36,12 +36,12 @@
           :key="style.id"
           type="button"
           role="radio"
-          class="tile grid gap-[0.45rem] rounded-[0.9rem] border bg-sl-surface px-[0.375rem] pb-[0.65rem] pt-[0.375rem] text-left
-            [transition:border-color_0.2s_cubic-bezier(0.22,1,0.36,1),transform_0.2s_cubic-bezier(0.22,1,0.36,1),box-shadow_0.2s_ease]
-            enabled:hover:-translate-y-px enabled:hover:border-sl-line-strong disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:[transition:none]"
+          class="tile grid gap-[0.45rem] rounded-[12px] border bg-[color:var(--fm-panel)] px-[0.375rem] pb-[0.6rem] pt-[0.375rem] text-left
+            [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] enabled:hover:border-sl-line-strong
+            disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:[transition:none]"
           :class="modelValue.style === style.id
-            ? 'border-transparent shadow-[0_0_0_2px_var(--sl-amber),0_10px_30px_-14px_var(--sl-glow)]'
-            : 'border-sl-line'"
+            ? 'border-transparent shadow-[0_0_0_2px_var(--sl-text)]'
+            : 'border-[color:var(--fm-panel-line)]'"
           :aria-checked="modelValue.style === style.id"
           :disabled="disabled"
           @click="toggle('style', style.id)"
@@ -53,8 +53,8 @@
             :app-name="appName"
             :app-text="previewText"
           />
-          <span class="tile__name px-[0.25rem] text-[0.85rem] font-semibold text-sl-text">{{ style.label }}</span>
-          <span class="-mt-[0.3rem] px-[0.25rem] text-[0.75rem] leading-[1.35] text-sl-muted" :class="compact && 'hidden'">{{ style.line }}</span>
+          <span class="tile__name px-[0.25rem] text-[13px] font-semibold text-sl-text">{{ style.label }}</span>
+          <span class="-mt-[0.3rem] px-[0.25rem] text-[12px] leading-[1.35] text-sl-muted" :class="compact && 'hidden'">{{ style.line }}</span>
         </button>
       </div>
     </div>
@@ -76,7 +76,7 @@
           :key="option.id"
           type="button"
           role="radio"
-          class="swatch group/swatch grid justify-items-center gap-[0.45rem] p-0 [border:0] text-center text-[0.75rem] leading-[1.25]
+          class="swatch group/swatch grid justify-items-center gap-[0.45rem] p-0 [border:0] text-center text-[12px] leading-[1.25]
             focus-visible:rounded-[0.5rem] disabled:cursor-not-allowed disabled:opacity-50"
           :class="[
             compact ? 'w-auto' : 'w-[3.6rem]',
@@ -101,7 +101,7 @@
               DOT,
               compact ? 'h-[2.15rem] w-[2.15rem]' : 'h-[2.5rem] w-[2.5rem]',
               modelValue.scheme === option.id
-                ? 'shadow-[0_0_0_2px_var(--sl-bg),0_0_0_4px_var(--sl-amber)]'
+                ? 'shadow-[0_0_0_2px_var(--sl-bg),0_0_0_4px_var(--sl-text)]'
                 : 'shadow-[0_0_0_1px_var(--sl-line-strong)]',
             ]"
             :style="{ background: dotFill(option) }"
@@ -142,7 +142,7 @@
         ref="notesField"
         :value="modelValue.notes"
         rows="2"
-        class="field__input resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+        class="pm-field resize-none disabled:opacity-50 disabled:cursor-not-allowed"
         placeholder="Your logo’s colours, or a site whose look you like."
         :disabled="disabled"
         @input="set('notes', ($event.target as HTMLTextAreaElement).value)"
@@ -154,13 +154,12 @@
       <!-- The quiet way to add words about the look -->
       <button
         type="button"
-        class="note-btn inline-flex items-center gap-[0.5rem] rounded-[999px] border border-sl-line bg-sl-chip-bg px-[0.85rem] py-[0.45rem] text-[0.8125rem] text-sl-muted
-          [transition:background_0.2s_ease,border-color_0.2s_ease,color_0.2s_ease] enabled:hover:border-sl-line-strong enabled:hover:bg-sl-chip-bg-hover enabled:hover:text-sl-text
-          disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:[transition:none]"
+        class="note-btn inline-flex h-8 items-center gap-[0.5rem] rounded-[999px] border border-sl-line-strong bg-transparent px-[14px] text-[13px] font-semibold text-sl-text
+          [transition:background_0.2s_ease,border-color_0.2s_ease] enabled:hover:border-sl-muted enabled:hover:bg-sl-chip-bg
+          disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:[transition:none] focus-ring"
         :disabled="disabled"
         @click="openNotes"
       >
-        <svg class="h-[0.95rem] w-[0.95rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
         Add a note about the look
       </button>
     </div>
@@ -170,6 +169,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import StarterPreview from './StarterPreview.vue'
+import '../../../styles/frame-projects.css'
 import {
   STYLES,
   SCHEMES,
@@ -200,8 +200,8 @@ const emit = defineEmits<{
   (e: 'blur'): void
 }>()
 
-const LABEL = 'flex justify-between gap-[0.75rem] text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-sl-muted'
-const LABEL_NOTE = 'font-medium normal-case tracking-[0] text-sl-faint'
+const LABEL = 'flex justify-between gap-[0.75rem] text-[13px] font-semibold text-sl-muted'
+const LABEL_NOTE = 'font-normal text-sl-faint'
 // A colour dot (or the dashed "your colour" plus): it lifts with its button.
 const DOT = 'rounded-[999px] [transition:transform_0.2s_cubic-bezier(0.22,1,0.36,1),box-shadow_0.2s_ease] group-[:hover:not(:disabled)]/swatch:-translate-y-px motion-reduce:[transition:none]'
 

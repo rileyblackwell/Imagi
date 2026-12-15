@@ -10,23 +10,25 @@
   It should NOT be responsible for:
   - Project file editing (handled by the build workspace)
 
-  Design: "Studio" on the Spotlight stage. The app's name comes first, typed
-  straight into the page's headline. Under it, three numbered steps on a lit
-  rail (what the app is, how it works, set the look) run down the left, written
-  for people who are not technical, while a live preview of the app stays
-  pinned on the right with the Create app button beneath it. Set the look is
-  the starter design (components/molecules/brief/StarterDesign.vue): a style
-  and a colour scheme, drawn in the pinned preview. The copy is app-first. The
-  projects you already have follow as a numbered list; opening one goes
-  straight to its workspace. The editorial markup is re-lit by the bridge in
-  shared/styles/spotlight.css.
+  Design: "Studio" in the Frame look (.frame-page, shared/styles/frame.css,
+  with this page's pieces in styles/frame-projects.css). The app's name comes
+  first, typed straight into the page's headline. Under it, three numbered
+  steps on a hairline rail (what the app is, how it works, set the look) run
+  down the left in hairline fields, written for people who are not technical,
+  while a panel on the right keeps a live preview of the app pinned with the
+  ink Create app button beneath it. A step's node turns the ok green once it
+  has its answer. Set the look is the starter design
+  (components/molecules/brief/StarterDesign.vue): a style and a colour scheme,
+  drawn in the pinned preview. The copy is app-first. The projects you already
+  have follow as numbered rows in one panel; opening one goes straight to its
+  workspace.
 
   This is step 2 of 3 (Connect your AI, Projects, Workspace). While the
   server says no AI account is connected, a quiet note above the form points
   back to step 1. It never blocks the page.
 -->
 <template>
-  <div class="spotlight">
+  <div class="spotlight frame-page projects-page">
     <!-- Confirm Modal (uses Teleport to body) -->
     <ConfirmModal
       :is-open="confirmModal.isModalOpen.value"
@@ -41,14 +43,9 @@
 
           <!-- Signed out: the page's own opening statement -->
           <section v-if="showAuthError" :class="OPENER">
-            <div class="sl-spot" aria-hidden="true"></div>
-            <div class="sl-dots" aria-hidden="true"></div>
-            <div class="sl-wrap flex flex-col items-start gap-[20px]">
-              <p class="rise-item sl-eyebrow sl-pill">
-                <span class="sl-pip" aria-hidden="true"></span>
-                <span>Your workspace</span>
-              </p>
-              <h1 class="rise-item sl-display max-w-[18ch] text-[clamp(40px,6vw,68px)] leading-[1.02] tracking-[-0.035em] lg:max-w-none" style="animation-delay: 60ms">
+            <div class="sl-wrap flex flex-col items-start gap-[14px]">
+              <p class="rise-item sl-eyebrow">Your workspace</p>
+              <h1 class="rise-item sl-display sl-h1" style="animation-delay: 60ms">
                 Projects
               </h1>
               <p class="rise-item sl-lede" style="animation-delay: 120ms">
@@ -61,18 +58,13 @@
           <!-- Signed out -->
           <section v-if="showAuthError" class="relative pb-20 md:pb-28">
             <div class="sl-wrap">
-              <div class="section-rule mb-14 md:mb-16" aria-hidden="true"></div>
-              <div class="rise-item max-w-xl" style="animation-delay: 90ms">
-                <p class="eyebrow">
-                  <span class="eyebrow__mark" aria-hidden="true"></span>
-                  <span class="eyebrow__rule" aria-hidden="true"></span>
-                  <span>Signed out</span>
-                </p>
-                <h2 class="display mt-6 text-4xl sm:text-5xl">Sign in to see your projects</h2>
-                <p class="lede mt-6 text-lg">
+              <div class="rise-item pm-panel pm-signin" style="animation-delay: 90ms">
+                <p class="pm-panel__title">Signed out</p>
+                <h2 class="pm-signin__title">Sign in to see your projects</h2>
+                <p class="pm-signin__text">
                   Your projects are tied to your account. Sign in to open them, or to start a new one.
                 </p>
-                <router-link to="/auth/signin" class="btn-primary group mt-9">
+                <router-link to="/auth/signin" class="pm-btn group mt-5 focus-ring">
                   <span>Sign in</span>
                   <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
@@ -85,18 +77,14 @@
           <template v-else>
             <!-- Step 1 still open: a quiet way back to Connect your AI -->
             <div v-if="noAiAccount" class="sl-wrap pt-6">
-              <div
-                class="ai-nudge flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-sl-line bg-sl-surface px-5 py-4"
-                role="note"
-              >
-                <p class="m-0 text-[0.9375rem] leading-[1.5] text-sl-text">
+              <div class="ai-nudge pm-panel pm-nudge" role="note">
+                <p class="m-0 text-[14px] leading-[1.5] text-[color:var(--fm-panel-text)]">
                   Connect ChatGPT so Imagi can build with your own plan.
                 </p>
                 <router-link
                   id="projects-connect-ai"
                   :to="{ name: 'ai-setup' }"
-                  class="inline-flex items-center justify-center h-10 px-5 rounded-full border border-sl-line-strong bg-sl-chip-bg text-sl-text text-[0.9375rem] font-semibold whitespace-nowrap
-                    [transition:background-color_0.2s_ease,border-color_0.2s_ease] hover:bg-sl-chip-bg-hover hover:border-sl-text focus-ring"
+                  class="pm-btn pm-btn--sm focus-ring"
                 >Connect an account</router-link>
               </div>
             </div>
@@ -105,22 +93,17 @@
               <!-- The name first: the page's headline, typed into directly,
                    and not one of the numbered steps. -->
               <section :class="OPENER">
-                <div class="sl-spot" aria-hidden="true"></div>
-                <div class="sl-dots" aria-hidden="true"></div>
-                <div class="sl-wrap flex flex-col items-start gap-[20px]">
+                <div class="sl-wrap flex flex-col items-start gap-[18px]">
                   <h1 class="sr-only">Start a new app</h1>
-                  <p class="rise-item sl-eyebrow sl-pill">
-                    <span class="sl-pip" aria-hidden="true"></span>
-                    <span>New app</span>
-                  </p>
-                  <!-- The app's name, typed into the headline. One hairline under it, lit
-                       from left to right (::after) once there is a name. -->
+                  <p class="rise-item sl-eyebrow">New app</p>
+                  <!-- The app's name, typed into the headline. One hairline under it,
+                       drawn in ink from left to right (::after) once there is a name. -->
                   <div
-                    class="rise-item app-name relative w-full after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:rounded-[2px]
-                      after:origin-[left_center] after:content-[''] after:[transition:transform_0.5s_cubic-bezier(0.22,1,0.36,1)]"
+                    class="rise-item app-name relative w-full after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px]
+                      after:origin-[left_center] after:content-[''] after:[transition:transform_0.5s_cubic-bezier(0.22,1,0.36,1)] motion-reduce:after:[transition:none]"
                     :class="[
                       { 'is-filled': nameDone, 'is-invalid': fieldErrors.name },
-                      fieldErrors.name ? 'after:bg-sl-bad' : 'after:bg-sl-grad',
+                      fieldErrors.name ? 'after:bg-sl-bad' : 'after:bg-sl-text',
                       nameDone ? 'after:scale-x-100' : 'after:scale-x-0 focus-within:after:scale-x-100',
                     ]"
                     style="animation-delay: 60ms"
@@ -131,9 +114,9 @@
                       ref="projectNameInput"
                       v-model="newProjectName"
                       type="text"
-                      class="block w-full appearance-none rounded-none bg-transparent px-0 pb-[0.75rem] pt-[0.1rem] font-sl-display text-[clamp(36px,5vw,58px)] font-extrabold leading-[1.05] tracking-[-0.035em] text-sl-text
-                        [border-style:none_none_solid] [border-width:0_0_1.5px] [font-variation-settings:'opsz'_96] [transition:border-color_0.2s_ease]
-                        placeholder:text-sl-placeholder placeholder:opacity-60 enabled:hover:border-b-sl-muted focus:![outline:none] disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="block w-full appearance-none rounded-none bg-transparent px-0 pb-[0.7rem] pt-[0.1rem] font-sl-display text-[clamp(36px,5vw,60px)] font-medium leading-[1.05] tracking-[-0.035em] text-sl-text
+                        [border-style:none_none_solid] [border-width:0_0_1px] [transition:border-color_0.2s_ease]
+                        placeholder:text-sl-faint placeholder:opacity-70 enabled:hover:border-b-sl-muted focus:![outline:none] disabled:opacity-50 disabled:cursor-not-allowed"
                       :class="fieldErrors.name
                         ? '[border-color:currentcolor_currentcolor_var(--sl-bad)]'
                         : '[border-color:currentcolor_currentcolor_var(--sl-line-strong)]'"
@@ -144,7 +127,7 @@
                       :disabled="isCreating"
                     >
                   </div>
-                  <p id="project-name-hint" class="rise-item -mt-[0.5rem] text-[0.9rem] text-sl-muted" style="animation-delay: 90ms">
+                  <p id="project-name-hint" class="rise-item -mt-[0.4rem] text-[14px] text-sl-muted" style="animation-delay: 90ms">
                     The name of your app. You can change it later.
                   </p>
                   <p v-if="fieldErrors.name" id="project-name-error" class="field-error -mt-[0.85rem]" :class="FIELD_ERROR">{{ fieldErrors.name }}</p>
@@ -192,8 +175,12 @@
                         ></textarea>
                       </div>
                       <div class="mt-[0.85rem] flex items-center gap-[0.85rem]">
-                        <span class="relative h-[4px] flex-1 overflow-hidden rounded-[4px] bg-sl-line-strong" aria-hidden="true">
-                          <span class="absolute inset-0 origin-[left_center] bg-sl-grad [transition:transform_0.3s_ease] motion-reduce:[transition:none]" :style="{ transform: `scaleX(${descriptionProgress})` }"></span>
+                        <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
+                          <span
+                            class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
+                            :class="descriptionDone ? 'bg-[color:var(--fm-ok)]' : 'bg-sl-text'"
+                            :style="{ transform: `scaleX(${descriptionProgress})` }"
+                          ></span>
                         </span>
                         <span id="project-description-meter" class="meter__label" :class="meterLabelClass(descriptionDone)" aria-live="polite">
                           <svg v-if="descriptionDone" class="h-[0.85rem] w-[0.85rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -232,8 +219,12 @@
                         ></textarea>
                       </div>
                       <div class="mt-[0.85rem] flex items-center gap-[0.85rem]">
-                        <span class="relative h-[4px] flex-1 overflow-hidden rounded-[4px] bg-sl-line-strong" aria-hidden="true">
-                          <span class="absolute inset-0 origin-[left_center] bg-sl-grad [transition:transform_0.3s_ease] motion-reduce:[transition:none]" :style="{ transform: `scaleX(${detailsProgress})` }"></span>
+                        <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
+                          <span
+                            class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
+                            :class="detailsDone ? 'bg-[color:var(--fm-ok)]' : 'bg-sl-text'"
+                            :style="{ transform: `scaleX(${detailsProgress})` }"
+                          ></span>
                         </span>
                         <span id="project-details-meter" class="meter__label" :class="meterLabelClass(detailsDone)" aria-live="polite">
                           <svg v-if="detailsDone" class="h-[0.85rem] w-[0.85rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -252,14 +243,14 @@
                       </span>
                       <p :class="STEP_TITLE">
                         Set the look
-                        <span class="font-sl-body text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-sl-faint">Optional</span>
+                        <span class="font-sl-body text-[13px] font-normal tracking-[0] text-sl-faint">Optional</span>
                       </p>
                       <!-- "let Imagi choose" clears the look, so the build picks one itself. -->
                       <p :class="STEP_HINT">
                         Pick a style and a colour scheme and see your app take shape. Or
                         <button
                           type="button"
-                          class="step__link p-0 [border:0] [font:inherit] text-sl-text underline decoration-sl-line-strong underline-offset-[3px] [transition:text-decoration-color_0.2s_ease]
+                          class="step__link p-0 [border:0] [font:inherit] text-sl-text underline decoration-sl-line-strong underline-offset-[3px] [transition:text-decoration-color_0.2s_ease] focus-ring
                             enabled:hover:decoration-current disabled:cursor-not-allowed disabled:opacity-50"
                           :disabled="isCreating" @click="newProjectDesign = emptyDesign()">let Imagi choose</button>.
                       </p>
@@ -278,11 +269,11 @@
 
                   <!-- The app as it's being described, and the button that
                        creates it -->
-                  <aside class="studio__side grid min-w-0 gap-6 min-[960px]:sticky min-[960px]:top-[calc(57px+1.5rem)]">
-                    <figure class="studio__preview m-0 grid gap-[0.65rem]">
-                      <figcaption class="flex flex-wrap justify-between gap-x-[0.75rem] gap-y-[0.25rem] text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-sl-muted">
+                  <aside class="studio__side pm-panel pm-studio min-w-0 min-[960px]:sticky min-[960px]:top-[calc(57px+1.5rem)]">
+                    <figure class="studio__preview m-0 grid gap-[10px]">
+                      <figcaption class="pm-studio__caption">
                         Your app, as you answer
-                        <span v-if="!designDone" class="font-medium normal-case tracking-[0] text-sl-faint">Imagi picks the look if you skip it</span>
+                        <span v-if="!designDone" class="font-normal text-[color:var(--fm-panel-muted)] opacity-80">Imagi picks the look if you skip it</span>
                       </figcaption>
                       <StarterPreview
                         :style-id="newProjectDesign.style"
@@ -292,18 +283,18 @@
                       />
                     </figure>
 
-                    <!-- Under the pinned preview. The button's size beats .btn-primary's. -->
+                    <!-- Under the pinned preview, on a hairline: the ink Create app pill. -->
                     <div v-if="atProjectLimit" :class="CREATE_FOOT">
                       <!-- The limit note is something to read, not a footnote: `faint`
                            misses 4.5:1, so it takes `muted`. -->
-                      <p class="create-note--limit max-w-[34ch] text-[0.82rem] leading-[1.5] text-sl-muted">
+                      <p class="create-note--limit max-w-[40ch] text-[13px] leading-[1.5] text-[color:var(--fm-panel-muted)]">
                         You're at your plan's project limit. Delete a project to make room for a new one.
                       </p>
                     </div>
                     <div v-else :class="CREATE_FOOT">
                       <button
                         type="submit"
-                        class="btn-primary group create-submit !px-[1.6rem] !py-[0.8rem] !text-[0.95rem]"
+                        class="pm-btn group create-submit focus-ring"
                         :disabled="isCreating"
                       >
                         <template v-if="isCreating">
@@ -312,14 +303,14 @@
                         </template>
                         <template v-else>
                           <span>Create app</span>
-                          <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                           </svg>
                         </template>
                       </button>
                       <!-- Why the app can't be created yet: beside each field, and listed
                            here. `bad`, not the light, so a problem never reads as a button. -->
-                      <div v-if="errorFields.length" class="create-errors border-l-2 border-l-sl-bad pl-[0.85rem] text-[0.85rem] leading-[1.5] text-sl-text" role="alert">
+                      <div v-if="errorFields.length" class="create-errors w-full border-l-2 border-l-sl-bad pl-[0.85rem] text-[13px] leading-[1.5] text-[color:var(--fm-panel-text)]" role="alert">
                         <p>Your app can&rsquo;t be created yet. Check:</p>
                         <ul class="mt-[0.3rem]">
                           <li v-for="field in errorFields" :key="field">
@@ -327,7 +318,7 @@
                           </li>
                         </ul>
                       </div>
-                      <p class="text-[0.78rem] text-sl-faint">You can change everything later in the workspace.</p>
+                      <p class="text-[13px] text-[color:var(--fm-panel-muted)]">You can change everything later in the workspace.</p>
                     </div>
                   </aside>
                 </div>
@@ -338,23 +329,24 @@
             <section class="relative pb-[clamp(80px,10vw,128px)]">
               <div class="sl-wrap">
                 <div
-                  class="rise-item flex flex-wrap items-end justify-between gap-x-8 gap-y-[1.25rem] border-b border-b-sl-line-strong pb-[1.1rem]"
+                  class="rise-item flex flex-wrap items-end justify-between gap-x-8 gap-y-[1.1rem] pb-5"
                   style="animation-delay: 200ms"
                 >
                   <div>
-                    <p class="whitespace-nowrap text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-sl-faint">
+                    <p class="whitespace-nowrap text-[15px] text-sl-muted">
                       Your projects<template v-if="!isLoading && !error && displayedProjects.length > 0">
                         &middot; {{ searchQuery ? `${displayedProjects.length} found` : `${projects?.length || 0}` }}
                       </template>
                     </p>
-                    <h2 class="display mt-2 text-[clamp(1.75rem,3.2vw,2.25rem)]">Pick up where you left off</h2>
+                    <!-- mt is important: .sl-display zeroes the margin -->
+                    <h2 class="sl-display !mt-[6px] text-[clamp(26px,3vw,34px)] leading-[1.1] tracking-[-0.03em]">Pick up where you left off</h2>
                   </div>
 
                   <!-- Search. Nothing to search until there is something in the
                        list, and an empty field over an empty list is just a
                        second line saying nothing. -->
-                  <div v-if="projects?.length" class="relative w-full max-w-[17rem]">
-                    <svg class="pointer-events-none absolute left-[0.95rem] top-1/2 h-4 w-4 -translate-y-1/2 text-sl-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <div v-if="projects?.length" class="relative w-full max-w-[17rem] max-[560px]:max-w-none">
+                    <svg class="pointer-events-none absolute left-[0.9rem] top-1/2 h-[15px] w-[15px] -translate-y-1/2 text-sl-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <circle cx="11" cy="11" r="7" />
                       <path d="m20 20-3.5-3.5" />
                     </svg>
@@ -363,9 +355,9 @@
                       id="project-search"
                       v-model="searchQuery"
                       type="search"
-                      class="w-full appearance-none rounded-[999px] border border-sl-line bg-sl-chip-bg py-[0.6rem] pl-[2.4rem] pr-4 text-[0.9rem] text-sl-text
-                        [transition:border-color_0.18s_ease,background_0.18s_ease] placeholder:text-sl-placeholder
-                        focus:border-sl-amber focus:bg-sl-chip-bg-hover focus:![outline:none] [&::-webkit-search-cancel-button]:appearance-none"
+                      class="h-9 w-full appearance-none rounded-[999px] border border-sl-line-strong bg-[color:var(--fm-panel)] pl-[2.3rem] pr-4 text-[14px] text-sl-text
+                        [transition:border-color_0.18s_ease,box-shadow_0.18s_ease] placeholder:text-sl-placeholder hover:border-sl-muted
+                        focus:border-sl-text focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-text)_7%,transparent)] focus:![outline:none] [&::-webkit-search-cancel-button]:appearance-none"
                       placeholder="Search projects"
                     >
                   </div>
@@ -389,13 +381,13 @@
                     :key="deleteBanner.id"
                     role="status"
                     aria-live="polite"
-                    class="mt-6 flex items-start gap-3 border-l-2 py-3 pl-4 pr-0 text-[0.875rem] leading-[1.5]"
-                    :class="deleteBanner.type === 'error' ? 'border-l-ed-accent text-ed-ink' : 'border-l-ed-rule-strong text-ed-ink-70'"
+                    class="mb-4 flex items-start gap-3 rounded-[10px] px-4 py-3 text-[14px] leading-[1.5] text-sl-text"
+                    :class="deleteBanner.type === 'error' ? 'bg-[color:color-mix(in_srgb,var(--sl-bad)_11%,transparent)]' : 'bg-[color:var(--fm-panel-tint)]'"
                   >
                     <span class="flex-1">{{ deleteBanner.message }}</span>
                     <button
                       type="button"
-                      class="mt-[0.1rem] flex-none text-ed-ink-40 [transition:color_0.18s_ease] hover:text-ed-ink"
+                      class="mt-[0.1rem] flex-none rounded-sm text-sl-muted [transition:color_0.18s_ease] hover:text-sl-text focus-ring"
                       aria-label="Dismiss notification"
                       @click="dismissDeleteBanner"
                     >
@@ -408,18 +400,18 @@
 
                 <!-- Loading -->
                 <p v-if="isLoading" class="flex" :class="STATE">
-                  <span class="spinner h-4 w-4 flex-none rounded-[999px] border-[1.5px] border-current border-t-transparent text-ed-accent opacity-100" aria-hidden="true"></span>
+                  <span class="spinner h-4 w-4 flex-none rounded-[999px] border-[1.5px] border-current border-t-transparent text-sl-muted opacity-100" aria-hidden="true"></span>
                   <span>Loading your projects&hellip;</span>
                 </p>
 
                 <!-- Error -->
-                <div v-else-if="error" class="block pt-2" :class="STATE">
+                <div v-else-if="error" class="block" :class="STATE">
                   <p :class="STATE_MESSAGE">{{ error }}</p>
-                  <button type="button" class="btn-outline mt-6" @click="retryFetch">Try again</button>
+                  <button type="button" class="pm-btn pm-btn--sm pm-btn--quiet mt-4 focus-ring" @click="retryFetch">Try again</button>
                 </div>
 
                 <!-- No search results -->
-                <div v-else-if="searchQuery?.trim() && displayedProjects.length === 0 && projects.length > 0" class="block pt-2" :class="STATE">
+                <div v-else-if="searchQuery?.trim() && displayedProjects.length === 0 && projects.length > 0" class="block" :class="STATE">
                   <p :class="STATE_MESSAGE">No project matches &ldquo;{{ searchQuery }}&rdquo;.</p>
                 </div>
 
@@ -428,7 +420,7 @@
                   raw store list, so deleting the last project surfaces this
                   immediately instead of leaving an empty section.
                 -->
-                <div v-else-if="!displayedProjects.length" class="block pt-2" :class="STATE">
+                <div v-else-if="!displayedProjects.length" class="block" :class="STATE">
                   <p :class="STATE_MESSAGE">
                     No projects yet. Describe an app above and Imagi builds the first version of
                     it.
@@ -436,8 +428,9 @@
                 </div>
 
                 <!-- The list -->
-                <!-- Numbered ruled rows (ProjectCard), most recently updated first. -->
-                <ol v-else class="project-list m-0 list-none pl-0">
+                <!-- One panel of numbered rows split by hairlines (ProjectCard), most
+                     recently updated first. -->
+                <ol v-else class="project-list pm-panel pm-list m-0 list-none">
                   <li v-for="(project, i) in displayedProjects" :key="project.id">
                     <ProjectCard :project="project" :index="i + 1" @delete="confirmDelete" />
                   </li>
@@ -471,6 +464,7 @@ import StarterDesign from '../components/molecules/brief/StarterDesign.vue'
 import StarterPreview from '../components/molecules/brief/StarterPreview.vue'
 import { useUsageStore } from '@/shared/stores/usage'
 import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
+import '../styles/frame-projects.css'
 import {
   emptyDesign,
   designIsSet,
@@ -524,10 +518,10 @@ const atProjectLimit = computed(() =>
 // Shared class lists. The opener is left-aligned; signed in, its headline is
 // the app's name field.
 const OPENER = 'sl-opener !pb-[clamp(36px,5vw,56px)]'
-const FIELD_ERROR = 'text-[0.85rem] leading-[1.5] text-sl-bad'
-const CREATE_FOOT = 'flex flex-wrap items-center gap-x-[1.25rem] gap-y-[0.75rem]'
-const STATE = 'mt-10 items-center gap-[0.7rem] text-[0.9375rem] text-ed-ink-55'
-const STATE_MESSAGE = 'text-pretty text-[0.9375rem] leading-[1.65] text-ed-ink-55'
+const FIELD_ERROR = 'text-[13px] leading-[1.5] text-sl-bad'
+const CREATE_FOOT = 'pm-studio__foot flex flex-wrap items-center gap-x-[1.25rem] gap-y-[0.75rem]'
+const STATE = 'pm-panel pm-state items-center gap-[0.7rem] text-[14px] text-sl-muted'
+const STATE_MESSAGE = 'm-0 text-pretty text-[14px] leading-[1.6] text-[color:var(--fm-panel-muted)]'
 
 // What still stops the app being created, field by field. Nothing shows until
 // the first Create app press; after that the messages follow what is typed and
@@ -604,34 +598,34 @@ const stepClass = (step: Step) => ({
   'is-done': stepDone[step].value,
   'is-current': currentStep.value === step,
 })
-// The rail segment under each step's node (::before), lit once it's done.
+// The rail: a hairline under each step's node (::before), green once done.
 const stepRail = (step: Step) => [
-  "relative pl-[3.5rem] before:absolute before:bottom-[0.25rem] before:left-[19px] before:top-[2.75rem] before:w-[2px] before:rounded-[2px] before:content-[''] before:[transition:background_0.3s_ease] motion-reduce:before:[transition:none]",
-  stepDone[step].value ? 'before:bg-[image:linear-gradient(180deg,var(--sl-coral),var(--sl-amber))]' : 'before:bg-sl-line-strong',
+  "relative pl-[3.25rem] before:absolute before:bottom-[0.5rem] before:left-[15.5px] before:top-[2.5rem] before:w-px before:content-[''] before:[transition:background_0.3s_ease] motion-reduce:before:[transition:none]",
+  stepDone[step].value ? 'before:bg-[color:var(--fm-ok)]' : 'before:bg-sl-line-strong',
 ]
-// The node: lit by the gradient once done, ringed in amber while current.
+// The node: the ok green with a tick once done, ringed in ink while current.
 const stepNode = (step: Step) => [
-  'absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-[999px] border-[1.5px] font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[0.8rem] [&_svg]:h-[17px] [&_svg]:w-[17px] [transition:background_0.25s_ease,border-color_0.25s_ease,color_0.25s_ease,box-shadow_0.25s_ease] motion-reduce:[transition:none]',
+  'absolute left-0 top-0 grid h-8 w-8 place-items-center rounded-[999px] border text-[13px] font-medium tabular-nums [&_svg]:h-[15px] [&_svg]:w-[15px] [transition:background_0.25s_ease,border-color_0.25s_ease,color_0.25s_ease,box-shadow_0.25s_ease] motion-reduce:[transition:none]',
   stepDone[step].value
-    ? 'border-transparent bg-sl-grad text-sl-on-accent'
-    : currentStep.value === step ? 'border-sl-amber bg-sl-bg text-sl-amber' : 'border-sl-line-strong bg-sl-bg text-sl-faint',
-  currentStep.value === step && 'shadow-[0_0_0_5px_color-mix(in_srgb,var(--sl-amber)_14%,transparent),0_0_24px_var(--sl-glow)]',
+    ? 'border-transparent bg-[color:var(--fm-ok)] text-[color:var(--fm-on-ink)]'
+    : currentStep.value === step ? 'border-sl-text bg-sl-bg text-sl-text' : 'border-sl-line-strong bg-sl-bg text-sl-faint',
+  currentStep.value === step && !stepDone[step].value && 'shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-text)_7%,transparent)]',
 ]
-const STEP_TITLE = 'flex items-baseline gap-3 pt-[0.35rem] font-sl-display text-[1.375rem] font-[650] tracking-[-0.015em] text-sl-text'
-const STEP_HINT = 'mx-0 mb-[0.9rem] mt-[0.25rem] text-[0.9rem] leading-[1.55] text-sl-muted'
-// The description gets the home page's glowing prompt sheet: it is the answer
-// the first build leans on most. A problem turns its lit edge `bad`.
+const STEP_TITLE = 'flex items-baseline gap-3 pt-[3px] font-sl-display text-[19px] font-semibold leading-[1.3] tracking-[-0.01em] text-sl-text'
+const STEP_HINT = 'mx-0 mb-[14px] mt-[4px] text-[14px] leading-[1.55] text-sl-muted'
+// The answers are written in hairline fields on the panel surface; the one
+// being typed in takes an ink edge, and a problem turns the edge `bad`.
 const litField = (invalid?: string) => [
-  'rounded-2xl border border-transparent [box-shadow:var(--sl-prompt-shadow)] [transition:box-shadow_0.25s_ease] focus-within:[box-shadow:var(--sl-prompt-shadow-focus)]',
+  'rounded-[12px] border bg-[color:var(--fm-panel)] [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] motion-reduce:[transition:none]',
   invalid
-    ? '[background:var(--sl-prompt-bg)_padding-box,var(--sl-bad)_border-box]'
-    : '[background:var(--sl-prompt-bg)_padding-box,var(--sl-prompt-edge)_border-box]',
+    ? 'border-sl-bad focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-bad)_12%,transparent)]'
+    : 'border-sl-line-strong hover:border-sl-muted focus-within:!border-sl-text focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-text)_7%,transparent)]',
 ]
-const LIT_INPUT = 'block min-h-[8rem] w-full rounded-2xl bg-transparent px-[1.15rem] py-4 text-[1rem] leading-[1.65] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
+const LIT_INPUT = 'block min-h-[7.5rem] w-full rounded-[12px] bg-transparent px-4 py-[14px] text-[15px] leading-[1.6] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
 // How close an answer is to enough to build from.
 const meterLabelClass = (done: boolean) => [
-  'inline-flex items-center gap-[0.35rem] whitespace-nowrap text-[0.8rem]',
-  done ? 'font-semibold text-sl-ok' : 'text-sl-muted',
+  'inline-flex items-center gap-[0.35rem] whitespace-nowrap text-[13px]',
+  done ? 'font-semibold text-[color:var(--fm-ok)]' : 'text-sl-muted',
 ]
 const descriptionProgress = computed(() =>
   Math.min(1, descriptionLength.value / MIN_DESCRIPTION_LENGTH)
