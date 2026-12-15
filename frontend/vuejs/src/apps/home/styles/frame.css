@@ -548,7 +548,7 @@
   margin-top: clamp(40px, 6vw, 64px);
 }
 
-/* The hero headline gets a little more room per line in this face */
+/* The hero headline runs to two lines on a wide screen in this face */
 .spotlight.frame-home .sl-opener .sl-h1 {
-  max-width: 15ch;
+  max-width: 22ch;
 }
