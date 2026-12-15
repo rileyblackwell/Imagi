@@ -49,6 +49,13 @@ describe('HeroSection', () => {
     )
   })
 
+  it('has no "See how it works" link', () => {
+    mockReducedMotion(true)
+    const wrapper = mount(HeroSection, { global: { stubs } })
+    expect(wrapper.find('#hero-see-how-it-works').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('See how it works')
+  })
+
   it('has nothing below the prompt but its own meta line', () => {
     mockReducedMotion(true)
     expect(mount(HeroSection, { global: { stubs } }).find('.outputs').exists()).toBe(false)
