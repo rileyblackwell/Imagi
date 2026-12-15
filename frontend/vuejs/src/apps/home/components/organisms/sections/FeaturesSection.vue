@@ -48,8 +48,8 @@
       <div v-reveal class="sl-head !mt-[clamp(80px,10vw,128px)]">
         <h3 class="sl-display sl-h2 !text-[length:clamp(28px,3.2vw,40px)]">Keep building by asking</h3>
         <p class="sl-lede">
-          After the first build, the app keeps growing the same way: you ask, and
-          Imagi&rsquo;s agents do the work.
+          Ask for changes in plain words. A coordinator plans the work, threads build it side
+          by side, and your app runs live beside the chat so you and Imagi can test it.
         </p>
       </div>
 
