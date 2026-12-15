@@ -87,7 +87,7 @@ describe('CreateProject (Brief)', () => {
     const wrapper = mountPage()
     await flushPromises()
     const steps = wrapper.findAll('.step')
-    expect(steps).toHaveLength(3)
+    expect(steps).toHaveLength(4)
     expect(steps[0].classes()).toContain('is-current')
     expect(wrapper.findAll('.step.is-done')).toHaveLength(0)
     expect(wrapper.find('.meter__label').text()).toBe('At least 20 characters')
@@ -97,13 +97,14 @@ describe('CreateProject (Brief)', () => {
     expect(wrapper.find('.create-errors').exists()).toBe(false)
   })
 
-  it('asks for the name first, outside the numbered steps', async () => {
+  it('asks for the name as step 1, in a plain labelled field', async () => {
     const wrapper = mountPage()
     await flushPromises()
     const name = wrapper.find('#project-name')
-    expect(name.attributes('placeholder')).toBe('Name your app')
-    expect(name.element.closest('.step')).toBeNull()
-    expect(wrapper.findAll('.step__node').map((n) => n.text())).toEqual(['01', '02', '03'])
+    expect(wrapper.find('label[for="project-name"]').text()).toBe('What\u2019s your app called?')
+    expect(name.element.closest('.step')).toBe(wrapper.findAll('.step')[0].element)
+    expect(name.attributes('aria-describedby')).toBe('project-name-hint')
+    expect(wrapper.findAll('.step__node').map((n) => n.text())).toEqual(['01', '02', '03', '04'])
   })
 
   it('is a Frame page: an ink Create app pill in the studio panel, and no lit rail', async () => {
@@ -132,22 +133,23 @@ describe('CreateProject (Brief)', () => {
     const wrapper = mountPage()
     await wrapper.find('#project-name').setValue('Little Loaf')
     expect(wrapper.find('.app-name').classes()).toContain('is-filled')
-    expect(wrapper.findAll('.step')[0].classes()).toContain('is-current')
+    expect(wrapper.findAll('.step')[0].classes()).toContain('is-done')
+    expect(wrapper.findAll('.step')[1].classes()).toContain('is-current')
 
     await wrapper.find('#project-description').setValue('Sourdough bakery')
     expect(wrapper.find('#project-description-meter').text()).toBe('4 more characters')
 
     await wrapper.find('#project-description').setValue(DESCRIPTION)
     expect(wrapper.find('#project-description-meter').text()).toBe('Enough to start')
-    expect(wrapper.findAll('.step')[0].classes()).toContain('is-done')
+    expect(wrapper.findAll('.step')[1].classes()).toContain('is-done')
     // What the app does is required too.
-    expect(wrapper.findAll('.step')[1].classes()).toContain('is-current')
+    expect(wrapper.findAll('.step')[2].classes()).toContain('is-current')
 
     await wrapper.find('#project-details').setValue('People order')
     expect(wrapper.find('#project-details-meter').text()).toBe('8 more characters')
     await wrapper.find('#project-details').setValue(DETAILS)
     expect(wrapper.find('#project-details-meter').text()).toBe('Enough to start')
-    expect(wrapper.findAll('.step')[1].classes()).toContain('is-done')
+    expect(wrapper.findAll('.step')[2].classes()).toContain('is-done')
   })
 
   it('sends every answer, trimmed, and opens the new project', async () => {
@@ -230,17 +232,6 @@ describe('CreateProject (Brief)', () => {
     expect(wrapper.find('#project-name-error').exists()).toBe(false)
   })
 
-  it('previews the starter design with the app\'s own name and description', async () => {
-    const wrapper = mountPage()
-    const tile = () => wrapper.find('.design .tile')
-    expect(tile().find('.pv-title').text()).toBe('Your app')
-    await wrapper.find('#project-name').setValue('Little Loaf')
-    await wrapper.find('#project-description').setValue('A pre-order site for my bakery. Customers pick loaves for Saturday.')
-    expect(tile().find('.pv-brand').text()).toBe('Little Loaf')
-    expect(tile().find('.pv-title').text()).toBe('Little Loaf')
-    expect(tile().find('.pv-text').text()).toBe('A pre-order site for my bakery.')
-  })
-
   it('pins one large preview beside the steps that follows the name, words and picks', async () => {
     const wrapper = mountPage()
     const pinned = () => wrapper.find('.studio__preview')
@@ -255,7 +246,7 @@ describe('CreateProject (Brief)', () => {
     expect(pinned().find('.pv-title').text()).toBe('Little Loaf')
     expect(pinned().find('.pv-text').text()).toBe('A pre-order site for my bakery.')
 
-    await wrapper.findAll('.design .tile')[2].trigger('click')
+    await wrapper.find('#design-style').setValue('friendly')
     expect(pinned().find('.pv').attributes('data-style')).toBe('friendly')
     expect(pinned().text()).not.toContain('Imagi picks the look if you skip it')
   })
@@ -263,23 +254,20 @@ describe('CreateProject (Brief)', () => {
   it('builds a starter design from a style, a colour scheme and a note', async () => {
     store.createProject.mockResolvedValue({ id: 9, name: 'Little Loaf' })
     const wrapper = mountPage()
-    const style = (name: string) =>
-      wrapper.findAll('.design .tile').find((b) => b.find('.tile__name').text() === name)!
-    const colour = (name: string) =>
-      wrapper.findAll('.design .swatch').find((b) => b.text() === name)!
-    await style('Friendly').trigger('click')
-    await colour('Forest').trigger('click')
-    await colour('Ocean').trigger('click')
+    const style = () => wrapper.find('#design-style').element as HTMLSelectElement
+    const colour = () => wrapper.find('#design-colour').element as HTMLSelectElement
+    await wrapper.find('#design-style').setValue('friendly')
+    await wrapper.find('#design-colour').setValue('ocean')
     await wrapper.find('.note-btn').trigger('click')
     await wrapper.find('#project-design').setValue('Use our green logo')
-    expect(style('Friendly').attributes('aria-checked')).toBe('true')
-    expect(colour('Ocean').attributes('aria-checked')).toBe('true')
-    expect(wrapper.findAll('.step')[2].classes()).toContain('is-done')
+    expect(style().value).toBe('friendly')
+    expect(colour().value).toBe('ocean')
+    expect(wrapper.findAll('.step')[3].classes()).toContain('is-done')
+    expect(wrapper.find('.studio__preview .pv').attributes('data-style')).toBe('friendly')
 
-    // A second tap undoes a pick.
-    await colour('Ocean').trigger('click')
-    expect(colour('Ocean').attributes('aria-checked')).toBe('false')
-    await colour('Forest').trigger('click')
+    // A change of mind swaps the colours.
+    await wrapper.find('#design-colour').setValue('forest')
+    expect(colour().value).toBe('forest')
 
     await wrapper.find('#project-name').setValue('Little Loaf')
     await wrapper.find('#project-description').setValue(DESCRIPTION)
@@ -297,11 +285,11 @@ describe('CreateProject (Brief)', () => {
 
   it('clears the look when Imagi is left to choose', async () => {
     const wrapper = mountPage()
-    await wrapper.find('.design .tile').trigger('click')
-    expect(wrapper.findAll('.step')[2].classes()).toContain('is-done')
+    await wrapper.find('#design-style').setValue('professional')
+    expect(wrapper.findAll('.step')[3].classes()).toContain('is-done')
     await wrapper.find('.step__link').trigger('click')
-    expect(wrapper.find('.design .tile[aria-checked="true"]').exists()).toBe(false)
-    expect(wrapper.findAll('.step')[2].classes()).not.toContain('is-done')
+    expect((wrapper.find('#design-style').element as HTMLSelectElement).value).toBe('')
+    expect(wrapper.findAll('.step')[3].classes()).not.toContain('is-done')
     expect(wrapper.find('.studio__preview').text()).toContain('Imagi picks the look if you skip it')
   })
 
@@ -311,7 +299,7 @@ describe('CreateProject (Brief)', () => {
     const back = wrapper.findAllComponents(RouterLinkStub).find((l) => l.attributes('id') === 'create-back')
     expect(back?.props('to')).toEqual({ name: 'projects' })
     expect(wrapper.find('[aria-current="page"]').text()).toBe('New app')
-    expect(wrapper.findAll('.step')[2].text()).toContain('How does it look?')
+    expect(wrapper.findAll('.step')[3].text()).toContain('How does it look?')
     // The list of projects lives on Projects, not here.
     expect(wrapper.find('.project-list').exists()).toBe(false)
   })

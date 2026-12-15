@@ -1,128 +1,92 @@
 <!--
-  StarterDesign.vue — step 03 of the create page: the app's first design
-  system, as two choices.
+  StarterDesign.vue — the create page's How does it look step: the app's
+  first design system, as two dropdowns.
 
-  Style is a grid of tiles, each a small picture of the founder's own app in
-  that style (StarterPreview), so nobody has to imagine what "Elegant" means.
-  Colours are one row of dots, two of them dark schemes, plus the founder's
-  own brand colour. Fonts, corners and light or dark come with the picks. A
-  large preview below follows both (unless the page shows its own, as the
-  create page's pinned Studio preview does, with hide-preview), and a quiet
-  "Add a note" opens a box for
-  anything the presets don't cover. Each pick is undone by tapping it again,
-  and "let Imagi choose" (in the step's hint, see Projects.vue) clears them.
+  Style (fonts, corners and card treatment) and Colours (one of the schemes,
+  two of them dark, or the founder's own brand colour) are each a native
+  select, so they stay small on the page and work well on a phone. Each starts
+  on "Let Imagi choose". The picked style's one line shows under its dropdown,
+  and a mark inside each field (the style's own "Aa", the scheme's dot) shows
+  the pick at a glance. A large preview below follows both (unless the page
+  shows its own, as the create page's pinned Studio preview does, with
+  hide-preview), and a quiet "Add a note" opens a box for anything the
+  presets don't cover. "let Imagi choose" in the step's hint (CreateProject.vue)
+  clears both.
 
   The parent turns the value into text for the build with
   composeDesignPreferences (utils/projectBrief.ts).
 -->
 <template>
-  <div class="design grid gap-[1.5rem]" :class="{ 'design--compact': compact }">
-    <div class="m-0 grid min-w-0 gap-[0.65rem]">
-      <p id="design-style-label" :class="LABEL">
-        Style
-        <span v-if="selectedStyle" :class="LABEL_NOTE">{{ selectedStyle.line }}</span>
-      </p>
-      <!-- Style tiles: three across, two on a phone. In a narrow column the
-           tiles keep their names; the picked style's line still shows beside
-           the Style label. -->
-      <div
-        class="grid grid-cols-3 max-[560px]:grid-cols-2"
-        :class="compact ? 'gap-[0.6rem]' : 'gap-[0.75rem]'"
-        role="radiogroup"
-        aria-labelledby="design-style-label"
-      >
-        <button
-          v-for="style in STYLES"
-          :key="style.id"
-          type="button"
-          role="radio"
-          class="tile grid gap-[0.45rem] rounded-[12px] border bg-[color:var(--fm-panel)] px-[0.375rem] pb-[0.6rem] pt-[0.375rem] text-left
-            [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] enabled:hover:border-sl-line-strong
-            disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:[transition:none]"
-          :class="modelValue.style === style.id
-            ? 'border-transparent shadow-[0_0_0_2px_var(--sl-text)]'
-            : 'border-[color:var(--fm-panel-line)]'"
-          :aria-checked="modelValue.style === style.id"
-          :disabled="disabled"
-          @click="toggle('style', style.id)"
-        >
-          <StarterPreview
-            tile
-            :style-id="style.id"
-            :scheme="scheme"
-            :app-name="appName"
-            :app-text="previewText"
-          />
-          <span class="tile__name px-[0.25rem] text-[13px] font-semibold text-sl-text">{{ style.label }}</span>
-          <span class="-mt-[0.3rem] px-[0.25rem] text-[12px] leading-[1.35] text-sl-muted" :class="compact && 'hidden'">{{ style.line }}</span>
-        </button>
+  <div class="design grid gap-[1.25rem]" :class="{ 'design--compact': compact }">
+    <div class="grid gap-[0.85rem] min-[560px]:grid-cols-2">
+      <!-- Style -->
+      <div class="m-0 grid min-w-0 content-start gap-[0.5rem]">
+        <label for="design-style" :class="LABEL">Style</label>
+        <div class="pick relative">
+          <span
+            class="pick__mark pointer-events-none absolute left-[14px] top-1/2 w-[1.5rem] -translate-y-1/2 text-center text-[16px] leading-none text-sl-text"
+            :style="selectedStyle ? { fontFamily: selectedStyle.preview.head, fontWeight: selectedStyle.preview.weight } : undefined"
+            aria-hidden="true"
+          >Aa</span>
+          <select
+            id="design-style"
+            :class="SELECT"
+            :value="modelValue.style ?? ''"
+            aria-describedby="design-style-line"
+            :disabled="disabled"
+            @change="set('style', ($event.target as HTMLSelectElement).value || null)"
+            @focus="$emit('focus')"
+            @blur="$emit('blur')"
+          >
+            <option value="">Let Imagi choose</option>
+            <option v-for="style in STYLES" :key="style.id" :value="style.id">{{ style.label }}</option>
+          </select>
+          <svg :class="CHEVRON" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </div>
+        <p id="design-style-line" :class="LINE">{{ selectedStyle ? selectedStyle.line : 'Fonts and shapes come with the style.' }}</p>
+      </div>
+
+      <!-- Colours -->
+      <div class="m-0 grid min-w-0 content-start gap-[0.5rem]">
+        <label for="design-colour" :class="LABEL">Colours</label>
+        <div class="pick relative">
+          <span
+            class="pick__mark pointer-events-none absolute left-[16px] top-1/2 h-[1.15rem] w-[1.15rem] -translate-y-1/2 rounded-[999px]"
+            :class="selectedScheme ? 'shadow-[0_0_0_1px_var(--sl-line-strong)]' : 'border-[1.5px] border-dashed border-sl-line-strong'"
+            :style="selectedScheme ? { background: dotFill(selectedScheme) } : undefined"
+            aria-hidden="true"
+          ></span>
+          <select
+            id="design-colour"
+            :class="SELECT"
+            :value="modelValue.scheme ?? ''"
+            aria-describedby="design-colour-line"
+            :disabled="disabled"
+            @change="set('scheme', ($event.target as HTMLSelectElement).value || null)"
+            @focus="$emit('focus')"
+            @blur="$emit('blur')"
+          >
+            <option value="">Let Imagi choose</option>
+            <option v-for="option in schemeOptions" :key="option.id" :value="option.id">{{ optionLabel(option) }}</option>
+          </select>
+          <svg :class="CHEVRON" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </div>
+        <p id="design-colour-line" :class="LINE">{{ colourLine }}</p>
       </div>
     </div>
 
-    <div class="m-0 grid min-w-0 gap-[0.65rem]">
-      <p id="design-colour-label" :class="LABEL">
-        Colours
-        <span v-if="compact && selectedScheme" :class="LABEL_NOTE">{{ selectedScheme.label }}</span>
-      </p>
-      <!-- Colour dots -->
-      <div
-        class="flex flex-wrap"
-        :class="compact ? 'gap-[0.5rem]' : 'gap-x-[0.6rem] gap-y-[0.9rem]'"
-        role="radiogroup"
-        aria-labelledby="design-colour-label"
+    <label v-if="isCustom" class="brand flex items-center gap-[0.75rem] text-[0.85rem] text-sl-muted">
+      <input
+        type="color"
+        class="h-[2.25rem] w-[2.25rem] flex-none cursor-pointer rounded-[0.6rem] border border-sl-line-strong bg-transparent bg-none p-0
+          [&::-webkit-color-swatch-wrapper]:p-[3px] [&::-webkit-color-swatch]:rounded-[0.4rem] [&::-webkit-color-swatch]:[border:0]"
+        :value="modelValue.brandColor"
+        :disabled="disabled"
+        aria-label="Brand colour"
+        @input="set('brandColor', ($event.target as HTMLInputElement).value)"
       >
-        <button
-          v-for="option in schemeOptions"
-          :key="option.id"
-          type="button"
-          role="radio"
-          class="swatch group/swatch grid justify-items-center gap-[0.45rem] p-0 [border:0] text-center text-[12px] leading-[1.25]
-            focus-visible:rounded-[0.5rem] disabled:cursor-not-allowed disabled:opacity-50"
-          :class="[
-            compact ? 'w-auto' : 'w-[3.6rem]',
-            modelValue.scheme === option.id ? 'font-semibold text-sl-text' : 'text-sl-muted',
-          ]"
-          :aria-checked="modelValue.scheme === option.id"
-          :title="option.dark ? `${option.label} (dark)` : option.label"
-          :disabled="disabled"
-          @click="toggle('scheme', option.id)"
-        >
-          <span
-            v-if="option.id === CUSTOM_SCHEME_ID && modelValue.scheme !== CUSTOM_SCHEME_ID"
-            class="grid place-items-center border-[1.5px] border-dashed border-sl-line-strong"
-            :class="[DOT, compact ? 'h-[2.15rem] w-[2.15rem]' : 'h-[2.5rem] w-[2.5rem]']"
-            aria-hidden="true"
-          >
-            <svg class="h-[1rem] w-[1rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-          </span>
-          <span
-            v-else
-            :class="[
-              DOT,
-              compact ? 'h-[2.15rem] w-[2.15rem]' : 'h-[2.5rem] w-[2.5rem]',
-              modelValue.scheme === option.id
-                ? 'shadow-[0_0_0_2px_var(--sl-bg),0_0_0_4px_var(--sl-text)]'
-                : 'shadow-[0_0_0_1px_var(--sl-line-strong)]',
-            ]"
-            :style="{ background: dotFill(option) }"
-            aria-hidden="true"
-          ></span>
-          <span :class="{ 'sr-only': compact }">{{ option.label }}</span>
-        </button>
-      </div>
-      <label v-if="isCustom" class="brand flex items-center gap-[0.75rem] text-[0.85rem] text-sl-muted">
-        <input
-          type="color"
-          class="h-[2.25rem] w-[2.25rem] cursor-pointer rounded-[0.6rem] border border-sl-line-strong bg-transparent bg-none p-0
-            [&::-webkit-color-swatch-wrapper]:p-[3px] [&::-webkit-color-swatch]:rounded-[0.4rem] [&::-webkit-color-swatch]:[border:0]"
-          :value="modelValue.brandColor"
-          :disabled="disabled"
-          aria-label="Brand colour"
-          @input="set('brandColor', ($event.target as HTMLInputElement).value)"
-        >
-        <span>Pick your brand colour and Imagi builds the scheme around it.</span>
-      </label>
-    </div>
+      <span>Pick your brand colour and Imagi builds the scheme around it.</span>
+    </label>
 
     <figure v-if="!hidePreview && (modelValue.style || modelValue.scheme)" class="preview m-0 grid min-w-0 gap-[0.65rem]">
       <figcaption :class="LABEL">Your app</figcaption>
@@ -189,8 +153,7 @@ const props = defineProps<{
   disabled?: boolean
   /** The page shows the large preview itself, so leave it out here. */
   hidePreview?: boolean
-  /** Narrow column: tiles show their names only, and the colour dots fit
-   * one row with the picked scheme named beside the Colours label. */
+  /** Narrow column (kept for callers; the dropdowns fit any width). */
   compact?: boolean
 }>()
 
@@ -200,23 +163,30 @@ const emit = defineEmits<{
   (e: 'blur'): void
 }>()
 
-const LABEL = 'flex justify-between gap-[0.75rem] text-[13px] font-semibold text-sl-muted'
-const LABEL_NOTE = 'font-normal text-sl-faint'
-// A colour dot (or the dashed "your colour" plus): it lifts with its button.
-const DOT = 'rounded-[999px] [transition:transform_0.2s_cubic-bezier(0.22,1,0.36,1),box-shadow_0.2s_ease] group-[:hover:not(:disabled)]/swatch:-translate-y-px motion-reduce:[transition:none]'
+const LABEL = 'text-[13px] font-semibold text-sl-text'
+const LINE = 'm-0 text-[12.5px] leading-[1.45] text-sl-muted'
+// A dropdown in the Frame field look: a hairline 12px box, room on the left
+// for the pick's mark and on the right for the chevron. 16px text on a phone
+// so focusing it doesn't zoom the page.
+const SELECT = 'pm-field pick__select h-[46px] cursor-pointer appearance-none !py-0 pl-[3rem] pr-[2.5rem] text-[14.5px] font-medium max-[640px]:text-[16px] disabled:cursor-not-allowed disabled:opacity-50'
+const CHEVRON = 'pointer-events-none absolute right-[14px] top-1/2 h-[16px] w-[16px] -translate-y-1/2 text-sl-muted'
 
 const set = <K extends keyof StarterDesign>(key: K, value: StarterDesign[K]) =>
   emit('update:modelValue', { ...props.modelValue, [key]: value })
-
-// One tap to choose, one tap to undo, so "none" never needs its own button.
-const toggle = (key: 'style' | 'scheme', id: string) =>
-  set(key, props.modelValue[key] === id ? null : id)
 
 const selectedStyle = computed(() => STYLES.find((s) => s.id === props.modelValue.style) ?? null)
 const scheme = computed(() => schemeFor(props.modelValue))
 const selectedScheme = computed(() => (props.modelValue.scheme ? scheme.value : null))
 const isCustom = computed(() => props.modelValue.scheme === CUSTOM_SCHEME_ID)
 const schemeOptions = computed<ColourScheme[]>(() => [...SCHEMES, customScheme(props.modelValue.brandColor)])
+
+const optionLabel = (s: ColourScheme) =>
+  s.id === CUSTOM_SCHEME_ID ? 'Your brand colour' : s.dark ? `${s.label} (dark)` : s.label
+const colourLine = computed(() => {
+  if (!props.modelValue.scheme) return 'Light or dark comes with the colours.'
+  if (isCustom.value) return 'Built around your own colour.'
+  return selectedScheme.value?.dark ? 'A dark app.' : 'A light app.'
+})
 
 // A dot shows the scheme as primary, accent and background slices.
 const dotFill = (s: ColourScheme) =>

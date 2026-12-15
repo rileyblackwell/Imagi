@@ -4,9 +4,9 @@ import StarterDesign from '../molecules/brief/StarterDesign.vue'
 import { emptyDesign, CUSTOM_SCHEME_ID, type StarterDesign as Design } from '../../utils/projectBrief'
 
 /**
- * How does it look asks two things: a style (tiles that each picture the app) and
- * a colour scheme (a row of dots). Each tap picks, a second tap undoes, and
- * the large preview only appears once something is picked.
+ * How does it look asks two things, each in a dropdown: a style and a colour
+ * scheme. Both start on "Let Imagi choose", and the large preview only
+ * appears once something is picked.
  */
 describe('StarterDesign', () => {
   const mountWith = (value: Partial<Design> = {}) =>
@@ -17,30 +17,45 @@ describe('StarterDesign', () => {
     const events = w.emitted('update:modelValue') as Design[][]
     return events[events.length - 1][0]
   }
+  const optionTexts = (w: ReturnType<typeof mountWith>, id: string) =>
+    w.findAll(`#${id} option`).map((o) => o.text())
 
-  it('shows nine style tiles and nine colour choices, with no font or theme picker', () => {
+  it('shows a Style and a Colours dropdown, each starting on Let Imagi choose', () => {
     const w = mountWith()
-    expect(w.findAll('.tile')).toHaveLength(9)
-    expect(w.findAll('.swatch')).toHaveLength(9)
-    expect(w.text()).not.toMatch(/Fonts|Light or dark/)
+    expect(w.find('label[for="design-style"]').text()).toBe('Style')
+    expect(w.find('label[for="design-colour"]').text()).toBe('Colours')
+    const styles = optionTexts(w, 'design-style')
+    const colours = optionTexts(w, 'design-colour')
+    expect(styles).toHaveLength(10)
+    expect(colours).toHaveLength(10)
+    expect(styles[0]).toBe('Let Imagi choose')
+    expect(colours[0]).toBe('Let Imagi choose')
+    expect(styles).toContain('Friendly')
+    expect(colours).toContain('Midnight (dark)')
+    expect(colours[colours.length - 1]).toBe('Your brand colour')
+    expect((w.find('#design-style').element as HTMLSelectElement).value).toBe('')
+    // No picture per style any more: the page's own preview shows the pick.
+    expect(w.find('.tile').exists()).toBe(false)
   })
 
-  it('pictures the app in every tile, using the first sentence of what it is', () => {
+  it('picks a style from the dropdown and goes back to Let Imagi choose', async () => {
     const w = mountWith()
-    const tile = w.findAll('.tile')[0]
-    expect(tile.find('.pv-title').text()).toBe('Ticker Insights')
-    expect(tile.find('.pv-text').text()).toBe('A stock tracker.')
-  })
-
-  it('picks a style on tap and undoes it on a second tap', async () => {
-    const w = mountWith()
-    await w.findAll('.tile')[2].trigger('click')
+    await w.find('#design-style').setValue('friendly')
     expect(lastValue(w).style).toBe('friendly')
 
     const picked = mountWith({ style: 'friendly' })
-    expect(picked.findAll('.tile')[2].attributes('aria-checked')).toBe('true')
-    await picked.findAll('.tile')[2].trigger('click')
+    expect((picked.find('#design-style').element as HTMLSelectElement).value).toBe('friendly')
+    expect(picked.find('#design-style-line').text()).toMatch(/\S/)
+    await picked.find('#design-style').setValue('')
     expect(lastValue(picked).style).toBeNull()
+  })
+
+  it('picks colours from the dropdown and says whether the app is light or dark', async () => {
+    const w = mountWith()
+    await w.find('#design-colour').setValue('forest')
+    expect(lastValue(w).scheme).toBe('forest')
+    expect(mountWith({ scheme: 'forest' }).find('#design-colour-line').text()).toBe('A light app.')
+    expect(mountWith({ scheme: 'midnight' }).find('#design-colour-line').text()).toBe('A dark app.')
   })
 
   it('shows the large preview only once something is picked', () => {
@@ -49,21 +64,19 @@ describe('StarterDesign', () => {
     expect(mountWith({ scheme: 'ocean' }).find('.preview').exists()).toBe(true)
   })
 
-  it('leaves the large preview to the page when asked, and drops tile lines when compact', () => {
+  it('leaves the large preview to the page when asked', () => {
     const w = mount(StarterDesign, {
       props: { modelValue: { ...emptyDesign(), style: 'bold' }, hidePreview: true, compact: true },
     })
     expect(w.find('.preview').exists()).toBe(false)
     expect(w.text()).not.toContain('Imagi chooses a look')
     expect(w.find('.design').classes()).toContain('design--compact')
-    const picked = mount(StarterDesign, { props: { modelValue: { ...emptyDesign(), scheme: 'forest' }, compact: true } })
-    expect(picked.find('#design-colour-label').text()).toContain('Forest')
   })
 
-  it('opens the brand colour picker for Your colour', async () => {
+  it('opens the brand colour picker for Your brand colour', async () => {
     const w = mountWith()
     expect(w.find('.brand').exists()).toBe(false)
-    await w.findAll('.swatch')[8].trigger('click')
+    await w.find('#design-colour').setValue(CUSTOM_SCHEME_ID)
     expect(lastValue(w).scheme).toBe(CUSTOM_SCHEME_ID)
     expect(mountWith({ scheme: CUSTOM_SCHEME_ID }).find('.brand').exists()).toBe(true)
   })
