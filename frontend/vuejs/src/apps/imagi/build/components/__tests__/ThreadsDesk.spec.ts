@@ -4,8 +4,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import { useAgentStore } from '@/apps/imagi/build/stores/agentStore'
 import AgentManagerPanel from '@/apps/imagi/build/components/organisms/sidebar/AgentManagerPanel.vue'
-import AgentInstanceCard from '@/apps/imagi/build/components/molecules/sidebar/AgentInstanceCard.vue'
-import { threadArt } from '@/apps/imagi/build/utils/threadArt'
 import type { AgentInstance, CheckInDto } from '@/apps/imagi/build/types/services'
 
 const NOW = new Date().toISOString()
@@ -52,48 +50,35 @@ describe('Threads tab (Desk)', () => {
     setActivePinia(createPinia())
   })
 
-  it('wears each thread in its own painted colour, keyed on its conversation', () => {
-    const instance = thread({ id: 't1', conversationId: 41, title: 'Pricing page', isProcessing: true, overview: 'Laying out the three plans' })
-    const card = mount(AgentInstanceCard, { props: { instance, isActive: false } })
-    expect(card.find('.thread-swatch').attributes('data-art')).toBe(threadArt(41))
-    expect(card.text()).toContain('Laying out the three plans')
-    // A running thread carries a moving bar, not a list of steps.
-    expect(card.find('.agent-card__bar i').exists()).toBe(true)
+  it('shows every thread as the same slim card the coordinator chat uses', async () => {
+    const store = useAgentStore()
+    store.instances = [
+      thread({ id: 'w', conversationId: 41, title: 'Pricing page', isProcessing: true, overview: 'Laying out the three plans' }),
+      thread({ id: 'f', conversationId: 43, title: 'Footer', reviewStatus: 'accepted' }),
+    ]
+    const wrapper = mount(AgentManagerPanel, { global: { stubs } })
+    await nextTick()
+
+    const cards = wrapper.findAll('.thread-card')
+    expect(cards.map(c => c.get('.thread-card__title').text())).toEqual(['Pricing page', 'Footer'])
+    expect(cards[0].classes()).toContain('thread-card--working')
+    expect(cards[1].classes()).toContain('thread-card--finished')
+    // No painted squares any more.
+    expect(wrapper.find('.thread-swatch').exists()).toBe(false)
   })
 
-  it('shows a lined-up thread with an empty bar and what it waits for', () => {
-    const instance = thread({
-      id: 't2',
-      conversationId: 42,
-      title: 'Checkout',
-      schedule: { status: 'waiting', waits_on: [{ id: 41, title: 'Pricing page' }] } as any,
-    })
-    const card = mount(AgentInstanceCard, { props: { instance, isActive: false } })
-    expect(card.text()).toContain('Starts after Pricing page')
-    expect(card.find('.agent-card__bar--held').exists()).toBe(true)
-    expect(card.find('.agent-card__bar i').exists()).toBe(false)
+  it('retries a failed thread from its card', async () => {
+    const store = useAgentStore()
+    store.instances = [thread({ id: 'x', conversationId: 7, title: 'Gallery', reviewStatus: 'failed' })]
+    const retry = vi.spyOn(store, 'retryTask').mockImplementation(() => {})
+    const wrapper = mount(AgentManagerPanel, { global: { stubs } })
+    await nextTick()
+
+    await wrapper.get('.thread-card__action').trigger('click')
+    expect(retry).toHaveBeenCalledWith(7)
   })
 
-  it('draws a finished thread as a compact row with a small swatch', () => {
-    const instance = thread({ id: 't3', conversationId: 43, title: 'Footer', reviewStatus: 'accepted' })
-    const card = mount(AgentInstanceCard, { props: { instance, isActive: false, compact: true } })
-    expect(card.classes()).toContain('agent-card--compact')
-    expect(card.find('.agent-card__line').exists()).toBe(false)
-  })
-
-  it('writes an older date short, like the Projects page', () => {
-    const when = new Date()
-    when.setDate(when.getDate() - 20)
-    const instance = thread({ id: 't4', conversationId: 44, title: 'Gallery', reviewStatus: 'accepted', updatedAt: when.toISOString() })
-    const card = mount(AgentInstanceCard, { props: { instance, isActive: false, compact: true } })
-    const time = card.get('.agent-card__time').text()
-    expect(time).not.toMatch(/\d+\/\d+\/\d{4}/)
-    expect(time).toBe(when.toLocaleDateString(undefined, when.getFullYear() === new Date().getFullYear()
-      ? { month: 'short', day: 'numeric' }
-      : { month: 'short', day: 'numeric', year: 'numeric' }))
-  })
-
-  it('lays the list out as a desk: away panel, Needs you inbox, In progress tiles, Finished rows', async () => {
+  it('lays the list out as a desk: away panel, Needs you inbox, In progress, Finished', async () => {
     const store = useAgentStore()
     store.instances = [
       thread({ id: 'w', conversationId: 1, title: 'Pricing page', isProcessing: true }),
@@ -114,9 +99,9 @@ describe('Threads tab (Desk)', () => {
     // Order on the desk: away, then the inbox, then work, then done.
     const order = ['While you were away', 'Needs you', 'In progress', 'Finished'].map(t => text.indexOf(t))
     expect([...order].sort((a, b) => a - b)).toEqual(order)
-    // The fleet meter is gone; the tiles carry the state now.
+    // The fleet meter is gone; the cards carry the state now.
     expect(wrapper.find('.fleet-meter__seg--working').exists()).toBe(false)
-    expect(wrapper.findAll('.agent-card--compact')).toHaveLength(1)
+    expect(wrapper.findAll('.thread-card--finished')).toHaveLength(1)
   })
 
   it('answers a thread’s question from the inbox with one tap', async () => {
@@ -140,12 +125,13 @@ describe('Threads tab (Desk)', () => {
     const wrapper = mount(AgentManagerPanel, { global: { stubs } })
     await nextTick()
 
+    await wrapper.get('.desk-ask .thread-card__toggle').trigger('click')
     expect(wrapper.text()).toContain('Two takes are ready')
-    await wrapper.get('.desk-ask__open').trigger('click')
+    await wrapper.get('.desk-ask .thread-card__title').trigger('click')
     expect(open).toHaveBeenCalledWith('r')
   })
 
-  it('heads an opened thread with its job, in the same colour as its tile', async () => {
+  it('heads an opened thread with its job and the bar while it runs', async () => {
     const store = useAgentStore()
     store.instances = [thread({ id: 'w', conversationId: 9, title: 'Pricing page', isProcessing: true, brief: 'Build a pricing page with three plans' })]
     store.openedThreadId = 'w'
@@ -154,7 +140,7 @@ describe('Threads tab (Desk)', () => {
 
     const job = wrapper.get('.thread-job')
     expect(job.text()).toContain('Build a pricing page with three plans')
-    expect(job.find('.thread-swatch').attributes('data-art')).toBe(threadArt(9))
+    expect(job.find('.thread-swatch').exists()).toBe(false)
     expect(job.find('.thread-job__bar').exists()).toBe(true)
   })
 })

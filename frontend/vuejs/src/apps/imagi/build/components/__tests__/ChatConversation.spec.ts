@@ -124,47 +124,45 @@ describe('ChatConversation dispatch card', () => {
 
   const JOB = 'Adding a contact page so customers can get in touch with you.'
 
-  it('says what it is working on while it works', () => {
+  it('shows the thread as a slim card: its title and Working while it works', () => {
     const wrapper = withSubagent({
       isProcessing: true,
+      title: 'Contact page',
       brief: JOB,
       lastMessagePreview: 'Reading the router…',
     })
 
     const card = wrapper.find('.dispatch-card')
-    expect(card.classes()).toContain('dispatch-card--working')
-    expect(card.text()).toContain('Working')
-    expect(card.find('.dispatch-card__job').text()).toBe(JOB)
-    // Nothing has come back yet, so there is no result half at all — and
-    // mid-run chatter is not a result.
-    expect(card.find('.dispatch-card__result').exists()).toBe(false)
+    expect(card.classes()).toContain('thread-card--working')
+    expect(card.get('.thread-card__title').text()).toBe('Contact page')
+    expect(card.get('.thread-card__status').text()).toBe('Working')
+    // The description waits in the dropdown, and mid-run chatter is never it.
+    expect(card.find('.thread-card__details').exists()).toBe(false)
     expect(card.text()).not.toContain('Reading the router…')
   })
 
-  it('renders the whole job name rather than clipping it', () => {
-    // The complaint this card exists to answer: on a phone the job was cut to
-    // one line and ellipsised. Nothing may clamp, truncate, or nowrap it.
-    const wrapper = withSubagent({ isProcessing: true, brief: JOB })
+  it('retries a failed thread from its card', async () => {
+    const wrapper = withSubagent({ reviewStatus: 'failed', brief: JOB })
+    const store = useAgentStore()
+    const retry = vi.spyOn(store, 'retryTask').mockImplementation(() => {})
 
-    const job = wrapper.find('.dispatch-card__job')
-    expect(job.text()).toBe(JOB)
-    expect(job.text()).not.toContain('…')
-    expect(job.classes()).not.toContain('truncate')
-    expect(job.attributes('style') || '').not.toContain('nowrap')
+    await wrapper.get('.dispatch-card .thread-card__action').trigger('click')
+
+    expect(retry).toHaveBeenCalledWith(7)
   })
 
-  it('lets the user discard a stopped thread from its card', async () => {
+  it('lets the user discard a failed thread from its card', async () => {
     const wrapper = withSubagent({ reviewStatus: 'failed', brief: JOB })
     const store = useAgentStore()
     const dismiss = vi.spyOn(store, 'dismissTaskInstance').mockResolvedValue()
 
-    const discard = wrapper.findAll('.dispatch-card button').find(b => b.text().trim() === 'Discard')!
-    await discard.trigger('click')
+    await wrapper.get('.dispatch-card .thread-card__toggle').trigger('click')
+    await wrapper.get('.dispatch-card .thread-card__discard').trigger('click')
 
     expect(dismiss).toHaveBeenCalledWith('inst-1')
   })
 
-  it('falls back to starting when the store has no instance yet', () => {
+  it('names the card from the transcript when the store has no instance yet', () => {
     // A reloaded transcript renders its cards before the instances load.
     const store = useAgentStore()
     store.instances = []
