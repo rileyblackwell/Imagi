@@ -21,6 +21,12 @@ happened beside the current memories and adds, updates or removes them. The
 agents also save a memory on purpose (the remember tool), and the user can
 read, add, edit and remove any of it.
 
+Once a day, when the project is in use, a tidy-up on the same small model
+merges small memories into broader ones, clears out what no longer holds and
+rewrites the summary, the way sleep consolidates a day into what is worth
+keeping (tidy). It runs after a capture pass when a day has passed since the
+last one and something was saved since; there is no scheduler to run.
+
 A kept memory is one the user wrote or asked to save. The capture pass (and
 the daily tidy-up) never change or remove it; only the user, or an agent
 acting on what the user said, does.
@@ -37,6 +43,7 @@ undo it.
 import logging
 import re
 import threading
+from datetime import timedelta
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from django.conf import settings
@@ -92,6 +99,13 @@ CAPTURE_MESSAGE_CHARS = 2500
 CAPTURE_MAX_TOKENS = 2000
 # How much of the memory it reads with details; past it, titles only.
 CAPTURE_MEMORY_CHARS = 16000
+
+# The daily tidy-up: on by default, off with IMAGI_BUILDER['MEMORY_TIDY'].
+TIDY_ENABLED = _BUILDER_SETTINGS.get('MEMORY_TIDY', True)
+# At most once a day per project, and only when something was saved since.
+TIDY_INTERVAL = timedelta(hours=24)
+TIDY_MAX_TOKENS = 4000
+TIDY_MEMORY_CHARS = 40000
 
 CAPTURE_SYSTEM = """You keep the shared memory of an app being built in Imagi, where people build web apps by chatting with AI agents: a coordinator the user talks to, and threads that each do one job in the code. Every agent sees each memory's title and opens its details when it needs them, so the memory holds what later work should know and nothing else.
 
@@ -801,6 +815,12 @@ def schedule_capture(conversation_id: int) -> None:
             capture(conversation_id)
         except Exception as e:
             logger.warning(f"Memory capture for conversation {conversation_id} failed: {e}")
+        try:
+            # Activity is what makes a tidy-up due, so it runs from here:
+            # a project nobody works on is never tidied (or billed).
+            tidy_if_due(conversation_id)
+        except Exception as e:
+            logger.warning(f"Memory tidy-up after conversation {conversation_id} failed: {e}")
         finally:
             close_old_connections()
 
@@ -969,6 +989,103 @@ def _meter(user, usage: Dict[str, Any], conversation_id=None) -> None:
         )
     except Exception as e:  # metering must never fail the pass
         logger.warning(f"Could not record memory usage: {e}")
+
+
+# --- The daily tidy-up ----------------------------------------------------------------
+
+TIDY_SYSTEM = """You tidy the shared memory of an app being built in Imagi, where people build web apps by chatting with AI agents. Every agent sees each memory's title and opens its details when it needs them, so a memory that is small, repeated or out of date costs every agent attention.
+
+Once a day you look over all of it, like sleep consolidating the day's events into what is worth knowing for good. Call tidy_memory with:
+- summary: three to six plain sentences on what the app is, who it is for and what matters most about how it should be built and how the user likes to work. Write it for an agent starting work cold.
+- changes: merge small memories on one subject into one broader memory (add it, then remove the ones it replaces), make vague titles clear, update details that later memories contradict, and remove memories that no longer hold or only mattered for a moment.
+
+Keep every specific a later job could need (names, colours, numbers, file paths, the user's own words); merging must never lose one. Never change or remove a memory marked (kept): the user wrote or asked for it, and later memories should agree with it. Use the folders: app (what the app is and does), decisions (what the user decided or asked for), build (conventions, structure, fixes), preferences (how the user likes to work). When the memory is already tidy, send no changes and only the summary."""
+
+TIDY_TOOL = {
+    'name': 'tidy_memory',
+    'description': 'Write the summary and the changes that tidy the project memory.',
+    'input_schema': {
+        'type': 'object',
+        'properties': {
+            'summary': {'type': 'string'},
+            'changes': CAPTURE_TOOL['input_schema']['properties']['changes'],
+        },
+        'required': ['summary', 'changes'],
+    },
+}
+
+
+def _tidy_due(doc, now) -> bool:
+    if doc is None or doc.version <= doc.tidied_version:
+        return False
+    return doc.tidied_at is None or now - doc.tidied_at >= TIDY_INTERVAL
+
+
+def _claim_tidy(doc, now) -> bool:
+    """Mark the tidy-up as started, so concurrent passes run it once."""
+    from ..models import ProjectMemoryDocument
+
+    rows = ProjectMemoryDocument.objects.filter(pk=doc.pk)
+    rows = rows.filter(tidied_at__isnull=True) if doc.tidied_at is None else rows.filter(tidied_at=doc.tidied_at)
+    return bool(rows.update(tidied_at=now))
+
+
+def tidy_if_due(conversation_id: int, client=None):
+    """Run the project's daily tidy-up if it is due. Returns its change, if any."""
+    from ..models import AgentConversation
+
+    if not TIDY_ENABLED:
+        return None
+    conversation = AgentConversation.objects.filter(id=conversation_id).first()
+    if conversation is None or conversation.project_id is None:
+        return None
+    return tidy(conversation.user_id, conversation.project_id, client=client)
+
+
+def tidy(user_id, project_id, client=None, force: bool = False):
+    """Merge small memories into broader ones, clear out what no longer holds,
+    and rewrite the summary. Kept memories are never touched. Recorded as one
+    change, so the user can undo the whole tidy-up at once."""
+    from django.contrib.auth import get_user_model
+    from ..models import ProjectMemoryDocument
+
+    now = timezone.now()
+    doc = ProjectMemoryDocument.objects.filter(user_id=user_id, project_id=project_id).first()
+    if doc is None or not (force or _tidy_due(doc, now)):
+        return None
+    entries = list(_entries(user_id, project_id))
+    if not entries:
+        return None
+    if not _claim_tidy(doc, now):
+        return None
+    memory = full_view(user_id, project_id, max_chars=TIDY_MEMORY_CHARS)
+    current = (doc.summary or '').strip()
+    try:
+        result, usage = _call_model(
+            TIDY_SYSTEM, TIDY_TOOL,
+            (
+                f"Current summary:\n<summary>\n{current or '(none yet)'}\n</summary>\n\n"
+                f"All memories:\n<memory>\n{memory}\n</memory>"
+            ),
+            TIDY_MAX_TOKENS, client=client,
+        )
+    except Exception:
+        # Not run after all: let the next activity try again.
+        ProjectMemoryDocument.objects.filter(pk=doc.pk).update(tidied_at=doc.tidied_at)
+        raise
+    if usage:
+        user = get_user_model().objects.filter(id=user_id).first()
+        if user is not None:
+            _meter(user, usage)
+    changes = [c for c in (result.get('changes') or []) if isinstance(c, dict)]
+    summary = str(result.get('summary') or '').strip()
+    if summary:
+        changes.append({'action': 'summary', 'text': summary})
+    change = apply_changes(user_id, project_id, changes, author='tidy') if changes else None
+    # What it left behind is tidy: nothing new to tidy until the next save.
+    version = ProjectMemoryDocument.objects.filter(pk=doc.pk).values_list('version', flat=True).first()
+    ProjectMemoryDocument.objects.filter(pk=doc.pk).update(tidied_version=version or 0)
+    return change
 
 
 # --- What the workspace shows --------------------------------------------------------
