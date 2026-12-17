@@ -1680,63 +1680,125 @@ def ask_user(
     return text
 
 
-MemorySection = Literal['About the app', 'Decisions', "How it's built", 'How the user likes to work']
+MemoryFolder = Literal['app', 'decisions', 'build', 'preferences']
 
 
-@function_tool
-def remember(ctx: RunContextWrapper, note: str, section: MemorySection = 'Decisions') -> str:
-    """Save a line to the project memory that you, the coordinator and every thread read.
-
-    Memory also saves what matters from each turn on its own, so use this
-    when the user asks you to remember something, or for a decision or
-    convention later work must follow. A thread's line is saved when its
-    work lands in the app.
-
-    Args:
-        note: One short, self-contained fact, e.g. "Brand colours are navy #1B2A4A with coral accents".
-        section: Where it belongs.
-    """
+def _memory_conversation(context):
     from apps.Imagi.Build.models import AgentConversation
+
+    conversation = AgentConversation.objects.filter(
+        id=getattr(context, 'conversation_id', None), user_id=context.user_id
+    ).first()
+    if conversation is None or conversation.project_id is None:
+        raise ValueError("Project memory needs a project")
+    return conversation
+
+
+def remember_impl(context, title: str, details: str = '', folder: str = 'decisions',
+                  user_asked: bool = False) -> dict:
+    """remember's work, callable without the tool wrapper (tests)."""
     from apps.Imagi.Build.services import project_memory
 
-    context = ctx.context
     try:
-        conversation = AgentConversation.objects.filter(
-            id=getattr(context, 'conversation_id', None), user_id=context.user_id
-        ).first()
-        if conversation is None or conversation.project_id is None:
-            raise ValueError("Project memory needs a project")
+        conversation = _memory_conversation(context)
         if conversation.kind == 'task':
-            project_memory.add_thread_note(conversation, note, section)
-            return json.dumps({'success': True, 'saved': 'when your work lands in the app'})
-        project_memory.remember(
-            context.user_id, conversation.project_id, note, section,
+            project_memory.add_thread_note(conversation, title, details, folder, kept=user_asked)
+            return {'success': True, 'saved': 'when your work lands in the app'}
+        change = project_memory.remember(
+            context.user_id, conversation.project_id, title, details, folder,
+            kept=user_asked, author='coordinator', source=conversation,
+        )
+        project_memory.refresh_context(context)
+        paths = [line.get('path') for line in (change.lines if change else []) if line.get('path')]
+        return {'success': True, 'saved': 'now', 'path': paths[0] if paths else None}
+    except Exception as e:
+        logger.error(f"Error saving project memory: {e}")
+        return {'success': False, 'error': str(e)}
+
+
+def forget_impl(context, path: str) -> dict:
+    from apps.Imagi.Build.services import project_memory
+
+    try:
+        conversation = _memory_conversation(context)
+        change = project_memory.forget(
+            context.user_id, conversation.project_id, path,
             author='coordinator', source=conversation,
         )
         project_memory.refresh_context(context)
-        return json.dumps({'success': True, 'saved': 'now'})
+        return {'success': True, 'removed': change is not None}
     except Exception as e:
-        logger.error(f"Error saving project memory: {e}")
-        return _error_result(str(e))
+        logger.error(f"Error forgetting project memory: {e}")
+        return {'success': False, 'error': str(e)}
+
+
+def read_memory_impl(context, paths: Optional[List[str]] = None, search: str = '') -> dict:
+    from apps.Imagi.Build.services import project_memory
+
+    try:
+        conversation = _memory_conversation(context)
+        result = {}
+        if paths:
+            result['memories'] = project_memory.read_entries(
+                context.user_id, conversation.project_id, paths,
+            )
+        if (search or '').strip():
+            result['found'] = project_memory.search_entries(
+                context.user_id, conversation.project_id, search,
+            )
+        if not result:
+            return {'success': False, 'error': 'Give paths to open or words to search for'}
+        return {'success': True, **result}
+    except Exception as e:
+        logger.error(f"Error reading project memory: {e}")
+        return {'success': False, 'error': str(e)}
 
 
 @function_tool
-def forget(ctx: RunContextWrapper, line: str) -> str:
-    """Remove a line from the project memory, when it no longer holds.
+def remember(ctx: RunContextWrapper, title: str, details: str = '',
+             folder: MemoryFolder = 'decisions', user_asked: bool = False) -> str:
+    """Save a memory to the project memory that you, the coordinator and every thread read.
+
+    Memory also saves what matters from each turn on its own, so use this
+    when the user asks you to remember something, or for a decision or
+    convention later work must follow. Saving a title that already exists
+    updates that memory. A thread's memory is saved when its work lands in
+    the app.
 
     Args:
-        line: The line as it appears in project memory (or enough of it to match only that line).
+        title: A short title that says what it is about on its own, e.g. "Brand colours".
+        details: The specifics, e.g. "Navy #1B2A4A with coral accents; no gradients".
+        folder: app (what the app is and does), decisions (what the user decided or asked for),
+            build (conventions, structure, fixes), preferences (how the user likes to work).
+        user_asked: True when the user asked for this to be remembered; it is then kept, and
+            automatic saving never changes it.
     """
-    from apps.Imagi.Build.services import project_memory
+    return json.dumps(remember_impl(ctx.context, title, details, folder, user_asked))
 
-    context = ctx.context
-    try:
-        change = project_memory.forget(context.user_id, context.project_id, line)
-        project_memory.refresh_context(context)
-        return json.dumps({'success': True, 'removed': change is not None})
-    except Exception as e:
-        logger.error(f"Error forgetting project memory: {e}")
-        return _error_result(str(e))
+
+@function_tool
+def forget(ctx: RunContextWrapper, path: str) -> str:
+    """Remove a memory from the project memory, when it no longer holds.
+
+    Args:
+        path: The memory's path as listed in project memory (folder/name), or its title.
+    """
+    return json.dumps(forget_impl(ctx.context, path))
+
+
+@function_tool
+def read_memory(ctx: RunContextWrapper, paths: Optional[List[str]] = None, search: str = '') -> str:
+    """Open project memories to read their details, or search them.
+
+    Project memory lists every memory's title; open the ones that bear on
+    your work before relying on them. Search finds memories by words in
+    their title or details, including any not listed.
+
+    Args:
+        paths: Up to 10 memory paths (folder/name) or titles to open.
+        search: Words to find memories by.
+    """
+    return json.dumps(read_memory_impl(ctx.context, paths, search))
 
 
 def _question_details(options, visual) -> dict:
@@ -1790,5 +1852,5 @@ LEAD_AGENT_READONLY_TOOLS = [
 # lead builds on LEAD_AGENT_READONLY_TOOLS (above). The lead can delegate new
 # work or follow up with a subagent it already has, and a task subagent can
 # hand a question back to the user.
-LEAD_AGENT_EXTRA_TOOLS = [dispatch_task, message_task, ask_user, remember, forget]
-TASK_AGENT_EXTRA_TOOLS = [ask_user, remember]
+LEAD_AGENT_EXTRA_TOOLS = [dispatch_task, message_task, ask_user, remember, forget, read_memory]
+TASK_AGENT_EXTRA_TOOLS = [ask_user, remember, read_memory]

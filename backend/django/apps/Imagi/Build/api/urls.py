@@ -47,6 +47,9 @@ from .views import (
     project_memory_view,
     project_memory_undo,
     model_defaults_view,
+    project_memory_entries,
+    project_memory_entry,
+    project_memory_summary,
     project_deploy,
 )
 
@@ -114,6 +117,9 @@ agents_patterns = [
     # memory, which every thread reads and the user can edit.
     path('schedule/', project_schedule, name='project_schedule'),
     path('memory/', project_memory_view, name='project_memory'),
+    path('memory/entries/', project_memory_entries, name='project_memory_entries'),
+    path('memory/entries/<int:entry_id>/', project_memory_entry, name='project_memory_entry'),
+    path('memory/summary/', project_memory_summary, name='project_memory_summary'),
     path('memory/changes/<int:change_id>/undo/', project_memory_undo, name='project_memory_undo'),
     # The models new coordinators and threads start on (Settings > Models).
     path('model-defaults/', model_defaults_view, name='model_defaults'),
