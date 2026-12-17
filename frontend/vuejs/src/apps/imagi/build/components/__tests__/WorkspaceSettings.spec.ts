@@ -113,14 +113,14 @@ describe('WorkspaceSettings', () => {
       .toEqual(['Luna', 'Terra', 'Sol', 'Astra'])
     option(model, 'Sol').click()
     await nextTick()
-    expect(store.threadModelId).toBe('gpt-6.1-sol')
+    expect(store.threadModelId).toBe('gpt-6.2-sol')
   })
 
   it('switches the threads off the defaults, then says they all match', async () => {
     const offEffort = { ...agent('t4', 'task', 'claude-opus-5-5'), selectedEffort: 'low' as const }
     const store = await openWith([
       agent('lead1', 'lead', 'claude-opus-5-5'),
-      agent('t2', 'task', 'claude-fable-5-1'),
+      agent('t2', 'task', 'claude-fable-5-2'),
       agent('t3', 'task', 'claude-opus-5-5'),
       offEffort,
     ])

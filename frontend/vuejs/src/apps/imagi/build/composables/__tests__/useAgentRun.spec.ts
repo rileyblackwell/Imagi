@@ -146,7 +146,7 @@ describe('useAgentRun', () => {
 
     it('sends a speed tier only to a model that offers it', async () => {
       script = async () => ({ response: 'ok' })
-      const sol = setup({ serviceTier: 'ultrafast', selectedModelId: 'gpt-6.1-sol' })
+      const sol = setup({ serviceTier: 'ultrafast', selectedModelId: 'gpt-6.2-sol' })
       await sol.handlePrompt('Hi')
       expect(agentService.streamAgent).toHaveBeenLastCalledWith(
         '42', expect.objectContaining({ serviceTier: 'ultrafast' }), expect.any(Object), expect.any(AbortSignal),
@@ -559,12 +559,12 @@ describe('useAgentRun', () => {
 
 describe('describeAgentTool', () => {
   it('names what the agent is doing in plain words', () => {
-    expect(describeAgentTool('update_plan')).toBe('Planning…')
-    expect(describeAgentTool('grep_files')).toBe('Reading project files…')
-    expect(describeAgentTool('delete_file')).toBe('Editing project files…')
-    expect(describeAgentTool('web_search')).toBe('Searching the web…')
-    expect(describeAgentTool('browser')).toBe('Using the preview…')
-    expect(describeAgentTool('check_backend')).toBe('Checking the backend…')
+    expect(describeAgentTool('update_plan')).toBe('Planning the work…')
+    expect(describeAgentTool('grep_files')).toBe('Looking through your project…')
+    expect(describeAgentTool('delete_file')).toBe('Making changes to your app…')
+    expect(describeAgentTool('web_search')).toBe('Looking something up online…')
+    expect(describeAgentTool('browser')).toBe('Trying out your app in the preview…')
+    expect(describeAgentTool('check_backend')).toBe("Checking your app's backend…")
     expect(describeAgentTool('something_new')).toBe('Working…')
   })
 })

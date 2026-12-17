@@ -33,7 +33,7 @@ from apps.Imagi.Build.services.models_service import (
     resolve_reasoning_effort,
 )
 
-CLAUDE_MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1')
+CLAUDE_MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2')
 
 
 def _message(content, stop_reason='end_turn', usage=None):
@@ -110,7 +110,7 @@ class ClaudeRegistryTests(SimpleTestCase):
         self.assertIsInstance(retired, AnthropicModel)
         self.assertEqual(retired.model, 'claude-opus-5-5')
         # GPT models are plain ids, which the SDK serves through Responses.
-        self.assertEqual(build_agent_model('gpt-6.1-sol'), 'gpt-6.1-sol')
+        self.assertEqual(build_agent_model('gpt-6.2-sol'), 'gpt-6.2-sol')
         claude = build_agent_model('claude-opus-5-5')
         self.assertIsInstance(claude, AnthropicModel)
         self.assertEqual(claude.model, 'claude-opus-5-5')

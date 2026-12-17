@@ -74,24 +74,24 @@ const RANK: Record<string, number> = {
   'claude-haiku-5-5': 0,
   'claude-sonnet-5-5': 1,
   'claude-opus-5-5': 2,
-  'claude-fable-5-1': 3,
+  'claude-fable-5-2': 3,
   'gpt-6-luna': 10,
   'gpt-6.1-terra': 11,
-  'gpt-6.1-sol': 12,
-  'gpt-6-astra': 13,
+  'gpt-6.2-sol': 12,
+  'gpt-6.3-astra': 13,
 }
 const TIERS: Record<string, string> = {
   'claude-haiku-5-5': 'Fast',
   'claude-sonnet-5-5': 'Quick',
   'claude-opus-5-5': 'Balanced',
-  'claude-fable-5-1': 'Frontier',
+  'claude-fable-5-2': 'Frontier',
   'gpt-6-luna': 'Fast',
   'gpt-6.1-terra': 'Quick',
-  'gpt-6.1-sol': 'Balanced',
-  'gpt-6-astra': 'Frontier',
+  'gpt-6.2-sol': 'Balanced',
+  'gpt-6.3-astra': 'Frontier',
 }
 
-/** "Haiku 5.5", "Sol", "Fable 5.1": the name without its family prefix. */
+/** "Haiku 5.5", "Sol", "Fable 5.2": the name without its family prefix. */
 function shortName(name: string): string {
   return name.replace(/^(?:GPT\s*\d+(?:\.\d+)?|Claude)\s*/i, '').trim() || name
 }

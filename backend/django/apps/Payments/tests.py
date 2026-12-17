@@ -237,9 +237,9 @@ class RecordUsageTests(APITestCase):
 
     def test_unpriced_run_falls_back_to_the_priciest_rate(self):
         # A run we couldn't price must never meter as free — it is charged at
-        # the most expensive tier's rate instead (Astra's $10 per M input).
+        # the most expensive tier's rate instead (Fable's and Astra's $8 per M input).
         event = record_usage(self.user, 'mystery-model', 1_000_000, 0)
-        self.assertEqual(event.cost_usd, Decimal('10.000000'))
+        self.assertEqual(event.cost_usd, Decimal('8.000000'))
 
     def test_sub_cent_cost_is_not_rounded_away(self):
         event = record_usage(self.user, 'gpt-5.6-luna', 100, 10, cost_usd=0.00015)
@@ -330,9 +330,9 @@ class SubscriptionUsageTests(APITestCase):
 
     def test_counts_replies_in_five_hours_and_the_week_per_account(self):
         self.connect()
-        record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.30)
+        record_usage(self.user, 'gpt-6.2-sol', 1000, 0, cost_usd=0.30)
         record_usage(self.user, 'gpt-6-luna:fast', 1000, 0, cost_usd=0.30)
-        earlier = record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.30)
+        earlier = record_usage(self.user, 'gpt-6.2-sol', 1000, 0, cost_usd=0.30)
         UsageEvent.objects.filter(pk=earlier.pk).update(
             created_at=timezone.now() - timedelta(hours=6)
         )
@@ -344,7 +344,7 @@ class SubscriptionUsageTests(APITestCase):
         )
 
     def test_only_this_week_and_only_this_user(self):
-        old = record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=1.0)
+        old = record_usage(self.user, 'gpt-6.2-sol', 1000, 0, cost_usd=1.0)
         UsageEvent.objects.filter(pk=old.pk).update(
             created_at=timezone.now() - timedelta(days=8)
         )
@@ -358,11 +358,11 @@ class SubscriptionUsageTests(APITestCase):
         self.assertEqual(self.subscriptions(), [])
 
     def test_limit_reached_shows_until_a_later_reply_goes_through(self):
-        record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.1)
+        record_usage(self.user, 'gpt-6.2-sol', 1000, 0, cost_usd=0.1)
         reached = timezone.now()
         self.connect(plan_limit_reached_at=reached)
         self.assertEqual(self.subscriptions()[0]['limit_reached_at'], reached.isoformat())
-        record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.1)
+        record_usage(self.user, 'gpt-6.2-sol', 1000, 0, cost_usd=0.1)
         self.assertIsNone(self.subscriptions()[0]['limit_reached_at'])
 
     def test_limit_reached_over_a_week_ago_is_dropped(self):
@@ -370,7 +370,7 @@ class SubscriptionUsageTests(APITestCase):
         self.assertIsNone(self.subscriptions()[0]['limit_reached_at'])
 
     def test_usage_endpoint_includes_it(self):
-        record_usage(self.user, 'gpt-6.1-sol', 1000, 0, cost_usd=0.1)
+        record_usage(self.user, 'gpt-6.2-sol', 1000, 0, cost_usd=0.1)
         self.client.force_authenticate(self.user)
         response = self.client.get(reverse('api-usage-status'))
         self.assertEqual(response.status_code, 200)
@@ -389,7 +389,7 @@ class FallbackRateTests(APITestCase):
         for model in MODELS.values():
             self.assertGreaterEqual(FALLBACK_INPUT_PRICE_PER_M, Decimal(str(model['input_price_per_m_tokens'])))
             self.assertGreaterEqual(FALLBACK_OUTPUT_PRICE_PER_M, Decimal(str(model['output_price_per_m_tokens'])))
-        self.assertEqual(FALLBACK_OUTPUT_PRICE_PER_M, Decimal('50'))
+        self.assertEqual(FALLBACK_OUTPUT_PRICE_PER_M, Decimal('40'))
 
 
 class CheckUsageAllowedTests(APITestCase):

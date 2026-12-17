@@ -87,8 +87,7 @@ export const STREAM_DROPPED = 'stream_dropped'
  * shared piece used in three places — has no honest one-word translation, so
  * it gets none, and its step says what happened without naming the file.
  */
-function pageFrom(args?: Record<string, string>): string | null {
-  const path = args?.path || args?.file_path || ''
+export function pageWordsFromPath(path: string): string | null {
   const file = path.split('/').filter(Boolean).pop() || ''
   // Lazy on the stem so the optional "View" is peeled off when it is there:
   // HomeView.tsx and Home.vue are both the home page.
@@ -96,8 +95,17 @@ function pageFrom(args?: Record<string, string>): string | null {
   if (!vue) return null
   // Either mark of a page: the name says so, or it lives among the views.
   if (!vue[2] && !path.includes('/views/')) return null
-  const words = vue[1]!.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
-  return `your ${words} page`
+  return vue[1]!.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+}
+
+/** The page's own words ("home", "contact us") for a tool call's file, or null. */
+function pageWords(args?: Record<string, string>): string | null {
+  return pageWordsFromPath(args?.path || args?.file_path || '')
+}
+
+function pageFrom(args?: Record<string, string>): string | null {
+  const words = pageWords(args)
+  return words ? `your ${words} page` : null
 }
 
 /**
@@ -150,6 +158,7 @@ export function labelForTool(name: string, args?: Record<string, string>): strin
     case 'create_directory':
     case 'delete_directory': return 'Tidied up your project'
     case 'dispatch_task': return 'Started a thread'
+    case 'message_task': return 'Sent a note to a thread'
     case 'ask_user': return 'Asked you a question'
     default: return 'Worked on your app'
   }
@@ -164,7 +173,8 @@ export function toolCallToActivityStep(
   name: string,
   args?: Record<string, string>
 ): AgentActivityStep {
-  return { name, label: labelForTool(name, args) }
+  const page = pageWords(args)
+  return page ? { name, label: labelForTool(name, args), page } : { name, label: labelForTool(name, args) }
 }
 
 /** AgentMessage.metadata as persisted by the backend (see contract shape). */

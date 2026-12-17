@@ -64,7 +64,7 @@ export const MODEL_CONFIGS: Record<string, ModelConfig> = {
     contextWindow: 1000000,
     capabilities: ['code_generation', 'chat', 'analysis']
   },
-  'claude-fable-5-1':{
+  'claude-fable-5-2':{
     maxTokens: 1000000,
     rateLimits: {
       tokensPerMinute: 60000,
@@ -74,7 +74,7 @@ export const MODEL_CONFIGS: Record<string, ModelConfig> = {
     capabilities: ['code_generation', 'chat', 'analysis']
   },
   ...Object.fromEntries(
-    ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-6-astra'].map(id => [id, {
+    ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.3-astra'].map(id => [id, {
       maxTokens: 1000000,
       rateLimits: {
         tokensPerMinute: 60000,
@@ -138,18 +138,18 @@ export const AI_MODELS: AIModel[] = [
     api_version: 'messages'
   },
   {
-    id: 'claude-fable-5-1',
-    name: 'Claude Fable 5.1',
+    id: 'claude-fable-5-2',
+    name: 'Claude Fable 5.2',
     provider: 'anthropic',
     type: 'anthropic',
     context_window: 1000000,
     features: ['chat', 'code', 'analysis'],
     default: false,
-    description: 'Anthropic | Claude Fable 5.1 — frontier intelligence for the hardest work',
+    description: 'Anthropic | Claude Fable 5.2 — frontier intelligence for the hardest work',
     capabilities: ['code_generation', 'chat', 'analysis'],
     maxTokens: 1000000,
-    inputPricePerMTokens: 10,
-    outputPricePerMTokens: 50,
+    inputPricePerMTokens: 8,
+    outputPricePerMTokens: 40,
     api_version: 'messages'
   },
   {
@@ -179,29 +179,29 @@ export const AI_MODELS: AIModel[] = [
     api_version: 'responses'
   },
   {
-    id: 'gpt-6.1-sol',
-    name: 'GPT 6.1 Sol',
+    id: 'gpt-6.2-sol',
+    name: 'GPT 6.2 Sol',
     provider: 'openai',
     type: 'openai',
     features: ['chat', 'code', 'analysis'],
     default: false,
-    description: 'OpenAI | GPT 6.1 Sol — near-Astra intelligence at a fraction of the price',
+    description: 'OpenAI | GPT 6.2 Sol — near-Astra intelligence at a fraction of the price',
     capabilities: ['code_generation', 'chat', 'analysis'],
     inputPricePerMTokens: 2,
     outputPricePerMTokens: 10,
     api_version: 'responses'
   },
   {
-    id: 'gpt-6-astra',
-    name: 'GPT 6 Astra',
+    id: 'gpt-6.3-astra',
+    name: 'GPT 6.3 Astra',
     provider: 'openai',
     type: 'openai',
     features: ['chat', 'code', 'analysis'],
     default: false,
-    description: "OpenAI | GPT 6 Astra — OpenAI's most capable model, for the hardest work",
+    description: "OpenAI | GPT 6.3 Astra — OpenAI's most capable model, for the hardest work",
     capabilities: ['code_generation', 'chat', 'analysis'],
-    inputPricePerMTokens: 10,
-    outputPricePerMTokens: 50,
+    inputPricePerMTokens: 8,
+    outputPricePerMTokens: 40,
     api_version: 'responses'
   }
 ];
@@ -266,8 +266,8 @@ export const SERVICE_TIERS: ServiceTierOption[] = [
 const MODEL_SERVICE_TIERS: Record<string, ServiceTier[]> = {
   'gpt-6-luna': ['fast'],
   'gpt-6.1-terra': ['fast'],
-  'gpt-6.1-sol': ['fast', 'ultrafast'],
-  'gpt-6-astra': ['fast', 'ultrafast'],
+  'gpt-6.2-sol': ['fast', 'ultrafast'],
+  'gpt-6.3-astra': ['fast'],
 };
 
 export function supportsServiceTier(modelId: string | null | undefined, tier: string | null | undefined): boolean {
@@ -288,6 +288,10 @@ export const LEGACY_MODEL_ALIASES: Record<string, string> = {
   'gpt-5.6-luna': 'claude-haiku-5-5',
   'gpt-5.6-terra': 'claude-opus-5-5',
   'gpt-5.6-sol': 'claude-opus-5-5',
+  // Superseded within their own family (2026-12-17).
+  'claude-fable-5-1': 'claude-fable-5-2',
+  'gpt-6.1-sol': 'gpt-6.2-sol',
+  'gpt-6-astra': 'gpt-6.3-astra',
 };
 
 /** The current id for a model: a retired id becomes its successor. */
@@ -645,7 +649,12 @@ export interface FileChange {
 /**
  * One entry in the agent's live activity feed (a tool call surfaced to the UI)
  */
-export type AgentActivityStep = { name: string; label: string };
+export type AgentActivityStep = {
+  name: string;
+  label: string;
+  /** The page of the app the step touched, in its owner's words ("home"), when it was one */
+  page?: string;
+};
 
 // AI-specific response types
 export interface AIMessage {

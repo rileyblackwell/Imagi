@@ -107,7 +107,7 @@ class HelperToolWiringTests(SimpleTestCase):
     def test_the_agent_no_longer_carries_the_hosted_search_itself(self):
         # Hosted search would put every result page into the agent's own
         # context, billed at its own rate.
-        agent = create_coding_agent('claude-fable-5-1', kind='task')
+        agent = create_coding_agent('claude-fable-5-2', kind='task')
         self.assertNotIn('WebSearchTool', [type(tool).__name__ for tool in agent.tools])
 
     def test_explorer_is_read_only_on_haiku(self):
@@ -230,19 +230,19 @@ class ConversationSettingsEndpointTests(TestCase):
 
     def test_thread_defaults_and_effort_are_saved(self):
         response = self._patch({
-            'thread_model_name': 'claude-fable-5-1',
+            'thread_model_name': 'claude-fable-5-2',
             'thread_reasoning_effort': 'high',
             'reasoning_effort': 'minimal',
         })
         self.assertEqual(response.status_code, 200, response.content)
         self.lead.refresh_from_db()
-        self.assertEqual(self.lead.thread_model_name, 'claude-fable-5-1')
+        self.assertEqual(self.lead.thread_model_name, 'claude-fable-5-2')
         self.assertEqual(self.lead.thread_reasoning_effort, 'high')
         self.assertEqual(self.lead.reasoning_effort, 'low')
 
     def test_the_service_tier_is_saved_and_reported(self):
         self.assertEqual(self.client.get(self.url).json()['service_tier'], '')
-        response = self._patch({'model_name': 'gpt-6.1-sol', 'service_tier': 'ultrafast'})
+        response = self._patch({'model_name': 'gpt-6.2-sol', 'service_tier': 'ultrafast'})
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()['service_tier'], 'ultrafast')
         self.assertEqual(self._patch({'service_tier': ''}).json()['service_tier'], '')

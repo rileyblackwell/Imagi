@@ -50,7 +50,7 @@
             Thoughtful and dependable, with strong judgment on code and design—pages, features, fixes and questions
             alike. It's the default: start here, and switch only when a task calls for it.
           </DocsCard>
-          <DocsCard title="Fable 5.1">
+          <DocsCard title="Fable 5.2">
             <template #meta>Frontier</template>
             Frontier intelligence for the hardest, most complex work, where you want the best possible result and don't
             mind that it uses much more of your usage.
@@ -68,12 +68,12 @@
           </DocsCard>
           <DocsCard title="Sol">
             <template #meta>Balanced</template>
-            GPT 6.1 Sol: close to Astra's intelligence at a fifth of the price. A new project's home page is built on
+            GPT 6.2 Sol: close to Astra's intelligence at a quarter of the price. A new project's home page is built on
             Sol in Ultrafast, so your app opens sooner.
           </DocsCard>
           <DocsCard title="Astra">
             <template #meta>Frontier</template>
-            GPT 6 Astra: OpenAI's most capable model, for the hardest work.
+            GPT 6.3 Astra: OpenAI's most capable model, for the hardest work.
           </DocsCard>
         </div>
         <div class="docs-note">
@@ -98,7 +98,7 @@
         <p class="docs-lede">
           OpenAI models can also run faster. With one picked, the same menu shows a Speed choice. Standard is the
           default. <strong class="ink-strong">Fast</strong> is about twice as fast at twice the price, on every OpenAI model.
-          <strong class="ink-strong">Ultrafast</strong> is up to eight times as fast at six times the price, on Sol and Astra.
+          <strong class="ink-strong">Ultrafast</strong> is up to eight times as fast at six times the price, on Sol.
           Save it for when waiting costs you more than the higher price does.
           The chip shows the speed when it isn't Standard, like "Sol · Medium · Ultrafast". Each thread keeps its own,
           and threads the coordinator starts begin at Standard.
@@ -155,7 +155,7 @@
             Stick with the defaults—Opus 5.5 at Medium reasoning. It handles most pages, features, and changes comfortably.
           </DocsCard>
           <DocsCard title="Complex features">
-            Move up to Fable 5.1 and High, Extra High or Max effort when a task is large or intricate and getting it right matters most.
+            Move up to Fable 5.2 and High, Extra High or Max effort when a task is large or intricate and getting it right matters most.
           </DocsCard>
           <DocsCard title="Watch the cost">
             Smarter models and more reasoning cost more per run, and any single run that reaches $10 stops to check in with

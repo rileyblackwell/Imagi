@@ -1068,11 +1068,11 @@ class ParallelInitialBuildTests(TransactionTestCase):
         self.assertEqual({t.model_name for t in tasks}, {'gpt-6-luna'})
 
     def test_home_can_run_on_its_own_model_and_tier(self):
-        builder = {**settings.IMAGI_BUILDER, 'INITIAL_BUILD_HOME_MODEL': 'gpt-6.1-sol',
+        builder = {**settings.IMAGI_BUILDER, 'INITIAL_BUILD_HOME_MODEL': 'gpt-6.2-sol',
                    'INITIAL_BUILD_HOME_SERVICE_TIER': 'ultrafast'}
         with patch.dict(os.environ, {'OPENAI_KEY': 'sk-test'}), self.settings(IMAGI_BUILDER=builder):
             calls = self._run()
-        self.assertEqual(self.services['home'], ('gpt-6.1-sol', 'ultrafast'))
+        self.assertEqual(self.services['home'], ('gpt-6.2-sol', 'ultrafast'))
         for slug in calls:
             if slug != 'home':
                 self.assertEqual(self.services[slug], ('gpt-6-luna', 'fast'))
@@ -2012,7 +2012,7 @@ class QuickHomeTests(TransactionTestCase):
         with mock.patch('openai.OpenAI', return_value=client), \
                 mock.patch('apps.Imagi.Build.services.api_keys.read_api_key', return_value='k'):
             copy = quick_home.request_copy(
-                'gpt-6.1-sol', 'ultrafast', 'Puddle Lane', 'Laundry',
+                'gpt-6.2-sol', 'ultrafast', 'Puddle Lane', 'Laundry',
                 meter=lambda *args: metered.append(args),
             )
             box.append(copy)
@@ -2023,7 +2023,7 @@ class QuickHomeTests(TransactionTestCase):
         self.assertEqual(copy.hero.result()['headline'], 'Clean "clothes", no trip')
         self.assertNotIn('features', copy.hero.result())
         self.assertEqual(full['features_title'], 'Why us')
-        self.assertEqual(metered, [('gpt-6.1-sol', 'ultrafast', 'usage')])
+        self.assertEqual(metered, [('gpt-6.2-sol', 'ultrafast', 'usage')])
 
     def test_a_failed_request_fails_both_futures(self):
         from apps.Imagi.ProjectManager.services import quick_home
@@ -2032,7 +2032,7 @@ class QuickHomeTests(TransactionTestCase):
         client.responses.create.side_effect = RuntimeError('down')
         with mock.patch('openai.OpenAI', return_value=client), \
                 mock.patch('apps.Imagi.Build.services.api_keys.read_api_key', return_value='k'):
-            copy = quick_home.request_copy('gpt-6.1-sol', 'ultrafast', 'Puddle Lane', 'Laundry')
+            copy = quick_home.request_copy('gpt-6.2-sol', 'ultrafast', 'Puddle Lane', 'Laundry')
             for future in (copy.hero, copy.full):
                 with self.assertRaises(RuntimeError):
                     future.result(timeout=5)
@@ -2138,7 +2138,7 @@ class HomePageModelFallbackTests(SimpleTestCase):
     def test_a_refused_run_is_retried_once_on_the_fallback_model(self):
         from apps.Imagi.ProjectManager.services import initial_build_service
 
-        sol = self._service('gpt-6.1-sol', {'success': False, 'error': 'insufficient_quota'})
+        sol = self._service('gpt-6.2-sol', {'success': False, 'error': 'insufficient_quota'})
         opus = self._service('claude-opus-5-5', {'success': True})
         landed = initial_build_service._build_and_apply(
             sol, self._task(), None, 1, 'Build the home page', {}, fallback=lambda: opus,
@@ -2151,7 +2151,7 @@ class HomePageModelFallbackTests(SimpleTestCase):
     def test_without_a_fallback_a_refused_run_fails_the_page(self):
         from apps.Imagi.ProjectManager.services import initial_build_service
 
-        sol = self._service('gpt-6.1-sol', {'success': False, 'error': 'insufficient_quota'})
+        sol = self._service('gpt-6.2-sol', {'success': False, 'error': 'insufficient_quota'})
         self.assertFalse(initial_build_service._build_and_apply(
             sol, self._task(), None, 1, 'Build the home page', {},
         ))
@@ -2160,7 +2160,7 @@ class HomePageModelFallbackTests(SimpleTestCase):
         from types import SimpleNamespace
         from apps.Imagi.ProjectManager.services import initial_build_service
 
-        builder = {'INITIAL_BUILD_MODEL': 'claude-opus-5-5', 'INITIAL_BUILD_HOME_MODEL': 'gpt-6.1-sol',
+        builder = {'INITIAL_BUILD_MODEL': 'claude-opus-5-5', 'INITIAL_BUILD_HOME_MODEL': 'gpt-6.2-sol',
                    'INITIAL_BUILD_FALLBACK_MODEL': 'claude-opus-5-5'}
         seen = {}
 
@@ -2179,7 +2179,7 @@ class HomePageModelFallbackTests(SimpleTestCase):
                 page = SimpleNamespace(slug=slug)
                 initial_build_service._run_one_page(page, self._task(), 1, 1, 'p', builder, None)
 
-        self.assertEqual(seen['gpt-6.1-sol']().model, 'claude-opus-5-5')
+        self.assertEqual(seen['gpt-6.2-sol']().model, 'claude-opus-5-5')
         self.assertIsNone(seen['claude-opus-5-5'])
 
 
