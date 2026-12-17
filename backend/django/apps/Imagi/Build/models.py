@@ -477,29 +477,45 @@ MEMORY_AUTHOR_CHOICES = (
     # The capture pass: what it noticed in a coordinator turn or in a
     # thread's work as it landed.
     ('auto', 'Automatic'),
+    # The daily tidy-up: merging small memories into broader ones.
+    ('tidy', 'Tidy-up'),
+)
+
+# The folders a project's memories live in, in the order they are shown.
+MEMORY_FOLDER_CHOICES = (
+    ('app', 'About the app'),
+    ('decisions', 'Decisions'),
+    ('build', "How it's built"),
+    ('preferences', 'How you like to work'),
 )
 
 
 class ProjectMemoryDocument(models.Model):
-    """A project's shared memory: one short markdown document.
+    """A project's memory, as a whole: its short summary and its state.
 
-    Every thread and the coordinator carry it in their instructions, so a
-    decision made once (something the user chose, a convention, what the app
-    is and how it is built) reaches work started later without anyone
-    re-pasting it. It is kept current mostly on its own: after each
-    coordinator turn, and when a thread's work lands, a small model reads what
-    just happened and adds, rewrites or removes lines
-    (services/project_memory.py). The user can read and edit all of it.
+    The memories themselves are ProjectMemoryEntry rows, each a title and
+    its details in a folder. Every coordinator and thread prompt carries the
+    summary and the titles, and opens a memory's details only when it needs
+    them (services/project_memory.py). The user can read and edit all of it.
     """
     user = models.ForeignKey(
         get_user_model(), on_delete=models.CASCADE, related_name='project_memory_documents'
     )
     project_id = models.IntegerField()
+    # The memory as one markdown document, from before memories had titles.
+    # No longer written: kept as a backup of what was moved into entries.
     content = models.TextField(blank=True, default='')
-    # Bumped on every write, so an edit made against an older copy is caught
-    # instead of silently replacing lines saved in the meantime.
+    # A few sentences on what the app is and what matters most about it,
+    # kept current by the daily tidy-up; the user can edit it.
+    summary = models.TextField(blank=True, default='')
+    # Bumped on every write (an entry or the summary), so the workspace can
+    # tell the user something new was saved, and the tidy-up can tell
+    # whether anything changed since it last ran.
     version = models.PositiveIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
+    # When the daily tidy-up last ran, and the version it left behind.
+    tidied_at = models.DateTimeField(null=True, blank=True)
+    tidied_version = models.PositiveIntegerField(default=0)
 
     class Meta:
         db_table = 'Build_projectmemorydocument'
@@ -527,7 +543,11 @@ class ProjectMemoryChange(models.Model):
         AgentConversation, null=True, blank=True,
         on_delete=models.SET_NULL, related_name='memory_changes'
     )
-    # [{'op': 'add' | 'remove', 'section': str, 'text': str}, ...]
+    # What it did, one item per memory: {'op': 'add' | 'update' | 'remove',
+    # 'path', 'folder', 'title', 'body', 'kept', and for an update 'before'},
+    # or {'op': 'summary', 'text', 'before'}. Each item's 'text' is what the
+    # workspace shows. Changes from before memories had titles hold
+    # {'op': 'add' | 'remove', 'section', 'text'}.
     lines = models.JSONField(default=list)
     created_at = models.DateTimeField(auto_now_add=True)
     undone_at = models.DateTimeField(null=True, blank=True)
@@ -541,6 +561,55 @@ class ProjectMemoryChange(models.Model):
 
     def __str__(self):
         return f"Memory change {self.id} by {self.author} for project {self.project_id}"
+
+
+class ProjectMemoryEntry(models.Model):
+    """One memory: a short title, its details, and the folder it lives in.
+
+    Agents see every title (with its path, folder/slug) and open a memory's
+    details only when they need them, so prompts stay small however much
+    the project remembers. A kept memory is one the user wrote or asked to
+    save: automatic saving and the daily tidy-up never change or remove it.
+    """
+    user = models.ForeignKey(
+        get_user_model(), on_delete=models.CASCADE, related_name='project_memory_entries'
+    )
+    project_id = models.IntegerField()
+    folder = models.CharField(max_length=16, choices=MEMORY_FOLDER_CHOICES, default='decisions')
+    # The memory's name within its folder, from its title: folder/slug is
+    # how agents open and change it.
+    slug = models.SlugField(max_length=80)
+    title = models.CharField(max_length=120)
+    body = models.TextField(blank=True, default='')
+    kept = models.BooleanField(default=False)
+    # Who saved it last, and the conversation it came from.
+    author = models.CharField(max_length=12, choices=MEMORY_AUTHOR_CHOICES, default='auto')
+    source = models.ForeignKey(
+        AgentConversation, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='memory_entries'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'Build_projectmemoryentry'
+        ordering = ['id']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'project_id', 'folder', 'slug'],
+                name='one_memory_per_path',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['user', 'project_id']),
+        ]
+
+    @property
+    def path(self) -> str:
+        return f"{self.folder}/{self.slug}"
+
+    def __str__(self):
+        return f"Memory {self.path} for project {self.project_id}"
 
 
 class Deployment(models.Model):

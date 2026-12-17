@@ -32,6 +32,7 @@ from django.utils.decorators import method_decorator
 from ..models import (
     AgentCheckIn,
     ProjectMemoryChange,
+    ProjectMemoryEntry,
     AgentConversation,
     AgentMessage,
     CANONICAL_TREE_KINDS,
@@ -2420,10 +2421,74 @@ def project_memory_view(request):
     )
 
 
+def _memory_view_or_error(request, project_id, write):
+    """Run a write to the memory and answer with the memory as it is now."""
+    try:
+        write()
+    except LookupError as e:
+        return create_error_response(str(e), status.HTTP_404_NOT_FOUND)
+    except ValueError as e:
+        return create_error_response(str(e), status.HTTP_400_BAD_REQUEST)
+    return Response(
+        project_memory.workspace_view(request.user, project_id), status=status.HTTP_200_OK,
+    )
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def project_memory_entries(request):
+    """Add the user's own memory: a title and details in a folder. It is kept,
+    so automatic saving never changes it."""
+    project_id = _project_id_param(request)
+    if project_id is None:
+        return create_error_response('project_id is required', status.HTTP_400_BAD_REQUEST)
+    if not PMProject.objects.filter(id=project_id, user=request.user).exists():
+        return create_error_response('Project not found', status.HTTP_404_NOT_FOUND)
+    return _memory_view_or_error(request, project_id, lambda: project_memory.add_entry(
+        request.user, project_id, request.data.get('folder') or 'decisions',
+        request.data.get('title') or '', request.data.get('body') or '',
+    ))
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def project_memory_entry(request, entry_id):
+    """Edit one memory (its title, details, folder, or whether it is kept),
+    or remove it."""
+    entry = get_object_or_404(ProjectMemoryEntry, id=entry_id, user=request.user)
+    if request.method == 'DELETE':
+        return _memory_view_or_error(
+            request, entry.project_id, lambda: project_memory.delete_entry(request.user, entry.id),
+        )
+    fields = {
+        name: request.data[name]
+        for name in ('title', 'body', 'folder', 'kept')
+        if name in request.data
+    }
+    return _memory_view_or_error(
+        request, entry.project_id, lambda: project_memory.edit_entry(request.user, entry.id, fields),
+    )
+
+
+@api_view(['PUT'])
+@permission_classes([IsAuthenticated])
+def project_memory_summary(request):
+    """Save the user's edit of the memory's summary."""
+    project_id = _project_id_param(request)
+    if project_id is None:
+        return create_error_response('project_id is required', status.HTTP_400_BAD_REQUEST)
+    if not PMProject.objects.filter(id=project_id, user=request.user).exists():
+        return create_error_response('Project not found', status.HTTP_404_NOT_FOUND)
+    return _memory_view_or_error(request, project_id, lambda: project_memory.save_summary(
+        request.user, project_id, request.data.get('summary') or '',
+    ))
+
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def project_memory_undo(request, change_id):
-    """Undo one change to the memory: its added lines go, its removed ones return."""
+    """Undo one change to the memory: what it added goes, what it removed or
+    changed comes back as it was."""
     change = get_object_or_404(ProjectMemoryChange, id=change_id, user=request.user)
     try:
         project_memory.undo_change(change)
