@@ -8,8 +8,8 @@
   (green, a check that draws itself in). The mark at the card's left is the
   whole status, always a small disc in the state's colour: there is no state
   word on the card and no tint behind it, so the card stays a plain Frame
-  panel (screen readers still hear the state). A working card also has a
-  thin painted bar moving along its foot.
+  panel (screen readers still hear the state). The spinning ring alone
+  shows that a thread is working.
 
   The whole card opens the thread; the title is the keyboard's way in.
 -->
@@ -142,9 +142,6 @@
     <div v-if="$slots.default" class="thread-card__extra mt-1.5 pl-7" @click.stop>
       <slot />
     </div>
-
-    <!-- Working: a painted bar along the foot that keeps moving -->
-    <span v-if="state === 'working'" class="thread-card__bar" aria-hidden="true"><i></i></span>
   </article>
 </template>
 
@@ -388,32 +385,6 @@ function onCardClick() {
   100% { transform: none; }
 }
 
-/* The working bar: painted, a thin line along the card's foot, always
-   moving. */
-.thread-card__bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--sl-chip-bg) 70%, transparent);
-}
-
-.thread-card__bar i {
-  display: block;
-  height: 100%;
-  width: 45%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #ffb48f, #b9a8ff 50%, #9ed0ff);
-  animation: tc-run 1.8s var(--iw-ease-out, ease-in-out) infinite;
-}
-
-@keyframes tc-run {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(230%); }
-}
-
 /* Finished: the flip from working is the moment the card exists to report,
    so it settles once rather than simply repainting. */
 .thread-card--just-finished {
@@ -442,6 +413,5 @@ function onCardClick() {
   .thread-card__spinner,
   .thread-card__waits-dot { animation: none; }
   .thread-card--just-finished .thread-card__check { animation: none; stroke-dashoffset: 0; }
-  .thread-card__bar i { animation: none; width: 55%; opacity: 0.7; }
 }
 </style>

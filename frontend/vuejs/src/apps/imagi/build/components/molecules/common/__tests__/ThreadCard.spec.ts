@@ -58,7 +58,7 @@ describe('ThreadCard', () => {
       expect(stateOf(card)).toBe('Working')
       expect(card.classes()).toContain('thread-card--working')
       expect(card.find('.thread-card__spinner').exists()).toBe(true)
-      expect(card.find('.thread-card__bar').exists()).toBe(true)
+      expect(card.find('.thread-card__bar').exists()).toBe(false)
     })
 
     it('folds starting into Working', () => {
