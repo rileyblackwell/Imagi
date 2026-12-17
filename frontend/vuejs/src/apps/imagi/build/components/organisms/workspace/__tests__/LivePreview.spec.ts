@@ -114,6 +114,8 @@ describe('LivePreview', () => {
   it('gives a page no router lists a plain name', async () => {
     await fromApp({ type: 'nav', path: '/our-team/', canGoBack: true, canGoForward: false })
     expect((wrapper.find('.lp-address-input').element as HTMLInputElement).value).toBe('Our team')
+    await fromApp({ type: 'nav', path: '/faq', canGoBack: true, canGoForward: false })
+    expect((wrapper.find('.lp-address-input').element as HTMLInputElement).value).toBe('FAQ')
   })
 
   it('ignores messages from other origins and windows', async () => {

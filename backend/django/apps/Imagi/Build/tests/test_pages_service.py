@@ -70,6 +70,7 @@ class PagesServiceTests(TestCase):
             "  { path: 'signin', element: <Login /> },\n"
             "  { path: 'register', element: <Register /> },\n"
             "  { path: 'book-a-table', element: <BookTable /> },\n"
+            "  { path: 'faq', element: <BookTable /> },\n"
             "]}]\n",
         )
 
@@ -77,5 +78,6 @@ class PagesServiceTests(TestCase):
 
         self.assertEqual(
             [(p['title'], p['path']) for p in apps[0]['pages']],
-            [('Sign in', '/auth/signin'), ('Register', '/auth/register'), ('Book a table', '/auth/book-a-table')],
+            [('Sign in', '/auth/signin'), ('Register', '/auth/register'), ('Book a table', '/auth/book-a-table'),
+             ('FAQ', '/auth/faq')],
         )
