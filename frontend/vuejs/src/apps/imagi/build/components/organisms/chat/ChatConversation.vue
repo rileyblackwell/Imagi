@@ -131,10 +131,9 @@
               <!-- Who is speaking: the coordinator's avatar, or a thread's
                    quieter hairline mark. In the asking card it sits in the
                    card's padding. -->
-              <template v-if="!bubbles">
-              <span v-if="message.question && isAnswerable(index)" :class="['rail-node rail-node--wait', NODE_ASK[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
-              <span v-else :class="['rail-node', `rail-node--${agentKind}`, NODE[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
-              <p :class="WHO">
+              <span v-if="!bubbles && message.question && isAnswerable(index)" :class="['rail-node rail-node--wait', NODE_ASK[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
+              <span v-else-if="!bubbles" :class="['rail-node', `rail-node--${agentKind}`, NODE[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
+              <p v-if="!bubbles" :class="WHO">
                 <span :class="['rail-name', NAME]">{{ speakerName }}</span>
                 <!-- The ask panel's chip: the one orange thing in the log. -->
                 <span
@@ -142,7 +141,6 @@
                   class="rail-tag iw-ask ml-auto"
                 >Needs your answer</span>
               </p>
-              </template>
               <AgentActivityFeed
                 v-if="activityVisible && message.activity?.length"
                 :steps="message.activity"
