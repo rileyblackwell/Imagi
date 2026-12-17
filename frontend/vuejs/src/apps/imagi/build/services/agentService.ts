@@ -9,6 +9,7 @@ import type {
   ConversationKind,
   DispatchedTaskDto,
   DispatchedTaskRef,
+  FileChange,
   ProjectMemory,
   VersionControlResponse,
   ConversationDto
@@ -170,6 +171,7 @@ export function toolCallToActivityStep(
 interface PersistedMessageMetadata {
   tool_calls?: Array<{ name: string; args?: Record<string, string> }>
   files_changed?: string[]
+  file_changes?: FileChange[]
   plan?: AgentPlanStep[]
   usage?: { input_tokens?: number; output_tokens?: number; cost_usd?: number }
   /** Subagents the lead dispatched during this reply (id + title refs) */
@@ -191,6 +193,7 @@ export interface ConversationMessageDto {
   plan?: AgentPlanStep[]
   activity?: AgentActivityStep[]
   filesChanged?: string[]
+  fileChanges?: FileChange[]
   dispatchedTasks?: DispatchedTaskRef[]
   question?: AgentQuestion
   usage?: { costUsd?: number; inputTokens?: number; outputTokens?: number }
@@ -282,6 +285,7 @@ async function readRunStream(
           response: event.response ?? text.join(''),
           conversation_id: event.conversation_id,
           files_changed: event.files_changed || [],
+          file_changes: event.file_changes,
           tool_calls: event.tool_calls || toolCalls,
           plan: event.plan || plan,
           // Usage (and its cost) is best-effort on the backend; absent
@@ -676,6 +680,9 @@ export const AgentService = {
       }
       if (Array.isArray(meta.files_changed) && meta.files_changed.length > 0) {
         dto.filesChanged = meta.files_changed
+      }
+      if (Array.isArray(meta.file_changes) && meta.file_changes.length > 0) {
+        dto.fileChanges = meta.file_changes
       }
       if (Array.isArray(meta.dispatched_tasks) && meta.dispatched_tasks.length > 0) {
         const refs = meta.dispatched_tasks

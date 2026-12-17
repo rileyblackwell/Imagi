@@ -300,11 +300,15 @@ export function useAgentRun(projectId: Ref<string>) {
           // the transcript (mirrors what the backend persists as metadata).
           const meta: {
             filesChanged?: string[]
+            fileChanges?: AIMessage['fileChanges']
             usage?: AIMessage['usage']
             question?: AIMessage['question']
           } = {}
           if (response.files_changed && response.files_changed.length > 0) {
             meta.filesChanged = response.files_changed
+          }
+          if (response.file_changes && response.file_changes.length > 0) {
+            meta.fileChanges = response.file_changes
           }
           // Keep every usage field the run reported; absent usage stays absent
           // (unknown, never free/zero).
@@ -320,7 +324,7 @@ export function useAgentRun(projectId: Ref<string>) {
           if (response.question && (response.question.options?.length || response.question.visual)) {
             meta.question = response.question
           }
-          if (meta.filesChanged || meta.usage || meta.question) {
+          if (meta.filesChanged || meta.fileChanges || meta.usage || meta.question) {
             store.setMessageMeta(instanceId, streamingMessageId, meta)
           }
         }

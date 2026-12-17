@@ -43,6 +43,7 @@ from apps.Connections.plan_limits import is_plan_limit_error, mark_plan_limit_re
 from ..models import AgentConversation, AgentMessage, SystemPrompt
 from .models_service import compute_cost_usd, get_model_by_id, pricing_model_id, resolve_service_tier
 from .openai_transport import close_provider, close_provider_sync, websocket_provider_for
+from .file_changes import summarize as summarize_file_changes
 
 # Load environment variables
 load_dotenv()
@@ -879,6 +880,7 @@ def build_message_metadata(
     usage: Optional[Dict[str, Any]] = None,
     dispatched_tasks: Optional[List[Dict[str, Any]]] = None,
     question: Optional[Dict[str, Any]] = None,
+    file_changes: Optional[List[Dict[str, Any]]] = None,
 ) -> Optional[Dict[str, Any]]:
     """Assemble AgentMessage.metadata from a run's artifacts.
 
@@ -891,6 +893,8 @@ def build_message_metadata(
         metadata["tool_calls"] = tool_calls
     if files_changed:
         metadata["files_changed"] = files_changed
+    if file_changes:
+        metadata["file_changes"] = file_changes
     if plan:
         metadata["plan"] = plan
     if usage:
@@ -1000,6 +1004,9 @@ class AgentContext:
     # copy that did go in), so its next, fixed write is still recognised as
     # its own (tools._live_start).
     live_held_back: Dict[str, Optional[bytes]] = field(default_factory=dict)
+    # What each file held before this run first wrote to it (None: it was not
+    # there), so the reply can show what changed (file_changes.summarize).
+    file_baselines: Dict[str, Any] = field(default_factory=dict)
     # The project's shared memory, as the summary every coordinator and
     # thread prompt carries (project_memory.memory_summary). Built in
     # _prepare_run and refreshed between model turns.
@@ -2626,6 +2633,9 @@ class ImagiAgentService:
 
             metadata = extract_run_metadata(result)
             usage = extract_usage(result, self._pricing_model(model))
+            # Read before the task run is finalized: that can merge and
+            # remove the thread's copy of the project.
+            file_changes = await sync_to_async(summarize_file_changes)(context)
 
             await sync_to_async(self.add_assistant_message)(
                 conversation,
@@ -2637,6 +2647,7 @@ class ImagiAgentService:
                     usage=usage,
                     dispatched_tasks=dispatch_task_refs(context.dispatched_tasks),
                     question=question_details(context),
+                    file_changes=file_changes,
                 ),
             )
             persisted = True
@@ -2675,6 +2686,8 @@ class ImagiAgentService:
                 "plan": list(context.plan),
                 "single_message": True,
             }
+            if file_changes:
+                done_event["file_changes"] = file_changes
             if usage:
                 done_event["usage"] = usage
             question = question_details(context)
@@ -2826,6 +2839,9 @@ class ImagiAgentService:
                         partial_metadata = build_message_metadata(
                             tool_calls=extract_tool_call_records(result),
                             files_changed=extract_run_metadata(result)["files_changed"],
+                            file_changes=(
+                                summarize_file_changes(context) if context is not None else None
+                            ),
                             plan=list(context.plan) if context is not None else None,
                             # A dispatch that happened before the interruption
                             # is real — its subagents are running — so the
@@ -2976,6 +2992,7 @@ class ImagiAgentService:
 
             metadata = extract_run_metadata(result)
             usage = extract_usage(result, self._pricing_model(model))
+            file_changes = summarize_file_changes(context)
 
             # Add assistant message (with run metadata) to conversation
             self.add_assistant_message(
@@ -2988,6 +3005,7 @@ class ImagiAgentService:
                     usage=usage,
                     dispatched_tasks=dispatch_task_refs(context.dispatched_tasks),
                     question=question_details(context),
+                    file_changes=file_changes,
                 ),
             )
             self._finalize_task_run(conversation, context, response_content)
@@ -3002,6 +3020,8 @@ class ImagiAgentService:
                 "plan": context.plan,
                 "single_message": True,
             }
+            if file_changes:
+                result_payload["file_changes"] = file_changes
             if context.dispatched_tasks:
                 result_payload["dispatched_tasks"] = list(context.dispatched_tasks)
             return result_payload
@@ -3034,6 +3054,9 @@ class ImagiAgentService:
                             files_changed=files_changed,
                             plan=list(getattr(context, "plan", []) or []),
                             usage=usage,
+                            file_changes=(
+                                summarize_file_changes(context) if context is not None else None
+                            ),
                         ),
                     )
                 except Exception:  # pragma: no cover - best effort persistence

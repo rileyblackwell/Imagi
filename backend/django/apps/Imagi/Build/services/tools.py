@@ -284,6 +284,14 @@ def _one_write_at_a_time(ctx):
         yield
 
 
+def _remember_before(ctx, project, file_path: str) -> None:
+    """Keep what the file held before this run first wrote to it, so the
+    reply can show what changed (file_changes)."""
+    from .file_changes import remember_baseline
+
+    remember_baseline(ctx, project.project_path, file_path)
+
+
 def _live_start(ctx, file_path: str):
     """Before a thread's edit: what it had there, and where the preview's
     error logs stood (see live_apply)."""
@@ -1306,6 +1314,7 @@ def edit_file(
     try:
         with _one_write_at_a_time(ctx.context):
             project = _get_project(ctx.context)
+            _remember_before(ctx.context, project, normalize_file_path(project, file_path))
             before = _live_start(ctx.context, normalize_file_path(project, file_path))
             result = edit_file_impl(project, file_path, old_string, new_string, replace_all)
             _sync_db_mirror(project, result["path"], should_exist=True)
@@ -1329,6 +1338,7 @@ def update_file(ctx: RunContextWrapper, file_path: str, content: str) -> str:
             file_path = normalize_file_path(project, file_path)
             _refuse_protected(file_path)
             full_path = resolve_safe_path(project, file_path)
+            _remember_before(ctx.context, project, file_path)
             before = _live_start(ctx.context, file_path)
             service = ViewFileService(project=project)
             result = service.update_file(file_path, content)
@@ -1357,6 +1367,7 @@ def create_file(ctx: RunContextWrapper, file_path: str, content: str) -> str:
             file_path = normalize_file_path(project, file_path)
             _refuse_protected(file_path)
             resolve_safe_path(project, file_path)
+            _remember_before(ctx.context, project, file_path)
             before = _live_start(ctx.context, file_path)
             file_type = infer_file_type(file_path)
             service = CreateFileService(project=project)
@@ -1388,6 +1399,8 @@ def check_backend(ctx: RunContextWrapper) -> str:
             for path in result.get('new_migrations', []):
                 # Like any file the thread writes: into the app the preview
                 # serves, whose migrate picks it up.
+                from .file_changes import remember_new
+                remember_new(ctx.context, path)
                 _sync_db_mirror(project, path, should_exist=True)
                 outcome = live_apply.mirror(ctx.context, path, None)
                 if outcome.get('live') is False:
@@ -1411,6 +1424,7 @@ def delete_file(ctx: RunContextWrapper, file_path: str) -> str:
             file_path = normalize_file_path(project, file_path)
             _refuse_protected(file_path)
             full_path = resolve_safe_path(project, file_path)
+            _remember_before(ctx.context, project, file_path)
             before = _live_start(ctx.context, file_path)
             service = DeleteFileService(project=project)
             service.delete_file(file_path)

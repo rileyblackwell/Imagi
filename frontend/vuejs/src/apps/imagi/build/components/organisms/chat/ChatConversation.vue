@@ -195,14 +195,13 @@
                   Running in the background — go ahead and send your next message.
                 </p>
               </Transition>
-              <div v-if="message.filesChanged?.length" class="mt-2">
-                <span
-                  class="inline-flex items-center rounded-full border border-sl-line px-2.5 py-1 text-[12px] font-medium text-sl-muted"
-                  :title="message.filesChanged.join('\n')"
-                >
-                  {{ message.filesChanged.length }} {{ message.filesChanged.length === 1 ? 'file' : 'files' }} updated
-                </span>
-              </div>
+              <!-- Which parts of the app this reply changed, by plain name,
+                   with each change's code folded away behind "Show code". -->
+              <ChangedFiles
+                v-if="message.fileChanges?.length || message.filesChanged?.length"
+                :changes="message.fileChanges"
+                :paths="message.filesChanged"
+              />
             </div>
 
             <!-- System Message: system notes hang on the rail as a small quiet node: part of
@@ -257,6 +256,7 @@ import DOMPurify from 'isomorphic-dompurify'
 import { ref, nextTick, watch, onMounted, onBeforeUnmount, onActivated, onDeactivated, computed } from 'vue'
 import type { AgentInstance, AIMessage } from '@/apps/imagi/build/types/services'
 import AgentActivityFeed from '@/apps/imagi/build/components/molecules/chat/AgentActivityFeed.vue'
+import ChangedFiles from '@/apps/imagi/build/components/molecules/chat/ChangedFiles.vue'
 import AgentPlanChecklist from '@/apps/imagi/build/components/molecules/chat/AgentPlanChecklist.vue'
 import DispatchCard from '@/apps/imagi/build/components/molecules/chat/DispatchCard.vue'
 import QuestionChoices from '@/apps/imagi/build/components/molecules/chat/QuestionChoices.vue'

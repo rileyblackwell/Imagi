@@ -1112,6 +1112,7 @@ export const useAgentStore = defineStore('agent', {
           plan: m.plan,
           activity: m.activity,
           filesChanged: m.filesChanged,
+          fileChanges: m.fileChanges,
           dispatchedTasks: m.dispatchedTasks,
           question: m.question,
           usage: m.usage,
@@ -1625,13 +1626,19 @@ export const useAgentStore = defineStore('agent', {
     setMessageMeta(
       instanceId: string,
       messageId: string,
-      meta: { filesChanged?: string[]; usage?: AIMessage['usage']; question?: AIMessage['question'] }
+      meta: {
+        filesChanged?: string[]
+        fileChanges?: AIMessage['fileChanges']
+        usage?: AIMessage['usage']
+        question?: AIMessage['question']
+      }
     ) {
       const instance = this._findInstance(instanceId)
       if (!instance) return
       const message = instance.conversation.find(m => m.id === messageId)
       if (!message) return
       if (meta.filesChanged !== undefined) message.filesChanged = [...meta.filesChanged]
+      if (meta.fileChanges !== undefined) message.fileChanges = meta.fileChanges.map(change => ({ ...change }))
       if (meta.usage !== undefined) message.usage = { ...meta.usage }
       if (meta.question !== undefined) message.question = { ...meta.question }
     },
