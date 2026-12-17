@@ -3,7 +3,7 @@
   shows it.
 
   The "Sky" look: the person's own words sit on the right on a soft sky
-  blue; what the agent says sits on the left on Frame's light grey. Both use
+  blue; what the agent says sits on the left on a cool light grey. Both use
   Inter for the words and ink text in light mode; dark mode swaps in deeper
   versions with light text, so it reads well on both. The
   side and the colour say who is talking, so the bubble carries no avatar and
@@ -39,29 +39,34 @@ const mine = computed(() => props.from === 'me')
 </script>
 
 <style scoped>
-/* "Sky": flat fills, no shadow. The person gets a soft sky blue, the agent
-   Frame's light chip grey. Inter for the message text. */
+/* "Sky". The person gets a soft sky blue that deepens a touch toward the
+   bottom, the way light falls on a real bubble; the agent gets a cool light
+   grey with a hairline so it holds its shape on a white page. No drop
+   shadow. Inter for the message text. */
 .message-bubble {
   font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: -0.006em;
 }
 
 .message-bubble--mine {
-  background: #cfe6ff;
+  background: linear-gradient(180deg, #d9ecff 0%, #c9e2ff 100%);
   color: #141414;
 }
 
 .message-bubble--theirs {
-  background: #f3f3f3;
+  background: #f2f2f4;
   color: var(--sl-text);
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 40, 0.035);
 }
 
 :global(.dark) .message-bubble--mine {
-  background: #1f4a78;
+  background: linear-gradient(180deg, #25588f 0%, #1d4775 100%);
   color: #ffffff;
 }
 
 :global(.dark) .message-bubble--theirs {
   background: #26262b;
   color: var(--sl-text);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 </style>
