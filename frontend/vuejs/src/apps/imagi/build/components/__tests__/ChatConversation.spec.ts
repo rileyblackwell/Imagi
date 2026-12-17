@@ -351,13 +351,39 @@ describe('ChatConversation reply footer', () => {
 describe('ChatConversation rail', () => {
   beforeEach(() => setActivePinia(createPinia()))
 
-  it("hangs the coordinator's replies on the rail under its name", () => {
+  it("shows the coordinator's replies as grey bubbles on the left, with no avatar or name", () => {
     const wrapper = mount(ChatConversation, { props: { messages: [user('hi'), assistant('Hello.')] } })
     const reply = wrapper.find('.assistant-response')
-    expect(reply.classes()).toContain('rail-entry')
-    expect(reply.find('.rail-node--coordinator').exists()).toBe(true)
-    expect(reply.find('.rail-name').text()).toBe('Coordinator')
-    expect(wrapper.find('.user-bubble').text()).toBe('hi')
+    expect(reply.classes()).not.toContain('rail-entry')
+    const bubble = reply.find('.message-bubble')
+    expect(bubble.classes()).toContain('message-bubble--theirs')
+    expect(bubble.classes()).toContain('self-start')
+    expect(bubble.text()).toBe('Hello.')
+    expect(reply.find('.rail-node').exists()).toBe(false)
+    expect(reply.find('.rail-name').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Coordinator')
+    const mine = wrapper.find('.user-bubble')
+    expect(mine.text()).toBe('hi')
+    expect(mine.classes()).toContain('message-bubble--mine')
+    expect(mine.classes()).toContain('self-end')
+  })
+
+  it("keeps a thread's card under the coordinator's bubble, outside it", () => {
+    const reply = { ...assistant('Starting on that.'), dispatchedTasks: [{ conversationId: 7, title: 'Add a menu page' }] } as AIMessage
+    const wrapper = mount(ChatConversation, { props: { messages: [user('Add a menu'), reply] } })
+    const row = wrapper.find('.assistant-response')
+    expect(row.find('.message-bubble').text()).toBe('Starting on that.')
+    expect(row.find('.message-bubble .dispatch-list').exists()).toBe(false)
+    expect(row.find('.dispatch-list').exists()).toBe(true)
+  })
+
+  it('shows what the coordinator is doing as a typing bubble on its side', () => {
+    const wrapper = mount(ChatConversation, {
+      props: { messages: [user('hi')], isProcessing: true, statusText: 'Looking through your app…' },
+    })
+    const typing = wrapper.find('.agent-typing')
+    expect(typing.classes()).toContain('message-bubble--theirs')
+    expect(typing.text()).toBe('Looking through your app…')
   })
 
   it("sets the user's own words in ink, apart from everything reported back", () => {
@@ -386,14 +412,22 @@ describe('ChatConversation rail', () => {
   it('lights an unanswered question amber, and lets it settle once answered', () => {
     const question = { ...assistant('Pickup or delivery?'), question: { options: ['Pickup only'] } }
     const waiting = mount(ChatConversation, { props: { messages: [user('Add ordering'), question] } })
-    expect(waiting.find('.rail-entry--asking .rail-node--wait').exists()).toBe(true)
+    expect(waiting.find('.message-asking .message-bubble').text()).toBe('Pickup or delivery?')
     expect(waiting.find('.rail-tag').text()).toBe('Needs your answer')
 
     const answered = mount(ChatConversation, {
       props: { messages: [user('Add ordering'), question, { ...user('Pickup only'), id: 'u2' }] },
     })
-    expect(answered.find('.rail-entry--asking').exists()).toBe(false)
+    expect(answered.find('.message-asking').exists()).toBe(false)
     expect(answered.find('.rail-tag').exists()).toBe(false)
+  })
+
+  it("keeps a thread's own question card on the rail", () => {
+    const question = { ...assistant('Pickup or delivery?'), question: { options: ['Pickup only'] } }
+    const waiting = mount(ChatConversation, {
+      props: { messages: [user('Add ordering'), question], agentKind: 'thread', agentName: 'Ordering' },
+    })
+    expect(waiting.find('.rail-entry--asking .rail-node--wait').exists()).toBe(true)
   })
 })
 
