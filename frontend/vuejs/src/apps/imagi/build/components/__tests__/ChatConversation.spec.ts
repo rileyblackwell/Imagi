@@ -391,20 +391,26 @@ describe('ChatConversation rail', () => {
     expect(bubble.classes()).not.toContain('message-bubble--theirs')
   })
 
-  it("opens a thread on the coordinator's brief, then names the thread on its replies", () => {
+  it("opens a thread on the coordinator's brief, then shows the thread's replies as bubbles", () => {
     const wrapper = mount(ChatConversation, {
       props: {
         messages: [user('Build a booking page.'), assistant('On it.'), { ...user('Tue to Sat'), id: 'u2' }],
         agentKind: 'thread',
-        agentName: 'Building a booking page',
       },
     })
+    // The brief is the coordinator's words, centred, not a bubble on the user's side
+    expect(wrapper.find('.brief-row .brief-label').text()).toBe('From the coordinator')
     expect(wrapper.find('.brief-row .brief-text').text()).toBe('Build a booking page.')
-    expect(wrapper.find('.brief-row .rail-name').text()).toBe('From the coordinator')
+    expect(wrapper.find('.brief-row .message-bubble').exists()).toBe(false)
     // Only the opening message is the brief; later ones are the user steering
     expect(wrapper.findAll('.user-bubble').map(b => b.text())).toEqual(['Tue to Sat'])
-    expect(wrapper.find('.assistant-response .rail-node--thread').exists()).toBe(true)
-    expect(wrapper.find('.assistant-response .rail-name').text()).toBe('Building a booking page')
+    expect(wrapper.find('.user-bubble').classes()).toContain('message-bubble--mine')
+    // The thread speaks in a bubble on the left, with no avatar or name
+    const bubble = wrapper.find('.assistant-response .message-bubble')
+    expect(bubble.classes()).toContain('message-bubble--theirs')
+    expect(bubble.text()).toBe('On it.')
+    expect(wrapper.find('.rail-node').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Thread')
   })
 
   it('lights an unanswered question amber, and lets it settle once answered', () => {
@@ -420,13 +426,30 @@ describe('ChatConversation rail', () => {
     expect(answered.find('.rail-tag').exists()).toBe(false)
   })
 
-  it("keeps a thread's own question card on the rail", () => {
+  it("asks a thread's question in a bubble, with the same orange chip", () => {
     const question = { ...assistant('Pickup or delivery?'), question: { options: ['Pickup only'] } }
     const waiting = mount(ChatConversation, {
-      props: { messages: [user('Add ordering'), question], agentKind: 'thread', agentName: 'Ordering' },
+      props: { messages: [user('Add ordering'), question], agentKind: 'thread' },
     })
-    expect(waiting.find('.rail-entry--asking .rail-node--wait').exists()).toBe(true)
+    expect(waiting.find('.message-asking .message-bubble').text()).toBe('Pickup or delivery?')
+    expect(waiting.find('.message-asking .rail-tag').text()).toBe('Needs your answer')
   })
+
+  it("keeps a thread's steps and what it changed outside its bubble", () => {
+    const reply = {
+      ...assistant('Your booking page is ready.'),
+      activity: [{ name: 'edit_file', label: 'Updated your home page', page: 'home' }],
+      filesChanged: ['frontend/src/pages/Home.tsx'],
+    } as AIMessage
+    const wrapper = mount(ChatConversation, {
+      props: { messages: [user('Build a booking page.'), reply], agentKind: 'thread' },
+    })
+    const row = wrapper.find('.assistant-response')
+    expect(row.find('.message-bubble').text()).toBe('Your booking page is ready.')
+    expect(row.find('.message-bubble .changed-files').exists()).toBe(false)
+    expect(row.find('.changed-files').exists()).toBe(true)
+  })
+
 })
 
 describe('ChatConversation keeps the newest message in view', () => {

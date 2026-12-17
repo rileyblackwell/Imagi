@@ -402,54 +402,6 @@
   box-shadow: var(--iw-card-shadow);
 }
 
-/* Who is speaking: avatar, name, and (when the user is asked) the chip */
-.iw-who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-height: 22px;
-  font-size: 14px;
-  line-height: 1.3;
-}
-
-.iw-avatar {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #f0702e;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* A thread speaks with a quieter mark: a hairline disc */
-.iw-avatar--thread {
-  position: relative;
-  border: 1px solid var(--sl-line-strong);
-  background: var(--fm-panel-tint);
-  color: var(--sl-muted);
-}
-
-/* A thread's mark: a small dot in the disc, so it reads as someone rather
-   than an empty ring. Only when the disc holds nothing else. */
-.iw-avatar--thread:empty::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.55;
-}
-
 /* The one orange thing: an item that needs the user */
 .iw-ask {
   display: inline-flex;
@@ -579,7 +531,6 @@
   Threads switch all wear it, so running work looks the same everywhere.
 
   .iw-live is the bare dot (sized by its parent, 8px by default).
-  .iw-live-node sets it in a 22px disc, the avatar's footprint.
 */
 .iw-live {
   position: relative;
@@ -598,17 +549,6 @@
   border-radius: inherit;
   background: inherit;
   animation: iw-live-halo 2.4s var(--iw-ease-ambient) infinite;
-}
-
-.iw-live-node {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  border: 1px solid var(--sl-line-strong, rgba(20, 20, 20, 0.16));
-  background: var(--fm-panel-tint, rgba(20, 20, 20, 0.04));
 }
 
 @keyframes iw-live-halo {
