@@ -211,15 +211,16 @@
         </p>
         <div class="docs-cards docs-cards--2">
           <DocsCard title="Activity feed">
-            A running checklist of what a thread actually did—read a file, created a page, searched the project or the
-            web—each step marked in progress or complete, then folded to a one-line summary when the run ends.
+            A few plain steps that show what a thread did, like "Looked through your project" or "Updated your home
+            page", each marked in progress or complete, then folded to a one-line summary when the run ends.
           </DocsCard>
           <DocsCard title="Plan checklist">
             For larger tasks, the agent lays out a to-do list up front and ticks each item off as it works, so you can follow
             the plan as it happens.
           </DocsCard>
-          <DocsCard title="Files updated">
-            After each run, a chip such as "3 files updated" shows exactly what changed—hover to see the list of files.
+          <DocsCard title="What changed">
+            After each run, a short list names each part of your app that changed, like "Home page" or "Booking form".
+            Show code on a row opens that change if you want to see it.
           </DocsCard>
           <DocsCard title="Graceful limits">
             Threads keep going on big jobs by themselves. If one still isn't done after several long rounds, it saves its
