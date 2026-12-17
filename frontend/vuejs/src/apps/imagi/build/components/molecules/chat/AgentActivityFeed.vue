@@ -1,8 +1,11 @@
 <!--
   AgentActivityFeed.vue — what the agent is doing, step by step.
 
-  Live, this is the transcript's ticker: each tool call lands as a new line
-  under a spinner. Once the run is over the whole thing folds into a single
+  The steps are the run's tool calls folded into the few a person would name
+  (utils/activitySteps): "Looked through your project", "Updated your home
+  page", not one line per file read. Live, this is the transcript's ticker:
+  the step under way wears the live dot and new steps land under it. Once
+  the run is over the whole thing folds into a single
   quiet line that says so, and opens again for anyone who wants to see how it
   was done.
 
@@ -16,7 +19,8 @@
   animating its own height rather than snapping.
 -->
 <template>
-  <div class="text-xs">
+  <!-- Nothing left to show once the omitted calls are taken out: no feed. -->
+  <div v-if="groups.length" class="text-xs">
     <!-- Once the run is over the feed folds into a one-line summary -->
     <button
       v-if="!streaming"
@@ -47,14 +51,14 @@
       move-class="[transition:transform_var(--iw-dur-3)_var(--iw-ease-out)]"
     >
       <li
-        v-for="(step, index) in steps"
-        :key="`${index}-${step.label}`"
+        v-for="(step, index) in groups"
+        :key="`${index}-${step.kind}`"
         class="flex items-start gap-2 min-w-0 leading-relaxed"
       >
         <span class="flex w-3.5 shrink-0 items-center justify-center mt-[3px]">
           <!-- The step in progress wears the workspace's live dot
                (styles/workspace.css), sized to the check marks beside it. -->
-          <span v-if="index === steps.length - 1" class="iw-live !h-1.5 !w-1.5"></span>
+          <span v-if="index === groups.length - 1" class="iw-live !h-1.5 !w-1.5"></span>
           <!-- Steps done take the rail's green, like the plan's ticks. -->
           <i v-else class="fas fa-check text-[9px] text-sl-ok"></i>
         </span>
@@ -65,7 +69,7 @@
     <FoldTransition v-else>
       <ul v-if="expanded" class="mt-1.5 flex flex-col gap-1" aria-label="Agent activity">
         <li
-          v-for="(step, index) in steps"
+          v-for="(step, index) in groups"
           :key="index"
           class="flex items-start gap-2 min-w-0 leading-relaxed"
         >
@@ -82,14 +86,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { AgentActivityStep } from '@/apps/imagi/build/types/services'
+import { groupActivity } from '@/apps/imagi/build/utils/activitySteps'
 import FoldTransition from '@/apps/imagi/build/components/molecules/common/FoldTransition.vue'
 
 const props = defineProps<{
   steps: AgentActivityStep[]
   streaming?: boolean
+  /** Tool calls to leave out because something else on screen shows them */
+  omit?: Set<string>
 }>()
 
 const expanded = ref(false)
+
+/** The run's calls as the few steps a person would name. */
+const groups = computed(() => groupActivity(props.steps, { omit: props.omit }))
 
 /**
  * The one line this collapses to once the run is over. It does two jobs, and
@@ -100,7 +110,7 @@ const expanded = ref(false)
  */
 const foldLabel = computed(() => {
   if (expanded.value) return 'Hide the steps'
-  const count = props.steps.length
+  const count = groups.value.length
   return `Finished — see the ${count} ${count === 1 ? 'step' : 'steps'} it took`
 })
 </script>

@@ -118,9 +118,12 @@
                   class="rail-tag iw-ask ml-auto"
                 >Needs your answer</span>
               </p>
+              <!-- Hand-offs and questions are left out: each already has
+                   its own card in the chat. -->
               <AgentActivityFeed
                 v-if="activityVisible && message.activity?.length"
                 :steps="message.activity"
+                :omit="HANDOFF_TOOLS"
                 :streaming="isStreamingMessage(index)"
                 class="mb-2.5"
               />
@@ -257,6 +260,7 @@ import DOMPurify from 'isomorphic-dompurify'
 import { ref, nextTick, watch, onMounted, onBeforeUnmount, onActivated, onDeactivated, computed } from 'vue'
 import type { AgentInstance, AIMessage } from '@/apps/imagi/build/types/services'
 import AgentActivityFeed from '@/apps/imagi/build/components/molecules/chat/AgentActivityFeed.vue'
+import { HANDOFF_TOOLS } from '@/apps/imagi/build/utils/activitySteps'
 import AgentPlanChecklist from '@/apps/imagi/build/components/molecules/chat/AgentPlanChecklist.vue'
 import DispatchCard from '@/apps/imagi/build/components/molecules/chat/DispatchCard.vue'
 import QuestionChoices from '@/apps/imagi/build/components/molecules/chat/QuestionChoices.vue'
@@ -290,11 +294,10 @@ const props = withDefaults(defineProps<{
    *  live in a worktree, not the canonical timeline) and while a
    *  canonical-tree run is live. Omitted = fall back to !isProcessing. */
   canRestore?: boolean
-  /** Whether to show the per-reply tool-activity feed. Off on the main thread,
-   *  where the lead's only tool call is the hand-off itself and the dispatch
-   *  card below already reports it — a "Completed 1 step" fold under every
-   *  reply is a second, emptier telling of the same thing. Defaults on, so a
-   *  subagent's transcript still shows how it worked. */
+  /** Whether to show the per-reply tool-activity feed. On by default, for
+   *  the coordinator and threads alike: hand-offs and questions are left out
+   *  of it (their cards report them), so a reply whose only call was a
+   *  hand-off shows no feed at all. */
   showActivity?: boolean
   /** Whose transcript this is. A thread's nodes are blue rings and its first
    *  message is the coordinator's brief; the coordinator wears the lit mark. */

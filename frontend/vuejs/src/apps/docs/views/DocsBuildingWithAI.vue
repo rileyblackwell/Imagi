@@ -154,9 +154,10 @@
             wait: while threads work in the background, go ahead and send your next message.
           </p>
           <p>
-            Inside a thread you'll see a live status line (<em>"Planning…," "Reading project
-            files…," "Editing project files…"</em>) and an <strong class="ink-strong">activity feed</strong> that checks
-            off each step it takes in plain language. For bigger requests it posts a <strong class="ink-strong">plan
+            Inside a thread you'll see one live line for what it's doing now (<em>"Planning the work…,"
+            "Looking through your project…," "Making changes to your app…"</em>) and an
+            <strong class="ink-strong">activity feed</strong> that checks off a few plain steps as it goes, like
+            "Looked through your project" or "Updated your home page", rather than every small action. For bigger requests it posts a <strong class="ink-strong">plan
             checklist</strong> and ticks items off as it goes. When it finishes, a small chip shows how many files were
             updated.
           </p>
