@@ -58,6 +58,8 @@ describe('Threads tab (Desk)', () => {
     ]
     const wrapper = mount(AgentManagerPanel, { global: { stubs } })
     await nextTick()
+    // Finished threads sit in a closed dropdown; open it to see them.
+    await wrapper.get('.desk-finished__toggle').trigger('click')
 
     const cards = wrapper.findAll('.thread-card')
     expect(cards.map(c => c.get('.thread-card__title').text())).toEqual(['Pricing page', 'Footer'])
@@ -101,6 +103,9 @@ describe('Threads tab (Desk)', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     // The fleet meter is gone; the cards carry the state now.
     expect(wrapper.find('.fleet-meter__seg--working').exists()).toBe(false)
+    // Finished cards stay hidden until the dropdown opens.
+    expect(wrapper.findAll('.thread-card--finished')).toHaveLength(0)
+    await wrapper.get('.desk-finished__toggle').trigger('click')
     expect(wrapper.findAll('.thread-card--finished')).toHaveLength(1)
   })
 
@@ -142,5 +147,35 @@ describe('Threads tab (Desk)', () => {
     expect(job.text()).toContain('Build a pricing page with three plans')
     expect(job.find('.thread-swatch').exists()).toBe(false)
     expect(job.find('.thread-job__bar').exists()).toBe(true)
+  })
+
+  it('keeps finished threads in a closed dropdown that shows five at a time', async () => {
+    const store = useAgentStore()
+    store.instances = Array.from({ length: 12 }, (_, i) =>
+      thread({ id: `f${i}`, conversationId: 100 + i, title: `Done ${i}`, reviewStatus: 'accepted' }),
+    )
+    const wrapper = mount(AgentManagerPanel, { global: { stubs } })
+    await nextTick()
+
+    const toggle = wrapper.get('.desk-finished__toggle')
+    expect(toggle.text()).toContain('12')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.findAll('.thread-card--finished')).toHaveLength(0)
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.findAll('.thread-card--finished')).toHaveLength(5)
+
+    await wrapper.get('.desk-finished__more').trigger('click')
+    expect(wrapper.findAll('.thread-card--finished')).toHaveLength(10)
+    await wrapper.get('.desk-finished__more').trigger('click')
+    expect(wrapper.findAll('.thread-card--finished')).toHaveLength(12)
+    expect(wrapper.find('.desk-finished__more').exists()).toBe(false)
+
+    // Closing and reopening starts again at five.
+    await toggle.trigger('click')
+    expect(wrapper.findAll('.thread-card--finished')).toHaveLength(0)
+    await toggle.trigger('click')
+    expect(wrapper.findAll('.thread-card--finished')).toHaveLength(5)
   })
 })
