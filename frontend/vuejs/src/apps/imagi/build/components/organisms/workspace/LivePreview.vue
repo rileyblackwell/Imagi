@@ -143,6 +143,14 @@
           @click="statusOpen = !statusOpen"
         >
           <span :class="['iw-status !text-[0.75rem]', STATUS_CLASS[overall.tone]]">{{ overall.label }}</span>
+          <!-- Errors in the logs, which open from this menu. -->
+          <span
+            v-if="errorCount"
+            data-testid="server-status-errors"
+            class="min-w-[0.9375rem] h-[0.9375rem] px-[0.1875rem] rounded-full bg-sl-bad text-white
+              text-[0.5625rem] font-semibold leading-[0.9375rem] tabular-nums text-center"
+            :aria-label="`${errorCount} ${errorCount === 1 ? 'error' : 'errors'} in the logs`"
+          >{{ errorCount > 99 ? '99+' : errorCount }}</span>
           <i
             class="fas fa-chevron-down text-[0.5625rem] text-sl-faint transition-transform duration-200 ease-[var(--lp-ease)] motion-reduce:[transition:none]"
             :class="statusOpen && 'rotate-180'"
@@ -171,6 +179,24 @@
           </div>
           <p v-if="lastReload" class="mt-1 text-[0.75rem] text-sl-muted">Last updated {{ lastReload }}</p>
           <div class="grid gap-1 mt-2.5 pt-2.5 border-t border-t-sl-line">
+            <!-- The terminal: console, network and server logs. -->
+            <button
+              type="button"
+              data-testid="open-terminal"
+              :class="[POP_ACTION, 'flex items-center gap-2 text-sl-text']"
+              title="Console, network and server logs (Ctrl+J)"
+              :aria-pressed="drawerOpen"
+              aria-keyshortcuts="Control+J Meta+J"
+              @click="toggleTerminal"
+            >
+              <i class="fas fa-terminal w-3.5 text-[0.6875rem] text-sl-muted" aria-hidden="true"></i>
+              <span class="flex-1">{{ drawerOpen ? 'Hide terminal' : 'Open terminal' }}</span>
+              <span
+                v-if="errorCount"
+                class="min-w-[0.9375rem] h-[0.9375rem] px-[0.1875rem] rounded-full bg-sl-bad text-white
+                  text-[0.5625rem] font-semibold leading-[0.9375rem] tabular-nums text-center"
+              >{{ errorCount > 99 ? '99+' : errorCount }}</span>
+            </button>
             <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('restart_frontend')">Restart frontend</button>
             <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('restart_backend')">Restart backend</button>
             <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('migrate')">Update the database</button>
@@ -192,22 +218,6 @@
           @click="togglePicker"
         >
           <i class="fas fa-crosshairs"></i>
-        </button>
-        <button
-          type="button"
-          :class="btnClass(drawerOpen)"
-          title="Console, network and server logs (Ctrl+J)"
-          aria-label="Console, network and server logs"
-          :aria-pressed="drawerOpen"
-          aria-keyshortcuts="Control+J Meta+J"
-          @click="drawerOpen = !drawerOpen"
-        >
-          <i class="fas fa-terminal"></i>
-          <span
-            v-if="errorCount"
-            class="absolute top-px -right-px min-w-[0.9375rem] h-[0.9375rem] px-[0.1875rem] rounded-full bg-sl-bad text-white
-              text-[0.5625rem] font-semibold leading-[0.9375rem] tabular-nums"
-          >{{ errorCount > 99 ? '99+' : errorCount }}</span>
         </button>
         <button
           type="button"
@@ -1065,6 +1075,12 @@ function dismissBanner() {
 }
 
 const drawerOpen = ref(false)
+
+/** Opens or hides the terminal from the servers menu, and closes the menu. */
+function toggleTerminal() {
+  drawerOpen.value = !drawerOpen.value
+  statusOpen.value = false
+}
 const drawerTab = ref<DrawerTab>('console')
 const drawerHeight = ref(loadDrawerHeight())
 

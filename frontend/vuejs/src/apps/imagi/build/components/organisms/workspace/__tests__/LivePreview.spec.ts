@@ -233,6 +233,20 @@ describe('LivePreview', () => {
     expect(wrapper.find('[data-testid=server-row-backend]').text()).toContain('Running')
   })
 
+  it('opens the terminal from the servers menu, not the toolbar', async () => {
+    const toolbar = wrapper.find('[role=toolbar]')
+    expect(toolbar.find('button[aria-label="Console, network and server logs"]').exists()).toBe(false)
+    expect(wrapper.findComponent({ name: 'PreviewDrawer' }).exists()).toBe(false)
+
+    await wrapper.find('[data-testid=server-status]').trigger('click')
+    const open = wrapper.find('[data-testid=open-terminal]')
+    expect(open.text()).toContain('Open terminal')
+    await open.trigger('click')
+
+    expect(wrapper.findComponent({ name: 'PreviewDrawer' }).exists()).toBe(true)
+    expect(wrapper.find('[role=dialog]').exists()).toBe(false)
+  })
+
   it('tells the user when part of the app stops or is picking up a change', async () => {
     status.mockResolvedValue({ running: true, backend: { state: 'crashed' }, frontend: { state: 'ready' } })
     await new Promise((r) => setTimeout(r, 2100))
