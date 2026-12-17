@@ -25,7 +25,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       title: 'Settings',
-      description: 'Your Imagi profile, appearance, AI accounts, connectors, plan and password.'
+      description: 'Your Imagi profile, appearance, AI accounts, default models, connectors, plan, usage and password.'
     }
   }
 ]

@@ -46,6 +46,7 @@ from .views import (
     project_schedule,
     project_memory_view,
     project_memory_undo,
+    model_defaults_view,
     project_deploy,
 )
 
@@ -114,6 +115,8 @@ agents_patterns = [
     path('schedule/', project_schedule, name='project_schedule'),
     path('memory/', project_memory_view, name='project_memory'),
     path('memory/changes/<int:change_id>/undo/', project_memory_undo, name='project_memory_undo'),
+    # The models new coordinators and threads start on (Settings > Models).
+    path('model-defaults/', model_defaults_view, name='model_defaults'),
 ]
 
 urlpatterns = [

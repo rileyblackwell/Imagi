@@ -271,8 +271,9 @@
             rest. Discarding any thread takes its changes back out of your app.
           </DocsCard>
           <DocsCard title="Workspace settings">
-            The gear in the chat header (and in the Threads pane) opens workspace settings. Under Models, pick the model
-            the coordinator uses and the one new threads start on, and switch every existing thread to it in one click.
+            The gear in the chat header (and in the Threads pane) opens workspace settings. Under Models, pick the model,
+            thinking and speed new coordinators and new threads start on, then choose "Set new default". Ones already running
+            keep their own. Your AI accounts, this week's usage and your account are there too.
           </DocsCard>
         </div>
       </section>

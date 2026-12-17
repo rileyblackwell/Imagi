@@ -51,6 +51,16 @@
             >
               <AiAccountList heading-tag="h3" return-to="/settings/ai-accounts" />
             </SettingsSection>
+            <SettingsSection
+              v-else-if="current === 'models'"
+              id="settings-models"
+              title="Models"
+              lede="What new coordinators and threads start on, in every project. You can still change one from its own text box."
+            >
+              <div :class="[card, 'p-6']">
+                <DefaultModelsForm />
+              </div>
+            </SettingsSection>
             <ConnectorsSection v-else-if="current === 'connectors'" />
             <PlanSection v-else-if="current === 'plan'" />
             <SecuritySection v-else-if="current === 'security'" />
@@ -73,17 +83,20 @@ import AiAccountList from '../components/AiAccountList.vue'
 import ConnectorsSection from '../components/ConnectorsSection.vue'
 import PlanSection from '../components/PlanSection.vue'
 import SecuritySection from '../components/SecuritySection.vue'
+import DefaultModelsForm from '@/apps/imagi/build/components/organisms/workspace/DefaultModelsForm.vue'
+import { card } from '../styles'
 
 defineOptions({ name: 'SettingsPage' })
 
-type SettingsSlug = 'profile' | 'appearance' | 'ai-accounts' | 'connectors' | 'plan' | 'security'
+type SettingsSlug = 'profile' | 'appearance' | 'ai-accounts' | 'models' | 'connectors' | 'plan' | 'security'
 
 const sections: { slug: SettingsSlug; label: string }[] = [
   { slug: 'profile', label: 'Profile' },
   { slug: 'appearance', label: 'Appearance' },
   { slug: 'ai-accounts', label: 'AI accounts' },
+  { slug: 'models', label: 'Models' },
   { slug: 'connectors', label: 'Connectors' },
-  { slug: 'plan', label: 'Plan' },
+  { slug: 'plan', label: 'Plan and usage' },
   { slug: 'security', label: 'Account and security' },
 ]
 

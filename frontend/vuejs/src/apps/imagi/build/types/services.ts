@@ -434,6 +434,10 @@ export interface DispatchedTaskDto {
   variant_group: string;
   parent: number;
   model_name: string;
+  /** The thinking and speed it starts on (the person's thread defaults, or
+   *  its source's when it is a fork). */
+  reasoning_effort?: string;
+  service_tier?: string;
   /** The lead asked for work a subagent is already doing: the server returned
    *  that existing task instead of staging a new one, so it is linked on the
    *  reply but its run is NOT started again. */
@@ -541,10 +545,6 @@ export interface ConversationDto {
   reasoning_effort?: string;
   /** The OpenAI processing tier it runs at ('' = Standard) */
   service_tier?: string;
-  /** The coordinator's thread defaults, from the workspace settings: the
-   *  model and effort its new threads start on */
-  thread_model_name?: string;
-  thread_reasoning_effort?: string;
   project_id: number | null;
   kind: ConversationKind;
   /** Lead conversation this task was dispatched from */
@@ -598,9 +598,6 @@ export interface AgentInstance {
    *  Saved on the conversation; only sent to a model that offers it, and
    *  threads the coordinator starts don't inherit it. */
   serviceTier?: ServiceTier;
-  /** The coordinator only: the model and effort its new threads start on,
-   *  as saved from the workspace settings. */
-  threadDefaults?: { modelId: string; effort: ReasoningEffort };
   selectedFile: any | null;
   conversation: AIMessage[];
   isProcessing: boolean;

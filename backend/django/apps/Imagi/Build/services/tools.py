@@ -749,9 +749,16 @@ def _user_asked_for_variants(parent) -> bool:
 
 
 def thread_defaults(lead) -> tuple:
-    """The model and effort a coordinator's new threads start on: its
-    workspace settings, or the platform defaults (Opus 5.5, Medium)."""
+    """The model and effort a coordinator's new threads start on: the
+    person's saved defaults (Settings > Models), else the per-project thread
+    settings older workspaces saved on the coordinator, else the platform
+    defaults (Opus 5.5, Medium)."""
     from apps.Imagi.Build.services.base_agent import DEFAULT_MODEL
+    from apps.Imagi.Build.services import model_defaults
+
+    if model_defaults.has_saved_defaults(lead.user_id):
+        side = model_defaults.defaults_for(lead.user_id)['thread']
+        return side['model'], side['effort']
     from apps.Imagi.Build.services.models_service import (
         DEFAULT_REASONING_EFFORT,
         canonical_model_id,
@@ -763,6 +770,18 @@ def thread_defaults(lead) -> tuple:
     model = canonical_model_id(model) if model and get_model_by_id(model) else DEFAULT_MODEL
     effort = canonical_reasoning_effort(lead.thread_reasoning_effort) or DEFAULT_REASONING_EFFORT
     return model, effort
+
+
+def thread_service_tier(lead, model_id: str) -> str:
+    """The speed a coordinator's new threads start at: the person's saved
+    thread speed when the thread's model offers it, else Standard ('')."""
+    from apps.Imagi.Build.services import model_defaults
+    from apps.Imagi.Build.services.models_service import supports_service_tier
+
+    if not model_defaults.has_saved_defaults(lead.user_id):
+        return ''
+    tier = model_defaults.defaults_for(lead.user_id)['thread']['service_tier']
+    return tier if supports_service_tier(model_id, tier) else ''
 
 
 def dispatch_task_impl(
@@ -882,6 +901,10 @@ def dispatch_task_impl(
         # source's model and effort too.
         thread_model = source.model_name or thread_model
         thread_effort = source.reasoning_effort or thread_effort
+    thread_tier = (
+        (source.service_tier or '') if source is not None
+        else thread_service_tier(parent, thread_model)
+    )
 
     dispatched = []
     for _ in range(count):
@@ -891,6 +914,7 @@ def dispatch_task_impl(
             # the coordinator itself runs on; the user can change it after.
             model_name=thread_model,
             reasoning_effort=thread_effort,
+            service_tier=thread_tier,
             project_id=parent.project_id,
             mode='agent',
             title=provisional_title,
@@ -922,6 +946,10 @@ def dispatch_task_impl(
             'variant_group': variant_group,
             'parent': parent.id,
             'model_name': conversation.model_name,
+            # The thinking and speed it starts on, so the card shows them
+            # before the conversation itself is fetched.
+            'reasoning_effort': conversation.reasoning_effort,
+            'service_tier': conversation.service_tier,
             'placement': task.placement,
             # Held: the client must not start it; the server stages it when
             # the threads it waits on land.

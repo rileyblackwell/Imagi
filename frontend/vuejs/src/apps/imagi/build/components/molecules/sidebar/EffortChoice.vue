@@ -14,16 +14,21 @@
 </template>
 
 <script setup lang="ts">
-import { REASONING_EFFORTS, type ReasoningEffort } from '../../../types/services'
+import { computed } from 'vue'
+import { reasoningEffortsForModel, type ReasoningEffort } from '../../../types/services'
 import ChoiceSegments from './ChoiceSegments.vue'
 
-defineProps<{
+const props = defineProps<{
   modelValue: ReasoningEffort | null
   /** The group's accessible name */
   label: string
+  /** The model it is for: an OpenAI model's ladder stops at Extra High. */
+  modelId?: string | null
 }>()
 
 const emit = defineEmits<{ (e: 'update:modelValue', id: ReasoningEffort): void }>()
 
-const efforts = REASONING_EFFORTS.map(e => ({ id: e.id, name: e.name, title: e.description }))
+const efforts = computed(() =>
+  reasoningEffortsForModel(props.modelId).map(e => ({ id: e.id, name: e.name, title: e.description }))
+)
 </script>

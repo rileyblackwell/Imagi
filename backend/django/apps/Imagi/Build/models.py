@@ -161,8 +161,8 @@ class AgentConversation(models.Model):
     # The OpenAI processing tier this conversation runs at, picked in its
     # composer: '' (Standard), 'fast' (twice the price) or 'ultrafast' (six
     # times). Only sent to a model that offers it. Threads the coordinator
-    # dispatches don't inherit it, so a faster tier is never paid for by
-    # surprise.
+    # dispatches don't inherit it from the coordinator; they start at the
+    # speed the person saved for threads (ModelDefaults), Standard otherwise.
     service_tier = models.CharField(
         max_length=10, blank=True, default='', choices=SERVICE_TIER_CHOICES
     )
@@ -584,3 +584,32 @@ class Deployment(models.Model):
 
     def __str__(self):
         return f'{self.site_name} ({self.status})'
+
+
+class ModelDefaults(models.Model):
+    """The models a person's new coordinators and threads start on, set once
+    for their account in Settings ("Set new default").
+
+    One row per person, made the first time they save. Nothing running
+    changes when it is saved: a coordinator reads it when it is created and
+    a thread when it is dispatched, so only what starts afterwards uses it.
+    Without a row, the platform defaults apply (Opus 5.5, Medium, Standard).
+    """
+    user = models.OneToOneField(
+        get_user_model(), on_delete=models.CASCADE, related_name='model_defaults'
+    )
+    coordinator_model_name = models.CharField(max_length=50)
+    coordinator_reasoning_effort = models.CharField(max_length=10)
+    # '' (Standard) or a faster tier the model offers, such as 'fast'.
+    coordinator_service_tier = models.CharField(
+        max_length=10, blank=True, default='', choices=SERVICE_TIER_CHOICES
+    )
+    thread_model_name = models.CharField(max_length=50)
+    thread_reasoning_effort = models.CharField(max_length=10)
+    thread_service_tier = models.CharField(
+        max_length=10, blank=True, default='', choices=SERVICE_TIER_CHOICES
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Model defaults for {self.user_id}"
