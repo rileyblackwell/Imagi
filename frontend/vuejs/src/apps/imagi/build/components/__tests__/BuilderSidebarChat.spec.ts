@@ -1034,3 +1034,23 @@ describe('BuilderSidebarChat coordinator transcript', () => {
     wrapper.unmount()
   })
 })
+
+describe('BuilderSidebarChat preview picks', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('takes a part picked in the preview back to the coordinator from a thread', async () => {
+    const store = useAgentStore()
+    const wrapper = mountWith(instance({ id: 'task-1', kind: 'task', title: 'Fix the footer', parentId: 'lead-1' }))
+    store.$patch({ instances: [instance(), ...store.instances] })
+    vi.spyOn(store, 'switchInstance').mockImplementation(async (id: string) => {
+      store.$patch({ activeInstanceId: id })
+    })
+    await (wrapper.vm as unknown as { appendPromptText: (t: string) => Promise<void> })
+      .appendPromptText('About the "Book" button on the home page: ')
+    await nextTick()
+    expect(store.switchInstance).toHaveBeenCalledWith('lead-1')
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value)
+      .toBe('About the "Book" button on the home page: ')
+    wrapper.unmount()
+  })
+})

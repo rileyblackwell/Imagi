@@ -249,18 +249,34 @@
     }
     return null
   }
+  // Components a router or the framework itself supplies: naming one of
+  // these ("RouterLink", "Link") tells the agent nothing about where the
+  // picked element lives, so the first of the app's own components is named.
+  var LIBRARY = /^(RouterLink|RouterView|Link|NavLink|Outlet|Routes?|\w*Router|RouterProvider|KeepAlive|Transition|TransitionGroup|Teleport|Suspense|Fragment|StrictMode|Provider|Consumer)$/
+  function ownFile(file) {
+    return !!file && file.indexOf('/node_modules/') === -1
+  }
   function reactComponentInfo(fiber) {
     // React apps: walk up the fiber tree, naming the function components.
+    // React 18 dev builds say where each was written (_debugSource); 19 does
+    // not, so there the app's own component is told by its name alone.
     var chain = []
-    while (fiber && chain.length < 6) {
+    var own = ''
+    var file = ''
+    while (fiber && chain.length < 8) {
       var type = fiber.type
       if (typeof type === 'function') {
         var name = type.displayName || type.name || ''
+        var src = fiber._debugSource && fiber._debugSource.fileName
         if (name && chain[chain.length - 1] !== name) chain.push(name)
+        if (!own && name && !LIBRARY.test(name) && (!src || ownFile(src))) {
+          own = name
+          if (src) file = src
+        }
       }
       fiber = fiber.return
     }
-    return { component: chain[0] || '', chain: chain, file: '' }
+    return { component: own || chain[0] || '', chain: chain.slice(0, 6), file: file }
   }
   function componentInfo(el) {
     var fiber = reactFiber(el)
@@ -269,15 +285,21 @@
     while (node && !node.__vueParentComponent) node = node.parentElement
     var inst = node && node.__vueParentComponent
     var chain = []
+    var own = ''
     var file = ''
-    while (inst && chain.length < 6) {
+    while (inst && chain.length < 8) {
       var type = inst.type || {}
       var name = type.name || type.__name || (type.__file ? type.__file.split('/').pop().replace(/\.vue$/, '') : '')
       if (name) chain.push(name)
-      if (!file && type.__file) file = type.__file
+      // The app's own single-file components carry __file in development;
+      // the router's and the framework's do not (or sit in node_modules).
+      if (!own && ownFile(type.__file) && !LIBRARY.test(name)) {
+        own = name
+        file = type.__file
+      }
       inst = inst.parent
     }
-    return { component: chain[0] || '', chain: chain, file: file }
+    return { component: own || chain[0] || '', chain: chain.slice(0, 6), file: file }
   }
   function describe(el) {
     var text = (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ')

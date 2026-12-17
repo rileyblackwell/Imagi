@@ -307,7 +307,28 @@ describe('LivePreview', () => {
       element: { tag: 'h1', id: '', classes: '', text: 'About', component: 'AboutView', chain: ['AboutView'], file: 'src/AboutView.vue' },
     })
     const text = wrapper.emitted('pick-element')?.[0]?.[0] as string
-    expect(text).toContain('/about')
-    expect(text).toContain('AboutView')
+    expect(text).toBe('About the "About" heading on the /about page (src/AboutView.vue): ')
+  })
+
+  it('names the home page and the kind of element in plain words', async () => {
+    await fromApp({
+      type: 'picked', path: '/',
+      element: { tag: 'a', id: '', classes: '', text: 'Book your appointment →', component: 'HomeView', chain: ['RouterLink', 'HomeView'], file: '' },
+    })
+    expect(wrapper.emitted('pick-element')?.[0]?.[0]).toBe('About the "Book your appointment →" link on the home page (HomeView): ')
+  })
+
+  it('sends nothing when the pick is cancelled', async () => {
+    await wrapper.find('button[aria-label="Pick an element"]').trigger('click')
+    expect(wrapper.find('button[aria-label="Pick an element"]').attributes('aria-pressed')).toBe('true')
+    await fromApp({ type: 'picked', element: null })
+    expect(wrapper.emitted('pick-element')).toBeUndefined()
+    expect(wrapper.find('button[aria-label="Pick an element"]').attributes('aria-pressed')).toBe('false')
+  })
+
+  it('stops picking when the app reloads', async () => {
+    await wrapper.find('button[aria-label="Pick an element"]').trigger('click')
+    await wrapper.find('iframe').trigger('load')
+    expect(wrapper.find('button[aria-label="Pick an element"]').attributes('aria-pressed')).toBe('false')
   })
 })

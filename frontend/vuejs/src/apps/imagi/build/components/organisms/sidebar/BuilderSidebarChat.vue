@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { useAgentStore } from '../../../stores/agentStore'
 import { threadMode, THREAD_MODE_LABEL } from '../../../stores/agentStore'
 // The workspace's shared motion + material vocabulary (curves, durations,
@@ -321,7 +321,14 @@ const composer = ref<InstanceType<typeof AgentComposer> | null>(null)
 function setPromptText(text: string) {
   composer.value?.setPromptText(text)
 }
-function appendPromptText(text: string) {
+async function appendPromptText(text: string) {
+  // Context from elsewhere in the workspace (an element picked in the
+  // preview) is for the coordinator. A thread open here has its own composer,
+  // so go back to the coordinator first and add it there once it shows.
+  if (isTaskThread.value) {
+    await goToLead()
+    await nextTick()
+  }
   composer.value?.appendPromptText(text)
 }
 
