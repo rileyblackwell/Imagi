@@ -146,7 +146,7 @@ describe('useAgentRun', () => {
 
     it('sends a speed tier only to a model that offers it', async () => {
       script = async () => ({ response: 'ok' })
-      const sol = setup({ serviceTier: 'ultrafast', selectedModelId: 'gpt-6.1-sol' })
+      const sol = setup({ serviceTier: 'ultrafast', selectedModelId: 'gpt-6.2-sol' })
       await sol.handlePrompt('Hi')
       expect(agentService.streamAgent).toHaveBeenLastCalledWith(
         '42', expect.objectContaining({ serviceTier: 'ultrafast' }), expect.any(Object), expect.any(AbortSignal),
