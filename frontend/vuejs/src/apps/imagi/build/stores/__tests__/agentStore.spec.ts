@@ -1366,59 +1366,29 @@ describe('agent store thread model setting', () => {
     model_name: model,
   })
 
-  it('starts on Opus 5.5 at Medium', () => {
-    expect(useAgentStore().threadModelId).toBe('claude-opus-5-5')
-    expect(useAgentStore().threadEffort).toBe('medium')
-  })
-
-  it('saves the defaults on the coordinator, and ignores a model the lineup does not offer', () => {
-    const store = useAgentStore()
-    const lead = makeInstance({ kind: 'lead', conversationId: 1, selectedModelId: 'claude-opus-5-5' })
-    store.instances = [lead]
-    store.setThreadModel('claude-haiku-5-5')
-    store.setThreadEffort('xhigh')
-    expect(agentService.updateConversation).toHaveBeenCalledWith(1, { thread_model_name: 'claude-haiku-5-5' })
-    expect(agentService.updateConversation).toHaveBeenCalledWith(1, { thread_reasoning_effort: 'xhigh' })
-    expect(store.leadInstance?.threadDefaults).toEqual({ modelId: 'claude-haiku-5-5', effort: 'xhigh' })
-
-    store.setThreadModel('not-a-model')
-    expect(store.threadModelId).toBe('claude-opus-5-5')
-  })
-
-  it('reads the defaults off the coordinator when the workspace loads', async () => {
-    agentService.listConversations.mockResolvedValue([
-      {
-        id: 1, title: '', model_name: 'claude-sonnet-5-5', project_id: 7, kind: 'lead', parent: null,
-        review_status: '', variant_group: '', has_worktree: false, archived_at: null,
-        created_at: '', updated_at: '', last_message_preview: '', is_running: false, total_tokens: null,
-        reasoning_effort: 'low', thread_model_name: 'claude-fable-5-2', thread_reasoning_effort: 'high',
-      },
-    ])
-    agentService.getConversationMessages.mockResolvedValue([])
-    agentService.listCheckIns.mockResolvedValue([])
-    const store = useAgentStore()
-    store.setProjectId('7')
-    await store.loadInstances(7)
-    store.stopCheckInPolling()
-    expect(store.threadModelId).toBe('claude-fable-5-2')
-    expect(store.threadEffort).toBe('high')
-    // The coordinator keeps its own model and effort.
-    expect(store.leadInstance?.selectedModelId).toBe('claude-sonnet-5-5')
-    expect(store.leadInstance?.selectedEffort).toBe('low')
-  })
-
-  it('opens a new thread on the model the server dispatched it on, at the default effort', () => {
+  it('opens a new thread on the model, thinking and speed the server dispatched it on', () => {
     const store = useAgentStore()
     store.setTaskRunner(vi.fn())
-    store.threadEffort = 'high'
 
-    store.startDispatchedTasks([dispatch(9801, 'claude-haiku-5-5')])
+    store.startDispatchedTasks([
+      { ...dispatch(9801, 'gpt-6-luna'), reasoning_effort: 'high', service_tier: 'fast' },
+    ])
 
     const thread = store.instances.find(i => i.conversationId === 9801)!
-    expect(thread.selectedModelId).toBe('claude-haiku-5-5')
+    expect(thread.selectedModelId).toBe('gpt-6-luna')
     expect(thread.selectedEffort).toBe('high')
+    expect(thread.serviceTier).toBe('fast')
     // The server already started it there; nothing to re-save.
     expect(agentService.updateConversation).not.toHaveBeenCalled()
+  })
+
+  it('opens a dispatched thread at Medium when the server sends no thinking', () => {
+    const store = useAgentStore()
+    store.setTaskRunner(vi.fn())
+    store.startDispatchedTasks([dispatch(9802, 'claude-haiku-5-5')])
+    const thread = store.instances.find(i => i.conversationId === 9802)!
+    expect(thread.selectedEffort).toBe('medium')
+    expect(thread.serviceTier).toBe('')
   })
 
   it('saves a thread\'s own effort on its conversation', () => {
@@ -1428,25 +1398,5 @@ describe('agent store thread model setting', () => {
     store.setInstanceEffort(thread.id, 'max')
     expect(thread.selectedEffort).toBe('max')
     expect(agentService.updateConversation).toHaveBeenCalledWith(55, { reasoning_effort: 'max' })
-  })
-
-  it('switches every thread that can still run, and leaves the rest', () => {
-    const store = useAgentStore()
-    const open = makeInstance({ kind: 'task', reviewStatus: 'active', selectedModelId: 'claude-fable-5-2' })
-    const done = makeInstance({ kind: 'task', reviewStatus: 'accepted', selectedModelId: 'claude-opus-5-5' })
-    const discarded = makeInstance({ kind: 'task', reviewStatus: 'dismissed', selectedModelId: 'claude-fable-5-2' })
-    const lead = makeInstance({ kind: 'lead', selectedModelId: 'claude-opus-5-5' })
-    store.instances = [open, done, discarded, lead]
-    store.setThreadModel('claude-haiku-5-5')
-
-    expect(store.threadsOffThreadModel.map(i => i.id)).toEqual([open.id, done.id])
-    expect(store.switchAllThreadsToThreadModel()).toBe(2)
-
-    const model = (id: string) => store.instances.find(i => i.id === id)!.selectedModelId
-    expect(model(open.id)).toBe('claude-haiku-5-5')
-    expect(model(done.id)).toBe('claude-haiku-5-5')
-    expect(model(discarded.id)).toBe('claude-fable-5-2')
-    expect(model(lead.id)).toBe('claude-opus-5-5')
-    expect(store.threadsOffThreadModel).toHaveLength(0)
   })
 })

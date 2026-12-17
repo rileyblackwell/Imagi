@@ -1,9 +1,10 @@
-<!-- Settings > Plan: which plan you're on, when the server reports it
-     (GET /v1/payments/usage/, via the usage store), what that plan gives you,
-     and the way to the pricing page. Nothing is assumed when the plan isn't
-     known: the card then only points to the plans. -->
+<!-- Settings > Plan and usage: which plan you're on, when the server reports
+     it (GET /v1/payments/usage/, via the usage store), what that plan gives
+     you and the way to the pricing page; then how this week's building is
+     tracking. Nothing is assumed when the plan isn't known: the card then
+     only points to the plans. -->
 <template>
-  <SettingsSection id="settings-plan" title="Plan" lede="What you're on, and what each plan includes.">
+  <SettingsSection id="settings-plan" title="Plan and usage" lede="What you're on, and how this week's building is going.">
     <div :class="[card, 'p-6 grid gap-5']">
       <div v-if="usage.loading && !usage.plan" role="status" aria-live="polite">
         <span class="sr-only">Loading your plan…</span>
@@ -22,6 +23,11 @@
         <router-link id="settings-plan-pricing" to="/payments/pricing" :class="outlineBtn">See plans</router-link>
       </div>
     </div>
+
+    <div :class="[card, 'mt-5 p-6']">
+      <h3 class="m-0 mb-4 text-[1rem] font-semibold text-sl-text">This week</h3>
+      <UsageSummary />
+    </div>
   </SettingsSection>
 </template>
 
@@ -29,6 +35,7 @@
 import { computed, onMounted } from 'vue'
 import { useUsageStore } from '@/shared/stores/usage'
 import SettingsSection from './SettingsSection.vue'
+import UsageSummary from './UsageSummary.vue'
 import { card, outlineBtn, note } from '../styles'
 
 const usage = useUsageStore()

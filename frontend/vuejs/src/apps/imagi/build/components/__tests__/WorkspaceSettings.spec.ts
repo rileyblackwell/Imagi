@@ -1,135 +1,157 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { setActivePinia, createPinia } from 'pinia'
 import WorkspaceSettings from '../organisms/workspace/WorkspaceSettings.vue'
-import { useAgentStore } from '@/apps/imagi/build/stores/agentStore'
 import { useWorkspaceSettings } from '@/apps/imagi/build/composables/useWorkspaceSettings'
-import type { AgentInstance } from '@/apps/imagi/build/types/services'
+import { useAgentStore } from '@/apps/imagi/build/stores/agentStore'
+import { useModelDefaultsStore } from '@/shared/stores/modelDefaults'
 
-vi.mock('@/apps/imagi/build/services/agentService', () => ({
-  AgentService: { updateConversation: vi.fn().mockResolvedValue({}) },
+const api = vi.hoisted(() => ({
+  get: vi.fn(),
+  put: vi.fn(),
+  post: vi.fn(),
+  patch: vi.fn(),
+  delete: vi.fn(),
 }))
+vi.mock('@/shared/services/api', () => ({ default: api }))
 
-const agent = (id: string, kind: 'lead' | 'task', model: string): AgentInstance => ({
-  id,
-  conversationId: Number(id.replace(/\D/g, '')) || 1,
-  title: '',
-  kind,
-  parentId: null,
-  reviewStatus: kind === 'task' ? 'active' : '',
-  variantGroup: '',
-  hasWorktree: kind === 'task',
-  totalTokens: null,
-  selectedModelId: model,
-  selectedEffort: 'medium',
-  selectedFile: null,
-  conversation: [],
-  isProcessing: false,
-  statusText: '',
-  archivedAt: null,
-  updatedAt: new Date().toISOString(),
-  lastMessagePreview: '',
-  lastAssistantSummary: '',
-  brief: '',
-  overview: '',
-  messagesLoaded: true,
-  hasUnread: false,
-  queuedPrompt: null,
-})
+const SAVED = {
+  coordinator: { model: 'claude-opus-5-5', effort: 'medium', service_tier: '' },
+  thread: { model: 'claude-opus-5-5', effort: 'medium', service_tier: '' },
+  saved: false,
+}
+
+const stubs = { 'router-link': { template: '<a><slot /></a>' } }
 
 describe('WorkspaceSettings', () => {
   let wrapper: VueWrapper | null = null
   const panel = () => document.body.querySelector('[role="dialog"]')
-  const groups = () => Array.from(document.body.querySelectorAll<HTMLElement>('[role="radiogroup"]'))
-  const checked = (group: HTMLElement) =>
-    group.querySelector('[aria-checked="true"] .choice-segments__name')?.textContent?.trim()
-  const option = (group: HTMLElement, name: string) =>
-    Array.from(group.querySelectorAll<HTMLButtonElement>('button')).find(b => b.textContent?.includes(name))!
+  const group = (role: 'coordinator' | 'thread') =>
+    document.body.querySelector<HTMLElement>(`.default-models__group[data-role="${role}"]`)!
+  const radiogroups = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>('[role="radiogroup"]'))
+  const checked = (el: HTMLElement) =>
+    el.querySelector('[aria-checked="true"] .choice-segments__name')?.textContent?.trim()
+  const option = (el: HTMLElement, name: string) =>
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(b => b.textContent?.includes(name))!
+  const saveButton = () => document.body.querySelector<HTMLButtonElement>('.default-models__save')!
+  const tab = (name: string) =>
+    Array.from(document.body.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(b => b.textContent?.includes(name))!
 
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
     useWorkspaceSettings().closeSettings()
+    api.get.mockReset()
+    api.put.mockReset()
+    api.get.mockImplementation(async (url: string) => {
+      if (url.includes('model-defaults')) return { data: SAVED }
+      return { data: {} }
+    })
   })
   afterEach(() => {
     wrapper?.unmount()
     wrapper = null
   })
 
-  async function openWith(instances: AgentInstance[]) {
-    const store = useAgentStore()
-    store.instances = instances
-    wrapper = mount(WorkspaceSettings, { attachTo: document.body })
+  async function open() {
+    wrapper = mount(WorkspaceSettings, { attachTo: document.body, global: { stubs } })
     useWorkspaceSettings().openSettings()
-    await nextTick()
-    return store
+    await flushPromises()
   }
 
   it('stays shut until the gear opens it, and closes again', async () => {
-    wrapper = mount(WorkspaceSettings, { attachTo: document.body })
+    wrapper = mount(WorkspaceSettings, { attachTo: document.body, global: { stubs } })
     expect(panel()).toBeNull()
     useWorkspaceSettings().openSettings()
-    await nextTick()
+    await flushPromises()
     expect(panel()?.textContent).toContain('Workspace settings')
     ;(document.body.querySelector('[aria-label="Close settings"]') as HTMLButtonElement).click()
     await nextTick()
     expect(useWorkspaceSettings().open.value).toBe(false)
   })
 
-  it('has no coordinator model: only the thread defaults, Opus 5.5 on Medium', async () => {
-    await openWith([agent('lead1', 'lead', 'claude-opus-5-5')])
-    const [family, model, effort, ...rest] = groups()
-    expect(rest).toHaveLength(0)
-    expect(panel()?.textContent).not.toContain('Coordinator')
-    expect(family!.getAttribute('aria-label')).toBe('Thread model AI account')
-    expect(checked(family!)).toBe('Claude')
-    expect(model!.getAttribute('aria-label')).toBe('Thread model')
-    expect(checked(model!)).toBe('Opus 5.5')
-    expect(effort!.getAttribute('aria-label')).toBe('Thread thinking')
-    expect(checked(effort!)).toBe('Medium')
+  it('opens on Models: a coordinator and a threads default, Opus 5.5 on Medium', async () => {
+    await open()
+    expect(tab('Models').getAttribute('aria-selected')).toBe('true')
+    for (const role of ['coordinator', 'thread'] as const) {
+      const [family, model, effort] = radiogroups(group(role))
+      expect(checked(family!)).toBe('Claude')
+      expect(checked(model!)).toBe('Opus 5.5')
+      expect(checked(effort!)).toBe('Medium')
+    }
+    expect(group('coordinator').textContent).toContain('Coordinator')
+    expect(group('thread').textContent).toContain('Threads')
   })
 
-  it('saves the thread model and effort on the coordinator, leaving its own model alone', async () => {
-    const { AgentService } = await import('@/apps/imagi/build/services/agentService')
-    const store = await openWith([agent('lead1', 'lead', 'claude-opus-5-5')])
-    const [, model, effort] = groups()
-    option(model!, 'Haiku').click()
-    option(effort!, 'High').click()
-    await nextTick()
-    expect(store.threadModelId).toBe('claude-haiku-5-5')
-    expect(store.threadEffort).toBe('high')
-    expect(store.leadInstance?.selectedModelId).toBe('claude-opus-5-5')
-    expect(AgentService.updateConversation).toHaveBeenCalledWith(1, { thread_model_name: 'claude-haiku-5-5' })
-    expect(AgentService.updateConversation).toHaveBeenCalledWith(1, { thread_reasoning_effort: 'high' })
+  it('offers no switch-all-threads button, only "Set new default"', async () => {
+    await open()
+    expect(panel()?.textContent).not.toMatch(/Switch \d+ thread/)
+    expect(saveButton().textContent?.trim()).toBe('Set new default')
+    expect(saveButton().disabled).toBe(true)
+    expect(panel()?.textContent).toContain('Ones already running keep their own')
   })
 
-  it('shows the ChatGPT lineup behind the AI account toggle', async () => {
-    const store = await openWith([agent('lead1', 'lead', 'claude-opus-5-5')])
-    option(groups()[0]!, 'ChatGPT').click()
+  it('saves both defaults with one button and changes no running thread', async () => {
+    const agents = useAgentStore()
+    agents.instances = [
+      { id: 't1', kind: 'task', selectedModelId: 'claude-opus-5-5', selectedEffort: 'medium' } as any,
+    ]
+    api.put.mockImplementation(async (_url: string, body: any) => ({ data: { ...body, saved: true } }))
+    await open()
+    const [, coordModel] = radiogroups(group('coordinator'))
+    option(coordModel!, 'Fable').click()
+    const [, , threadEffort] = radiogroups(group('thread'))
+    option(threadEffort!, 'High').click()
     await nextTick()
-    const model = groups()[1]!
-    expect([...model.querySelectorAll('[role="radio"]')].map(b => b.querySelector('.choice-segments__name')?.textContent))
-      .toEqual(['Luna', 'Terra', 'Sol', 'Astra'])
-    option(model, 'Sol').click()
-    await nextTick()
-    expect(store.threadModelId).toBe('gpt-6.2-sol')
+    expect(saveButton().disabled).toBe(false)
+    saveButton().click()
+    await flushPromises()
+    expect(api.put).toHaveBeenCalledWith('/v1/agents/model-defaults/', {
+      coordinator: { model: 'claude-fable-5-2', effort: 'medium', service_tier: '' },
+      thread: { model: 'claude-opus-5-5', effort: 'high', service_tier: '' },
+    })
+    expect(panel()?.textContent).toContain('New defaults set.')
+    expect(useModelDefaultsStore().saved).toBe(true)
+    expect(agents.instances[0]).toMatchObject({ selectedModelId: 'claude-opus-5-5', selectedEffort: 'medium' })
   })
 
-  it('switches the threads off the defaults, then says they all match', async () => {
-    const offEffort = { ...agent('t4', 'task', 'claude-opus-5-5'), selectedEffort: 'low' as const }
-    const store = await openWith([
-      agent('lead1', 'lead', 'claude-opus-5-5'),
-      agent('t2', 'task', 'claude-fable-5-2'),
-      agent('t3', 'task', 'claude-opus-5-5'),
-      offEffort,
-    ])
-    const switchAll = document.body.querySelector<HTMLButtonElement>('.settings-switch')!
-    expect(switchAll.textContent?.trim()).toBe('Switch 2 threads to Opus 5.5 · Medium')
-    switchAll.click()
+  it('shows Fast mode only for a model that offers it, like Luna', async () => {
+    await open()
+    expect(document.body.querySelector('[data-testid="fast-mode-thread"]')).toBeNull()
+    const [family] = radiogroups(group('thread'))
+    option(family!, 'ChatGPT').click()
     await nextTick()
-    const threads = store.instances.filter(i => i.kind === 'task')
-    expect(threads.every(i => i.selectedModelId === 'claude-opus-5-5' && i.selectedEffort === 'medium')).toBe(true)
-    expect(panel()?.textContent).toContain('Every thread is on Opus 5.5 · Medium.')
+    const [, model] = radiogroups(group('thread'))
+    option(model!, 'Luna').click()
+    await nextTick()
+    const fast = document.body.querySelector<HTMLElement>('[data-testid="fast-mode-thread"]')!
+    expect(fast.textContent).toContain('Fast mode')
+    const toggle = fast.querySelector<HTMLButtonElement>('[role="switch"]')!
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    toggle.click()
+    await nextTick()
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    // Back on Claude, the switch goes and the speed is Standard again.
+    option(radiogroups(group('thread'))[0]!, 'Claude').click()
+    await nextTick()
+    option(radiogroups(group('thread'))[1]!, 'Opus').click()
+    await nextTick()
+    expect(document.body.querySelector('[data-testid="fast-mode-thread"]')).toBeNull()
+  })
+
+  it('has AI accounts, Usage and Account tabs, with arrow keys between them', async () => {
+    await open()
+    expect(Array.from(document.body.querySelectorAll('[role="tab"]')).map(t => t.textContent?.trim()))
+      .toEqual(['Models', 'AI accounts', 'Usage', 'Account'])
+    tab('Usage').click()
+    await flushPromises()
+    expect(document.body.querySelector('[data-testid="usage-summary"]')).not.toBeNull()
+    tab('Usage').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    await nextTick()
+    expect(tab('Account').getAttribute('aria-selected')).toBe('true')
+    const account = document.body.querySelector('[data-testid="settings-account"]')?.textContent
+    expect(account).toContain('See plans')
+    expect(account).toContain('Theme')
   })
 })

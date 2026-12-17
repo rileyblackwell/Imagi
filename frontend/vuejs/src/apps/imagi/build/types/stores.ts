@@ -1,6 +1,6 @@
 // Types used in stores
 import type { ProjectFile } from './components'
-import type { AIModel, AgentInstance, CheckInDto, ProjectMemory, ReasoningEffort } from './services'
+import type { AIModel, AgentInstance, CheckInDto, ProjectMemory } from './services'
 
 /**
  * Agent store state interface
@@ -26,11 +26,6 @@ export interface AgentState {
   /** Queue cards put off with "Later", in the order they were put off — they
    *  wait at the back of the queue. This tab only. */
   deferredCheckIns: number[];
-  /** The model and effort new threads start on — the workspace settings,
-   *  saved on the coordinator so the server dispatches with them. Opus 5.5
-   *  on Medium unless the user picks otherwise. */
-  threadModelId: string;
-  threadEffort: ReasoningEffort;
   /** The project's shared memory, its recent changes and threads' notes
    *  waiting to land; null until loaded. */
   memory: ProjectMemory | null;

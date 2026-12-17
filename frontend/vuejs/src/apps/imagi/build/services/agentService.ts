@@ -608,8 +608,6 @@ export const AgentService = {
     model_name?: string
     reasoning_effort?: string
     service_tier?: string
-    thread_model_name?: string
-    thread_reasoning_effort?: string
     archived?: boolean
   }): Promise<ConversationDto> {
     const response = await api.patch(

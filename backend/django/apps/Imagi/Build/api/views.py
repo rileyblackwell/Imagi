@@ -40,7 +40,7 @@ from ..models import (
 from ..services.base_agent import ImagiAgentService, DEFAULT_MODEL
 from ..services.detached_runs import start_detached_run, watch_conversation
 from ..services.thread_scheduler import start_waiting_threads
-from ..services import project_memory, scheduling
+from ..services import model_defaults, project_memory, scheduling
 from ..services.usage_limits import check_usage_allowed, record_usage
 from ..services.create_file_service import CreateFileService
 from ..services.view_file_service import ViewFileService
@@ -1742,6 +1742,13 @@ def conversations_list_create(request):
                     _serialize_conversation(existing_lead), status=status.HTTP_200_OK
                 )
 
+        # A new coordinator starts on the person's saved defaults (Settings >
+        # Models), whatever the client asked for.
+        coordinator_defaults = None
+        if kind == 'lead':
+            coordinator_defaults = model_defaults.defaults_for(request.user)['coordinator']
+            model_name = coordinator_defaults['model']
+
         agent_service = ImagiAgentService(model=model_name)
         try:
             with transaction.atomic():
@@ -1754,6 +1761,10 @@ def conversations_list_create(request):
                     parent=parent,
                     variant_group=variant_group,
                 )
+                if coordinator_defaults is not None:
+                    conversation.reasoning_effort = coordinator_defaults['effort']
+                    conversation.service_tier = coordinator_defaults['service_tier']
+                    conversation.save(update_fields=['reasoning_effort', 'service_tier'])
         except IntegrityError:
             # Lost the race against the one_live_lead_per_project constraint:
             # a concurrent request created the lead between our check and our
@@ -2451,3 +2462,29 @@ def project_deploy(request, project_id):
             status=status.HTTP_502_BAD_GATEWAY,
         )
     return Response({'available': True, 'deployment': deployment}, status=status.HTTP_202_ACCEPTED)
+
+
+@api_view(['GET', 'PUT'])
+@permission_classes([IsAuthenticated])
+def model_defaults_view(request):
+    """The models the person's new coordinators and threads start on.
+
+    GET returns both sides; PUT saves them ("Set new default"). Each side is
+    {model, effort, service_tier}. Only coordinators and threads started
+    after a save use it; nothing running is switched.
+    """
+    if request.method == 'PUT':
+        try:
+            saved = model_defaults.save_defaults(request.user, request.data)
+        except model_defaults.InvalidDefaults as e:
+            return create_error_response(str(e), status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {**saved, 'saved': True}, status=status.HTTP_200_OK
+        )
+    return Response(
+        {
+            **model_defaults.defaults_for(request.user),
+            'saved': model_defaults.has_saved_defaults(request.user),
+        },
+        status=status.HTTP_200_OK,
+    )

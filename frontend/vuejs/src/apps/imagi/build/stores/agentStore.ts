@@ -12,19 +12,12 @@ import type {
   ReasoningEffort,
   ServiceTier
 } from '../types/services'
-import { AI_MODELS, DEFAULT_REASONING_EFFORT, SERVICE_TIERS, canonicalModelId, clampEffortToModel } from '../types/services'
+import { SERVICE_TIERS, canonicalModelId, clampEffortToModel } from '../types/services'
 import type { AgentState } from '../types/stores'
 import type { ProjectFile } from '../types/components'
 import { AgentService } from '../services/agentService'
 
 const DEFAULT_MODEL_ID = 'claude-opus-5-5'
-
-/** A model id the lineup offers, re-seating a retired one; anything else is
- *  the default. */
-function threadModelOrDefault(modelId: string | null | undefined): string {
-  const id = canonicalModelId(modelId)
-  return id && AI_MODELS.some(m => m.id === id) ? id : DEFAULT_MODEL_ID
-}
 
 // The catalog's `default: true` entry wins over list order, so the effective
 // default stays Opus 5.5 even if the served ordering changes.
@@ -163,12 +156,6 @@ function dtoToInstance(dto: ConversationDto, fallbackModelId: string | null): Ag
     selectedModelId: canonicalModelId(dto.model_name) || fallbackModelId,
     selectedEffort: clampEffortToModel(dto.reasoning_effort, canonicalModelId(dto.model_name)),
     serviceTier: SERVICE_TIERS.find(t => t.id === dto.service_tier)?.id ?? '',
-    threadDefaults: dto.kind === 'lead'
-      ? {
-          modelId: threadModelOrDefault(dto.thread_model_name),
-          effort: clampEffortToModel(dto.thread_reasoning_effort),
-        }
-      : undefined,
     selectedFile: null,
     conversation: [],
     isProcessing: !!dto.is_running,
@@ -247,8 +234,6 @@ export const useAgentStore = defineStore('agent', {
     checkIns: [],
     checkInsLoaded: false,
     deferredCheckIns: [],
-    threadModelId: DEFAULT_MODEL_ID,
-    threadEffort: DEFAULT_REASONING_EFFORT,
     memory: null,
     memorySeenVersion: 0,
     memoryViewing: false,
@@ -263,16 +248,6 @@ export const useAgentStore = defineStore('agent', {
     activeInstance(state): AgentInstance | null {
       if (!state.activeInstanceId) return null
       return state.instances.find(i => i.id === state.activeInstanceId) || null
-    },
-
-    /** Threads still able to run (not archived, not discarded) on a model or
-     *  effort other than the thread defaults — what "switch all threads"
-     *  would change. */
-    threadsOffThreadModel(state): AgentInstance[] {
-      return state.instances.filter(
-        i => i.kind === 'task' && !i.archivedAt && i.reviewStatus !== 'dismissed' &&
-          (i.selectedModelId !== state.threadModelId || i.selectedEffort !== state.threadEffort)
-      )
     },
 
     /** The project's one pinned lead thread (ensured by loadInstances). */
@@ -455,11 +430,6 @@ export const useAgentStore = defineStore('agent', {
         if (!this.instances.some(i => i.kind === 'lead' && !i.archivedAt)) {
           await this.createInstance({ kind: 'lead', activate: false })
         }
-        // The thread defaults live on the coordinator, which dispatches with them.
-        const defaults = this.leadInstance?.threadDefaults
-        this.threadModelId = defaults?.modelId ?? DEFAULT_MODEL_ID
-        this.threadEffort = defaults?.effort ?? DEFAULT_REASONING_EFFORT
-
         // Pick active: remembered id from localStorage, else the lead
         const remembered = localStorage.getItem(`activeAgentInstance_${projectId}`)
         const activeConvId: number | null = remembered ? Number(remembered) : null
@@ -731,6 +701,8 @@ export const useAgentStore = defineStore('agent', {
               id: task.conversation_id,
               title: task.title,
               model_name: task.model_name,
+              reasoning_effort: task.reasoning_effort,
+              service_tier: task.service_tier,
               project_id: null,
               kind: 'task',
               parent: task.parent,
@@ -754,10 +726,9 @@ export const useAgentStore = defineStore('agent', {
           )
           // Nothing has been said in it yet, so there is nothing to fetch.
           instance.messagesLoaded = true
+          // The server started it on the person's thread defaults; the
+          // dispatch carries its model, thinking and speed.
           this.instances.unshift(instance)
-          // The server started it on the thread defaults; the dispatch
-          // carries the model, and the effort is the default it was given.
-          instance.selectedEffort = this.threadEffort
         }
         if (task.waiting) {
           // Held on the schedule: the server stages and starts it once the
@@ -1421,40 +1392,6 @@ export const useAgentStore = defineStore('agent', {
       if (next === 'accepted' && previous !== 'accepted') {
         this._announceTaskApplied(instance.conversationId)
       }
-    },
-
-    /** The model new threads start on (workspace settings). */
-    setThreadModel(modelId: string) {
-      this.threadModelId = threadModelOrDefault(modelId)
-      this._saveThreadDefaults({ thread_model_name: this.threadModelId })
-    },
-
-    /** The effort new threads start on (workspace settings). */
-    setThreadEffort(effort: ReasoningEffort) {
-      this.threadEffort = clampEffortToModel(effort)
-      this._saveThreadDefaults({ thread_reasoning_effort: this.threadEffort })
-    },
-
-    /** Save the thread defaults on the coordinator, which dispatches with them. */
-    _saveThreadDefaults(patch: { thread_model_name?: string; thread_reasoning_effort?: string }) {
-      const lead = this.leadInstance
-      if (!lead) return
-      lead.threadDefaults = { modelId: this.threadModelId, effort: this.threadEffort }
-      if (lead.conversationId) {
-        AgentService.updateConversation(lead.conversationId, patch)
-          .catch(e => console.error('Failed to save thread defaults:', e))
-      }
-    },
-
-    /** Move every thread that can still run onto the thread defaults. A live
-     *  run finishes on what it started with; its next turn uses these. */
-    switchAllThreadsToThreadModel(): number {
-      const threads = this.threadsOffThreadModel
-      for (const thread of threads) {
-        if (thread.selectedModelId !== this.threadModelId) this.setInstanceModel(thread.id, this.threadModelId)
-        if (thread.selectedEffort !== this.threadEffort) this.setInstanceEffort(thread.id, this.threadEffort)
-      }
-      return threads.length
     },
 
     setInstanceModel(instanceId: string, modelId: string) {

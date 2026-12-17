@@ -17,6 +17,7 @@ const stubs = {
   ConnectorsSection: { template: '<div class="stub-connectors" />' },
   PlanSection: { template: '<div class="stub-plan" />' },
   SecuritySection: { template: '<div class="stub-security" />' },
+  DefaultModelsForm: { template: '<div class="stub-models" />' },
 }
 
 const mountPage = () => mount(Settings, { global: { stubs } })
@@ -32,9 +33,9 @@ describe('Settings', () => {
     expect(w.find('h1').text()).toBe('Settings')
     const links = w.find('nav[aria-label="Settings"]').findAllComponents(RouterLinkStub)
     expect(links.map((l) => l.text())).toEqual([
-      'Profile', 'Appearance', 'AI accounts', 'Connectors', 'Plan', 'Account and security',
+      'Profile', 'Appearance', 'AI accounts', 'Models', 'Connectors', 'Plan and usage', 'Account and security',
     ])
-    expect(links[3].props('to')).toEqual({ name: 'settings', params: { section: 'connectors' } })
+    expect(links[4].props('to')).toEqual({ name: 'settings', params: { section: 'connectors' } })
     for (const word of ['MCP', 'OAuth', 'API', 'SSO']) expect(w.text()).not.toContain(word)
   })
 
@@ -56,6 +57,13 @@ describe('Settings', () => {
     await nextTick()
     expect(w.find('.stub-connectors').exists()).toBe(true)
     expect(w.find('.settings-nav__link.is-active').text()).toBe('Connectors')
+  })
+
+  it('shows the default models under Models', () => {
+    route.params = { section: 'models' }
+    const w = mountPage()
+    expect(w.find('#settings-models-title').text()).toBe('Models')
+    expect(w.find('.stub-models').exists()).toBe(true)
   })
 
   it('sends an unknown section back to Profile', () => {
