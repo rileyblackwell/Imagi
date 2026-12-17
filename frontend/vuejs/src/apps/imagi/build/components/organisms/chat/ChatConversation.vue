@@ -49,28 +49,37 @@
                  node, not in a bubble as if the user had typed them. -->
             <div v-else-if="message.role === 'user' && message.appError"
               data-testid="app-error-message"
-              :class="['msg-row rail-entry brief-row', ROW, { 'animate-message-in': message.isNew }]">
-              <span :class="['rail-node rail-node--error', NODE.error]" aria-hidden="true"><i class="fas fa-exclamation"></i></span>
-              <p :class="WHO"><span :class="['rail-name', NAME_QUIET]">Your app reported an error</span></p>
-              <p :class="['brief-text whitespace-pre-wrap break-words', BRIEF_TEXT]">{{ appErrorText(message.content) }}</p>
+              :class="bubbles
+                ? ['msg-row app-note flex flex-col items-center text-center', ROW, { 'animate-fade-in': message.isNew }]
+                : ['msg-row rail-entry brief-row', ROW, { 'animate-message-in': message.isNew }]">
+              <template v-if="bubbles">
+                <!-- Chat: the app is not a person in the conversation, so
+                     what it reported sits centred between the bubbles, as a
+                     messages app shows a note from the phone itself. -->
+                <p class="text-[12px] font-medium text-sl-bad">Your app reported an error</p>
+                <p class="app-note-text mt-1 max-w-[85%] whitespace-pre-wrap break-words text-[12px] leading-[1.5] text-sl-muted">{{ appErrorText(message.content) }}</p>
+              </template>
+              <template v-else>
+                <span :class="['rail-node rail-node--error', NODE.error]" aria-hidden="true"><i class="fas fa-exclamation"></i></span>
+                <p :class="WHO"><span :class="['rail-name', NAME_QUIET]">Your app reported an error</span></p>
+                <p :class="['brief-text whitespace-pre-wrap break-words', BRIEF_TEXT]">{{ appErrorText(message.content) }}</p>
+              </template>
             </div>
 
             <!-- User Message: a single compact bubble that opens the turn, with
                  extra breathing room above it. -->
             <div v-else-if="message.role === 'user'"
-              class="msg-row group flex flex-col items-end [.msg-row+&]:mt-6 [.session-break+&]:mt-3"
-              :class="{ 'animate-message-in': message.isNew }"
+              class="msg-row group flex flex-col items-end [.session-break+&]:mt-3"
+              :class="[bubbles ? '[.msg-row+&]:mt-4' : '[.msg-row+&]:mt-6', { 'animate-message-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
               <!-- The one element that gets a bubble. Desk: the user's own
-                   words are ink (Frame's ink, the colour of the main button),
+                   words wear Frame's lilac-to-sky wash (MessageBubble.vue),
                    so what you said stands apart from everything the
                    coordinator and its threads report. Long unbroken strings
                    (paths, URLs) wrap instead of widening the chat. -->
-              <div
-                class="user-bubble min-w-0 max-w-[85%] rounded-[18px_18px_6px_18px] bg-[color:var(--fm-ink)] px-3.5 py-2.5 text-[color:var(--fm-on-ink)] [overflow-wrap:anywhere]"
-              >
+              <MessageBubble from="me" class="user-bubble">
                 <p class="whitespace-pre-wrap break-words text-[14px] leading-[1.5]">{{ message.content }}</p>
-              </div>
+              </MessageBubble>
               <!-- Checkpoint: rewind files + conversation to just before this
                    message. Revealed on hover/focus so the transcript stays
                    quiet. Restore chips belong to canonical-tree threads
@@ -90,27 +99,41 @@
               </button>
             </div>
 
-            <!-- Assistant Message: the agent's avatar and name, then its words
-                 on the floor — no box. A question still waiting on the user
-                 is the home page's "ask" panel: a card with the orange "Needs
-                 your answer" chip, the question a step larger, and the
-                 answers as pills, so it is the one thing in the log that
-                 asks to be read. -->
+            <!-- Assistant Message. In the chat look (bubbles), the agent's
+                 words are a grey bubble on the left, with no avatar or name:
+                 the side says who is talking, as in a phone's messages app.
+                 Anything it started (a thread's card) hangs under the bubble
+                 at full width.
+
+                 On the rail (a thread's chat, for now): the agent's avatar
+                 and name, then its words on the floor — no box. A question
+                 still waiting on the user is the home page's "ask" panel: a
+                 card with the orange "Needs your answer" chip, the question a
+                 step larger, and the answers as pills, so it is the one thing
+                 in the log that asks to be read. -->
             <div v-else-if="message.role === 'assistant'"
-              class="msg-row rail-entry assistant-response min-w-0 text-[14px] leading-[1.6] [overflow-wrap:anywhere] [.msg-row+&]:mt-5 [.session-break+&]:mt-3"
+              class="msg-row assistant-response min-w-0 text-[14px] leading-[1.6] [overflow-wrap:anywhere] [.session-break+&]:mt-3"
               :class="[
                 { 'animate-message-in': message.isNew },
-                message.question && isAnswerable(index)
-                  ? 'rail-entry--asking iw-card relative p-4'
-                  : 'relative',
+                bubbles
+                  ? ['flex flex-col items-start [.msg-row+&]:mt-4', { 'message-asking': message.question && isAnswerable(index) }]
+                  : ['rail-entry [.msg-row+&]:mt-5', message.question && isAnswerable(index)
+                    ? 'rail-entry--asking iw-card relative p-4'
+                    : 'relative'],
               ]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
+              <!-- A question still waiting on the user, in the chat look: the
+                   orange chip over the bubble, the one orange thing there. -->
+              <p
+                v-if="bubbles && message.question && isAnswerable(index)"
+                class="mb-1.5 flex"
+              ><span class="rail-tag iw-ask">Needs your answer</span></p>
               <!-- Who is speaking: the coordinator's avatar, or a thread's
                    quieter hairline mark. In the asking card it sits in the
                    card's padding. -->
-              <span v-if="message.question && isAnswerable(index)" :class="['rail-node rail-node--wait', NODE_ASK[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
-              <span v-else :class="['rail-node', `rail-node--${agentKind}`, NODE[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
-              <p :class="WHO">
+              <span v-if="!bubbles && message.question && isAnswerable(index)" :class="['rail-node rail-node--wait', NODE_ASK[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
+              <span v-else-if="!bubbles" :class="['rail-node', `rail-node--${agentKind}`, NODE[agentKind]]" aria-hidden="true">{{ agentKind === 'coordinator' ? 'i' : '' }}</span>
+              <p v-if="!bubbles" :class="WHO">
                 <span :class="['rail-name', NAME]">{{ speakerName }}</span>
                 <!-- The ask panel's chip: the one orange thing in the log. -->
                 <span
@@ -137,16 +160,27 @@
                    on the user reads a step larger (15px), as the ask panel's
                    does. Markdown inside is styled in <style> (it arrives via
                    v-html). -->
+              <!-- In the chat look the reply sits in the agent's bubble; on the
+                   rail the wrapper is display: contents and changes nothing. -->
+              <component
+                :is="bubbles ? MessageBubble : 'div'"
+                v-if="message.content && message.content.trim().length> 0"
+                :class="bubbles ? 'agent-bubble' : 'contents'"
+              >
               <div
                 class="prose prose-gray dark:prose-invert max-w-none prose-p:my-2 prose-headings:mb-3 prose-headings:mt-4 prose-headings:font-semibold leading-[1.6] text-sl-text
                   [--tw-prose-body:var(--sl-text)] [--tw-prose-invert-body:var(--sl-text)] [--tw-prose-bold:var(--sl-text)]
                   [--tw-prose-invert-bold:var(--sl-text)] [--tw-prose-headings:var(--sl-text)] [--tw-prose-invert-headings:var(--sl-text)]
                   [--tw-prose-links:var(--sl-text)] [--tw-prose-invert-links:var(--sl-text)]
                   marker:text-sl-faint"
-                :class="message.question && isAnswerable(index) ? 'text-[15px] prose-p:my-1.5' : 'text-[14px]'"
-                v-if="message.content && message.content.trim().length> 0"
+                :class="[
+                  message.question && isAnswerable(index) ? 'text-[15px] prose-p:my-1.5' : 'text-[14px]',
+                  // In a bubble the bubble's own padding is the margin.
+                  bubbles && '[&>:first-child]:mt-0 [&>:last-child]:mb-0',
+                ]"
                 v-html="formatMessage(message, index)"
               />
+              </component>
               <!-- A question with one-tap answers or a sketch. Only the newest
                    one can still be answered; older ones show what was picked. -->
               <QuestionChoices
@@ -163,7 +197,7 @@
                    the work stands, and opens that subagent's thread. When one
                    finishes it says so here, in place — nothing arrives
                    underneath as a second telling. -->
-              <div v-if="message.dispatchedTasks?.length" class="dispatch-list mt-3 flex flex-col gap-3">
+              <div v-if="message.dispatchedTasks?.length" class="dispatch-list mt-3 flex w-full flex-col gap-3">
                 <DispatchCard
                   v-for="task in message.dispatchedTasks"
                   :key="task.conversationId"
@@ -207,8 +241,14 @@
               />
             </div>
 
-            <!-- System Message: system notes hang on the rail as a small quiet node: part of
-                 the log, but nobody speaking. -->
+            <!-- System Message: nobody speaking. In the chat look a small
+                 centred line between the bubbles; on the rail a small quiet
+                 node. -->
+            <div v-else-if="bubbles"
+              :class="['msg-row system-note text-center', ROW, { 'animate-fade-in': message.isNew }]"
+              :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
+              <p class="mx-auto max-w-[85%] text-[12px] leading-[1.45] text-sl-muted">{{ message.content }}</p>
+            </div>
             <div v-else
               :class="['msg-row rail-entry', ROW, { 'animate-fade-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
@@ -227,7 +267,25 @@
             leave-active-class="[transition:opacity_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-2)_var(--iw-ease-out)]"
             leave-to-class="translate-y-1 opacity-0"
           >
-            <div v-if="showActivityIndicator" :class="['msg-row rail-entry', ROW]">
+            <!-- In the chat look, what the agent is doing is the "typing"
+                 bubble on its side: the working dot and the plain-words
+                 reading, in the agent's grey. -->
+            <div v-if="showActivityIndicator && bubbles" :class="['msg-row flex flex-col items-start', ROW]">
+              <MessageBubble class="agent-status agent-typing flex items-center gap-2.5 !py-2">
+                <span class="iw-live !h-1.5 !w-1.5 shrink-0" aria-hidden="true"></span>
+                <Transition
+                  mode="out-in"
+                  type="transition"
+                  enter-active-class="[transition:opacity_var(--iw-dur-1)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]"
+                  enter-from-class="translate-y-[3px] opacity-0"
+                  leave-active-class="[transition:opacity_var(--iw-dur-1)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]"
+                  leave-to-class="-translate-y-[3px] opacity-0"
+                >
+                  <span :key="statusLabel" class="text-[13px] font-medium text-sl-muted">{{ statusLabel }}</span>
+                </Transition>
+              </MessageBubble>
+            </div>
+            <div v-else-if="showActivityIndicator" :class="['msg-row rail-entry', ROW]">
               <!-- The live node: the workspace's working dot, whose disc, ring
                    and grid come from .iw-live-node (styles/workspace.css). -->
               <span :class="['rail-node iw-live-node', NODE.live]" aria-hidden="true"><span class="iw-live"></span></span>
@@ -264,6 +322,7 @@ import { HANDOFF_TOOLS } from '@/apps/imagi/build/utils/activitySteps'
 import AgentPlanChecklist from '@/apps/imagi/build/components/molecules/chat/AgentPlanChecklist.vue'
 import DispatchCard from '@/apps/imagi/build/components/molecules/chat/DispatchCard.vue'
 import QuestionChoices from '@/apps/imagi/build/components/molecules/chat/QuestionChoices.vue'
+import MessageBubble from '@/apps/imagi/build/components/molecules/chat/MessageBubble.vue'
 import { useAgentStore } from '@/apps/imagi/build/stores/agentStore'
 import { sessionStartIndexes, formatSessionStart, sessionIso } from '@/apps/imagi/build/utils/sessionBreaks'
 
@@ -344,6 +403,14 @@ const NAME = 'font-semibold text-sl-text [overflow-wrap:anywhere]'
 const NAME_QUIET = 'font-medium text-sl-muted [overflow-wrap:anywhere]'
 /** The brief a thread opens on: the coordinator's words, in an inset field. */
 const BRIEF_TEXT = 'rounded-[10px] bg-[color:var(--fm-panel-tint)] px-3 py-2.5 text-[13px] leading-[1.55] text-sl-muted'
+
+/**
+ * The chat look: messages as bubbles, the person's on the right in ink and
+ * the agent's on the left in grey, with no avatar or name, and only threads'
+ * cards between them. The coordinator wears it; a thread's chat keeps the
+ * rail until it moves over too (the bubble is shared, MessageBubble.vue).
+ */
+const bubbles = computed(() => props.agentKind === 'coordinator')
 
 const speakerName = computed(() =>
   props.agentName || (props.agentKind === 'thread' ? 'Thread' : 'Coordinator')
