@@ -142,10 +142,6 @@ CAPTURE_TOOL = {
 }
 
 
-class MemoryConflict(Exception):
-    """The user's edit was made against an older copy of the memory."""
-
-
 # --- Small helpers ----------------------------------------------------------------
 
 _BULLET_RE = re.compile(r'^\s*(?:[-*+]|\d+[.)])\s+')
@@ -618,75 +614,6 @@ def save_summary(user, project_id, text: str):
     return apply_changes(user.id, project_id, [{'action': 'summary', 'text': text}], author='user')
 
 
-def _document_line(entry) -> str:
-    body = ' '.join((entry.body or '').split())
-    if not _has_details(entry):
-        return entry.title
-    if _norm(body).startswith(_norm(entry.title)):
-        return body
-    return f"{entry.title}: {body}"
-
-
-def render_document(user_id, project_id) -> str:
-    """The memories as one markdown document by folder, one line each.
-
-    For the workspace's memory view from before memories had titles, which
-    reads and edits the memory as a document (save_document)."""
-    by_folder: Dict[str, List[Any]] = {}
-    for entry in _ordered(_entries(user_id, project_id)):
-        by_folder.setdefault(entry.folder, []).append(entry)
-    parts = []
-    for folder in FOLDER_NAMES:
-        lines = [f"- {_document_line(e)}" for e in by_folder.get(folder, [])]
-        parts.append('\n'.join([f"## {FOLDER_LABELS[folder]}", *lines]))
-    return '\n\n'.join(parts) + '\n'
-
-
-def _document_lines(content: str) -> List[Tuple[str, str]]:
-    """Every line under a ## heading, as (folder, line)."""
-    folder, lines = None, []
-    for raw in (content or '').splitlines():
-        heading = re.match(r'^##\s+(.*\S)\s*$', raw)
-        if heading:
-            folder = folder_for(heading.group(1))
-            continue
-        text = _BULLET_RE.sub('', raw).strip()
-        if text and folder:
-            lines.append((folder, text))
-    return lines
-
-
-def save_document(user_id, project_id, content: str, base_version: int,
-                  base_content: Optional[str] = None):
-    """The user's edit of the memory as one document (the older memory view).
-
-    The lines they removed and added, against the copy they started from,
-    are applied to the memories as they are now: a removed line removes its
-    memory, an added line becomes a kept memory. When the memory changed
-    since their copy and they did not send that copy, it is refused
-    (MemoryConflict)."""
-    doc = _document(user_id, project_id)
-    version = doc.version if doc is not None else 0
-    if int(base_version) != version and base_content is None:
-        raise MemoryConflict()
-    before = base_content if base_content is not None else render_document(user_id, project_id)
-    old = {_norm(t): (f, t) for f, t in _document_lines(before)}
-    new = {_norm(t): (f, t) for f, t in _document_lines(content)}
-    entries = list(_entries(user_id, project_id))
-    changes: List[Dict[str, Any]] = []
-    for key in old:
-        if key not in new:
-            match = [e for e in entries if _norm(_document_line(e)) == key]
-            if match:
-                changes.append({'action': 'remove', 'path': match[0].path})
-    for key, (folder, text) in new.items():
-        if key not in old:
-            changes.append({'action': 'add', 'folder': folder, 'text': text})
-    if changes:
-        apply_changes(user_id, project_id, changes, author='user')
-    return _document(user_id, project_id)
-
-
 def undo_change(change) -> None:
     """Put the memories one change touched back the way they were."""
     if change.undone_at is not None:
@@ -1148,9 +1075,4 @@ def workspace_view(user, project_id) -> Dict[str, Any]:
         'tidied_at': doc.tidied_at.isoformat() if doc is not None and doc.tidied_at else None,
         'changes': [serialize_change(c) for c in changes],
         'pending': pending_notes(user, project_id),
-        # For the memory view from before memories had titles, which shows
-        # and edits the memory as one document (save_document).
-        'content': render_document(user.id, project_id),
-        'sections': [label for _, label in FOLDERS],
-        'max_chars': INDEX_MAX_CHARS,
     }

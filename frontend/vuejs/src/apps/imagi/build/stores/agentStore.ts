@@ -9,6 +9,8 @@ import type {
   ConversationDto,
   ConversationKind,
   DispatchedTaskDto,
+  ProjectMemoryEntry,
+  ProjectMemoryFolderId,
   ReasoningEffort,
   ServiceTier
 } from '../types/services'
@@ -1317,9 +1319,28 @@ export const useAgentStore = defineStore('agent', {
       }
     },
 
-    async saveMemory(content: string, base: { version: number; content: string }) {
+    async addMemoryEntry(entry: { folder: ProjectMemoryFolderId; title: string; body: string }) {
       if (!this.projectId) return
-      this.memory = await AgentService.saveMemory(this.projectId, content, base)
+      this.memory = await AgentService.addMemoryEntry(this.projectId, entry)
+      this.markMemorySeen()
+    },
+
+    async editMemoryEntry(
+      entryId: number,
+      fields: Partial<Pick<ProjectMemoryEntry, 'title' | 'body' | 'folder' | 'kept'>>,
+    ) {
+      this.memory = await AgentService.editMemoryEntry(entryId, fields)
+      this.markMemorySeen()
+    },
+
+    async deleteMemoryEntry(entryId: number) {
+      this.memory = await AgentService.deleteMemoryEntry(entryId)
+      this.markMemorySeen()
+    },
+
+    async saveMemorySummary(summary: string) {
+      if (!this.projectId) return
+      this.memory = await AgentService.saveMemorySummary(this.projectId, summary)
       this.markMemorySeen()
     },
 
