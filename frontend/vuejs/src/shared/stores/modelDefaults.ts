@@ -22,17 +22,20 @@ export interface DefaultsSide {
 
 export type ModelDefaults = Record<DefaultsRole, DefaultsSide>
 
-export const PLATFORM_DEFAULT_SIDE: DefaultsSide = {
-  model: 'claude-opus-5-5',
-  effort: 'medium',
-  serviceTier: '',
+/** What someone who never saved defaults starts on, until the server says:
+ *  the coordinator on Opus 5.5 at Medium, threads on GPT 6 Luna at Extra
+ *  High with Fast mode on. */
+export const PLATFORM_DEFAULTS: ModelDefaults = {
+  coordinator: { model: 'claude-opus-5-5', effort: 'medium', serviceTier: '' },
+  thread: { model: 'gpt-6-luna', effort: 'xhigh', serviceTier: 'fast' },
 }
 
-function toSide(raw: any): DefaultsSide {
+function toSide(raw: any, fallback: DefaultsSide): DefaultsSide {
+  const hasModel = typeof raw?.model === 'string' && raw.model
   return {
-    model: typeof raw?.model === 'string' && raw.model ? raw.model : PLATFORM_DEFAULT_SIDE.model,
-    effort: typeof raw?.effort === 'string' && raw.effort ? raw.effort : PLATFORM_DEFAULT_SIDE.effort,
-    serviceTier: typeof raw?.service_tier === 'string' ? raw.service_tier : '',
+    model: hasModel ? raw.model : fallback.model,
+    effort: typeof raw?.effort === 'string' && raw.effort ? raw.effort : fallback.effort,
+    serviceTier: typeof raw?.service_tier === 'string' ? raw.service_tier : hasModel ? '' : fallback.serviceTier,
   }
 }
 
@@ -52,7 +55,7 @@ interface State {
 
 export const useModelDefaultsStore = defineStore('modelDefaults', {
   state: (): State => ({
-    defaults: { coordinator: { ...PLATFORM_DEFAULT_SIDE }, thread: { ...PLATFORM_DEFAULT_SIDE } },
+    defaults: { coordinator: { ...PLATFORM_DEFAULTS.coordinator }, thread: { ...PLATFORM_DEFAULTS.thread } },
     saved: false,
     loaded: false,
     loading: false,
@@ -67,7 +70,7 @@ export const useModelDefaultsStore = defineStore('modelDefaults', {
       this.error = null
       try {
         const { data } = await api.get('/v1/agents/model-defaults/')
-        this.defaults = { coordinator: toSide(data?.coordinator), thread: toSide(data?.thread) }
+        this.defaults = { coordinator: toSide(data?.coordinator, PLATFORM_DEFAULTS.coordinator), thread: toSide(data?.thread, PLATFORM_DEFAULTS.thread) }
         this.saved = data?.saved === true
         this.loaded = true
       } catch (error: any) {
@@ -88,7 +91,7 @@ export const useModelDefaultsStore = defineStore('modelDefaults', {
           coordinator: toWire(next.coordinator),
           thread: toWire(next.thread),
         })
-        this.defaults = { coordinator: toSide(data?.coordinator), thread: toSide(data?.thread) }
+        this.defaults = { coordinator: toSide(data?.coordinator, PLATFORM_DEFAULTS.coordinator), thread: toSide(data?.thread, PLATFORM_DEFAULTS.thread) }
         this.saved = true
         this.loaded = true
         return true

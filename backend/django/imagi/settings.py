@@ -370,6 +370,13 @@ IMAGI_BUILDER = {
     'DEFAULT_MODEL': 'claude-opus-5-5',
     # Reasoning effort used when a request doesn't specify one.
     'DEFAULT_REASONING_EFFORT': 'medium',
+    # What a coordinator's new threads start on until the person sets their
+    # own defaults in Settings > Models: GPT 6 Luna in OpenAI's Fast tier, the
+    # model, speed and thinking (Extra High) the first build's pages already use (Riley, 2026-12-17).
+    # The coordinator itself stays on DEFAULT_MODEL.
+    'DEFAULT_THREAD_MODEL': 'gpt-6-luna',
+    'DEFAULT_THREAD_SERVICE_TIER': 'fast',
+    'DEFAULT_THREAD_REASONING_EFFORT': 'xhigh',
     # Upper bound on agent-loop iterations for a single request. Roomy: a run
     # should finish what it was asked to do. RUN_COST_CEILING_USD below is
     # what stops one that loops.

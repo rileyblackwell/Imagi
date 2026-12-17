@@ -45,10 +45,30 @@ def _tier_for(model_id: str, tier: Optional[str]) -> str:
     return tier if supports_service_tier(model_id, tier) else ''
 
 
+def platform_thread_side() -> dict:
+    """What new threads start on before the person sets their own: GPT 6
+    Luna on Fast at Extra High by default (settings' DEFAULT_THREAD_*), else the coordinator's model."""
+    from .base_agent import _BUILDER_SETTINGS
+    model = _model_or_none(_BUILDER_SETTINGS.get('DEFAULT_THREAD_MODEL', 'gpt-6-luna')) or _default_model()
+    tier = _BUILDER_SETTINGS.get('DEFAULT_THREAD_SERVICE_TIER', 'fast')
+    effort = _BUILDER_SETTINGS.get('DEFAULT_THREAD_REASONING_EFFORT', 'xhigh')
+    from .api_keys import read_api_key
+    from .models_service import get_model_provider
+    if get_model_provider(model) == 'openai' and not read_api_key('OPENAI_KEY'):
+        # Without an OpenAI key a GPT thread can't run, so threads start on
+        # the coordinator's model, as the first build does.
+        model, effort, tier = _default_model(), None, ''
+    return {'model': model, 'effort': _effort_for(model, effort), 'service_tier': _tier_for(model, tier)}
+
+
 def platform_defaults() -> dict:
+    """What a person who never saved defaults gets: the coordinator on the
+    default model (Opus 5.5, Medium), threads on Luna, Extra High, with Fast mode on."""
     model = _default_model()
-    side = {'model': model, 'effort': _effort_for(model, None), 'service_tier': ''}
-    return {'coordinator': dict(side), 'thread': dict(side)}
+    return {
+        'coordinator': {'model': model, 'effort': _effort_for(model, None), 'service_tier': ''},
+        'thread': platform_thread_side(),
+    }
 
 
 def _row(user):

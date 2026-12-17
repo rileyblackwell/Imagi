@@ -13,10 +13,10 @@ describe('model defaults store', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('starts on Opus 5.5 at Medium, Standard speed, before anything loads', () => {
+  it('starts the coordinator on Opus 5.5 at Medium and threads on Luna, Extra High, Fast', () => {
     const store = useModelDefaultsStore()
     expect(store.defaults.coordinator).toEqual({ model: 'claude-opus-5-5', effort: 'medium', serviceTier: '' })
-    expect(store.defaults.thread).toEqual({ model: 'claude-opus-5-5', effort: 'medium', serviceTier: '' })
+    expect(store.defaults.thread).toEqual({ model: 'gpt-6-luna', effort: 'xhigh', serviceTier: 'fast' })
   })
 
   it('loads the saved defaults once', async () => {
