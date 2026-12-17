@@ -132,12 +132,22 @@ describe('WorkspaceSettings', () => {
     toggle.click()
     await nextTick()
     expect(toggle.getAttribute('aria-checked')).toBe('true')
-    // Back on Claude, the switch goes and the speed is Standard again.
+    // Back on Claude, Claude's model at the same tier is picked, and the
+    // switch goes with no model to click first.
     option(radiogroups(group('thread'))[0]!, 'Claude').click()
     await nextTick()
-    option(radiogroups(group('thread'))[1]!, 'Opus').click()
     await nextTick()
+    expect(checked(radiogroups(group('thread'))[1]!)).toBe('Haiku 5.5')
     expect(document.body.querySelector('[data-testid="fast-mode-thread"]')).toBeNull()
+  })
+
+  it('switching the AI account picks that account\'s model at the same tier', async () => {
+    await open()
+    option(radiogroups(group('coordinator'))[0]!, 'ChatGPT').click()
+    await nextTick()
+    await nextTick()
+    expect(checked(radiogroups(group('coordinator'))[1]!)).toBe('Sol')
+    expect(saveButton().disabled).toBe(false)
   })
 
   it('has AI accounts, Usage and Account tabs, with arrow keys between them', async () => {

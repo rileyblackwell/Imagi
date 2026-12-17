@@ -3,8 +3,9 @@
 
   The workspace settings' model control: the person's connected AI accounts
   (ChatGPT, Gemini, ...) on top, then that account's lineup faster → smarter,
-  each with its tier under its name, the chosen one lifted. The toggle only
-  changes which account is shown, and is left out when there is only one.
+  each with its tier under its name, the chosen one lifted. Switching the
+  account picks that account's model at the same tier (Opus 5.5 → Sol), so a
+  model is always chosen. The toggle is left out when there is only one.
 -->
 <template>
   <div>
@@ -13,7 +14,7 @@
       :options="accounts"
       :model-value="account"
       :label="`${label} AI account`"
-      @update:model-value="id => (account = id as AIAccountId)"
+      @update:model-value="id => switchAccount(id as AIAccountId)"
     />
     <p
       v-else-if="accounts.length === 0"
@@ -94,6 +95,18 @@ const TIERS: Record<string, string> = {
 /** "Haiku 5.5", "Sol", "Fable 5.2": the name without its family prefix. */
 function shortName(name: string): string {
   return name.replace(/^(?:GPT\s*\d+(?:\.\d+)?|Claude)\s*/i, '').trim() || name
+}
+
+/**
+ * Shows another account's lineup and picks its model at the tier the
+ * current one has (Balanced stays Balanced), or its first model.
+ */
+function switchAccount(id: AIAccountId) {
+  if (id === account.value) return
+  account.value = id
+  const tier = props.modelValue ? TIERS[props.modelValue] : undefined
+  const next = models.value.find(m => tier && m.sub === tier) ?? models.value[0]
+  if (next && next.id !== props.modelValue) emit('update:modelValue', next.id)
 }
 
 const models = computed(() =>

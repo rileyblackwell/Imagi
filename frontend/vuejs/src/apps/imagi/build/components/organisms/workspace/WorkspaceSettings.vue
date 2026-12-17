@@ -79,7 +79,7 @@
               :id="`settings-pane-${current}`"
               role="tabpanel"
               :aria-labelledby="`settings-tab-${current}`"
-              class="iw-scroll max-h-[min(36rem,calc(100dvh-11rem))] overflow-y-auto px-5 py-4"
+              class="iw-scroll max-h-[min(36rem,calc(100dvh-11rem))] sm:h-[min(36rem,calc(100dvh-11rem))] overflow-y-auto px-5 py-4"
             >
               <template v-if="current === 'models'">
                 <p class="m-0 mb-4 text-[12px] leading-[1.45] text-sl-muted">
