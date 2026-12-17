@@ -18,19 +18,19 @@ export const FILE_EDIT_TOOLS = new Set([
   'check_backend'
 ])
 
-/** Turn an agent tool name into a transient status line ("Editing project
- *  files…"). The per-step activity-feed labels come from labelForTool /
+/** Turn an agent tool name into the one live line under a working agent
+ *  ("Making changes to your app…"), in its owner's words. The per-step activity-feed labels come from labelForTool /
  *  toolCallToActivityStep in agentService, shared with metadata hydration. */
 export function describeAgentTool(name: string): string {
-  if (name === 'update_plan') return 'Planning…'
-  if (name === 'web_search' || name === 'web_search_call') return 'Searching the web…'
-  if (name === 'browser') return 'Using the preview…'
-  if (name === 'check_backend') return 'Checking the backend…'
+  if (name === 'update_plan') return 'Planning the work…'
+  if (name === 'web_search' || name === 'web_search_call') return 'Looking something up online…'
+  if (name === 'browser') return 'Trying out your app in the preview…'
+  if (name === 'check_backend') return "Checking your app's backend…"
   if (['get_project_tree', 'list_project_files', 'glob_files', 'grep_files', 'read_file', 'explore_project'].includes(name)) {
-    return 'Reading project files…'
+    return 'Looking through your project…'
   }
   if (FILE_EDIT_TOOLS.has(name)) {
-    return 'Editing project files…'
+    return 'Making changes to your app…'
   }
   return 'Working…'
 }

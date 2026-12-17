@@ -451,7 +451,7 @@ describe('AgentService.getConversationMessages', () => {
     // A replayed transcript reads exactly as it did while streaming, in the
     // same plain language — and carries no raw path alongside.
     expect(msgs[1]!.activity).toEqual([
-      { name: 'read_file', label: 'Looked at your home page' },
+      { name: 'read_file', label: 'Looked at your home page', page: 'home' },
       { name: 'grep_files', label: 'Looked through your project' },
       { name: 'web_search', label: 'Looked something up online' },
     ])

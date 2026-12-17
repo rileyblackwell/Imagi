@@ -632,7 +632,12 @@ export interface AgentInstance {
 /**
  * One entry in the agent's live activity feed (a tool call surfaced to the UI)
  */
-export type AgentActivityStep = { name: string; label: string };
+export type AgentActivityStep = {
+  name: string;
+  label: string;
+  /** The page of the app the step touched, in its owner's words ("home"), when it was one */
+  page?: string;
+};
 
 // AI-specific response types
 export interface AIMessage {
