@@ -294,10 +294,11 @@ const props = withDefaults(defineProps<{
    *  live in a worktree, not the canonical timeline) and while a
    *  canonical-tree run is live. Omitted = fall back to !isProcessing. */
   canRestore?: boolean
-  /** Whether to show the per-reply tool-activity feed. On by default, for
-   *  the coordinator and threads alike: hand-offs and questions are left out
-   *  of it (their cards report them), so a reply whose only call was a
-   *  hand-off shows no feed at all. */
+  /** Whether to show the per-reply tool-activity feed. Off on the main thread,
+   *  where the lead's only tool call is the hand-off itself and the dispatch
+   *  card below already reports it. Defaults on, so a thread's transcript
+   *  shows its work as a few plain, grouped steps (hand-offs and questions
+   *  left out, since their cards report them). */
   showActivity?: boolean
   /** Whose transcript this is. A thread's nodes are blue rings and its first
    *  message is the coordinator's brief; the coordinator wears the lit mark. */
