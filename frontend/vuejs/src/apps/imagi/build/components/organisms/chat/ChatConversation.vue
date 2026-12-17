@@ -73,7 +73,7 @@
               :class="[bubbles ? '[.msg-row+&]:mt-4' : '[.msg-row+&]:mt-6', { 'animate-message-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
               <!-- The one element that gets a bubble. Desk: the user's own
-                   words are ink (Frame's ink, the colour of the main button),
+                   words wear Frame's lilac-to-sky wash (MessageBubble.vue),
                    so what you said stands apart from everything the
                    coordinator and its threads report. Long unbroken strings
                    (paths, URLs) wrap instead of widening the chat. -->

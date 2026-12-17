@@ -386,11 +386,11 @@ describe('ChatConversation rail', () => {
     expect(typing.text()).toBe('Looking through your app…')
   })
 
-  it("sets the user's own words in ink, apart from everything reported back", () => {
+  it("sets the user's own words in their own coloured bubble, apart from everything reported back", () => {
     const wrapper = mount(ChatConversation, { props: { messages: [user('hi')] } })
     const bubble = wrapper.find('.user-bubble')
-    expect(bubble.classes()).toContain('bg-[color:var(--fm-ink)]')
-    expect(bubble.classes()).toContain('text-[color:var(--fm-on-ink)]')
+    expect(bubble.classes()).toContain('message-bubble--mine')
+    expect(bubble.classes()).not.toContain('message-bubble--theirs')
   })
 
   it("opens a thread on the coordinator's brief, then names the thread on its replies", () => {
