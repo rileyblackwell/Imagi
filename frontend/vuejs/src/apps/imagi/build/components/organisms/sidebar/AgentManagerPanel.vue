@@ -3,9 +3,9 @@
 
   Every thread the coordinator has dispatched, laid out as a desk (the Desk
   design): what finished while you were away, a "Needs you" inbox you can
-  answer from, the jobs in progress as painted tiles, and the finished ones
-  as a compact list. Each thread keeps one painted colour (ThreadSwatch)
-  wherever it appears. Opening a thread shows its transcript with a composer, so
+  answer from, the jobs in progress and the finished ones, each as the same
+  slim card the coordinator's chat shows (ThreadCard), so a thread looks the
+  same wherever it appears. Opening a thread shows its transcript with a composer, so
   the user can steer it directly; its results and questions still report back
   to the coordinator.
 -->
@@ -36,16 +36,15 @@
         @switch="closeOpened"
       />
 
-      <!-- The job this thread is doing, in its own colour: the brief in
-           plain words, and the bar while it runs. Steps stay in the
+      <!-- The job this thread is doing: the brief in plain words, and the
+           painted bar while it runs. Steps stay in the
            transcript below; this panel is the one line you came to read. -->
       <section class="thread-job mx-3 mt-2.5 mb-1 flex items-start gap-3 p-3 rounded-[16px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]">
-        <ThreadSwatch :seed="threadArtSeed(opened)" class="w-[2.375rem] h-[2.375rem] rounded-[11px]" />
         <div class="flex-1 min-w-0">
           <p class="text-[0.75rem] font-semibold text-sl-faint">The job</p>
           <p class="thread-job__brief mt-0.5 text-[0.8125rem] leading-[1.45] text-sl-text line-clamp-3">{{ openedBrief }}</p>
           <div v-if="opened.isProcessing" class="thread-job__bar mt-2 h-1 rounded-full bg-sl-chip-bg overflow-hidden" role="presentation">
-            <i class="block h-full rounded-full bg-[color:var(--fm-ink)]"></i>
+            <i class="block h-full rounded-full bg-[linear-gradient(90deg,#ffb48f,#b9a8ff_50%,#9ed0ff)]"></i>
           </div>
         </div>
       </section>
@@ -179,7 +178,7 @@
                 class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-[color:color-mix(in_srgb,var(--fm-panel)_14%,transparent)] text-[0.75rem] font-medium hover:bg-[color:color-mix(in_srgb,var(--fm-panel)_24%,transparent)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
                 @click="handleSelect(instance)"
               >
-                <ThreadSwatch :seed="threadArtSeed(instance)" class="shrink-0 w-4 h-4 rounded-full" />
+                <i class="fas fa-check shrink-0 grid place-items-center w-4 h-4 rounded-full bg-[color:var(--fm-ok)] text-[0.5rem] leading-4 text-center text-white" aria-hidden="true"></i>
                 <span class="truncate">{{ instance.title || 'Untitled thread' }}</span>
               </button>
             </li>
@@ -196,39 +195,32 @@
             <span :class="HEAD_RULE"></span>
           </div>
           <TransitionGroup tag="div" class="relative flex flex-col gap-2 mb-3" appear v-bind="LIST_MOTION">
-            <article
+            <ThreadCard
               v-for="(item, i) in needsYou"
               :key="item.instance.id"
-              class="desk-ask relative p-3 rounded-[18px] border border-[color:color-mix(in_srgb,var(--fm-ask)_35%,var(--fm-panel-line))] bg-[color:var(--fm-panel)]"
+              class="desk-ask"
+              :instance="item.instance"
+              :active="item.instance.id === store.openedThreadId"
+              :badge="badgeFor(item.instance)"
+              :meta="timeAgo(item.instance.updatedAt)"
               :style="{ '--stagger': `${Math.min(i, 8) * 45}ms` }"
+              @open="handleSelect(item.instance)"
+              @retry="retry(item.instance)"
+              @dismiss="discard(item.instance)"
             >
-              <div class="flex items-start gap-3">
-                <ThreadSwatch :seed="threadArtSeed(item.instance)" class="shrink-0 w-[2.125rem] h-[2.125rem] rounded-[10px]" />
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-2">
-                    <h3 class="flex-1 min-w-0 truncate text-[0.875rem] font-semibold leading-[22px] text-sl-text">{{ item.instance.title || 'Untitled thread' }}</h3>
-                    <span class="iw-ask shrink-0">Needs your answer</span>
-                  </div>
-                  <p class="desk-ask__body mt-1 text-[0.8125rem] leading-[1.45] text-sl-muted line-clamp-3">{{ item.body }}</p>
-                </div>
-              </div>
+              <!-- A question is shown whole and, with set answers, can be
+                   answered right here. -->
+              <p
+                v-if="item.checkIn"
+                class="desk-ask__body mb-2 text-[0.8125rem] leading-[1.45] text-sl-text [overflow-wrap:anywhere]"
+              >{{ item.checkIn.body }}</p>
               <QuestionChoices
                 v-if="item.checkIn && item.checkIn.options && item.checkIn.options.length > 0"
-                class="mt-2.5"
                 :options="item.checkIn.options"
                 :visual="item.checkIn.visual || ''"
                 @pick="store.answerCheckIn(item.checkIn!, $event)"
               />
-              <div class="mt-2.5 flex justify-end">
-                <button
-                  type="button"
-                  class="desk-ask__open iw-press py-1.5 px-3 rounded-full bg-sl-chip-bg text-[0.75rem] font-semibold text-sl-text hover:bg-sl-chip-bg-hover focus-visible:![outline:none] focus-visible:shadow-iw-focus"
-                  @click="handleSelect(item.instance)"
-                >
-                  {{ item.checkIn && item.checkIn.options && item.checkIn.options.length > 0 ? 'Open thread' : 'Open and answer' }}
-                </button>
-              </div>
-            </article>
+            </ThreadCard>
           </TransitionGroup>
         </template>
 
@@ -241,15 +233,15 @@
             <span :class="HEAD_RULE"></span>
           </div>
           <TransitionGroup tag="div" class="relative flex flex-col gap-2 mb-3" appear v-bind="LIST_MOTION">
-            <InstanceCard
+            <ThreadCard
               v-for="(instance, i) in inProgress"
               :key="instance.id"
               :instance="instance"
-              :index="i"
-              :is-active="instance.id === store.openedThreadId"
-              :variant-index="variantPlace(instance).index"
-              :variant-count="variantPlace(instance).count"
-              @select="handleSelect(instance)"
+              :active="instance.id === store.openedThreadId"
+              :badge="badgeFor(instance)"
+              :meta="timeAgo(instance.updatedAt)"
+              :style="{ '--stagger': `${Math.min(i, 8) * 45}ms` }"
+              @open="handleSelect(instance)"
             />
           </TransitionGroup>
         </template>
@@ -262,16 +254,16 @@
             <span :class="HEAD_RULE"></span>
           </div>
           <TransitionGroup tag="div" :class="LIST" appear v-bind="LIST_MOTION">
-            <InstanceCard
+            <ThreadCard
               v-for="(instance, i) in finishedShown"
               :key="instance.id"
               :instance="instance"
-              :index="i"
-              compact
-              :is-active="instance.id === store.openedThreadId"
-              :variant-index="variantPlace(instance).index"
-              :variant-count="variantPlace(instance).count"
-              @select="handleSelect(instance)"
+              :active="instance.id === store.openedThreadId"
+              :unread="instance.hasUnread"
+              :badge="badgeFor(instance)"
+              :meta="timeAgo(instance.updatedAt)"
+              :style="{ '--stagger': `${Math.min(i, 8) * 45}ms` }"
+              @open="handleSelect(instance)"
             />
           </TransitionGroup>
           <button
@@ -327,15 +319,14 @@
                v-if, so a collapsed History costs nothing until it is opened. -->
           <FoldTransition>
             <div v-if="showHistory" :class="LIST">
-              <InstanceCard
-                v-for="(instance, i) in history"
+              <ThreadCard
+                v-for="instance in history"
                 :key="instance.id"
+                class="opacity-[0.78] hover:opacity-100"
                 :instance="instance"
-                :index="i"
-                :is-active="instance.id === store.openedThreadId || instance.id === store.activeInstanceId"
-                :is-archived="!!instance.archivedAt"
-                compact
-                @select="handleSelect(instance)"
+                :active="instance.id === store.openedThreadId || instance.id === store.activeInstanceId"
+                :meta="timeAgo(instance.updatedAt)"
+                @open="handleSelect(instance)"
               />
             </div>
           </FoldTransition>
@@ -353,15 +344,14 @@ import { useAgentStore } from '../../../stores/agentStore'
 // This pane's half of the workspace's shared motion + material vocabulary
 // (see BuilderSidebarChat for why each pane imports it directly).
 import '../../../styles/workspace.css'
-import InstanceCard from '../../molecules/sidebar/AgentInstanceCard.vue'
-import ThreadSwatch from '../../molecules/sidebar/ThreadSwatch.vue'
+import ThreadCard from '../../molecules/common/ThreadCard.vue'
 import QuestionChoices from '../../molecules/chat/QuestionChoices.vue'
-import { threadArtSeed } from '../../../utils/threadArt'
 import WorkspacePaneHeader from '../../molecules/sidebar/WorkspacePaneHeader.vue'
 import FoldTransition from '../../molecules/common/FoldTransition.vue'
 import ThreadComposer from '../../molecules/sidebar/ThreadComposer.vue'
 import ProjectMemoryPanel from '../../molecules/sidebar/ProjectMemoryPanel.vue'
 import { timeAgo } from '../../../utils/projectMemory'
+import { threadCardState, THREAD_CARD_LABEL } from '../../../utils/threadCardState'
 import { threadMode, THREAD_MODE_LABEL } from '../../../stores/agentStore'
 import { useWorkspaceSettings } from '../../../composables/useWorkspaceSettings'
 import { ChatConversation } from '../../organisms/chat'
@@ -401,9 +391,10 @@ const HEAD_COUNT =
   '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]'
 const HEAD_RULE = 'flex-1'
 
-/* A section's rows: one flat panel, rows split by hairlines. Relative, so a
-   leaving row (taken out of flow) is placed inside it. */
-const LIST = 'iw-card relative flex flex-col overflow-hidden !rounded-[14px]'
+/* A section's cards: stacked with a small gap, the same cards the
+   coordinator's chat shows. Relative, so a leaving card (taken out of flow)
+   is placed inside it. */
+const LIST = 'relative flex flex-col gap-2'
 
 const EMPTY_TITLE = 'text-[0.875rem] font-semibold text-sl-text'
 
@@ -550,7 +541,7 @@ const openedStatus = computed(() => {
   const instance = opened.value
   if (!instance) return ''
   if (instance.isProcessing) return ''
-  return THREAD_MODE_LABEL[threadMode(instance)]
+  return THREAD_CARD_LABEL[threadCardState(instance)]
 })
 
 /** The job panel's line: the brief in the user's own words. */
@@ -565,6 +556,26 @@ const openedBrief = computed(() => {
 const openedState = computed<'waiting' | 'idle'>(() =>
   opened.value && threadMode(opened.value) === 'waiting' ? 'waiting' : 'idle'
 )
+
+/** "2/3" on one of several takes on the same brief; nothing otherwise. */
+function badgeFor(instance: AgentInstance): string {
+  const place = variantPlace(instance)
+  return place.count > 1 ? `${place.index}/${place.count}` : ''
+}
+
+/** Run a failed thread again, from its card. */
+function retry(instance: AgentInstance) {
+  if (instance.conversationId != null) store.retryTask(instance.conversationId)
+}
+
+/** Discard a failed thread, freeing what its run was holding. */
+async function discard(instance: AgentInstance) {
+  try {
+    await store.dismissTaskInstance(instance.id)
+  } catch (e) {
+    console.error('Failed to discard thread', e)
+  }
+}
 
 /**
  * A card was clicked. A thread opens in place, so the user stays in this
