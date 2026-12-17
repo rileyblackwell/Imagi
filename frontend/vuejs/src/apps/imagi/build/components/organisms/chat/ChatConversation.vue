@@ -62,7 +62,7 @@
               :class="['[.msg-row+&]:mt-4', { 'animate-message-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
               <!-- The one element that gets a bubble. Desk: the user's own
-                   words wear Frame's lilac-to-sky wash (MessageBubble.vue),
+                   words wear a soft sky blue (MessageBubble.vue),
                    so what you said stands apart from everything the agent
                    reports. Long unbroken strings
                    (paths, URLs) wrap instead of widening the chat. -->
