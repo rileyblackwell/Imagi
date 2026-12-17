@@ -626,8 +626,9 @@ function handleBridge(msg: BridgeMessage) {
 
 function onFrameLoad() {
   // A new document in the frame (first load, reload, HMR full reload): its
-  // bridge waits for a hello before it says anything.
+  // bridge waits for a hello before it says anything, and isn't picking.
   bridgeReady = false
+  picking.value = false
   greet()
   // No bridge after a while (the page failed before its first script):
   // show what loaded anyway.
@@ -1174,10 +1175,28 @@ function togglePicker() {
   if (picking.value) frameRef.value?.focus()
 }
 
+// What a picked element is, in the words someone would use for it.
+const PICK_KINDS: Record<string, string> = {
+  a: 'link', button: 'button', img: 'image', picture: 'image', svg: 'graphic', video: 'video',
+  h1: 'heading', h2: 'heading', h3: 'heading', h4: 'heading', h5: 'heading', h6: 'heading',
+  p: 'text', span: 'text', strong: 'text', em: 'text', label: 'label', li: 'list item',
+  ul: 'list', ol: 'list', input: 'field', textarea: 'field', select: 'menu', form: 'form',
+  nav: 'menu', header: 'header', footer: 'footer', section: 'section', article: 'card',
+  table: 'table', tr: 'table row', td: 'table cell', th: 'table heading',
+}
+
+/** The picked element as the start of a message to the coordinator, in
+ *  plain words: what it is, what it says, and which page it is on, with the
+ *  file it comes from in brackets so the agent can find it. The user carries
+ *  on typing what they want done with it. */
 function describePick(el: PickedElement, path: string): string {
-  const what = `<${el.tag}>${el.text ? ` "${el.text.slice(0, 80)}"` : ''}`
-  const where = el.component ? ` in ${el.component}${el.file ? ` (${el.file})` : ''}` : ''
-  return `On the ${path} page of the preview, this element: ${what}${where}.`
+  const kind = PICK_KINDS[el.tag] || 'part'
+  const words = el.text.length > 80 ? `${el.text.slice(0, 80)}…` : el.text
+  const what = words ? `the "${words}" ${kind}` : `this ${kind}`
+  const page = path.split(/[?#]/)[0] || '/'
+  const where = page === '/' ? 'the home page' : `the ${page} page`
+  const source = el.file || el.component
+  return `About ${what} on ${where}${source ? ` (${source})` : ''}: `
 }
 
 // ---------------------------------------------------------------------------

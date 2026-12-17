@@ -80,3 +80,79 @@ test('other errors pass straight through', () => {
   page.console.error('Uncaught ReferenceError: x is not defined')
   assert.deepEqual(page.levels(), ['error'])
 })
+
+// -- element picker -----------------------------------------------------------
+
+/** A page whose document can be picked from: returns what the bridge posts
+ *  and a click that lands on the given element while picking. */
+function pickerPage() {
+  const posted = []
+  const listeners = {}
+  const docListeners = {}
+  const parent = { postMessage: (m) => posted.push(m) }
+  const win = { parent, addEventListener: (type, fn) => (listeners[type] = listeners[type] || []).push(fn) }
+  const loc = { pathname: '/s/tok/services', search: '', hash: '', reload() {} }
+  const doc = {
+    querySelector: () => null,
+    head: {},
+    documentElement: { style: {}, appendChild() {} },
+    createElement: () => ({ style: {}, remove() {} }),
+    addEventListener: (type, fn) => (docListeners[type] = fn),
+    removeEventListener: (type) => delete docListeners[type],
+  }
+  const cons = { log() {}, info() {}, warn() {}, error() {}, debug() {} }
+  const run = new Function('window', 'location', 'console', 'history', 'document', 'MutationObserver', 'performance', 'PopStateEvent', source)
+  run(win, loc, cons, { state: {} }, doc, class { observe() {} }, { now: () => 0 }, class {})
+  const say = (cmd) => listeners.message.forEach((fn) => fn({ source: parent, origin: 'https://imagi', data: { target: 'imagi-preview', cmd } }))
+  say('hello')
+  return {
+    picked: () => posted.filter((m) => m.type === 'picked'),
+    pick(el) {
+      say('pick')
+      docListeners.click({ target: el, preventDefault() {}, stopPropagation() {} })
+    },
+    picking: () => !!docListeners.click,
+  }
+}
+
+function element(tag, text, extra = {}) {
+  return { tagName: tag.toUpperCase(), id: '', className: '', innerText: text, parentElement: null, ...extra }
+}
+
+test("a pick in a Vue app names the app's own component, not the router's", () => {
+  const page = pickerPage()
+  const view = { type: { __name: 'ServicesView', __file: '/app/frontend/vuejs/src/apps/home/views/ServicesView.vue' }, parent: null }
+  const link = { type: { name: 'RouterLink' }, parent: view }
+  page.pick(element('a', 'Book now', { __vueParentComponent: link }))
+  const [msg] = page.picked()
+  assert.equal(msg.path, '/services')
+  assert.equal(msg.element.tag, 'a')
+  assert.equal(msg.element.text, 'Book now')
+  assert.equal(msg.element.component, 'ServicesView')
+  assert.equal(msg.element.file, 'src/apps/home/views/ServicesView.vue')
+  assert.equal(page.picking(), false)
+})
+
+test("a pick in a React app names the app's own component and its file", () => {
+  const page = pickerPage()
+  function Link() {}
+  function ServiceCard() {}
+  const card = { type: ServiceCard, _debugSource: { fileName: '/p/frontend/react/src/components/ServiceCard.jsx' }, return: null }
+  const fiber = { type: Link, _debugSource: { fileName: '/p/node_modules/react-router/dist/index.js' }, return: { type: 'div', return: card } }
+  page.pick(element('a', 'Haircut', { '__reactFiber$x1': fiber }))
+  const [msg] = page.picked()
+  assert.equal(msg.element.component, 'ServiceCard')
+  assert.equal(msg.element.file, 'src/components/ServiceCard.jsx')
+  assert.deepEqual(msg.element.chain, ['Link', 'ServiceCard'])
+})
+
+test('a pick in React 19 (no source info) still skips the router link', () => {
+  const page = pickerPage()
+  function NavLink() {}
+  function SiteHeader() {}
+  const fiber = { type: NavLink, return: { type: SiteHeader, return: null } }
+  page.pick(element('a', 'Gallery', { '__reactFiber$x1': fiber }))
+  const [msg] = page.picked()
+  assert.equal(msg.element.component, 'SiteHeader')
+  assert.equal(msg.element.file, '')
+})

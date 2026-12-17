@@ -170,7 +170,7 @@
               class="flex-1 min-h-0"
               :class="isSidebarCollapsed ? '' : 'max-md:invisible'"
               @errors-routed="handleErrorsRouted"
-              @pick-element="handlePickElement"
+              @pick-element="handlePickElement($event, setSidebarCollapsed)"
             />
             <WorkspacePreview
               v-else-if="projectId && previewMode === 'stream'"
@@ -529,10 +529,23 @@ function handleErrorsRouted(routing: { to: 'thread' | 'coordinator'; conversatio
   store.followRunOnServer(instance.id)
 }
 
-/** An element picked in the live preview: context for the next message. */
-function handlePickElement(text: string) {
-  chatRef.value?.appendPromptText(text)
+/** An element picked in the live preview: context for the next message to
+ *  the coordinator. The pick lands in the coordinator's composer whichever
+ *  pane was showing, so the chat is brought into view first (the Threads pane,
+ *  a collapsed sidebar, a phone showing the preview). The chat pane mounts
+ *  after the outgoing pane's leave transition, so the text waits for it. */
+const pendingPicks: string[] = []
+function handlePickElement(text: string, setSidebarCollapsed: (collapsed: boolean) => void) {
+  pendingPicks.push(text)
+  showPane('chat', setSidebarCollapsed)
+  flushPicks()
 }
+function flushPicks() {
+  const chat = chatRef.value
+  if (!chat || !pendingPicks.length) return
+  chat.appendPromptText(pendingPicks.splice(0).join('\n'))
+}
+watch(chatRef, flushPicks, { flush: 'post' })
 
 // Ensure default apps exist for every new project
 async function ensureDefaultApps() {
