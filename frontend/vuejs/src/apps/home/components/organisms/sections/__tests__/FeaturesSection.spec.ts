@@ -31,8 +31,8 @@ describe('FeaturesSection (step 01, Build)', () => {
   it('shows the create form, then the workspace', () => {
     const srcs = wrapper().findAll('.fm-art > img').map((s) => s.attributes('src'))
     expect(srcs).toEqual([
-      '/product/create-app.webp',
-      '/product/workspace.webp'
+      '/product/create-an-app.webp',
+      '/product/workspace-chat.webp'
     ])
   })
 

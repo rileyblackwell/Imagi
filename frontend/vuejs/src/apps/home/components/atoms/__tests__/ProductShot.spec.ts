@@ -10,7 +10,7 @@ import ProductShot from '../media/ProductShot.vue'
  */
 describe('ProductShot', () => {
   const base = {
-    src: '/product/workspace.webp',
+    src: '/product/workspace-chat.webp',
     alt: 'The Imagi build workspace',
     width: 2400,
     height: 1500,
