@@ -31,8 +31,8 @@
       <ArtFrame
         tone="peach"
         narrow
-        src="/product/create-app.webp"
-        alt="The Imagi Create an app page for Ticker Insights: the app's name as the headline, its first two steps checked off, and a live preview of the app beside them with the Create app button."
+        src="/product/create-an-app.webp"
+        alt="The Imagi Create an app page for Ticker Insights: the app's name as the headline, its first three steps checked off, and a live preview of the app beside them with the Create app button."
         :width="1160"
         :height="748"
       />
@@ -49,8 +49,8 @@
       <ArtFrame
         tone="lilac"
         narrow
-        src="/product/workspace.webp"
-        alt="The Imagi build workspace for Fade &amp; Co Barbershop: on the left the coordinator's messages and finished threads, and on the right the live barbershop site it built, with its booking button."
+        src="/product/workspace-chat.webp"
+        alt="The Imagi build workspace for Fade &amp; Co Barbershop: on the left a chat with your request and Imagi's replies as message bubbles, with each finished thread as a card, and on the right the live barbershop site it built, with its booking button."
         :width="1389"
         :height="868"
         caption="A real project: Fade &amp; Co Barbershop, a booking site built by a coordinator and its threads."

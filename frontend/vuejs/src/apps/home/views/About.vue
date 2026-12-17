@@ -102,8 +102,8 @@
             class="mt-[clamp(48px,6vw,72px)]"
             tone="lilac"
             narrow
-            src="/product/workspace.webp"
-            alt="The Imagi build workspace for Fade &amp; Co Barbershop: the coordinator's messages and finished threads on the left, and the live barbershop site it built on the right."
+            src="/product/workspace-chat.webp"
+            alt="The Imagi build workspace for Fade &amp; Co Barbershop: a chat with your request, Imagi's replies and finished threads on the left, and the live barbershop site it built on the right."
             :width="1389"
             :height="868"
           />
