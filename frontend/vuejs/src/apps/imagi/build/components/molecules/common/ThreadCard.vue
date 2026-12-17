@@ -5,11 +5,10 @@
   Slim, and only three things: the title (what the thread is doing), a
   dropdown with the fuller description, and where it stands. A thread is
   Working (blue, a spinning ring), Failed (red, an X, and Retry) or Finished
-  (green, a check that draws itself in). The mark sits at the card's left,
-  the state's word sits in a tinted pill under the title, and the card picks
-  up the same colour as a soft painted glow in its top corner, the Frame home
-  page's painted light, so a run of cards can be read by colour alone. A
-  working card also has a painted bar moving along its foot.
+  (green, a check that draws itself in). The mark at the card's left is the
+  whole status: there is no state word on the card and no tint behind it, so
+  the card stays a plain Frame panel (screen readers still hear the state).
+  A working card also has a painted bar moving along its foot.
 
   The whole card opens the thread; the title is the keyboard's way in.
 -->
@@ -26,6 +25,7 @@
     <!-- Row 1: the state's mark, the title, the markers that can sit
          beside it, and the dropdown -->
     <div class="flex items-start gap-2">
+      <span class="sr-only thread-card__status">{{ label }}</span>
       <span :class="['thread-card__mark', `thread-card__mark--${state}`]" aria-hidden="true">
         <svg v-if="state === 'finished'" viewBox="0 0 16 16" width="16" height="16">
           <path class="thread-card__check" d="M4.2 8.4l2.4 2.4 5.2-5.4" />
@@ -78,10 +78,9 @@
       </button>
     </div>
 
-    <!-- Row 2: where it stands, a note when it is paused on the user, and
-         Retry when it failed -->
-    <div class="flex items-center gap-2 min-h-[26px] pl-7">
-      <span :class="['thread-card__status', `thread-card__status--${state}`]">{{ label }}</span>
+    <!-- Row 2, only when there is something to say: a note when it is
+         paused on the user, Retry when it failed, or the place's own note -->
+    <div v-if="waitsOnYou || action || meta" class="thread-card__row2 flex items-center gap-2 min-h-[26px] pl-7">
       <span
         v-if="waitsOnYou"
         class="thread-card__waits min-w-0 truncate text-[12px] font-semibold text-[color:var(--fm-ask)]"
@@ -240,18 +239,14 @@ function onCardClick() {
 </script>
 
 <style scoped>
-/* The card: the Frame panel (one hairline, a soft drop) with a painted glow
-   in its top corner in the state's colour. --tc-glow and the pill colours
-   are set per state below; dark mode lowers the light. */
+/* The card: the plain Frame panel (one hairline, a soft drop). --tc-hue,
+   the colour of the state's mark, is set per state below. */
 .thread-card {
-  --tc-glow: transparent;
   gap: 4px;
   padding: 10px 12px 9px;
   border: 1px solid var(--fm-panel-line);
   border-radius: 14px;
-  background:
-    radial-gradient(160px 90px at 100% 0%, var(--tc-glow), transparent 70%),
-    var(--fm-panel);
+  background: var(--fm-panel);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 24px -18px rgba(30, 20, 10, 0.25);
   transition:
     border-color var(--iw-dur-3) var(--iw-ease-out),
@@ -267,13 +262,13 @@ function onCardClick() {
   box-shadow: inset 0 0 0 2px var(--fm-ink);
 }
 
-.thread-card--working { --tc-glow: rgba(158, 208, 255, 0.34); --tc-hue: #2f7bd6; }
-.thread-card--failed { --tc-glow: rgba(255, 150, 150, 0.3); --tc-hue: #d42c3c; }
-.thread-card--finished { --tc-glow: rgba(191, 232, 207, 0.6); --tc-hue: #0f8a46; }
+.thread-card--working { --tc-hue: #2f7bd6; }
+.thread-card--failed { --tc-hue: #d42c3c; }
+.thread-card--finished { --tc-hue: #0f8a46; }
 
-:global(.dark) .thread-card--working { --tc-glow: rgba(90, 160, 230, 0.2); --tc-hue: #6cb2ff; }
-:global(.dark) .thread-card--failed { --tc-glow: rgba(255, 107, 128, 0.16); --tc-hue: #ff6b80; }
-:global(.dark) .thread-card--finished { --tc-glow: rgba(79, 209, 139, 0.14); --tc-hue: #4fd18b; }
+:global(.dark) .thread-card--working { --tc-hue: #6cb2ff; }
+:global(.dark) .thread-card--failed { --tc-hue: #ff6b80; }
+:global(.dark) .thread-card--finished { --tc-hue: #4fd18b; }
 
 /* The state's mark at the left: a spinning ring while it works, a red disc
    with an X when it failed, a green disc whose check draws itself in when
@@ -343,20 +338,6 @@ function onCardClick() {
   0% { transform: scale(0.4); opacity: 0; }
   60% { transform: scale(1.12); opacity: 1; }
   100% { transform: none; }
-}
-
-/* The status pill: the state's word on a tint of its colour. */
-.thread-card__status {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  white-space: nowrap;
-  background: color-mix(in srgb, var(--tc-hue) 12%, transparent);
-  color: color-mix(in srgb, var(--tc-hue) 82%, var(--sl-text));
 }
 
 /* The working bar: painted, along the card's foot, always moving. */

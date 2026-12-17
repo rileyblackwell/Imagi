@@ -102,6 +102,16 @@ describe('ThreadCard', () => {
       expect(card.classes()).toContain('thread-card--just-finished')
     })
 
+    it('shows the state by its mark alone, keeping the word for screen readers', () => {
+      for (const instance of [makeTask({ isProcessing: true }), makeTask({ reviewStatus: 'accepted' })]) {
+        const card = mountCard(instance)
+        expect(card.get('.thread-card__status').classes()).toContain('sr-only')
+        // Nothing else to say, so no second row under the title.
+        expect(card.find('.thread-card__row2').exists()).toBe(false)
+      }
+      expect(mountCard(makeTask({ reviewStatus: 'failed' })).find('.thread-card__row2').exists()).toBe(true)
+    })
+
     it('shows a live run as working whatever its stored status', () => {
       expect(stateOf(mountCard(makeTask({ reviewStatus: 'failed', isProcessing: true })))).toBe('Working')
     })
