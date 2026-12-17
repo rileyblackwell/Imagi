@@ -158,15 +158,15 @@
       </div>
 
       <template v-else>
-        <!-- While you were away: what finished since you last looked, in
-             one ink panel, so coming back starts with the news. Opening a
-             thread clears it from this count. -->
+        <!-- While you were away: what finished since you last looked, on
+             the same white card as the threads, so coming back starts with
+             the news. Opening a thread clears it from this count. -->
         <section
           v-if="awayThreads.length > 0"
-          class="desk-away mb-3 px-3.5 py-3 rounded-[16px] bg-[color:var(--fm-ink)] text-[color:var(--fm-panel)]"
+          class="desk-away mb-3 px-3.5 py-3 rounded-[16px] text-sl-text"
           aria-label="While you were away"
         >
-          <p class="text-[0.75rem] font-semibold opacity-70">While you were away</p>
+          <p class="text-[0.75rem] font-semibold text-sl-muted">While you were away</p>
           <p class="mt-0.5 text-[0.875rem] font-semibold leading-[1.4]">
             {{ awayThreads.length === 1 ? '1 thread finished' : `${awayThreads.length} threads finished` }}
           </p>
@@ -174,7 +174,7 @@
             <li v-for="instance in awayThreads.slice(0, 4)" :key="instance.id">
               <button
                 type="button"
-                class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-[color:color-mix(in_srgb,var(--fm-panel)_14%,transparent)] text-[0.75rem] font-medium hover:bg-[color:color-mix(in_srgb,var(--fm-panel)_24%,transparent)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+                class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-sl-chip-bg text-[0.75rem] font-medium hover:bg-[color:var(--sl-chip-bg-hover)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
                 @click="handleSelect(instance)"
               >
                 <i class="fas fa-check shrink-0 grid place-items-center w-4 h-4 rounded-full bg-[color:var(--fm-ok)] text-[0.5rem] leading-4 text-center text-white" aria-hidden="true"></i>
@@ -616,6 +616,23 @@ async function openByConversation(conversationId: number) {
 @keyframes job-run {
   from { transform: translateX(-100%); }
   to { transform: translateX(265%); }
+}
+
+/* While you were away: the thread card's own surface (ThreadCard.vue), so
+   the Threads tab reads like the chat. */
+.desk-away {
+  border: 1px solid rgba(20, 20, 30, 0.075);
+  background: linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 1px rgba(20, 20, 40, 0.03),
+    0 6px 18px -12px rgba(20, 20, 40, 0.22);
+}
+
+:global(.dark) .desk-away {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, #202026 0%, #1b1b1f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px -14px rgba(0, 0, 0, 0.6);
 }
 
 /* The pane settling into "nothing running" should feel like the list coming

@@ -215,6 +215,8 @@ describe('ThreadCard', () => {
     expect(card.get('.thread-card__badge').text()).toBe('2/3')
     expect(card.find('.thread-card__unread').exists()).toBe(true)
     expect(card.get('.thread-card__meta').text()).toBe('5 min ago')
+    // The note sits on the title's row, so the card stays one row.
+    expect(card.find('.thread-card__row2').exists()).toBe(false)
   })
 
   it('carries no painted square', () => {

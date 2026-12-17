@@ -60,6 +60,13 @@
         title="Finished while you were away"
       ></span>
 
+      <!-- The place's own note ("5m ago") sits on the title's row, so a
+           card in the Threads tab stays one row, like it is in the chat. -->
+      <span
+        v-if="meta && !waitsOnYou && !action"
+        class="thread-card__meta shrink-0 mt-[2px] text-[12px] tabular-nums text-sl-faint"
+      >{{ meta }}</span>
+
       <button
         v-if="hasDetails"
         type="button"
@@ -80,8 +87,9 @@
     </div>
 
     <!-- Row 2, only when there is something to say: a note when it is
-         paused on the user, Retry when it failed, or the place's own note -->
-    <div v-if="waitsOnYou || action || meta" class="thread-card__row2 flex items-center gap-2 min-h-[26px] pl-7">
+         paused on the user, or Retry when it failed (the place's own note
+         moves down here beside them) -->
+    <div v-if="waitsOnYou || action" class="thread-card__row2 flex items-center gap-2 min-h-[26px] pl-7">
       <span
         v-if="waitsOnYou"
         class="thread-card__waits inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-[color:var(--fm-ask)]"
