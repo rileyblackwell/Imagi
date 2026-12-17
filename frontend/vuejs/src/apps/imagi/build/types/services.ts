@@ -634,6 +634,19 @@ export interface AgentInstance {
 }
 
 /**
+ * One file a reply changed: how, by how many lines, and the diff itself
+ * (cut short past a cap, with truncated set).
+ */
+export interface FileChange {
+  path: string;
+  change: 'added' | 'updated' | 'removed';
+  added: number;
+  removed: number;
+  diff: string;
+  truncated?: boolean;
+}
+
+/**
  * One entry in the agent's live activity feed (a tool call surfaced to the UI)
  */
 export type AgentActivityStep = {
@@ -656,6 +669,8 @@ export interface AIMessage {
   plan?: AgentPlanStep[];
   /** Tool activity recorded while the agent produced this reply */
   activity?: AgentActivityStep[];
+  /** Each file the reply changed, with its diff (newer replies only) */
+  fileChanges?: FileChange[];
   /** Project files the agent changed during this reply */
   filesChanged?: string[];
   /** Subagents the lead kicked off during this reply — rendered as links
@@ -692,6 +707,8 @@ export interface AgentResponse {
   response: string;
   conversation_id?: string;
   files_changed?: string[];
+  /** Each changed file with its diff */
+  file_changes?: FileChange[];
   /** Names of the tools the agent called during the run, in order */
   tool_calls?: string[];
   /** The agent's working plan for multi-step tasks */

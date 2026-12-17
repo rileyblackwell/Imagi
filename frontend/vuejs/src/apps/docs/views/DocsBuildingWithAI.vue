@@ -158,8 +158,9 @@
             "Looking through your project…," "Making changes to your app…"</em>) and an
             <strong class="ink-strong">activity feed</strong> that checks off a few plain steps as it goes, like
             "Looked through your project" or "Updated your home page", rather than every small action. For bigger requests it posts a <strong class="ink-strong">plan
-            checklist</strong> and ticks items off as it goes. When it finishes, a small chip shows how many files were
-            updated.
+            checklist</strong> and ticks items off as it goes. When it finishes, a short <strong class="ink-strong">What
+            changed</strong> list names each part of your app it touched, like "Home page" or "Booking form", and
+            <em>Show code</em> on a row opens that change if you want to see it.
           </p>
           <p>
             You stay in control the whole time. While the coordinator is working, the send button becomes
