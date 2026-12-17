@@ -59,3 +59,23 @@ class PagesServiceTests(TestCase):
 
     def test_missing_apps_directory_yields_nothing(self):
         self.assertEqual(list_app_pages(self.project), [])
+
+    def test_page_names_read_as_plain_words_in_sentence_case(self):
+        self._write(
+            'frontend/react/src/apps/auth/router/index.tsx',
+            "import Login from '../views/Login'\n"
+            "import Register from '../views/Register'\n"
+            "import BookTable from '../views/BookTable'\n"
+            "const routes = [{ path: '/auth', children: [\n"
+            "  { path: 'signin', element: <Login /> },\n"
+            "  { path: 'register', element: <Register /> },\n"
+            "  { path: 'book-a-table', element: <BookTable /> },\n"
+            "]}]\n",
+        )
+
+        apps = list_app_pages(self.project)
+
+        self.assertEqual(
+            [(p['title'], p['path']) for p in apps[0]['pages']],
+            [('Sign in', '/auth/signin'), ('Register', '/auth/register'), ('Book a table', '/auth/book-a-table')],
+        )

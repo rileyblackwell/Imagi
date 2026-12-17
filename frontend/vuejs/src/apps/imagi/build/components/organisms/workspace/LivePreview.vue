@@ -66,9 +66,11 @@
         </button>
       </div>
 
-      <!-- The address: the app's path, editable; pages to jump to below. One
-           field with a border that deepens, never a ring; the focus ring goes
-           around the whole pill, not the bare input inside it. -->
+      <!-- The address: where you are by name, never by path ("Auth / Sign
+           in"): the section of the app, then the page. Typing filters the
+           pages below to jump to. One field with a border that deepens, never
+           a ring; the focus ring goes around the whole pill, not the bare
+           input inside it. -->
       <div
         ref="addressRoot"
         class="relative flex-1 min-w-0 flex items-center h-[1.875rem] [@container_lp_(max-width:560px)]:h-9 [@container_lp_(max-width:560px)]:static pl-3.5 pr-3 rounded-full border
@@ -79,15 +81,21 @@
           ? 'border-sl-line-strong bg-[color:var(--fm-panel)]'
           : 'border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] hover:border-sl-line-strong'"
       >
+        <span
+          v-if="pageLocation.section && !addressFocused"
+          data-testid="address-section"
+          class="shrink-0 max-w-[40%] truncate mr-1.5 text-[0.8125rem] text-sl-muted [@container_lp_(max-width:360px)]:hidden"
+        >{{ pageLocation.section }}<span class="ml-1.5 opacity-60" aria-hidden="true">/</span></span>
         <input
           ref="addressInput"
           v-model="addressText"
-          class="lp-address-input flex-1 min-w-0 h-full [border:0] ![outline:none] bg-transparent text-sl-text text-[0.8125rem] max-md:text-base tabular-nums"
+          class="lp-address-input flex-1 min-w-0 h-full [border:0] ![outline:none] bg-transparent text-sl-text text-[0.8125rem] max-md:text-base"
           type="text"
           spellcheck="false"
           autocomplete="off"
           role="combobox"
-          aria-label="Address"
+          aria-label="Page"
+          placeholder="Find a page"
           aria-autocomplete="list"
           :aria-expanded="suggestionsOpen"
           aria-controls="lp-suggestions"
@@ -117,8 +125,8 @@
               :class="item.index === activeSuggestion ? 'bg-sl-chip-bg-hover' : 'hover:bg-sl-chip-bg-hover'"
               @click="chooseSuggestion(item.path)"
             >
-              <span class="flex-1 min-w-0 truncate" :class="item.path === currentPath && 'font-semibold'">{{ item.title }}</span>
-              <span class="shrink-0 max-w-[45%] truncate [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] text-sl-muted">{{ item.path }}</span>
+              <span class="flex-1 min-w-0 truncate" :class="item.path === currentPagePath && 'font-semibold'">{{ item.title }}</span>
+              <span v-if="item.path === currentPagePath" class="shrink-0 text-[0.75rem] text-sl-muted">Viewing</span>
             </li>
           </template>
         </ul>
@@ -414,6 +422,7 @@ import {
   LivePreviewService,
   describeAgentAction,
   normalizeAddress,
+  pageNameFromPath,
   parseBridgeMessage,
   type BridgeCommand,
   type BridgeMessage,
@@ -641,7 +650,10 @@ function onFrameLoad() {
 
 function setPath(path: string) {
   currentPath.value = path || '/'
-  if (!addressFocused.value) addressText.value = currentPath.value
+  if (!addressFocused.value) addressText.value = pageLocation.value.page
+  // A page no router listed may be one the agent just added: look again so
+  // the bar can give its real name and section.
+  if (!pageLocation.value.section) void refreshPages()
 }
 
 // ---------------------------------------------------------------------------
@@ -694,7 +706,12 @@ function openInNewTab() {
 // The address bar
 // ---------------------------------------------------------------------------
 
-const addressText = ref('/')
+// The bar names pages, never paths: the path stays behind the scenes. It
+// says where you are as the menu lists it ("Auth / Sign in"); a path no
+// router claims (a 404, or a page the agent just added) gets a name made
+// from its last part.
+
+const addressText = ref('Home')
 const addressFocused = ref(false)
 const activeSuggestion = ref(-1)
 const apps = ref<PreviewApp[]>([])
@@ -705,12 +722,27 @@ async function refreshPages() {
   } catch {
     // The address bar still works without suggestions.
   }
+  if (!addressFocused.value) addressText.value = pageLocation.value.page
 }
+
+/** The current path as the routers write it: no query, hash or trailing slash. */
+const currentPagePath = computed(() => {
+  const bare = (currentPath.value.split(/[?#]/)[0] ?? '').replace(/\/+$/, '')
+  return bare || '/'
+})
+
+const pageLocation = computed(() => {
+  for (const app of apps.value) {
+    const page = app.pages.find((p) => p.path === currentPagePath.value)
+    if (page) return { section: app.title || app.name, page: page.title }
+  }
+  return { section: '', page: pageNameFromPath(currentPagePath.value) }
+})
 
 const suggestionGroups = computed(() => {
   const q = addressText.value.trim().toLowerCase()
   // While the field still shows where you are, list every page.
-  const showAll = !q || q === currentPath.value.toLowerCase()
+  const showAll = !q || q === pageLocation.value.page.toLowerCase()
   let index = 0
   const groups: Array<{ name: string; items: Array<{ title: string; path: string; index: number }> }> = []
   for (const app of apps.value) {
@@ -733,7 +765,7 @@ function onAddressFocus() {
 
 function onAddressBlur() {
   addressFocused.value = false
-  addressText.value = currentPath.value
+  addressText.value = pageLocation.value.page
 }
 
 function chooseSuggestion(path: string) {
@@ -751,8 +783,13 @@ function onAddressKeydown(e: KeyboardEvent) {
     activeSuggestion.value = activeSuggestion.value <= 0 ? items.length - 1 : activeSuggestion.value - 1
   } else if (e.key === 'Enter') {
     e.preventDefault()
-    const chosen = items[activeSuggestion.value]
-    navigateTo(chosen ? chosen.path : addressText.value)
+    // The highlighted page, else the first page the words match, else the
+    // words as an address (someone typing a path still gets there).
+    const typed = addressText.value.trim()
+    const changed = !!typed && typed.toLowerCase() !== pageLocation.value.page.toLowerCase()
+    const chosen = items[activeSuggestion.value] ?? (changed ? items[0] : undefined)
+    if (chosen) navigateTo(chosen.path)
+    else if (changed) navigateTo(typed)
     addressInput.value?.blur()
   } else if (e.key === 'Escape') {
     e.preventDefault()
