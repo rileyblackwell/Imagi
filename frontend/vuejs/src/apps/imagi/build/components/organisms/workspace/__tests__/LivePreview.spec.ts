@@ -94,6 +94,11 @@ describe('LivePreview', () => {
     expect(list).toContain('Book')
     expect(list).not.toContain('/auth')
     expect(list).not.toContain('/book')
+    // A narrow Frame panel, not the full width of the bar.
+    const menu = wrapper.find('[data-testid=page-menu]')
+    expect(menu.classes()).toContain('w-72')
+    expect(menu.classes()).not.toContain('right-0')
+    expect(menu.find('[aria-current=page]').text()).toContain('Sign in')
   })
 
   it('goes to the page whose name you type', async () => {

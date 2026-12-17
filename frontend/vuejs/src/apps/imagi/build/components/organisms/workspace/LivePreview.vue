@@ -106,27 +106,52 @@
           @blur="onAddressBlur"
           @keydown="onAddressKeydown"
         />
+        <!-- The pages menu: a Frame panel the size of the servers menu, under
+             the left end of the pill (the pane's width on a narrow pane).
+             Sections are the app's folders; rows are pills, as in the
+             servers menu, and the page you're on is marked. -->
         <ul
           v-if="suggestionsOpen"
           id="lp-suggestions"
-          :class="['top-[calc(100%+0.375rem)] left-0 right-0 max-h-[60vh] overflow-y-auto p-1.5', POPOVER]"
+          data-testid="page-menu"
+          :class="['lp-pop top-[calc(100%+0.375rem)] left-0 w-72 max-w-[calc(100vw-1.5rem)] max-h-[min(60vh,26rem)] overflow-y-auto p-1.5',
+            '[@container_lp_(max-width:560px)]:left-2 [@container_lp_(max-width:560px)]:right-2 [@container_lp_(max-width:560px)]:w-auto', POPOVER]"
           role="listbox"
+          aria-label="Pages in your app"
           @mousedown.prevent
         >
+          <li
+            class="flex items-center justify-between pt-1.5 px-2.5 pb-2 mb-1 border-b border-b-sl-line text-[0.8125rem] font-semibold text-sl-text"
+            role="presentation"
+          >
+            Pages in your app
+            <span class="min-w-[1.25rem] h-5 px-1.5 rounded-full bg-sl-chip-bg text-sl-muted text-[0.6875rem] font-medium leading-5 text-center tabular-nums">{{ flatSuggestions.length }}</span>
+          </li>
           <template v-for="group in suggestionGroups" :key="group.name">
-            <li class="pt-2 px-2.5 pb-1 text-[0.75rem] font-semibold text-sl-muted" role="presentation">{{ group.name }}</li>
+            <li class="flex items-center gap-2 pt-2 pb-1 px-2.5 text-[0.75rem] font-medium text-sl-muted" role="presentation">
+              <i class="fas fa-folder w-3.5 text-[0.6875rem] text-sl-faint" aria-hidden="true"></i>
+              <span class="truncate">{{ group.name }}</span>
+            </li>
             <li
               v-for="item in group.items"
               :id="`lp-sugg-${item.index}`"
               :key="item.path"
               role="option"
               :aria-selected="item.index === activeSuggestion"
-              class="flex items-baseline gap-3 py-[0.4375rem] px-2.5 rounded-[0.625rem] cursor-pointer text-[0.8125rem] text-sl-text"
-              :class="item.index === activeSuggestion ? 'bg-sl-chip-bg-hover' : 'hover:bg-sl-chip-bg-hover'"
+              :aria-current="item.path === currentPagePath ? 'page' : undefined"
+              class="flex items-center gap-2 h-[1.875rem] ml-[1.125rem] px-3 rounded-full cursor-pointer text-[0.8125rem]
+                [transition:background-color_0.2s_var(--lp-ease),color_0.2s_var(--lp-ease)] motion-reduce:[transition:none]"
+              :class="[
+                item.index === activeSuggestion || item.path === currentPagePath ? 'bg-sl-chip-bg-hover' : 'hover:bg-sl-chip-bg-hover',
+                item.path === currentPagePath ? 'font-semibold text-sl-text' : 'text-sl-muted hover:text-sl-text',
+              ]"
               @click="chooseSuggestion(item.path)"
             >
-              <span class="flex-1 min-w-0 truncate" :class="item.path === currentPagePath && 'font-semibold'">{{ item.title }}</span>
-              <span v-if="item.path === currentPagePath" class="shrink-0 text-[0.75rem] text-sl-muted">Viewing</span>
+              <span class="flex-1 min-w-0 truncate">{{ item.title }}</span>
+              <span
+                v-if="item.path === currentPagePath"
+                class="shrink-0 inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-sl-muted"
+              ><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--fm-ok)]" aria-hidden="true"></span>Viewing</span>
             </li>
           </template>
         </ul>
@@ -1439,9 +1464,17 @@ defineExpose({ reload: () => reload(false) })
 .lp-spin { animation: lp-rotate 0.9s linear infinite; }
 @keyframes lp-rotate { to { transform: rotate(360deg); } }
 
+/* A menu opening: a short drop and fade from under the pill. */
+.lp-pop { transform-origin: top left; animation: lp-pop 0.16s var(--lp-ease) both; }
+@keyframes lp-pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lp-breathe,
   .lp-slide::after,
-  .lp-spin { animation: none; }
+  .lp-spin,
+  .lp-pop { animation: none; }
 }
 </style>
