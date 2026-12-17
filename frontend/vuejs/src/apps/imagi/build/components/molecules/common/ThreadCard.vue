@@ -6,9 +6,10 @@
   dropdown with the fuller description, and where it stands. A thread is
   Working (blue, a spinning ring), Failed (red, an X, and Retry) or Finished
   (green, a check that draws itself in). The mark at the card's left is the
-  whole status: there is no state word on the card and no tint behind it, so
-  the card stays a plain Frame panel (screen readers still hear the state).
-  A working card also has a painted bar moving along its foot.
+  whole status, always a small disc in the state's colour: there is no state
+  word on the card and no tint behind it, so the card stays a plain Frame
+  panel (screen readers still hear the state). A working card also has a
+  thin painted bar moving along its foot.
 
   The whole card opens the thread; the title is the keyboard's way in.
 -->
@@ -33,7 +34,7 @@
         <svg v-else-if="state === 'failed'" viewBox="0 0 16 16" width="16" height="16">
           <path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" />
         </svg>
-        <svg v-else class="thread-card__spinner" viewBox="0 0 16 16" width="16" height="16">
+        <svg v-else class="thread-card__spinner" viewBox="0 0 16 16" width="14" height="14">
           <circle class="thread-card__track" cx="8" cy="8" r="6" />
           <circle class="thread-card__arc" cx="8" cy="8" r="6" />
         </svg>
@@ -83,8 +84,8 @@
     <div v-if="waitsOnYou || action || meta" class="thread-card__row2 flex items-center gap-2 min-h-[26px] pl-7">
       <span
         v-if="waitsOnYou"
-        class="thread-card__waits min-w-0 truncate text-[12px] font-semibold text-[color:var(--fm-ask)]"
-      >{{ waitsOnYou }}</span>
+        class="thread-card__waits inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-[color:var(--fm-ask)]"
+      ><span class="thread-card__waits-dot shrink-0" aria-hidden="true"></span><span class="truncate">{{ waitsOnYou }}</span></span>
       <button
         v-if="action"
         type="button"
@@ -239,15 +240,19 @@ function onCardClick() {
 </script>
 
 <style scoped>
-/* The card: the plain Frame panel (one hairline, a soft drop). --tc-hue,
-   the colour of the state's mark, is set per state below. */
+/* The card: a Frame panel with a crisp hairline, a faint top light and a
+   soft, short drop, so it sits just above the chat like a message's rich
+   preview. --tc-hue, the colour of the state's mark, is set per state below. */
 .thread-card {
   gap: 4px;
-  padding: 10px 12px 9px;
-  border: 1px solid var(--fm-panel-line);
-  border-radius: 14px;
-  background: var(--fm-panel);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 24px -18px rgba(30, 20, 10, 0.25);
+  padding: 11px 13px 10px;
+  border: 1px solid rgba(20, 20, 30, 0.075);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 1px rgba(20, 20, 40, 0.03),
+    0 6px 18px -12px rgba(20, 20, 40, 0.22);
   transition:
     border-color var(--iw-dur-3) var(--iw-ease-out),
     box-shadow var(--iw-dur-2) var(--iw-ease-out),
@@ -255,11 +260,31 @@ function onCardClick() {
 }
 
 .thread-card:hover {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 14px 30px -18px rgba(30, 20, 10, 0.32);
+  border-color: rgba(20, 20, 30, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(20, 20, 40, 0.04),
+    0 10px 24px -14px rgba(20, 20, 40, 0.28);
 }
 
 .thread-card--active {
-  box-shadow: inset 0 0 0 2px var(--fm-ink);
+  border-color: var(--fm-ink);
+  box-shadow: inset 0 0 0 1px var(--fm-ink);
+}
+
+:global(.dark) .thread-card {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, #202026 0%, #1b1b1f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px -14px rgba(0, 0, 0, 0.6);
+}
+
+:global(.dark) .thread-card:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:global(.dark) .thread-card--active {
+  border-color: var(--fm-ink);
+  box-shadow: inset 0 0 0 1px var(--fm-ink);
 }
 
 .thread-card--working { --tc-hue: #2f7bd6; }
@@ -270,9 +295,9 @@ function onCardClick() {
 :global(.dark) .thread-card--failed { --tc-hue: #ff6b80; }
 :global(.dark) .thread-card--finished { --tc-hue: #4fd18b; }
 
-/* The state's mark at the left: a spinning ring while it works, a red disc
-   with an X when it failed, a green disc whose check draws itself in when
-   it finishes. */
+/* The state's mark at the left, always a disc of the same size: a pale
+   blue disc with a spinning ring while it works, a red disc with an X when
+   it failed, a green disc whose check draws itself in when it finishes. */
 .thread-card__mark {
   flex-shrink: 0;
   display: grid;
@@ -282,6 +307,7 @@ function onCardClick() {
   margin-top: 0.5px;
   border-radius: 999px;
   color: var(--tc-hue);
+  background: color-mix(in srgb, var(--tc-hue) 13%, transparent);
 }
 
 .thread-card__mark svg {
@@ -295,6 +321,13 @@ function onCardClick() {
 .thread-card__mark--finished {
   background: var(--tc-hue);
   color: #fff;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--tc-hue) 35%, transparent);
+}
+
+:global(.dark) .thread-card__mark--failed,
+:global(.dark) .thread-card__mark--finished {
+  color: #141414;
+  box-shadow: none;
 }
 
 .thread-card__mark--failed svg,
@@ -313,13 +346,28 @@ function onCardClick() {
 }
 
 .thread-card__track {
-  stroke-width: 2;
-  opacity: 0.22;
+  stroke-width: 2.2;
+  opacity: 0.2;
 }
 
 .thread-card__arc {
-  stroke-width: 2;
+  stroke-width: 2.2;
   stroke-dasharray: 12 40;
+}
+
+/* The note when a working thread is paused on you: a small dot that
+   breathes, then the note. */
+.thread-card__waits-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: tc-breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes tc-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 .thread-card__spinner {
@@ -340,15 +388,16 @@ function onCardClick() {
   100% { transform: none; }
 }
 
-/* The working bar: painted, along the card's foot, always moving. */
+/* The working bar: painted, a thin line along the card's foot, always
+   moving. */
 .thread-card__bar {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 3px;
+  height: 2px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--sl-chip-bg) 80%, transparent);
+  background: color-mix(in srgb, var(--sl-chip-bg) 70%, transparent);
 }
 
 .thread-card__bar i {
@@ -390,7 +439,8 @@ function onCardClick() {
   .thread-card--just-finished,
   .thread-card__unread,
   .thread-card--just-finished .thread-card__mark--finished,
-  .thread-card__spinner { animation: none; }
+  .thread-card__spinner,
+  .thread-card__waits-dot { animation: none; }
   .thread-card--just-finished .thread-card__check { animation: none; stroke-dashoffset: 0; }
   .thread-card__bar i { animation: none; width: 55%; opacity: 0.7; }
 }
