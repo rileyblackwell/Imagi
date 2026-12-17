@@ -1,17 +1,20 @@
 """
 A project's shared memory: titled memories in folders, which every
 coordinator and thread prompt lists by title and opens on demand; kept
-memories the automatic passes never touch; threads' memories that land with
+memories the automatic passes never touch; the daily tidy-up; threads' memories that land with
 their work; the capture pass; undo; the workspace API; and moving the old
 one-document memory into titled memories.
 """
 
 import importlib
+from datetime import timedelta
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.apps import apps as django_apps
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
 from apps.Imagi.Build.models import (
@@ -27,17 +30,18 @@ from apps.Imagi.Build.tests.test_scheduling import _ScheduleTestCase
 
 class _FakeCaptureModel:
     """Stands in for the Anthropic client: records the prompt it was given and
-    answers with the update_memory call it was set up with."""
+    answers with the tool call it was set up with (update_memory's changes,
+    or the whole input, such as tidy_memory's)."""
 
-    def __init__(self, changes):
-        self.changes = changes
+    def __init__(self, changes=None, answer=None):
+        self.answer = answer if answer is not None else {'changes': changes or []}
         self.prompts = []
         self.messages = self
 
     def create(self, **kwargs):
         self.prompts.append(kwargs['messages'][0]['content'])
         return SimpleNamespace(
-            content=[SimpleNamespace(type='tool_use', input={'changes': self.changes})],
+            content=[SimpleNamespace(type='tool_use', input=self.answer)],
             usage=SimpleNamespace(input_tokens=900, output_tokens=60),
         )
 
@@ -316,6 +320,91 @@ class CaptureTests(_MemoryTestCase):
         self.assertIsNone(project_memory.capture(thread.id, client=model))
         self.assertIn('Brief from the coordinator: Add a menu page', model.prompts[0])
         self.assertIn('MenuView.vue', model.prompts[0])
+
+
+class TidyTests(_MemoryTestCase):
+    MERGE = {
+        'summary': 'A bakery site for local families. Navy and coral, calm tone.',
+        'changes': [
+            {'action': 'add', 'folder': 'decisions', 'title': 'Brand look',
+             'details': 'Navy #1B2A4A with coral accents; rounded buttons'},
+            {'action': 'remove', 'path': 'decisions/colours'},
+            {'action': 'remove', 'path': 'decisions/buttons-are-rounded'},
+            {'action': 'remove', 'path': 'decisions/logo'},
+        ],
+    }
+
+    def setUp(self):
+        super().setUp()
+        self._remember('Colours', 'Navy #1B2A4A with coral accents')
+        self._remember('Buttons are rounded')
+        self._remember('Logo', 'The painted dot', kept=True)
+
+    def _doc(self):
+        return ProjectMemoryDocument.objects.get(user=self.user, project_id=self.project.id)
+
+    @patch('apps.Imagi.Build.services.usage_limits.record_usage')
+    def test_it_merges_small_memories_writes_the_summary_and_leaves_kept_ones(self, metered):
+        model = _FakeCaptureModel(answer=self.MERGE)
+
+        change = project_memory.tidy_if_due(self.lead.id, client=model)
+
+        self.assertIn('decisions/logo (kept): Logo', model.prompts[0])
+        self.assertEqual(sorted(self._titles()), ['Brand look', 'Logo'])
+        self.assertEqual(self._entry('Logo').body, 'The painted dot')
+        doc = self._doc()
+        self.assertEqual(doc.summary, self.MERGE['summary'])
+        self.assertIsNotNone(doc.tidied_at)
+        self.assertEqual(doc.tidied_version, doc.version)
+        self.assertEqual(change.author, 'tidy')
+        self.assertEqual([line['op'] for line in change.lines], ['add', 'remove', 'remove', 'summary'])
+        self.assertTrue(metered.called)
+        # The summary leads every prompt.
+        prompt = project_memory.memory_summary(self.user.id, self.project.id)
+        self.assertIn('Summary:\nA bakery site for local families.', prompt)
+
+        # The whole tidy-up undoes at once.
+        project_memory.undo_change(change)
+        self.assertEqual(sorted(self._titles()), ['Buttons are rounded', 'Colours', 'Logo'])
+        self.assertEqual(self._doc().summary, '')
+
+    def test_it_runs_at_most_once_a_day_and_only_after_something_new(self):
+        model = _FakeCaptureModel(answer={'summary': 'A bakery site.', 'changes': []})
+        self.assertIsNotNone(project_memory.tidy_if_due(self.lead.id, client=model))
+        # Nothing new since: not due, even a day later.
+        doc = self._doc()
+        ProjectMemoryDocument.objects.filter(pk=doc.pk).update(tidied_at=timezone.now() - timedelta(days=2))
+        self.assertIsNone(project_memory.tidy_if_due(self.lead.id, client=model))
+        # Something new, but tidied within the day: not yet.
+        ProjectMemoryDocument.objects.filter(pk=doc.pk).update(tidied_at=timezone.now() - timedelta(hours=3))
+        self._remember('Opens at 7am')
+        self.assertIsNone(project_memory.tidy_if_due(self.lead.id, client=model))
+        # A day on: due again.
+        ProjectMemoryDocument.objects.filter(pk=doc.pk).update(tidied_at=timezone.now() - timedelta(hours=25))
+        project_memory.tidy_if_due(self.lead.id, client=model)
+        self.assertEqual(len(model.prompts), 2)
+
+    def test_a_failed_tidy_up_is_tried_again_next_time(self):
+        class Broken:
+            messages = None
+
+            def __init__(self):
+                self.messages = self
+
+            def create(self, **kwargs):
+                raise RuntimeError('model unavailable')
+
+        with self.assertRaises(RuntimeError):
+            project_memory.tidy_if_due(self.lead.id, client=Broken())
+        self.assertIsNone(self._doc().tidied_at)
+        model = _FakeCaptureModel(answer={'summary': 'A bakery site.', 'changes': []})
+        self.assertIsNotNone(project_memory.tidy_if_due(self.lead.id, client=model))
+
+    def test_an_empty_memory_is_never_tidied(self):
+        ProjectMemoryEntry.objects.all().delete()
+        model = _FakeCaptureModel(answer=self.MERGE)
+        self.assertIsNone(project_memory.tidy_if_due(self.lead.id, client=model))
+        self.assertEqual(model.prompts, [])
 
 
 class UndoTests(_MemoryTestCase):
