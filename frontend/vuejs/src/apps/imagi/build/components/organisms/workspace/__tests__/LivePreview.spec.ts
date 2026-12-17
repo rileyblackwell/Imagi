@@ -72,14 +72,54 @@ describe('LivePreview', () => {
 
   it('follows the app as it navigates', async () => {
     await fromApp({ type: 'nav', path: '/about', title: 'About', canGoBack: true, canGoForward: false })
-    expect((wrapper.find('.lp-address-input').element as HTMLInputElement).value).toBe('/about')
+    expect((wrapper.find('.lp-address-input').element as HTMLInputElement).value).toBe('About')
     expect(wrapper.find('button[aria-label=Back]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('names the page and its section, never the path', async () => {
+    pages.mockResolvedValue([
+      { name: 'auth', title: 'Auth', pages: [{ title: 'Sign in', path: '/auth/signin' }, { title: 'Register', path: '/auth/register' }] },
+      { name: 'home', title: 'Home', pages: [{ title: 'Home', path: '/' }, { title: 'Book', path: '/book' }] },
+    ])
+    await fromApp({ type: 'nav', path: '/auth/signin?next=%2F', canGoBack: true, canGoForward: false })
+    const input = wrapper.find('.lp-address-input')
+    expect((input.element as HTMLInputElement).value).toBe('Sign in')
+    expect(wrapper.find('[data-testid=address-section]').text()).toContain('Auth')
+
+    // The list of pages shows names alone, grouped by section.
+    await input.trigger('focus')
+    await settle()
+    const list = wrapper.find('#lp-suggestions').text()
+    expect(list).toContain('Register')
+    expect(list).toContain('Book')
+    expect(list).not.toContain('/auth')
+    expect(list).not.toContain('/book')
+  })
+
+  it('goes to the page whose name you type', async () => {
+    pages.mockResolvedValue([
+      { name: 'home', title: 'Home', pages: [{ title: 'Home', path: '/' }, { title: 'Book a table', path: '/book-a-table' }] },
+    ])
+    const post = vi.spyOn(frameWindow(), 'postMessage')
+    const input = wrapper.find('.lp-address-input')
+    await input.trigger('focus')
+    await settle()
+    await input.setValue('book')
+    await input.trigger('keydown', { key: 'Enter' })
+    await input.trigger('blur')
+    expect(post).toHaveBeenCalledWith({ target: 'imagi-preview', cmd: 'navigate', path: '/book-a-table' }, ORIGIN)
+    expect((input.element as HTMLInputElement).value).toBe('Book a table')
+  })
+
+  it('gives a page no router lists a plain name', async () => {
+    await fromApp({ type: 'nav', path: '/our-team/', canGoBack: true, canGoForward: false })
+    expect((wrapper.find('.lp-address-input').element as HTMLInputElement).value).toBe('Our team')
   })
 
   it('ignores messages from other origins and windows', async () => {
     await fromApp({ type: 'nav', path: '/evil', canGoBack: false, canGoForward: false }, 'https://evil.example')
     await fromApp({ type: 'nav', path: '/evil', canGoBack: false, canGoForward: false }, ORIGIN, window)
-    expect((wrapper.find('.lp-address-input').element as HTMLInputElement).value).toBe('/')
+    expect((wrapper.find('.lp-address-input').element as HTMLInputElement).value).toBe('Home')
   })
 
   it('sends a typed address to the app, only to its origin', async () => {

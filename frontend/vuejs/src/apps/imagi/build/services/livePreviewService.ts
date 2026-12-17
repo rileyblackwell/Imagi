@@ -233,6 +233,37 @@ export function normalizeAddress(input: string): string {
   return path.startsWith('//') || path.includes('\\') ? '/' : path
 }
 
+// Joined-up route words that would read as one word ("signin" -> "Signin").
+const PAGE_NAME_ALIASES: Record<string, string> = {
+  signin: 'Sign in',
+  signup: 'Sign up',
+  signout: 'Sign out',
+}
+
+/**
+ * A plain name for a page no router lists, from its path's last part:
+ * '/' -> 'Home', '/auth/signin' -> 'Sign in', '/book-a-table' -> 'Book a table'.
+ * Mirrors the backend's page titles (pages_service._page_title).
+ */
+export function pageNameFromPath(path: string): string {
+  const bare = ((path || '').split(/[?#]/)[0] ?? '').replace(/\/+$/, '')
+  let segment = bare.slice(bare.lastIndexOf('/') + 1)
+  try {
+    segment = decodeURIComponent(segment)
+  } catch {
+    // Keep it as written.
+  }
+  if (!segment) return 'Home'
+  const alias = PAGE_NAME_ALIASES[segment.toLowerCase()]
+  if (alias) return alias
+  const words = segment
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .toLowerCase()
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Home'
+}
+
 export const LivePreviewService = {
   /** Which preview this deployment serves. */
   async mode(): Promise<PreviewMode> {

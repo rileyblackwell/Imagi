@@ -130,20 +130,27 @@ def _join_paths(parent, child):
 # Concatenated route segments whose humanized form would read as one word
 # ("signin" -> "Signin"). Map them to their natural multi-word titles.
 _SEGMENT_ALIASES = {
-    'signin': 'Sign In',
-    'signup': 'Sign Up',
-    'signout': 'Sign Out',
+    'signin': 'Sign in',
+    'signup': 'Sign up',
+    'signout': 'Sign out',
 }
 
 
 def _page_title(path):
+    """A page's plain name, in sentence case: '/book-a-table' -> 'Book a table'.
+
+    The preview bar shows this name in place of the path, so it reads like
+    everyday words. The frontend's pageNameFromPath mirrors it for pages no
+    router lists.
+    """
     segment = path.rstrip('/').rsplit('/', 1)[-1]
     if not segment:
         return 'Home'
     alias = _SEGMENT_ALIASES.get(segment.lower())
     if alias:
         return alias
-    return _humanize(segment)
+    words = _humanize(segment).lower()
+    return (words[:1].upper() + words[1:]) or 'Home'
 
 
 def _humanize(value):
