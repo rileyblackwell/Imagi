@@ -245,37 +245,52 @@
           </TransitionGroup>
         </template>
 
-        <!-- Finished: compact rows in one panel, newest first. -->
-        <template v-if="finishedShown.length > 0">
-          <div :class="HEAD">
-            <span :class="HEAD_LABEL">{{ THREAD_MODE_LABEL.finished }}</span>
-            <span :class="HEAD_COUNT">{{ store.finishedThreads.length }}</span>
-            <span :class="HEAD_RULE"></span>
-          </div>
-          <TransitionGroup tag="div" :class="LIST" appear v-bind="LIST_MOTION">
-            <ThreadCard
-              v-for="(instance, i) in finishedShown"
-              :key="instance.id"
-              :instance="instance"
-              :active="instance.id === store.openedThreadId"
-              :unread="instance.hasUnread"
-              :badge="badgeFor(instance)"
-              :meta="timeAgo(instance.updatedAt)"
-              :style="{ '--stagger': `${Math.min(i, 8) * 45}ms` }"
-              @open="handleSelect(instance)"
-            />
-          </TransitionGroup>
+        <!-- Finished: closed by default, so the tab leads with what is
+             still going. Its title opens it; then five at a time, newest
+             first, with Load more for the next five. -->
+        <template v-if="store.finishedThreads.length > 0">
           <button
-            v-if="finishedHidden > 0"
             type="button"
-            class="iw-press block mx-auto mt-2 mb-0 py-1 px-3 rounded-full text-[0.75rem] font-semibold text-sl-muted
-              [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
-              hover:bg-sl-chip-bg hover:text-sl-text
-              focus-visible:![outline:none] focus-visible:shadow-iw-focus"
-            @click="showAllFinished = true"
+            :class="[HEAD, 'desk-finished__toggle cursor-pointer bg-transparent [border:none] rounded-iw-sm group focus-visible:![outline:none] focus-visible:shadow-iw-focus']"
+            :aria-expanded="finishedOpen"
+            aria-controls="desk-finished-list"
+            @click="toggleFinished"
           >
-            Show {{ finishedHidden }} more
+            <span :class="[HEAD_LABEL, 'group-hover:text-sl-text']">{{ THREAD_MODE_LABEL.finished }}</span>
+            <span :class="HEAD_COUNT">{{ store.finishedThreads.length }}</span>
+            <i
+              class="fas fa-chevron-down text-[10px] text-sl-muted [transition:transform_var(--iw-dur-3)_var(--iw-ease-out)] motion-reduce:[transition:none]"
+              :class="{ 'rotate-180': finishedOpen }"
+              aria-hidden="true"
+            ></i>
+            <span :class="HEAD_RULE"></span>
           </button>
+          <div v-if="finishedOpen" id="desk-finished-list" class="desk-finished">
+            <TransitionGroup tag="div" :class="LIST" appear v-bind="LIST_MOTION">
+              <ThreadCard
+                v-for="(instance, i) in finishedShown"
+                :key="instance.id"
+                :instance="instance"
+                :active="instance.id === store.openedThreadId"
+                :unread="instance.hasUnread"
+                :badge="badgeFor(instance)"
+                :meta="timeAgo(instance.updatedAt)"
+                :style="{ '--stagger': `${Math.min(i % FINISHED_PAGE, 8) * 45}ms` }"
+                @open="handleSelect(instance)"
+              />
+            </TransitionGroup>
+            <button
+              v-if="finishedHidden > 0"
+              type="button"
+              class="desk-finished__more iw-press block mx-auto mt-2 mb-0 py-1 px-3 rounded-full text-[0.75rem] font-semibold text-sl-muted
+                [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
+                hover:bg-sl-chip-bg hover:text-sl-text
+                focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+              @click="finishedLimit += FINISHED_PAGE"
+            >
+              Load more
+            </button>
+          </div>
         </template>
 
         <!-- Nothing at all yet: say what would put something here -->
@@ -442,12 +457,18 @@ const memoryStatus = computed(() => {
 const activeAgents = computed(() => store.activeAgentInstances)
 const history = computed(() => store.historyInstances)
 
-/** Finished threads pile up; the newest few are shown until asked for more. */
-const FINISHED_PREVIEW = 5
-const showAllFinished = ref(false)
-const finishedHidden = computed(() =>
-  showAllFinished.value ? 0 : Math.max(0, store.finishedThreads.length - FINISHED_PREVIEW)
-)
+/** Finished threads pile up, so their section starts closed. Opened, it
+ *  shows five at a time, newest first; Load more adds the next five. */
+const FINISHED_PAGE = 5
+const finishedOpen = ref(false)
+const finishedLimit = ref(FINISHED_PAGE)
+const finishedHidden = computed(() => Math.max(0, store.finishedThreads.length - finishedLimit.value))
+
+function toggleFinished() {
+  finishedOpen.value = !finishedOpen.value
+  // Closing and opening again starts back at the newest five.
+  if (!finishedOpen.value) finishedLimit.value = FINISHED_PAGE
+}
 
 /** The three states a thread can be in, in the order Riley named them.
  *  Threads lined up behind other threads count as working (the plan is in
@@ -457,9 +478,7 @@ const heldWaiting = computed(() => store.scheduledThreads.filter(i => threadMode
 
 const inProgress = computed(() => [...store.workingThreads, ...heldWorking.value])
 
-const finishedShown = computed(() =>
-  showAllFinished.value ? store.finishedThreads : store.finishedThreads.slice(0, FINISHED_PREVIEW)
-)
+const finishedShown = computed(() => store.finishedThreads.slice(0, finishedLimit.value))
 
 /** Finished since the user last looked: the threads still marked unread. */
 const awayThreads = computed(() => store.finishedThreads.filter(i => i.hasUnread))
