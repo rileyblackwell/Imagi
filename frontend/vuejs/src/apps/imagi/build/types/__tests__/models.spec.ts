@@ -19,13 +19,13 @@ describe('the selectable model list', () => {
   it('offers one model per tier, faster to smarter', () => {
     // Claude's Haiku, Sonnet, Opus, Fable, then OpenAI's Luna, Terra, Sol, Astra.
     expect(AI_MODELS.map(m => m.id)).toEqual([
-      'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1',
-      'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-6-astra',
+      'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2',
+      'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.3-astra',
     ])
     expect(AI_MODELS.filter(m => m.provider === 'openai').map(m => m.id)).toEqual([
-      'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-6-astra',
+      'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.3-astra',
     ])
-    expect(modelProvider('gpt-6.1-sol')).toBe('openai')
+    expect(modelProvider('gpt-6.2-sol')).toBe('openai')
     expect(modelProvider('claude-opus-5-5')).toBe('anthropic')
     expect(modelProvider('gpt-5.6-terra')).toBe('anthropic')
   })
@@ -44,11 +44,11 @@ describe('the selectable model list', () => {
       'claude-haiku-5-5': [0.1, 0.5],
       'claude-sonnet-5-5': [2, 10],
       'claude-opus-5-5': [4, 20],
-      'claude-fable-5-1': [10, 50],
+      'claude-fable-5-2': [8, 40],
       'gpt-6-luna': [0.1, 0.5],
       'gpt-6.1-terra': [1, 5],
-      'gpt-6.1-sol': [2, 10],
-      'gpt-6-astra': [10, 50],
+      'gpt-6.2-sol': [2, 10],
+      'gpt-6.3-astra': [8, 40],
     })
     for (const model of AI_MODELS.filter(m => m.provider === 'anthropic')) {
       expect(model.context_window).toBe(1000000)
@@ -62,10 +62,17 @@ describe('the selectable model list', () => {
       'gpt-5.6-luna': 'claude-haiku-5-5',
       'gpt-5.6-terra': 'claude-opus-5-5',
       'gpt-5.6-sol': 'claude-opus-5-5',
+      'claude-fable-5-1': 'claude-fable-5-2',
+      'gpt-6.1-sol': 'gpt-6.2-sol',
+      'gpt-6-astra': 'gpt-6.3-astra',
     })
+    // Superseded within a family: the newer model of the same tier carries on.
+    expect(canonicalModelId('claude-fable-5-1')).toBe('claude-fable-5-2')
+    expect(canonicalModelId('gpt-6-astra')).toBe('gpt-6.3-astra')
+    expect(modelProvider('gpt-6.1-sol')).toBe('openai')
     expect(canonicalModelId('gpt-5.6-terra')).toBe('claude-opus-5-5')
     // GPT 6 is offered again, so its ids are themselves.
-    expect(canonicalModelId('gpt-6-astra')).toBe('gpt-6-astra')
+    expect(canonicalModelId('gpt-6.3-astra')).toBe('gpt-6.3-astra')
     // GPT 6.1 Terra is its own model, not the retired 5.6 Terra.
     expect(canonicalModelId('gpt-6.1-terra')).toBe('gpt-6.1-terra')
     expect(modelProvider('gpt-6.1-terra')).toBe('openai')
@@ -92,7 +99,7 @@ describe('the reasoning effort ladder', () => {
       )
     }
     // Max on an OpenAI model lands on its top rung.
-    expect(clampEffortToModel('max', 'gpt-6-astra')).toBe('xhigh')
+    expect(clampEffortToModel('max', 'gpt-6.3-astra')).toBe('xhigh')
   })
 
   it('names and describes each rung for the picker', () => {
@@ -120,7 +127,7 @@ describe('the reasoning effort ladder', () => {
   it("re-seats the retired 'minimal' and 'none' rungs onto the ladder", () => {
     // OpenAI-only rungs an older tab or a stored selection can still send.
     expect(LEGACY_REASONING_EFFORT_ALIASES).toEqual({ minimal: 'low', none: 'low' })
-    expect(clampEffortToModel('minimal', 'claude-fable-5-1')).toBe('low')
+    expect(clampEffortToModel('minimal', 'claude-fable-5-2')).toBe('low')
     expect(clampEffortToModel('none', 'claude-opus-5-5')).toBe('low')
     // Claude takes 'max' as it is.
     expect(clampEffortToModel('max', 'claude-haiku-5-5')).toBe('max')
@@ -128,7 +135,7 @@ describe('the reasoning effort ladder', () => {
 
   it('falls back to the default when nothing usable is selected', () => {
     expect(DEFAULT_REASONING_EFFORT).toBe('medium')
-    expect(clampEffortToModel(null, 'claude-fable-5-1')).toBe('medium')
+    expect(clampEffortToModel(null, 'claude-fable-5-2')).toBe('medium')
     expect(clampEffortToModel(undefined, 'claude-haiku-5-5')).toBe('medium')
     expect(clampEffortToModel('', 'claude-haiku-5-5')).toBe('medium')
     expect(clampEffortToModel('bogus', 'claude-opus-5-5')).toBe('medium')
@@ -144,16 +151,17 @@ describe('the OpenAI speed tiers', () => {
     ])
   })
 
-  it('offers Ultrafast on Sol and Astra, Fast on every GPT model, and neither on Claude', () => {
-    expect(supportsServiceTier('gpt-6.1-sol', 'ultrafast')).toBe(true)
-    expect(supportsServiceTier('gpt-6-astra', 'ultrafast')).toBe(true)
+  it('offers Ultrafast on Sol, Fast on every GPT model, and neither on Claude', () => {
+    expect(supportsServiceTier('gpt-6.2-sol', 'ultrafast')).toBe(true)
+    expect(supportsServiceTier('gpt-6.3-astra', 'ultrafast')).toBe(false)
+    expect(supportsServiceTier('gpt-6.3-astra', 'fast')).toBe(true)
     expect(supportsServiceTier('gpt-6-luna', 'ultrafast')).toBe(false)
     expect(supportsServiceTier('gpt-6-luna', 'fast')).toBe(true)
     expect(supportsServiceTier('gpt-6.1-terra', 'fast')).toBe(true)
     expect(supportsServiceTier('gpt-6.1-terra', 'ultrafast')).toBe(false)
     expect(supportsServiceTier('claude-opus-5-5', 'fast')).toBe(false)
     expect(serviceTierForModel('gpt-6-luna', 'ultrafast')).toBe('')
-    expect(serviceTierForModel('gpt-6.1-sol', 'ultrafast')).toBe('ultrafast')
+    expect(serviceTierForModel('gpt-6.2-sol', 'ultrafast')).toBe('ultrafast')
     expect(serviceTierForModel('claude-opus-5-5', 'fast')).toBe('')
   })
 })

@@ -147,7 +147,7 @@ describe('ThreadComposer', () => {
     await wrapper.find('[data-testid="tune-open-model"]').trigger('click')
     const fable = wrapper.findAll('#tune-panel button.model-row').find(r => r.text().includes('Fable'))!
     await fable.trigger('click')
-    expect(setModel).toHaveBeenCalledWith('inst-thread', 'claude-fable-5-1')
+    expect(setModel).toHaveBeenCalledWith('inst-thread', 'claude-fable-5-2')
   })
 
   it('shows one AI account at a time, switched from the menu head', async () => {
@@ -166,7 +166,7 @@ describe('ThreadComposer', () => {
     expect(setModel).not.toHaveBeenCalled()
     const sol = wrapper.findAll('#tune-panel button.model-row').find(r => r.text().startsWith('Sol'))!
     await sol.trigger('click')
-    expect(setModel).toHaveBeenCalledWith('inst-thread', 'gpt-6.1-sol')
+    expect(setModel).toHaveBeenCalledWith('inst-thread', 'gpt-6.2-sol')
   })
 
   it('shows only the AI accounts the person has connected', async () => {
@@ -287,7 +287,7 @@ describe('ThreadComposer', () => {
   })
 
   it('offers Fast and Ultrafast on an OpenAI model, with what they cost', async () => {
-    const { store, wrapper } = mountFor(makeThread({ selectedModelId: 'gpt-6.1-sol' }))
+    const { store, wrapper } = mountFor(makeThread({ selectedModelId: 'gpt-6.2-sol' }))
     const setTier = vi.spyOn(store, 'setInstanceServiceTier')
     await wrapper.find('button[aria-label="Model and thinking"]').trigger('click')
     // An OpenAI model adds a speed row to the first page.
@@ -319,7 +319,8 @@ describe('ThreadComposer', () => {
     await wrapper.find('[data-testid="tune-open-speed"]').trigger('click')
     const ultrafast = wrapper.find('[data-testid="speed-ultrafast"]')
     expect(ultrafast.attributes('disabled')).toBeDefined()
-    expect(ultrafast.text()).toContain('On Sol and Astra')
+    expect(ultrafast.text()).toContain('On Sol')
+    expect(ultrafast.text()).not.toContain('Astra')
     expect(wrapper.find('[data-testid="speed-standard"]').attributes('aria-checked')).toBe('true')
   })
 

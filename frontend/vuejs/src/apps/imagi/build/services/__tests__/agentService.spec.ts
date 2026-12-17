@@ -45,7 +45,7 @@ describe('AgentService.streamAgent', () => {
   })
 
   const call = (handlers = {}) =>
-    AgentService.streamAgent('13', { prompt: 'hi', model: 'gpt-6-astra' }, handlers)
+    AgentService.streamAgent('13', { prompt: 'hi', model: 'gpt-6.3-astra' }, handlers)
 
   it('reports deltas as they arrive and resolves with the done payload', async () => {
     vi.mocked(fetch).mockResolvedValue(

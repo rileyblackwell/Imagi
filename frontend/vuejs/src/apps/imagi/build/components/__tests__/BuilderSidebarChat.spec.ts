@@ -267,7 +267,7 @@ describe('BuilderSidebarChat dictation', () => {
       'Haiku 5.5 Fast',
       'Sonnet 5.5 Quick',
       'Opus 5.5 Balanced',
-      'Fable 5.1 Frontier',
+      'Fable 5.2 Frontier',
     ])
     expect(rows[2]!.find('.model-row__blurb').text()).toBe(
       'Thoughtful and dependable, with strong judgment on code and design. The default.'
@@ -279,10 +279,10 @@ describe('BuilderSidebarChat dictation', () => {
     // Tapping a model hands the change to the workspace and goes back to
     // the first page, which shows it, with focus on its row.
     await rows[3]!.trigger('click')
-    expect(selects.model).toHaveBeenCalledWith('claude-fable-5-1')
+    expect(selects.model).toHaveBeenCalledWith('claude-fable-5-2')
     await nextTick()
     expect(modelRows(wrapper)).toHaveLength(0)
-    expect(tuneRow(wrapper, 'model').text()).toContain('Fable 5.1')
+    expect(tuneRow(wrapper, 'model').text()).toContain('Fable 5.2')
     expect(document.activeElement).toBe(tuneRow(wrapper, 'model').element)
 
     // The thinking page: five bars, Medium by default, filled up to the
@@ -310,7 +310,7 @@ describe('BuilderSidebarChat dictation', () => {
     expect(selects.effort).toHaveBeenCalledWith('low')
     await nextTick()
     expect(checked(effortBars(wrapper))).toBe(0)
-    expect(chip.text()).toBe('Fable 5.1 · Low')
+    expect(chip.text()).toBe('Fable 5.2 · Low')
 
     // Back returns to the first page.
     await wrapper.find('[data-testid="tune-back"]').trigger('click')
@@ -394,7 +394,7 @@ describe('BuilderSidebarChat dictation', () => {
     const list = tunePanel(wrapper).find('[aria-labelledby="tune-model-heading"]')
     // Down the list is smarter. Arrows pick in place: the page stays.
     await list.trigger('keydown', { key: 'ArrowDown' })
-    expect(selects.model).toHaveBeenLastCalledWith('claude-fable-5-1')
+    expect(selects.model).toHaveBeenLastCalledWith('claude-fable-5-2')
     await nextTick()
     expect(document.activeElement).toBe(modelRows(wrapper)[3]!.element)
     await list.trigger('keydown', { key: 'ArrowDown' })

@@ -18,12 +18,14 @@ _BUILDER_SETTINGS = getattr(settings, 'IMAGI_BUILDER', {})
 #   Haiku 5.5   - fast and inexpensive, capable at most everyday edits
 #   Sonnet 5.5  - quick and strong at everyday coding
 #   Opus 5.5    - thoughtful all-rounder (default)
-#   Fable 5.1   - Anthropic's most capable model, for the hardest work
+#   Fable 5.2   - Anthropic's most capable model, for the hardest work
+#                 (succeeded Fable 5.1, 2026-12-17)
 # OpenAI's GPT (Riley, 2026-10-12, mainly for their faster service tiers):
 #   GPT 6 Luna   - fast and inexpensive
 #   GPT 6.1 Terra - quick and capable at half Sol's price (Riley, 2026-10-26)
-#   GPT 6.1 Sol  - near-Astra intelligence at a fifth of the price
-#   GPT 6 Astra  - OpenAI's most capable model
+#   GPT 6.2 Sol  - near-Astra intelligence at a quarter of the price
+#   GPT 6.3 Astra - OpenAI's most capable model
+# (6.2 Sol and 6.3 Astra succeeded 6.1 Sol and 6 Astra, 2026-12-17.)
 #
 # `backend_model` is the real provider model id a public id maps to at
 # runtime; for every current model the two coincide. Every model runs through
@@ -44,7 +46,9 @@ _BUILDER_SETTINGS = getattr(settings, 'IMAGI_BUILDER', {})
 # `service_tiers` lists the faster OpenAI processing tiers a model offers
 # (the request's service_tier), each with the multiplier it puts on every
 # price line: Fast is twice the standard price, Ultrafast six times. A run
-# with no tier is Standard.
+# with no tier is Standard. (OpenAI bills GPT 6.2 Sol's Ultrafast at a
+# promotional 3x until 2027-02-28 and 6x after; it is metered at 6x
+# throughout so a run never draws down less than it costs.)
 #
 # Every model climbs the same effort ladder — see REASONING_EFFORT_CHOICES
 # below — up to its `max_reasoning_effort` (OpenAI's stops at xhigh).
@@ -107,18 +111,18 @@ MODELS = {
         # Anthropic's recommended fallback instead of failing the turn.
         'refusal_fallback': True,
     },
-    'claude-fable-5-1': {
-        'id': 'claude-fable-5-1',
-        'name': 'Claude Fable 5.1',
+    'claude-fable-5-2': {
+        'id': 'claude-fable-5-2',
+        'name': 'Claude Fable 5.2',
         'provider': 'anthropic',
         'type': 'anthropic',
-        'backend_model': 'claude-fable-5-1',
-        'description': "Anthropic | Claude Fable 5.1 — Anthropic's most capable model, for the hardest work",
+        'backend_model': 'claude-fable-5-2',
+        'description': "Anthropic | Claude Fable 5.2 — Anthropic's most capable model, for the hardest work",
         'capabilities': ['code_generation', 'chat', 'analysis'],
         'maxTokens': 1000000,
-        'input_price_per_m_tokens': 10,
-        'cached_input_price_per_m_tokens': 0.25,
-        'output_price_per_m_tokens': 50,
+        'input_price_per_m_tokens': 8,
+        'cached_input_price_per_m_tokens': 0.2,
+        'output_price_per_m_tokens': 40,
         'api_version': 'messages',
         'supports_temperature': False,
         'supports_reasoning': True,
@@ -166,15 +170,15 @@ MODELS.update({
         "OpenAI | GPT 6.1 Terra — quick and capable at half Sol's price",
         1, 0.05, 5, {'fast': 2},
     ),
-    'gpt-6.1-sol': _openai_model(
-        'gpt-6.1-sol', 'GPT 6.1 Sol',
-        'OpenAI | GPT 6.1 Sol — near-Astra intelligence at a fraction of the price',
-        2, 0.2, 10, {'fast': 2, 'ultrafast': 6},
+    'gpt-6.2-sol': _openai_model(
+        'gpt-6.2-sol', 'GPT 6.2 Sol',
+        'OpenAI | GPT 6.2 Sol — near-Astra intelligence at a fraction of the price',
+        2, 0.1, 10, {'fast': 2, 'ultrafast': 6},
     ),
-    'gpt-6-astra': _openai_model(
-        'gpt-6-astra', 'GPT 6 Astra',
-        "OpenAI | GPT 6 Astra — OpenAI's most capable model, for the hardest work",
-        10, 1, 50, {'fast': 2, 'ultrafast': 6},
+    'gpt-6.3-astra': _openai_model(
+        'gpt-6.3-astra', 'GPT 6.3 Astra',
+        "OpenAI | GPT 6.3 Astra — OpenAI's most capable model, for the hardest work",
+        8, 0.4, 40, {'fast': 2},
     ),
 })
 
@@ -186,6 +190,11 @@ LEGACY_MODEL_ALIASES = {
     'gpt-5.6-luna': 'claude-haiku-5-5',
     'gpt-5.6-terra': 'claude-opus-5-5',
     'gpt-5.6-sol': 'claude-opus-5-5',
+    # Superseded within their own family (2026-12-17): a conversation on one
+    # of these carries on with the newer model of the same tier.
+    'claude-fable-5-1': 'claude-fable-5-2',
+    'gpt-6.1-sol': 'gpt-6.2-sol',
+    'gpt-6-astra': 'gpt-6.3-astra',
 }
 
 # OpenAI's processing tiers, faster → pricier. '' is Standard, the default.
@@ -367,7 +376,7 @@ def compute_cost_usd(
 
     Args:
         model_id: The public model ID (e.g. 'claude-opus-5-5'), or a tier
-            pricing id from pricing_model_id ('gpt-6.1-sol:ultrafast')
+            pricing id from pricing_model_id ('gpt-6.2-sol:ultrafast')
         input_tokens: All input tokens the run consumed, cached ones included
         output_tokens: Output tokens produced by the run
         cached_input_tokens: How many of input_tokens were served from the
