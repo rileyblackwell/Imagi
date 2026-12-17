@@ -133,6 +133,9 @@ _SEGMENT_ALIASES = {
     'signin': 'Sign in',
     'signup': 'Sign up',
     'signout': 'Sign out',
+    # Short forms people know by their letters.
+    'faq': 'FAQ',
+    'faqs': 'FAQs',
 }
 
 
