@@ -10,7 +10,7 @@ import json
 from types import SimpleNamespace
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.authtoken.models import Token
 
 from apps.Imagi.Build.models import AgentConversation, ModelDefaults
@@ -19,14 +19,17 @@ from apps.Imagi.Build.services.tools import dispatch_task_impl, thread_defaults
 from apps.Imagi.ProjectManager.models import Project as PMProject
 
 
+@override_settings(OPENAI_KEY='test-openai-key')
 class ModelDefaultsServiceTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='defaultsvc', password='pw123456')
 
     def test_platform_defaults_until_something_is_saved(self):
         self.assertFalse(model_defaults.has_saved_defaults(self.user))
-        side = {'model': 'claude-opus-5-5', 'effort': 'medium', 'service_tier': ''}
-        self.assertEqual(model_defaults.defaults_for(self.user), {'coordinator': side, 'thread': side})
+        self.assertEqual(model_defaults.defaults_for(self.user), {
+            'coordinator': {'model': 'claude-opus-5-5', 'effort': 'medium', 'service_tier': ''},
+            'thread': {'model': 'gpt-6-luna', 'effort': 'xhigh', 'service_tier': 'fast'},
+        })
 
     def test_saving_both_sides(self):
         saved = model_defaults.save_defaults(self.user, {
@@ -65,6 +68,7 @@ class ModelDefaultsServiceTests(TestCase):
         self.assertEqual(saved['thread']['model'], 'claude-fable-5-2')
 
 
+@override_settings(OPENAI_KEY='test-openai-key')
 class NewThreadsUseTheDefaultsTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='defaultthreads', password='pw123456')
@@ -96,13 +100,32 @@ class NewThreadsUseTheDefaultsTests(TestCase):
         before = self._dispatch()
         model_defaults.save_defaults(self.user, {'thread': {'model': 'claude-haiku-5-5', 'effort': 'low'}})
         before.refresh_from_db()
-        self.assertEqual(before.model_name, 'claude-opus-5-5')
-        self.assertEqual(before.service_tier, '')
+        self.assertEqual(before.model_name, 'gpt-6-luna')
+        self.assertEqual(before.service_tier, 'fast')
 
-    def test_no_faster_speed_without_saved_defaults(self):
-        self.assertEqual(self._dispatch().service_tier, '')
+    def test_without_saved_defaults_threads_start_on_luna_fast_at_extra_high(self):
+        thread = self._dispatch()
+        self.assertEqual(thread.model_name, 'gpt-6-luna')
+        self.assertEqual(thread.reasoning_effort, 'xhigh')
+        self.assertEqual(thread.service_tier, 'fast')
+
+    @override_settings(OPENAI_KEY='')
+    def test_without_an_openai_key_threads_start_on_the_coordinator_model(self):
+        thread = self._dispatch()
+        self.assertEqual(thread.model_name, 'claude-opus-5-5')
+        self.assertEqual(thread.reasoning_effort, 'medium')
+        self.assertEqual(thread.service_tier, '')
+
+    def test_an_older_per_project_thread_model_keeps_standard_speed(self):
+        self.lead.thread_model_name = 'gpt-6.2-sol'
+        self.lead.save()
+        thread = self._dispatch()
+        self.assertEqual(thread.model_name, 'gpt-6.2-sol')
+        self.assertEqual(thread.reasoning_effort, 'medium')
+        self.assertEqual(thread.service_tier, '')
 
 
+@override_settings(OPENAI_KEY='test-openai-key')
 class ModelDefaultsEndpointTests(TestCase):
     url = '/api/v1/agents/model-defaults/'
 
@@ -118,7 +141,8 @@ class ModelDefaultsEndpointTests(TestCase):
         data = self.client.get(self.url).json()
         self.assertFalse(data['saved'])
         self.assertEqual(data['coordinator']['model'], 'claude-opus-5-5')
-        self.assertEqual(data['thread']['effort'], 'medium')
+        self.assertEqual(data['coordinator']['effort'], 'medium')
+        self.assertEqual(data['thread'], {'model': 'gpt-6-luna', 'effort': 'xhigh', 'service_tier': 'fast'})
 
     def test_put_saves_and_get_reads_back(self):
         body = {

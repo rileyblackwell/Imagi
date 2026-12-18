@@ -752,8 +752,7 @@ def thread_defaults(lead) -> tuple:
     """The model and effort a coordinator's new threads start on: the
     person's saved defaults (Settings > Models), else the per-project thread
     settings older workspaces saved on the coordinator, else the platform
-    defaults (Opus 5.5, Medium)."""
-    from apps.Imagi.Build.services.base_agent import DEFAULT_MODEL
+    thread defaults (GPT 6 Luna, Extra High, on Fast)."""
     from apps.Imagi.Build.services import model_defaults
 
     if model_defaults.has_saved_defaults(lead.user_id):
@@ -767,20 +766,27 @@ def thread_defaults(lead) -> tuple:
     )
 
     model = lead.thread_model_name
-    model = canonical_model_id(model) if model and get_model_by_id(model) else DEFAULT_MODEL
-    effort = canonical_reasoning_effort(lead.thread_reasoning_effort) or DEFAULT_REASONING_EFFORT
-    return model, effort
+    if model and get_model_by_id(model):
+        effort = canonical_reasoning_effort(lead.thread_reasoning_effort) or DEFAULT_REASONING_EFFORT
+        return canonical_model_id(model), effort
+    platform = model_defaults.platform_thread_side()
+    return platform['model'], platform['effort']
 
 
 def thread_service_tier(lead, model_id: str) -> str:
     """The speed a coordinator's new threads start at: the person's saved
-    thread speed when the thread's model offers it, else Standard ('')."""
+    thread speed, else the platform's (Fast) for a project with no older
+    per-project thread model, when the thread's model offers it; else
+    Standard ('')."""
     from apps.Imagi.Build.services import model_defaults
     from apps.Imagi.Build.services.models_service import supports_service_tier
 
-    if not model_defaults.has_saved_defaults(lead.user_id):
-        return ''
-    tier = model_defaults.defaults_for(lead.user_id)['thread']['service_tier']
+    if model_defaults.has_saved_defaults(lead.user_id):
+        tier = model_defaults.defaults_for(lead.user_id)['thread']['service_tier']
+    elif lead.thread_model_name:
+        tier = ''
+    else:
+        tier = model_defaults.platform_thread_side()['service_tier']
     return tier if supports_service_tier(model_id, tier) else ''
 
 

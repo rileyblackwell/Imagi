@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 from asgiref.sync import async_to_sync
 from django.contrib.auth.models import User
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from rest_framework.authtoken.models import Token
 
 from apps.Imagi.Build.models import AgentConversation
@@ -144,6 +144,7 @@ class HelperMeteringTests(TestCase):
         self.assertEqual(event.model_name, 'claude-haiku-5-5')
 
 
+@override_settings(OPENAI_KEY='test-openai-key')
 class ThreadDefaultsTests(TestCase):
     """New threads start on the coordinator's thread defaults."""
 
@@ -158,10 +159,11 @@ class ThreadDefaultsTests(TestCase):
         result = dispatch_task_impl(ctx, 'Add a contact page.', goal='A contact page')
         return AgentConversation.objects.get(id=result['dispatched_tasks'][0]['conversation_id'])
 
-    def test_opus_on_medium_by_default_whatever_the_coordinator_runs_on(self):
+    def test_luna_fast_on_extra_high_by_default_whatever_the_coordinator_runs_on(self):
         thread = self._dispatch()
-        self.assertEqual(thread.model_name, 'claude-opus-5-5')
-        self.assertEqual(thread.reasoning_effort, 'medium')
+        self.assertEqual(thread.model_name, 'gpt-6-luna')
+        self.assertEqual(thread.reasoning_effort, 'xhigh')
+        self.assertEqual(thread.service_tier, 'fast')
 
     def test_the_workspace_settings_pick_the_thread_model_and_effort(self):
         self.lead.thread_model_name = 'claude-haiku-5-5'
@@ -177,7 +179,7 @@ class ThreadDefaultsTests(TestCase):
         self.assertEqual(thread_defaults(self.lead), ('claude-haiku-5-5', 'low'))
         self.lead.thread_model_name = 'nope'
         self.lead.thread_reasoning_effort = 'nope'
-        self.assertEqual(thread_defaults(self.lead), ('claude-opus-5-5', 'medium'))
+        self.assertEqual(thread_defaults(self.lead), ('gpt-6-luna', 'xhigh'))
 
 
 class SavedEffortTests(TestCase):
