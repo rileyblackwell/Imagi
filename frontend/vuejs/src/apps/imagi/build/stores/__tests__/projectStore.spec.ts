@@ -191,5 +191,25 @@ describe('project store', () => {
       expect(result).toEqual([])
       expect(projectService.getProjects).not.toHaveBeenCalled()
     })
+
+    it('does not hand a forced fetch the request already in flight', async () => {
+      // The first call may be answered from the browser's cached list; a
+      // forced call made while it is still in flight must reach the server.
+      localStorage.setItem('token', JSON.stringify({ value: 't', expires: Date.now() + 864e5 }))
+      localStorage.setItem('user', JSON.stringify({ id: 7, username: 'u' }))
+      setActivePinia(createPinia())
+      const store = useProjectStore()
+      store.setAuthenticated(true)
+      projectService.getProjects.mockImplementation(async (force: boolean) =>
+        force ? [{ id: 1, name: 'Made Elsewhere' }] : [],
+      )
+
+      const cached = store.fetchProjects()
+      const fresh = store.fetchProjects(true)
+      await Promise.all([cached, fresh])
+
+      expect(projectService.getProjects).toHaveBeenCalledWith(true)
+      expect(store.getProjectBySlug('made-elsewhere')?.name).toBe('Made Elsewhere')
+    })
   })
 })
