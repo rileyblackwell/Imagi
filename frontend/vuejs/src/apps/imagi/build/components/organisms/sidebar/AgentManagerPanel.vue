@@ -128,7 +128,7 @@
 
     <!-- Phone only: the fleet reading, a level below the view strip. The
          same dot and words the desktop header's status line carries. -->
-    <div class="ws-fleet-line md:hidden flex items-center gap-[0.375rem] px-3.5 pt-2.5">
+    <div v-if="fleetStatus" class="ws-fleet-line md:hidden flex items-center gap-[0.375rem] px-3.5 pt-2.5">
       <span
         :class="['shrink-0 w-[0.4375rem] h-[0.4375rem] rounded-full', FLEET_DOT[fleetState]]"
         aria-hidden="true"
@@ -510,13 +510,13 @@ const hasThreads = computed(
 const workingCount = computed(() => store.workingThreads.length + heldWorking.value.length)
 const waitingCount = computed(() => store.waitingThreads.length + heldWaiting.value.length)
 
-/** The fleet at a glance, in the same three words as the sections. */
+/** The fleet at a glance, in the same three words as the sections. With
+ *  nothing working or waiting the line is left out: "All threads finished"
+ *  was a badge spent saying that nothing needed saying. */
 const fleetStatus = computed(() => {
   const working = workingCount.value
   const waiting = waitingCount.value
-  if (working === 0 && waiting === 0) {
-    return store.finishedThreads.length > 0 ? 'All threads finished' : 'No threads yet'
-  }
+  if (working === 0 && waiting === 0) return ''
   const parts = []
   if (working > 0) parts.push(`${working} working`)
   if (waiting > 0) parts.push(`${waiting} waiting`)
