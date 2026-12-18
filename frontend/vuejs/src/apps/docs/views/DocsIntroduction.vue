@@ -4,7 +4,7 @@
       <DocsPageHeader
         badge-text="Documentation"
         title="Welcome to Imagi"
-        description="Imagi is the open source way to build and deploy apps."
+        description="Imagi is the easiest way to build and deploy apps."
       />
 
       <!-- What is Imagi -->

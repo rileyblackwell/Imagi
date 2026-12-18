@@ -50,7 +50,7 @@ describe('BaseFooter', () => {
   it('puts the line about Imagi, the copyright and the theme switch on the bottom line', () => {
     const w = mountFooter()
     const bar = w.find('.border-t-sl-line.py-4')
-    expect(bar.text()).toContain('Imagi is the open source way to build and deploy apps.')
+    expect(bar.text()).toContain('Imagi is the easiest way to build and deploy apps.')
     expect(bar.text()).toContain('MIT licensed')
     expect(bar.find('[aria-label="Theme"]').exists()).toBe(true)
   })

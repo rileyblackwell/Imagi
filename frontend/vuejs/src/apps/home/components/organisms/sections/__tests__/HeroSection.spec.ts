@@ -71,7 +71,7 @@ describe('HeroSection', () => {
   it('keeps every word of the headline plain, with none highlighted', () => {
     mockReducedMotion(true)
     const h1 = mount(HeroSection, { global: { stubs } }).find('h1')
-    expect(h1.text()).toBe('The open source way to build and deploy apps')
+    expect(h1.text()).toBe('The easiest way to build and deploy apps')
     expect(h1.find('em').exists()).toBe(false)
   })
 

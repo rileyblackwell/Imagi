@@ -30,7 +30,7 @@
       <!-- Bottom line: what Imagi is on the left; the copyright and the theme
            switch on the right -->
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 border-t border-t-sl-line">
-        <p class="m-0 text-[13px] text-sl-muted">Imagi is the open source way to build and deploy apps.</p>
+        <p class="m-0 text-[13px] text-sl-muted">Imagi is the easiest way to build and deploy apps.</p>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
           <p class="m-0 text-[13px] text-sl-muted">&copy; {{ currentYear }} Imagi. MIT licensed.</p>
           <ThemeToggle />
