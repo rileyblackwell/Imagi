@@ -277,17 +277,17 @@ function onCardClick() {
   box-shadow: inset 0 0 0 1px var(--fm-ink);
 }
 
-:global(.dark) .thread-card {
+.dark .thread-card {
   border-color: rgba(255, 255, 255, 0.07);
   background: linear-gradient(180deg, #202026 0%, #1b1b1f 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px -14px rgba(0, 0, 0, 0.6);
 }
 
-:global(.dark) .thread-card:hover {
+.dark .thread-card:hover {
   border-color: rgba(255, 255, 255, 0.12);
 }
 
-:global(.dark) .thread-card--active {
+.dark .thread-card--active {
   border-color: var(--fm-ink);
   box-shadow: inset 0 0 0 1px var(--fm-ink);
 }
@@ -296,9 +296,9 @@ function onCardClick() {
 .thread-card--failed { --tc-hue: #d42c3c; }
 .thread-card--finished { --tc-hue: #0f8a46; }
 
-:global(.dark) .thread-card--working { --tc-hue: #6cb2ff; }
-:global(.dark) .thread-card--failed { --tc-hue: #ff6b80; }
-:global(.dark) .thread-card--finished { --tc-hue: #4fd18b; }
+.dark .thread-card--working { --tc-hue: #6cb2ff; }
+.dark .thread-card--failed { --tc-hue: #ff6b80; }
+.dark .thread-card--finished { --tc-hue: #4fd18b; }
 
 /* The state's mark at the left, always a disc of the same size: a pale
    blue disc with a spinning ring while it works, a red disc with an X when
@@ -329,8 +329,8 @@ function onCardClick() {
   box-shadow: 0 1px 2px color-mix(in srgb, var(--tc-hue) 35%, transparent);
 }
 
-:global(.dark) .thread-card__mark--failed,
-:global(.dark) .thread-card__mark--finished {
+.dark .thread-card__mark--failed,
+.dark .thread-card__mark--finished {
   color: #141414;
   box-shadow: none;
 }
