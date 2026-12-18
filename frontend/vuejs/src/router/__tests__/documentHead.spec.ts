@@ -40,7 +40,7 @@ describe('applyRouteHead', () => {
     applyRouteHead({ title: 'Documentation' }, 'docs')
     expect(document.title).toBe('Documentation — Imagi')
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain(
-      'the open source way to build and deploy apps',
+      'the easiest way to build and deploy apps',
     )
   })
 })
