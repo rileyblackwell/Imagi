@@ -2384,38 +2384,16 @@ def project_schedule(request):
     )
 
 
-@api_view(['GET', 'PUT'])
+@api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def project_memory_view(request):
-    """A project's shared memory: read it, or save the user's edit of it.
-
-    A save carries the version and content it was edited from; if the memory
-    changed since (the capture pass or a thread saved a line), the edit is
-    merged into it line by line, so nothing saved meanwhile is lost. Without
-    the content it was edited from, that case is refused with the memory as
-    it is now."""
+    """A project's shared memory: its summary, its memories by folder, recent
+    changes and threads' notes not yet saved."""
     project_id = _project_id_param(request)
     if project_id is None:
         return create_error_response('project_id is required', status.HTTP_400_BAD_REQUEST)
     if not PMProject.objects.filter(id=project_id, user=request.user).exists():
         return create_error_response('Project not found', status.HTTP_404_NOT_FOUND)
-    if request.method == 'PUT':
-        try:
-            version = int(request.data.get('version'))
-        except (TypeError, ValueError):
-            return create_error_response('version is required', status.HTTP_400_BAD_REQUEST)
-        try:
-            project_memory.save_document(
-                request.user.id, project_id, request.data.get('content') or '', version,
-                base_content=request.data.get('base_content'),
-            )
-        except ValueError as e:
-            return create_error_response(str(e), status.HTTP_400_BAD_REQUEST)
-        except project_memory.MemoryConflict:
-            return Response(
-                {'error': 'changed', **project_memory.workspace_view(request.user, project_id)},
-                status=status.HTTP_409_CONFLICT,
-            )
     return Response(
         project_memory.workspace_view(request.user, project_id), status=status.HTTP_200_OK,
     )

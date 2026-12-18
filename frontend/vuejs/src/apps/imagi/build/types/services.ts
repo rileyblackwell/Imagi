@@ -502,38 +502,103 @@ export interface ThreadScheduleDto {
   forked_from: ScheduleThreadRef | null
 }
 
-/** One line a memory change added or removed. */
-export interface ProjectMemoryLine {
-  op: 'add' | 'remove'
-  section: string
-  text: string
+export type ProjectMemoryFolderId = 'app' | 'decisions' | 'build' | 'preferences'
+
+/** One memory: a title agents scan first, and details they open when needed. */
+export interface ProjectMemoryEntry {
+  id: number
+  /** folder/slug, how agents name it */
+  path: string
+  folder: ProjectMemoryFolderId
+  title: string
+  body: string
+  /** Kept: automatic saving and the daily tidy-up leave it as it is */
+  kept: boolean
+  author: ProjectMemoryAuthor
+  updated_at: string
 }
+
+export interface ProjectMemoryFolder {
+  id: ProjectMemoryFolderId
+  /** What the user sees, like "Decisions" */
+  label: string
+  entries: ProjectMemoryEntry[]
+}
+
+/** A memory as it was, inside a change. */
+export interface ProjectMemorySnapshot {
+  path: string
+  folder: ProjectMemoryFolderId
+  title: string
+  body: string
+  kept: boolean
+}
+
+/**
+ * One thing a memory change did: a memory added, changed or removed, or the
+ * summary rewritten. Changes from before memories had titles carry only
+ * `section` and `text`.
+ */
+export interface ProjectMemoryLine {
+  op: 'add' | 'update' | 'remove' | 'summary'
+  /** The memory's title, or the summary's new text */
+  text: string
+  path?: string
+  folder?: ProjectMemoryFolderId
+  title?: string
+  body?: string
+  kept?: boolean
+  /** For update: the memory before; for summary: the summary before */
+  before?: ProjectMemorySnapshot | string
+  /** Older changes only */
+  section?: string
+}
+
+/**
+ * 'auto': saved on its own from a coordinator turn or a landed thread.
+ * 'tidy': the daily tidy-up.
+ */
+export type ProjectMemoryAuthor = 'user' | 'coordinator' | 'thread' | 'auto' | 'tidy'
 
 /** One write to the project's memory, newest first in the memory view. */
 export interface ProjectMemoryChange {
   id: number
-  /** 'auto': the capture pass, reading a coordinator turn or a landed thread */
-  author: 'user' | 'coordinator' | 'thread' | 'auto'
+  author: ProjectMemoryAuthor
   source: { id: number; kind: string; title: string } | null
   lines: ProjectMemoryLine[]
   created_at: string
   undone: boolean
 }
 
-/** The project's shared memory: one markdown document every agent reads. */
+/** A thread's memory, saved when its work lands. */
+export interface ProjectMemoryNote {
+  folder?: ProjectMemoryFolderId
+  title?: string
+  details?: string
+  kept?: boolean
+  /** The title, or an older note's line */
+  text: string
+}
+
+/**
+ * The project's shared memory: a short summary and titled memories in
+ * folders. Every agent reads the summary and the titles, and opens a
+ * memory's details when it needs them.
+ */
 export interface ProjectMemory {
-  content: string
+  summary: string
+  summary_max_chars: number
+  folders: ProjectMemoryFolder[]
   /** Bumped on every write */
   version: number
   updated_at: string | null
-  sections: string[]
-  /** What prompts carry; the capture pass keeps the document under it */
-  max_chars: number
+  /** When the daily tidy-up last ran */
+  tidied_at: string | null
   changes: ProjectMemoryChange[]
-  /** Threads' notes, saved when each thread's work lands */
+  /** Threads' memories, saved when each thread's work lands */
   pending: Array<{
     thread: { id: number; title: string }
-    notes: Array<{ section: string; text: string }>
+    notes: ProjectMemoryNote[]
   }>
 }
 

@@ -504,29 +504,14 @@ class MemoryApiTests(_MemoryTestCase):
             'project_id': 999999, 'title': 'Nope',
         }).status_code, 404)
 
-    def test_the_older_memory_view_still_edits_it_as_a_document(self):
+    def test_the_memory_is_read_as_folders_not_a_document(self):
         url = reverse('project_memory') + self.query
         viewed = self.client.get(url, **self.auth).json()
-        self.assertIn('## About the app', viewed['content'])
-        content = viewed['content'].replace('## Decisions', '## Decisions\n- Audience is local families')
-        saved = self._send('put', url, {'content': content, 'version': 0})
-        self.assertEqual(saved.status_code, 200)
-        self.assertIn('- Audience is local families', saved.json()['content'])
-        self.assertTrue(self._entry('Audience is local families').kept)
-        # An edit of an older copy is merged into the memory as it is now.
-        stale = self._send('put', url, {
-            'content': viewed['content'].replace('## Decisions', '## Decisions\n- Opens at 7am'),
-            'version': 0, 'base_content': viewed['content'],
-        })
-        self.assertIn('Audience is local families', stale.json()['content'])
-        self.assertIn('Opens at 7am', stale.json()['content'])
-        # Without the copy it started from, it is refused.
-        refused = self._send('put', url, {'content': '## Decisions\n- Something else', 'version': 0})
-        self.assertEqual(refused.status_code, 409)
-        # A removed line removes its memory.
-        kept_content = stale.json()['content'].replace('- Opens at 7am\n', '')
-        trimmed = self._send('put', url, {'content': kept_content, 'version': stale.json()['version']})
-        self.assertNotIn('Opens at 7am', trimmed.json()['content'])
+        self.assertEqual([f['label'] for f in viewed['folders']],
+                         ['About the app', 'Decisions', "How it's built", 'How you like to work'])
+        self.assertNotIn('content', viewed)
+        # The memory is changed one memory at a time now, not as a document.
+        self.assertEqual(self._send('put', url, {'content': '## Decisions\n- X', 'version': 0}).status_code, 405)
 
 
 class MigrationTests(TestCase):

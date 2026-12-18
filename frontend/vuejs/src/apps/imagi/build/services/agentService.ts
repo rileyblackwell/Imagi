@@ -11,6 +11,8 @@ import type {
   DispatchedTaskRef,
   FileChange,
   ProjectMemory,
+  ProjectMemoryEntry,
+  ProjectMemoryFolderId,
   VersionControlResponse,
   ConversationDto
 } from '../types/services'
@@ -751,26 +753,44 @@ export const AgentService = {
     return response.data as ProjectMemory
   },
 
-  /**
-   * Save the user's edit of the memory. `base` is the copy they edited: if
-   * the memory changed since, the server merges their edit into it line by
-   * line rather than replacing what was saved meanwhile.
-   */
-  async saveMemory(
+  /** Add the user's own memory to a folder. It is kept. */
+  async addMemoryEntry(
     projectId: string | number,
-    content: string,
-    base: { version: number; content: string },
+    entry: { folder: ProjectMemoryFolderId; title: string; body: string },
   ): Promise<ProjectMemory> {
-    const response = await api.put('/v1/agents/memory/', {
+    const response = await api.post('/v1/agents/memory/entries/', {
       project_id: Number(projectId),
-      content,
-      version: base.version,
-      base_content: base.content,
+      ...entry,
     })
     return response.data as ProjectMemory
   },
 
-  /** Undo one change: its added lines go, its removed lines come back. */
+  /**
+   * Change one memory. Editing its title or details keeps it; `kept` alone
+   * keeps it or lets automatic saving change it again.
+   */
+  async editMemoryEntry(
+    entryId: number,
+    fields: Partial<Pick<ProjectMemoryEntry, 'title' | 'body' | 'folder' | 'kept'>>,
+  ): Promise<ProjectMemory> {
+    const response = await api.patch(`/v1/agents/memory/entries/${entryId}/`, fields)
+    return response.data as ProjectMemory
+  },
+
+  async deleteMemoryEntry(entryId: number): Promise<ProjectMemory> {
+    const response = await api.delete(`/v1/agents/memory/entries/${entryId}/`)
+    return response.data as ProjectMemory
+  },
+
+  async saveMemorySummary(projectId: string | number, summary: string): Promise<ProjectMemory> {
+    const response = await api.put('/v1/agents/memory/summary/', {
+      project_id: Number(projectId),
+      summary,
+    })
+    return response.data as ProjectMemory
+  },
+
+  /** Undo one change: what it added goes, what it removed or changed comes back. */
   async undoMemoryChange(changeId: number): Promise<ProjectMemory> {
     const response = await api.post(`/v1/agents/memory/changes/${changeId}/undo/`)
     return response.data as ProjectMemory

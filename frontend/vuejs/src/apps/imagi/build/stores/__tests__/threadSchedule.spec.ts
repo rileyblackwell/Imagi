@@ -7,7 +7,10 @@ const agentService = vi.hoisted(() => ({
   getConversation: vi.fn(),
   listCheckIns: vi.fn(),
   getMemory: vi.fn(),
-  saveMemory: vi.fn(),
+  addMemoryEntry: vi.fn(),
+  editMemoryEntry: vi.fn(),
+  deleteMemoryEntry: vi.fn(),
+  saveMemorySummary: vi.fn(),
   undoMemoryChange: vi.fn(),
 }))
 vi.mock('../../services/agentService', () => ({ AgentService: agentService }))
@@ -15,7 +18,7 @@ vi.mock('../../services/fileService', () => ({ FileService: { getProjectFiles: v
 
 import { useAgentStore, isHeldThread } from '@/apps/imagi/build/stores/agentStore'
 import { heldStatus, scheduleLine } from '@/apps/imagi/build/utils/threadSchedule'
-import { changeByline, memoryLineCount, parseMemory } from '@/apps/imagi/build/utils/projectMemory'
+import { changeByline, describeLine, freshPaths, memoryCount } from '@/apps/imagi/build/utils/projectMemory'
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
@@ -167,11 +170,24 @@ describe('project memory', () => {
 
   function memory(overrides: Partial<ProjectMemory> = {}): ProjectMemory {
     return {
-      content: '## Decisions\n- Colours are navy and coral\n',
+      summary: 'A bakery site.',
+      summary_max_chars: 1200,
+      folders: [
+        { id: 'app', label: 'About the app', entries: [] },
+        {
+          id: 'decisions',
+          label: 'Decisions',
+          entries: [{
+            id: 7, path: 'decisions/colours', folder: 'decisions', title: 'Colours are navy and coral',
+            body: '', kept: false, author: 'auto', updated_at: '',
+          }],
+        },
+        { id: 'build', label: "How it's built", entries: [] },
+        { id: 'preferences', label: 'How you like to work', entries: [] },
+      ],
       version: 3,
       updated_at: null,
-      sections: ['About the app', 'Decisions', "How it's built", 'How the user likes to work'],
-      max_chars: 6000,
+      tidied_at: null,
       changes: [],
       pending: [],
       ...overrides,
@@ -197,42 +213,85 @@ describe('project memory', () => {
     expect(store.memoryFresh).toBe(true)
   })
 
-  it('saves an edit against the copy it was made from', async () => {
+  it('adds, edits and removes memories, and takes the new copy each time', async () => {
     const store = useAgentStore()
     store.projectId = '5'
     store.memory = memory()
-    const saved = memory({ version: 4, content: '## Decisions\n- Colours are navy\n' })
-    agentService.saveMemory.mockResolvedValue(saved)
+    const added = memory({ version: 4 })
+    const edited = memory({ version: 5 })
+    const removed = memory({ version: 6 })
+    const summarised = memory({ version: 7, summary: 'A bakery in town.' })
+    agentService.addMemoryEntry.mockResolvedValue(added)
+    agentService.editMemoryEntry.mockResolvedValue(edited)
+    agentService.deleteMemoryEntry.mockResolvedValue(removed)
+    agentService.saveMemorySummary.mockResolvedValue(summarised)
 
-    await store.saveMemory('## Decisions\n- Colours are navy\n', { version: 3, content: store.memory.content })
+    await store.addMemoryEntry({ folder: 'app', title: 'Opens at 7', body: '' })
+    expect(agentService.addMemoryEntry).toHaveBeenCalledWith('5', { folder: 'app', title: 'Opens at 7', body: '' })
+    expect(store.memory).toEqual(added)
 
-    expect(agentService.saveMemory).toHaveBeenCalledWith(
-      '5', '## Decisions\n- Colours are navy\n',
-      { version: 3, content: '## Decisions\n- Colours are navy and coral\n' },
-    )
-    expect(store.memory).toEqual(saved)
+    await store.editMemoryEntry(7, { kept: true })
+    expect(agentService.editMemoryEntry).toHaveBeenCalledWith(7, { kept: true })
+    expect(store.memory).toEqual(edited)
+
+    await store.deleteMemoryEntry(7)
+    expect(agentService.deleteMemoryEntry).toHaveBeenCalledWith(7)
+    expect(store.memory).toEqual(removed)
+
+    await store.saveMemorySummary('A bakery in town.')
+    expect(agentService.saveMemorySummary).toHaveBeenCalledWith('5', 'A bakery in town.')
+    expect(store.memory).toEqual(summarised)
+    // The user's own changes are not news to them.
     expect(store.memoryFresh).toBe(false)
+    expect(memoryCount(store.memory)).toBe(1)
   })
 })
 
-describe('reading the memory document', () => {
-  it('splits it into sections of facts', () => {
-    const { preamble, sections } = parseMemory(
-      '# Project memory\nA note\n\n## About the app\n- A bakery\n* Opens at 7\n\n## Decisions\n',
-    )
-    expect(preamble).toEqual(['A note'])
-    expect(sections).toEqual([
-      { title: 'About the app', lines: ['A bakery', 'Opens at 7'] },
-      { title: 'Decisions', lines: [] },
-    ])
-    expect(memoryLineCount('## A\n- one\n- two\n')).toBe(2)
+describe('reading the memory', () => {
+  const change = (
+    author: ProjectMemoryChange['author'],
+    lines: ProjectMemoryChange['lines'] = [],
+    undone = false,
+  ): ProjectMemoryChange => ({ id: 1, author, source: null, lines, created_at: '', undone })
+
+  it('says what each change did, in a few words', () => {
+    expect(describeLine({ op: 'add', text: 'Opens at 7', title: 'Opens at 7', path: 'app/opens-at-7' }))
+      .toEqual({ mark: '+', text: 'Opens at 7', gone: false })
+    expect(describeLine({ op: 'remove', text: 'Old menu', title: 'Old menu' }))
+      .toEqual({ mark: '−', text: 'Old menu', gone: true })
+    expect(describeLine({ op: 'summary', text: 'A bakery.', before: '' }).text).toBe('Rewrote the summary')
+    expect(describeLine({ op: 'summary', text: '', before: 'A bakery.' }).text).toBe('Cleared the summary')
+    const before = { path: 'app/x', folder: 'app' as const, title: 'Navy', body: '', kept: false }
+    expect(describeLine({ op: 'update', text: 'Navy and coral', title: 'Navy and coral', body: '', kept: false, before }).text)
+      .toBe('Navy → Navy and coral')
+    expect(describeLine({ op: 'update', text: 'Navy', title: 'Navy', body: '', kept: true, before }).text).toBe('Kept Navy')
+    // Older changes, from before memories had titles, still read.
+    expect(describeLine({ op: 'add', text: 'A bakery', section: 'About the app' }).text).toBe('A bakery')
+  })
+
+  it('marks memories saved on their own since the user last looked', () => {
+    const add = { op: 'add' as const, text: 'A', title: 'A', path: 'app/a' }
+    const mine = { op: 'add' as const, text: 'B', title: 'B', path: 'app/b' }
+    const old = { op: 'add' as const, text: 'C', title: 'C', path: 'app/c' }
+    const m = {
+      version: 5,
+      changes: [change('tidy', [add]), change('user', [mine]), change('auto', [old])],
+    } as unknown as ProjectMemory
+    // Seen version 3: the newest two changes are new; the user's own is not news.
+    expect([...freshPaths(m, 3)]).toEqual(['app/a'])
+    // A first look marks nothing.
+    expect(freshPaths(m, 0).size).toBe(0)
+    // Undone changes are not marked.
+    const undone = { ...m, changes: [change('tidy', [add], true)] } as ProjectMemory
+    expect(freshPaths(undone, 4).size).toBe(0)
   })
 
   it('names who made a change', () => {
-    const change = (author: ProjectMemoryChange['author'], source: ProjectMemoryChange['source'] = null): ProjectMemoryChange =>
+    const from = (author: ProjectMemoryChange['author'], source: ProjectMemoryChange['source'] = null): ProjectMemoryChange =>
       ({ id: 1, author, source, lines: [], created_at: '', undone: false })
-    expect(changeByline(change('auto', { id: 1, kind: 'lead', title: '' }))).toBe('Saved from your chat')
-    expect(changeByline(change('auto', { id: 2, kind: 'task', title: 'Menu page' }))).toBe('Saved from thread · Menu page')
-    expect(changeByline(change('user'))).toBe('You')
+    expect(changeByline(from('auto', { id: 1, kind: 'lead', title: '' }))).toBe('Saved from your chat')
+    expect(changeByline(from('auto', { id: 2, kind: 'task', title: 'Menu page' }))).toBe('Saved from thread · Menu page')
+    expect(changeByline(from('user'))).toBe('You')
+    expect(changeByline(from('tidy'))).toBe('Daily tidy-up')
   })
 })
