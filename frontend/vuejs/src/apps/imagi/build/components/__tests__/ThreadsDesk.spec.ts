@@ -109,22 +109,21 @@ describe('Threads tab (Desk)', () => {
     expect(wrapper.findAll('.thread-card--finished')).toHaveLength(1)
   })
 
-  it('shows no "All threads finished" badge once every thread is done', async () => {
+  it('shows no fleet status line, whether threads are working or all finished', async () => {
     const store = useAgentStore()
-    store.instances = [thread({ id: 'f', conversationId: 3, title: 'Footer', reviewStatus: 'accepted' })]
+    store.instances = [
+      thread({ id: 'w', conversationId: 1, title: 'Pricing page', isProcessing: true }),
+      thread({ id: 'f', conversationId: 3, title: 'Footer', reviewStatus: 'accepted' }),
+    ]
     const wrapper = mount(AgentManagerPanel, { global: { stubs } })
     await nextTick()
-    expect(wrapper.text()).not.toContain('All threads finished')
+    expect(wrapper.text()).not.toContain('1 working')
     expect(wrapper.find('.ws-fleet-line').exists()).toBe(false)
     expect(wrapper.findComponent({ name: 'WorkspacePaneHeader' }).attributes('status')).toBeFalsy()
-  })
 
-  it('keeps the fleet line while a thread is working', async () => {
-    const store = useAgentStore()
-    store.instances = [thread({ id: 'w', conversationId: 1, title: 'Pricing page', isProcessing: true })]
-    const wrapper = mount(AgentManagerPanel, { global: { stubs } })
+    store.instances = [thread({ id: 'f', conversationId: 3, title: 'Footer', reviewStatus: 'accepted' })]
     await nextTick()
-    expect(wrapper.get('.ws-fleet-line').text()).toBe('1 working')
+    expect(wrapper.text()).not.toContain('All threads finished')
   })
 
   it('answers a thread’s question from the inbox with one tap', async () => {

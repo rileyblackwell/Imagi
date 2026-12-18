@@ -86,8 +86,8 @@
 
     <div v-else key="list" class="w-full flex flex-col h-full">
     <!-- Header: the same plate the chat pane wears, switching back the other
-         way. The status line reports the fleet, which is what the removed
-         "view only" badge was gesturing at — except it carries real news.
+         way. No status line: the cards below already say what each thread
+         is doing.
 
          One destination, at every width, and deliberately so: this pane is
          looking under the hood of the main thread, and the main thread is
@@ -95,13 +95,10 @@
          you get there through the main agent, the same as everything else. -->
     <!-- On a phone this plate's job is done by the view strip above it: the
          switcher already says you are in Threads, and the memory and
-         settings buttons sit at the strip's right end. What is left of it
-         there is the fleet reading, one level down (below). -->
+         settings buttons sit at the strip's right end. -->
     <WorkspacePaneHeader
       class="max-md:hidden"
       title="Threads"
-      :status="fleetStatus"
-      :state="fleetState"
       :switches="[{
         id: 'chat',
         icon: 'fas fa-comments',
@@ -125,16 +122,6 @@
       }]"
       @switch="onListSwitch"
     />
-
-    <!-- Phone only: the fleet reading, a level below the view strip. The
-         same dot and words the desktop header's status line carries. -->
-    <div v-if="fleetStatus" class="ws-fleet-line md:hidden flex items-center gap-[0.375rem] px-3.5 pt-2.5">
-      <span
-        :class="['shrink-0 w-[0.4375rem] h-[0.4375rem] rounded-full', FLEET_DOT[fleetState]]"
-        aria-hidden="true"
-      ></span>
-      <p :class="['min-w-0 truncate text-[0.75rem] leading-[1.3]', FLEET_TEXT[fleetState]]">{{ fleetStatus }}</p>
-    </div>
 
     <!-- Team view -->
     <div class="iw-scroll flex-1 min-h-0 overflow-y-auto px-2 py-2">
@@ -429,17 +416,6 @@ function openMemory() {
 
 defineExpose({ openMemory })
 
-const FLEET_DOT = {
-  idle: 'bg-[color:var(--sl-line-strong)]',
-  waiting: 'bg-sl-wait',
-  working: 'bg-sl-work',
-}
-const FLEET_TEXT = {
-  idle: 'text-sl-faint',
-  waiting: 'text-sl-wait',
-  working: 'text-sl-work',
-}
-
 function onListSwitch(id: string) {
   if (id === 'settings') openSettings()
   else if (id === 'memory') memoryOpen.value = true
@@ -506,29 +482,6 @@ const needsYou = computed(() =>
 const hasThreads = computed(
   () => inProgress.value.length + needsYou.value.length + store.finishedThreads.length > 0
 )
-
-const workingCount = computed(() => store.workingThreads.length + heldWorking.value.length)
-const waitingCount = computed(() => store.waitingThreads.length + heldWaiting.value.length)
-
-/** The fleet at a glance, in the same three words as the sections. With
- *  nothing working or waiting the line is left out: "All threads finished"
- *  was a badge spent saying that nothing needed saying. */
-const fleetStatus = computed(() => {
-  const working = workingCount.value
-  const waiting = waitingCount.value
-  if (working === 0 && waiting === 0) return ''
-  const parts = []
-  if (working > 0) parts.push(`${working} working`)
-  if (waiting > 0) parts.push(`${waiting} waiting`)
-  return parts.join(', ')
-})
-
-/** The dot beside that line. Live work outranks the rest, the same
- *  precedence a card applies to its own rail. */
-const fleetState = computed<'working' | 'waiting' | 'idle'>(() => {
-  if (workingCount.value > 0) return 'working'
-  return waitingCount.value > 0 ? 'waiting' : 'idle'
-})
 
 /**
  * Parallel takes on one brief share a variant group. A card that is one of
