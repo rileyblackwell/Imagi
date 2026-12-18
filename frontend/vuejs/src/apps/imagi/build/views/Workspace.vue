@@ -715,8 +715,14 @@ onMounted(async () => {
     // Load projects list to find the project by slug
     await executeOnce('fetchProjects', () => projectStore.fetchProjects());
     
-    // Find the project by slug
-    const foundProject = projectStore.getProjectBySlug(projectNameSlug);
+    // Find the project by slug. The list above can come from this browser's
+    // cache, which misses a project made elsewhere (another device, the iOS
+    // app), so ask the server once more before giving up on the address.
+    let foundProject = projectStore.getProjectBySlug(projectNameSlug);
+    if (!foundProject) {
+      await projectStore.fetchProjects(true);
+      foundProject = projectStore.getProjectBySlug(projectNameSlug);
+    }
     
     if (!foundProject) {
       console.error('Project not found for slug:', projectNameSlug);
@@ -827,7 +833,7 @@ watch(
       
       if (!foundProject) {
         // Try to load projects and search again
-        await projectStore.fetchProjects();
+        await projectStore.fetchProjects(true);
         const retryProject = projectStore.getProjectBySlug(String(newProjectName));
         
         if (!retryProject) {

@@ -195,14 +195,16 @@ export const useProjectStore = defineStore('builder', () => {
       return projects.value
     }
     
-    // If there's already a fetch in progress, return that promise
-    if (currentFetchPromise.value) {
+    // If there's already a fetch in progress, return that promise. A forced
+    // fetch never shares one: the call in flight may be serving the browser's
+    // cached list, which is exactly what the caller is asking to get past.
+    if (!force && currentFetchPromise.value) {
       console.debug('Request already in progress, using existing promise')
       return currentFetchPromise.value
     }
     
     // Check if there's a global request that's still recent
-    if (globalProjectListRequest && (Date.now() < globalProjectListRequestExpiry)) {
+    if (!force && globalProjectListRequest && (Date.now() < globalProjectListRequestExpiry)) {
       console.debug('Using recent global projects request')
       return globalProjectListRequest
     }
