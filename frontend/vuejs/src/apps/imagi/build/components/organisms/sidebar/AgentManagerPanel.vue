@@ -124,7 +124,7 @@
     />
 
     <!-- Team view -->
-    <div class="iw-scroll flex-1 min-h-0 overflow-y-auto px-2 py-2">
+    <div ref="listRoot" class="iw-scroll flex-1 min-h-0 overflow-y-auto px-2 py-2">
       <!-- Loading: the shape of the list, before the list -->
       <div v-if="store.instancesLoading && store.instances.length === 0" class="space-y-1.5 pt-1">
         <!-- The list's own silhouette — a mark on the left, two lines of text —
@@ -145,30 +145,72 @@
       </div>
 
       <template v-else>
-        <!-- While you were away: what finished since you last looked, on
-             the same white card as the threads, so coming back starts with
-             the news. Opening a thread clears it from this count. -->
+        <!-- The summary: the one place the pane reports the whole fleet.
+             How many threads are working, then what is waiting on you, by
+             name and why, each opening its card in the inbox below. What
+             finished since you last looked follows, so coming back starts
+             with the news. -->
         <section
-          v-if="awayThreads.length > 0"
-          class="desk-away mb-3 px-3.5 py-3 rounded-[16px] text-sl-text"
-          aria-label="While you were away"
+          v-if="hasThreads"
+          class="desk-summary mb-3 px-3.5 py-3 rounded-[16px] text-sl-text"
+          aria-label="Summary"
         >
-          <p class="text-[0.75rem] font-semibold text-sl-muted">While you were away</p>
-          <p class="mt-0.5 text-[0.875rem] font-semibold leading-[1.4]">
-            {{ awayThreads.length === 1 ? '1 thread finished' : `${awayThreads.length} threads finished` }}
-          </p>
-          <ul class="mt-2 flex flex-wrap gap-1.5">
-            <li v-for="instance in awayThreads.slice(0, 4)" :key="instance.id">
-              <button
-                type="button"
-                class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-sl-chip-bg text-[0.75rem] font-medium hover:bg-[color:var(--sl-chip-bg-hover)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
-                @click="handleSelect(instance)"
-              >
-                <i class="fas fa-check shrink-0 grid place-items-center w-4 h-4 rounded-full bg-[color:var(--fm-ok)] text-[0.5rem] leading-4 text-center text-white" aria-hidden="true"></i>
-                <span class="truncate">{{ instance.title || 'Untitled thread' }}</span>
-              </button>
-            </li>
-          </ul>
+          <div class="desk-summary__working flex items-center gap-2">
+            <span
+              v-if="workingCount > 0"
+              class="iw-live"
+              aria-hidden="true"
+            ></span>
+            <span
+              v-else
+              class="shrink-0 w-2 h-2 rounded-full bg-[color:var(--sl-line-strong)]"
+              aria-hidden="true"
+            ></span>
+            <p class="text-[0.875rem] font-semibold leading-[1.4]">{{ workingLine }}</p>
+          </div>
+
+          <div class="desk-summary__waiting mt-1.5">
+            <div class="flex items-center gap-2">
+              <span
+                :class="['shrink-0 w-2 h-2 rounded-full', needsYou.length > 0 ? 'bg-sl-wait' : 'bg-[color:var(--sl-line-strong)]']"
+                aria-hidden="true"
+              ></span>
+              <p
+                :class="['text-[0.875rem] font-semibold leading-[1.4]', needsYou.length > 0 ? 'text-sl-wait' : 'text-sl-muted']"
+              >{{ waitingLine }}</p>
+            </div>
+            <ul v-if="needsYou.length > 0" class="mt-1.5 ml-4 flex flex-col gap-0.5">
+              <li v-for="item in needsYou" :key="item.instance.id">
+                <button
+                  type="button"
+                  class="desk-summary__ask iw-press w-full flex items-baseline gap-1.5 min-w-0 -mx-1.5 px-1.5 py-1 rounded-iw-xs text-left text-[0.8125rem] leading-[1.4]
+                    hover:bg-sl-chip-bg focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+                  @click="showWaiting(item.instance)"
+                >
+                  <span class="shrink-0 max-w-[60%] truncate font-semibold">{{ item.instance.title || 'Untitled thread' }}</span>
+                  <span class="min-w-0 truncate text-sl-muted">{{ item.reason }}</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div v-if="awayThreads.length > 0" class="desk-summary__away mt-2.5 pt-2.5 border-t border-[color:var(--fm-panel-line)]">
+            <p class="text-[0.75rem] font-semibold text-sl-muted">
+              {{ awayThreads.length === 1 ? '1 thread finished while you were away' : `${awayThreads.length} threads finished while you were away` }}
+            </p>
+            <ul class="mt-1.5 flex flex-wrap gap-1.5">
+              <li v-for="instance in awayThreads.slice(0, 4)" :key="instance.id">
+                <button
+                  type="button"
+                  class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-sl-chip-bg text-[0.75rem] font-medium hover:bg-[color:var(--sl-chip-bg-hover)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+                  @click="handleSelect(instance)"
+                >
+                  <i class="fas fa-check shrink-0 grid place-items-center w-4 h-4 rounded-full bg-[color:var(--fm-ok)] text-[0.5rem] leading-4 text-center text-white" aria-hidden="true"></i>
+                  <span class="truncate">{{ instance.title || 'Untitled thread' }}</span>
+                </button>
+              </li>
+            </ul>
+          </div>
         </section>
 
         <!-- Needs you: every thread waiting on the user, as an inbox. A
@@ -185,6 +227,7 @@
               v-for="(item, i) in needsYou"
               :key="item.instance.id"
               class="desk-ask"
+              :data-thread-id="item.instance.id"
               :instance="item.instance"
               :active="item.instance.id === store.openedThreadId"
               :badge="badgeFor(item.instance)"
@@ -367,6 +410,7 @@ const emit = defineEmits<{
 }>()
 
 const store = useAgentStore()
+const listRoot = ref<HTMLElement | null>(null)
 
 /* The cards carry their own transition (and position), so the list's
    motion classes outrank them with `!`. */
@@ -475,9 +519,48 @@ const needsYou = computed(() =>
       (held ? 'On hold: a thread it waits on stopped.' : '') ||
       instance.lastMessagePreview ||
       'This thread is waiting on you.'
-    return { instance, checkIn, body }
+    return { instance, checkIn, body, reason: waitingReason(instance, checkIn, held) }
   })
 )
+
+/** Why a thread is waiting on you, in a few words for the summary. */
+function waitingReason(instance: AgentInstance, checkIn: CheckInDto | undefined, held: boolean): string {
+  if (held) return 'On hold: a thread it waits on stopped'
+  if (checkIn || instance.reviewStatus === 'input') return 'Asked you a question'
+  if (instance.reviewStatus === 'ready') return 'Has takes for you to pick from'
+  if (instance.reviewStatus === 'failed') return 'Stopped. Try again or discard it'
+  return 'Waiting on you'
+}
+
+const workingCount = computed(() => inProgress.value.length)
+
+const workingLine = computed(() => {
+  const n = workingCount.value
+  if (n === 0) return 'No threads working'
+  return n === 1 ? '1 thread working' : `${n} threads working`
+})
+
+const waitingLine = computed(() => {
+  const n = needsYou.value.length
+  if (n === 0) return 'Nothing waiting on you'
+  return n === 1 ? '1 waiting on you' : `${n} waiting on you`
+})
+
+/** A waiting thread in the summary: bring its card in the inbox into view,
+ *  where it can be answered, and give it a brief flash so the eye lands. */
+function showWaiting(instance: AgentInstance) {
+  const id = String(instance.id)
+  const card = Array.from(listRoot.value?.querySelectorAll<HTMLElement>('[data-thread-id]') ?? [])
+    .find(el => el.dataset.threadId === id)
+  if (!card) {
+    void handleSelect(instance)
+    return
+  }
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  card.classList.remove('desk-ask--flash')
+  void card.offsetWidth
+  card.classList.add('desk-ask--flash')
+}
 
 const hasThreads = computed(
   () => inProgress.value.length + needsYou.value.length + store.finishedThreads.length > 0
@@ -592,7 +675,7 @@ async function openByConversation(conversationId: number) {
 
 /* While you were away: the thread card's own surface (ThreadCard.vue), so
    the Threads tab reads like the chat. */
-.desk-away {
+.desk-summary {
   border: 1px solid rgba(20, 20, 30, 0.075);
   background: linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%);
   box-shadow:
@@ -601,10 +684,26 @@ async function openByConversation(conversationId: number) {
     0 6px 18px -12px rgba(20, 20, 40, 0.22);
 }
 
-:global(.dark) .desk-away {
+.dark .desk-summary {
   border-color: rgba(255, 255, 255, 0.07);
   background: linear-gradient(180deg, #202026 0%, #1b1b1f 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px -14px rgba(0, 0, 0, 0.6);
+}
+
+/* A waiting thread picked from the summary: its inbox card glows once in
+   the asking colour, so the eye lands on it. */
+.desk-ask--flash {
+  animation: desk-ask-flash 1.2s var(--iw-ease-out) both;
+}
+
+@keyframes desk-ask-flash {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sl-wait) 0%, transparent); }
+  25% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-wait) 45%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sl-wait) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-ask--flash { animation: none; }
 }
 
 /* The pane settling into "nothing running" should feel like the list coming

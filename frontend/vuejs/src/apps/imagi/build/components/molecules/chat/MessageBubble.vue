@@ -59,12 +59,12 @@ const mine = computed(() => props.from === 'me')
   box-shadow: inset 0 0 0 1px rgba(20, 20, 40, 0.035);
 }
 
-:global(.dark) .message-bubble--mine {
+.dark .message-bubble--mine {
   background: linear-gradient(180deg, #25588f 0%, #1d4775 100%);
   color: #ffffff;
 }
 
-:global(.dark) .message-bubble--theirs {
+.dark .message-bubble--theirs {
   background: #26262b;
   color: var(--sl-text);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);

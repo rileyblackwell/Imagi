@@ -80,7 +80,7 @@ describe('Threads tab (Desk)', () => {
     expect(retry).toHaveBeenCalledWith(7)
   })
 
-  it('lays the list out as a desk: away panel, Needs you inbox, In progress, Finished', async () => {
+  it('lays the list out as a desk: summary, Needs you inbox, In progress, Finished', async () => {
     const store = useAgentStore()
     store.instances = [
       thread({ id: 'w', conversationId: 1, title: 'Pricing page', isProcessing: true }),
@@ -92,14 +92,13 @@ describe('Threads tab (Desk)', () => {
     await nextTick()
 
     const text = wrapper.text()
-    expect(text).toContain('While you were away')
-    expect(text).toContain('1 thread finished')
+    expect(text).toContain('1 thread finished while you were away')
     expect(text).toContain('Needs you')
     expect(text).toContain('Should the header stay sticky?')
     expect(text).toContain('In progress')
     expect(text).toContain('Finished')
-    // Order on the desk: away, then the inbox, then work, then done.
-    const order = ['While you were away', 'Needs you', 'In progress', 'Finished'].map(t => text.indexOf(t))
+    // Order on the desk: the summary, then the inbox, then work, then done.
+    const order = ['1 thread working', 'Needs you', 'In progress', 'Finished'].map(t => text.indexOf(t))
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     // The fleet meter is gone; the cards carry the state now.
     expect(wrapper.find('.fleet-meter__seg--working').exists()).toBe(false)
@@ -124,6 +123,60 @@ describe('Threads tab (Desk)', () => {
     store.instances = [thread({ id: 'f', conversationId: 3, title: 'Footer', reviewStatus: 'accepted' })]
     await nextTick()
     expect(wrapper.text()).not.toContain('All threads finished')
+  })
+
+  it('sums up how many threads are working and what is waiting on you', async () => {
+    const store = useAgentStore()
+    store.instances = [
+      thread({ id: 'w1', conversationId: 1, title: 'Pricing page', isProcessing: true }),
+      thread({ id: 'w2', conversationId: 4, title: 'Gallery', isProcessing: true }),
+      thread({ id: 'q', conversationId: 2, title: 'Header', reviewStatus: 'input' }),
+      thread({ id: 'x', conversationId: 5, title: 'Checkout', reviewStatus: 'failed' }),
+    ]
+    store.checkIns = [question(2)]
+    const wrapper = mount(AgentManagerPanel, { global: { stubs } })
+    await nextTick()
+
+    const summary = wrapper.get('.desk-summary')
+    expect(summary.get('.desk-summary__working').text()).toBe('2 threads working')
+    expect(summary.find('.desk-summary__working .iw-live').exists()).toBe(true)
+    const waiting = summary.get('.desk-summary__waiting')
+    expect(waiting.text()).toContain('2 waiting on you')
+    const asks = waiting.findAll('.desk-summary__ask').map(b => b.findAll('span').map(s => s.text()))
+    expect(asks).toEqual([['Header', 'Asked you a question'], ['Checkout', 'Stopped. Try again or discard it']])
+    expect(summary.find('.desk-summary__away').exists()).toBe(false)
+  })
+
+  it('says when nothing is working or waiting, and hides the summary with no threads', async () => {
+    const store = useAgentStore()
+    const wrapper = mount(AgentManagerPanel, { global: { stubs } })
+    await nextTick()
+    expect(wrapper.find('.desk-summary').exists()).toBe(false)
+
+    store.instances = [thread({ id: 'f', conversationId: 3, title: 'Footer', reviewStatus: 'accepted' })]
+    await nextTick()
+    const summary = wrapper.get('.desk-summary')
+    expect(summary.text()).toContain('No threads working')
+    expect(summary.text()).toContain('Nothing waiting on you')
+    expect(summary.find('.desk-summary__ask').exists()).toBe(false)
+  })
+
+  it('brings a waiting thread’s inbox card into view from the summary', async () => {
+    const store = useAgentStore()
+    store.instances = [thread({ id: 'q', conversationId: 2, title: 'Header', reviewStatus: 'input' })]
+    store.checkIns = [question(2)]
+    const open = vi.spyOn(store, 'openThread').mockResolvedValue(undefined as never)
+    const wrapper = mount(AgentManagerPanel, { global: { stubs }, attachTo: document.body })
+    await nextTick()
+
+    const card = wrapper.get('[data-thread-id="q"]')
+    const scroll = vi.fn()
+    ;(card.element as HTMLElement).scrollIntoView = scroll
+    await wrapper.get('.desk-summary__ask').trigger('click')
+    expect(scroll).toHaveBeenCalled()
+    expect(card.classes()).toContain('desk-ask--flash')
+    expect(open).not.toHaveBeenCalled()
+    wrapper.unmount()
   })
 
   it('answers a thread’s question from the inbox with one tap', async () => {
