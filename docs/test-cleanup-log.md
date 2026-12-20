@@ -6,6 +6,27 @@ longer exists, repeats another test without adding a case, or checks nothing
 that can catch a bug (for example, only that fixed marketing copy renders).
 Tests that cover core behavior, base cases, edge cases and limits stay.
 
+## 2026-12-20
+
+Weekly pass over main from cd2ec63 to 11f3b86 (PRs about 322 to 401). One
+backend test removed; nothing else qualified.
+
+### Redundant (1 backend)
+
+- `Imagi/Build/tests/test_model_defaults.py`
+  `NewThreadsUseTheDefaultsTests.test_without_saved_defaults_threads_start_on_luna_fast_at_extra_high`:
+  repeats `test_helper_tools.py`
+  `ThreadDefaultsTests.test_luna_fast_on_extra_high_by_default_whatever_the_coordinator_runs_on`
+  (same OpenAI key setting, same Sonnet coordinator, same dispatch, same three
+  checks on model, effort and speed).
+
+### Left in place for now
+
+- The `auth_template` tests that mirror `Auth/tests.py`: the template ships to
+  people's apps, so the mirror is on purpose.
+- New homepage copy tests: the copy was just chosen.
+- Regression guards for the removed status line and badge.
+
 ## 2026-12-13, later: Sell, Marketing and Operate removed
 
 Before: frontend 676 tests, backend 1,180 (5 skipped). After: frontend 653,

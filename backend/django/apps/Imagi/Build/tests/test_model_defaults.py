@@ -103,12 +103,6 @@ class NewThreadsUseTheDefaultsTests(TestCase):
         self.assertEqual(before.model_name, 'gpt-6-luna')
         self.assertEqual(before.service_tier, 'fast')
 
-    def test_without_saved_defaults_threads_start_on_luna_fast_at_extra_high(self):
-        thread = self._dispatch()
-        self.assertEqual(thread.model_name, 'gpt-6-luna')
-        self.assertEqual(thread.reasoning_effort, 'xhigh')
-        self.assertEqual(thread.service_tier, 'fast')
-
     @override_settings(OPENAI_KEY='')
     def test_without_an_openai_key_threads_start_on_the_coordinator_model(self):
         thread = self._dispatch()
