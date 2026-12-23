@@ -42,24 +42,18 @@ describe('BaseNavbar', () => {
     expect(fluidRow.find('nav > div').classes()).not.toContain('max-w-7xl')
   })
 
-  it('thins on the way down the page and fills out again on the way up', async () => {
+  it('keeps one look however far the page is scrolled', async () => {
     const w = mount(BaseNavbar, { global: { stubs: { ImagiLogo: true } } })
-    const scrollTo = async (y: number) => {
-      Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
-      window.dispatchEvent(new Event('scroll'))
-      await w.vm.$nextTick()
-    }
-    await scrollTo(300)
-    expect(w.find('nav').classes()).toContain('nav-slab--thin')
-    await scrollTo(250)
-    expect(w.find('nav').classes()).not.toContain('nav-slab--thin')
-    await scrollTo(400)
-    await scrollTo(0)
-    expect(w.find('nav').classes()).not.toContain('nav-slab--thin')
+    const before = w.find('nav').classes()
+    Object.defineProperty(window, 'scrollY', { value: 300, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+    await w.vm.$nextTick()
+    expect(w.find('nav').classes()).toEqual(before)
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
     w.unmount()
   })
 
-  it('is square and one height in an app shell', () => {
+  it('is square in an app shell', () => {
     expect(rootClasses({ flush: true })).toContain('nav-slab--flush')
     expect(rootClasses()).not.toContain('nav-slab--flush')
   })
