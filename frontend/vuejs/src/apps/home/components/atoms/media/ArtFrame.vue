@@ -3,11 +3,12 @@
 
   A large rounded panel of soft colour that holds either one real screenshot
   or a few product panels (the default slot), with an optional caption below.
+  Its lower edge is lit like the nav bar's (shared/styles/lit-edge.css).
   Each frame takes one palette (tone), which has a light and a dark version.
 -->
 <template>
   <figure class="fm-figure">
-    <div class="fm-art" :class="[`fm-art--${tone}`, { 'fm-art--narrow': narrow }]">
+    <div class="fm-art lit-box" :class="[`fm-art--${tone}`, { 'fm-art--narrow': narrow }]">
       <img
         v-if="src"
         :src="src"

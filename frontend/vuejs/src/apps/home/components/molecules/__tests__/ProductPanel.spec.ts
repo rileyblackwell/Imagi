@@ -10,6 +10,12 @@ describe('ProductPanel', () => {
     }
   })
 
+  it('lights the lower edge of every drawn panel', () => {
+    for (const kind of ['ai', 'deploy', 'repo', 'ask', 'services', 'costs']) {
+      expect(mount(ProductPanel, { props: { kind } }).classes()).toContain('lit-box')
+    }
+  })
+
   it('uses the app’s own words for AI accounts', () => {
     const text = mount(ProductPanel, { props: { kind: 'ai' } }).text()
     expect(text).toContain('Your AI accounts')

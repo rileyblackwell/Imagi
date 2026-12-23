@@ -464,7 +464,7 @@ const VEIL_GLASS =
   'bg-[color:color-mix(in_srgb,var(--sl-bg-deep)_86%,transparent)] dark:bg-[color:color-mix(in_srgb,var(--sl-bg-deep)_88%,transparent)]'
 /** A notice: the home page's flat panel — a hairline and a soft drop. */
 const NOTICE =
-  'flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[18px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-center [box-shadow:var(--iw-card-shadow)]'
+  'lit-box flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[20px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-center [box-shadow:var(--iw-card-shadow)]'
 const NOTICE_TITLE = 'text-[1.0625rem] font-semibold tracking-[-0.01em] text-sl-text'
 const NOTICE_BODY = 'max-w-[19rem] text-[0.8125rem] leading-[1.5] text-sl-muted'
 /** The notices' one button: the ink pill. */

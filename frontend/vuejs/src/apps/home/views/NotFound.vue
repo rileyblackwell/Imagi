@@ -7,7 +7,7 @@
   that is where they were most likely headed.
 -->
 <template>
-  <div class="spotlight not-found-page">
+  <div class="spotlight frame-page not-found-page">
   <DefaultLayout>
     <div class="editorial relative">
       <section class="sl-opener min-h-[70vh] !pb-[clamp(72px,9vw,120px)]">

@@ -6,7 +6,7 @@
   and an unknown section goes back to Profile.
 -->
 <template>
-  <div class="spotlight settings-page">
+  <div class="spotlight frame-page settings-page">
   <DefaultLayout>
     <div class="editorial relative min-h-screen">
       <section class="sl-opener !pb-[clamp(20px,3vw,32px)]">

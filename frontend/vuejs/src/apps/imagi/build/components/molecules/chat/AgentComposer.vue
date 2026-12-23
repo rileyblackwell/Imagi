@@ -581,7 +581,7 @@
          thickening the border, so the field never changes size as you click
          into it. -->
     <div
-      class="composer-shell rounded-[18px] border border-[color:var(--sl-line)] bg-[color:var(--sl-prompt-bg)] [box-shadow:var(--iw-card-shadow)]
+      class="composer-shell lit-box rounded-[18px] border border-[color:var(--sl-line)] bg-[color:var(--sl-prompt-bg)] [box-shadow:var(--iw-card-shadow)]
         [transition:border-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]
         focus-within:border-[color:var(--sl-line-strong)] focus-within:[box-shadow:var(--sl-prompt-shadow-focus)]"
     >

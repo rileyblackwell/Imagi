@@ -25,7 +25,7 @@
       <!-- Sections -->
       <section class="legal-body">
         <nav aria-label="On this page" class="legal-col">
-          <div class="legal-toc">
+          <div class="legal-toc lit-box">
             <p class="legal-toc__title">On this page</p>
             <ol class="legal-toc__list" :style="{ '--legal-toc-rows': tocRows }">
               <li

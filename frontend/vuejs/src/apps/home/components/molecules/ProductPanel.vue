@@ -8,7 +8,8 @@
   two close-ups crop the real workspace screenshot.
 
   Panels illustrate the text beside them, so they are hidden from screen
-  readers, like a decorative picture.
+  readers, like a decorative picture. Each panel's lower edge is lit like the
+  nav bar's (shared/styles/lit-edge.css).
 -->
 <template>
   <div v-if="kind === 'threads'" class="fm-crop fm-crop--threads" aria-hidden="true">
@@ -22,13 +23,13 @@
     </svg>
   </div>
 
-  <div v-else-if="kind === 'services'" class="fm-panel fm-panel--services" aria-hidden="true">
+  <div v-else-if="kind === 'services'" class="fm-panel fm-panel--services lit-box" aria-hidden="true">
     <div class="fm-panel__service"><b>ticker-insights</b><span class="fm-panel__ok">Online</span></div>
     <i class="fm-panel__link"></i>
     <div class="fm-panel__service"><b>Postgres</b><span class="fm-panel__ok">Online</span></div>
   </div>
 
-  <div v-else class="fm-panel" :class="`fm-panel--${kind}`" aria-hidden="true">
+  <div v-else class="fm-panel lit-box" :class="`fm-panel--${kind}`" aria-hidden="true">
     <template v-if="kind === 'ai'">
       <p class="fm-panel__title">Your AI accounts</p>
       <div class="fm-panel__row"><b>ChatGPT</b><span class="fm-panel__ok">Connected</span></div>

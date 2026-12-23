@@ -19,7 +19,7 @@
 
         <!-- Modal Panel -->
         <div 
-          class="iw-frame relative w-full max-w-md rounded-[18px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text overflow-hidden transform transition-all
+          class="iw-frame lit-box relative w-full max-w-md rounded-[20px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text overflow-hidden transform transition-all
             [box-shadow:0_1px_2px_rgba(0,0,0,0.06),0_30px_70px_-24px_rgba(0,0,0,0.45)]"
         >
           <!-- Header -->

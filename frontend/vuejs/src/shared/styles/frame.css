@@ -4,7 +4,8 @@
  * Quiet type in Instrument Sans, a rounded prompt box, and every picture set
  * in a large painted frame with room around it. Small product panels drawn
  * from the real app (white cards, hairline rows, ink pill buttons) stand in
- * for icons, and set the look for cards everywhere else.
+ * for icons, and set the look for cards everywhere else. The prompt, the
+ * frames and the panels carry the nav bar's lit lower edge (lit-edge.css).
  *
  * It builds on Spotlight: the home page's root is `.spotlight.frame-home` and
  * every other Frame page's is `.spotlight.frame-page`, so shared pieces (the
@@ -51,6 +52,8 @@
   --fm-ok: #0f8a46;
   --fm-ask: #d9480f;
   --fm-shot-shadow: 0 40px 80px -30px rgba(40, 20, 10, 0.55);
+  --fm-shine: #ffffff;
+  --fm-drop: rgba(20, 20, 40, 0.26);
 
   /* The painted frames: soft pools of colour, one palette per frame */
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #ffb48f, transparent 60%),
@@ -104,6 +107,8 @@
   --fm-ok: #4fd18b;
   --fm-ask: #ff8a5c;
   --fm-shot-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
+  --fm-shine: rgba(255, 255, 255, 0.22);
+  --fm-drop: rgba(0, 0, 0, 0.8);
 
   /* The same frames at dusk */
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #7a3a2c, transparent 60%),
@@ -272,7 +277,8 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: clamp(18px, 2.4vw, 30px);
+  border-radius: 24px;
+  box-shadow: inset 0 -14px 22px -14px var(--fm-shine), 0 18px 36px -22px var(--fm-drop);
   padding: clamp(20px, 6vw, 88px) clamp(14px, 5vw, 72px);
 }
 
@@ -285,7 +291,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: var(--fm-shot-shadow);
 }
 
@@ -300,6 +306,11 @@
   color: var(--sl-muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+/* A frame is large, so its lit edge is a little thicker */
+.spotlight:is(.frame-home, .frame-page) .fm-art::after {
+  padding: 0 2px 3px;
 }
 
 /* Several product panels floating in one frame */
@@ -330,7 +341,7 @@
   max-width: 320px;
   padding: 16px;
   border: 1px solid var(--fm-panel-line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--fm-panel);
   color: var(--fm-panel-text);
   box-shadow: var(--fm-panel-shadow);

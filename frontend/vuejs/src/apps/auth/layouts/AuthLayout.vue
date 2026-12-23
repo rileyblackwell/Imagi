@@ -6,7 +6,7 @@
   <div class="spotlight frame-page auth-frame auth-root">
   <DefaultLayout minimal-nav>
     <div class="auth-stage">
-      <div class="auth-panel auth-rise">
+      <div class="auth-panel lit-box auth-rise">
         <div class="auth-head">
           <!-- ImagiLogo's root is a block, so it needs an inline-flex wrapper -->
           <span class="inline-flex"><ImagiLogo size="md" to="/" /></span>

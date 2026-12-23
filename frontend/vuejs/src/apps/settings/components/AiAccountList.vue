@@ -14,7 +14,7 @@
        buttons on the right. The page may put its own title in the panel
        (the title slot). -->
   <div class="ai-accounts">
-    <div class="ai-accounts__panel">
+    <div class="ai-accounts__panel lit-box">
       <slot name="title" />
 
       <!-- Loading: two quiet placeholder rows, never a spinner -->

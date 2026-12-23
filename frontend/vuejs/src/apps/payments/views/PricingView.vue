@@ -76,22 +76,24 @@
              into a narrow screen. -->
         <div class="mx-auto mt-[clamp(72px,9vw,120px)] max-w-[76rem]">
           <h2 class="sl-display sl-h2">Compare plans</h2>
-          <div class="compare mt-[clamp(24px,3vw,36px)]">
-            <table>
-              <caption class="sr-only">What each plan includes</caption>
-              <thead>
-                <tr>
-                  <th scope="col"><span class="sr-only">Feature</span></th>
-                  <th v-for="plan in plans" :key="plan.id" scope="col">{{ plan.name }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in compareRows" :key="row.label">
-                  <th scope="row">{{ row.label }}</th>
-                  <td v-for="plan in plans" :key="plan.id" class="compare__cell">{{ row.cell(plan) }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="compare lit-box mt-[clamp(24px,3vw,36px)]">
+            <div class="overflow-x-auto rounded-[inherit]">
+              <table>
+                <caption class="sr-only">What each plan includes</caption>
+                <thead>
+                  <tr>
+                    <th scope="col"><span class="sr-only">Feature</span></th>
+                    <th v-for="plan in plans" :key="plan.id" scope="col">{{ plan.name }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in compareRows" :key="row.label">
+                    <th scope="row">{{ row.label }}</th>
+                    <td v-for="plan in plans" :key="plan.id" class="compare__cell">{{ row.cell(plan) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -345,9 +347,8 @@ async function choosePlan(plan: Plan) {
 /* The comparison table, on the product panel's surface: rows on hairlines,
    each row's label muted on the left, the plans' values beside it. */
 .compare {
-  overflow-x: auto;
   border: 1px solid var(--fm-panel-line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--fm-panel);
   color: var(--fm-panel-text);
   box-shadow: var(--fm-panel-shadow);

@@ -9,7 +9,7 @@
  * keyframe animations (`pay-spinner`, `pay-rise`).
  */
 const panel =
-  'mt-9 mx-auto max-w-[30rem] p-5 max-[560px]:p-4 rounded-[18px] border border-[color:var(--fm-panel-line)] bg-[var(--fm-panel)] [box-shadow:var(--fm-panel-shadow)] text-[14px] leading-[1.5]'
+  'lit-box mt-9 mx-auto max-w-[30rem] p-5 max-[560px]:p-4 rounded-[20px] border border-[color:var(--fm-panel-line)] bg-[var(--fm-panel)] [box-shadow:var(--fm-panel-shadow)] text-[14px] leading-[1.5]'
 
 export const pay = {
   stage:

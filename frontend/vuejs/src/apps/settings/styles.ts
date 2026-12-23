@@ -4,7 +4,7 @@
  * `.spotlight` root. Written out in full so Tailwind's scanner keeps them.
  */
 /** A panel: the surface on a hairline. */
-export const card = 'rounded-[18px] border border-sl-line bg-sl-surface shadow-sl-card'
+export const card = 'lit-box rounded-[20px] border border-sl-line bg-sl-surface shadow-sl-card'
 
 /** The one lit button a screen may have. */
 export const litBtn =

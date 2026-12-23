@@ -29,6 +29,8 @@ import '@/shared/styles/site-frame.css'
 
 // The top bar's liquid glass
 import '@/shared/styles/nav-glass.css'
+// The same lit lower edge, for boxes on the page
+import '@/shared/styles/lit-edge.css'
 // Frame, the site's look: the home page (.frame-home) and every other page
 // moved onto it (.frame-page).
 import '@/shared/styles/frame.css'

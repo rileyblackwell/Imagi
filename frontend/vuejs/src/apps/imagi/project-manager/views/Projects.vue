@@ -47,7 +47,7 @@
           <!-- Signed out -->
           <section v-if="showAuthError" class="relative pb-20 md:pb-28">
             <div class="sl-wrap">
-              <div class="rise-item pm-panel pm-signin" style="animation-delay: 90ms">
+              <div class="rise-item pm-panel pm-signin lit-box" style="animation-delay: 90ms">
                 <p class="pm-panel__title">Signed out</p>
                 <h2 class="pm-signin__title">Sign in to see your projects</h2>
                 <p class="pm-signin__text">
@@ -215,7 +215,7 @@
                 <!-- The list -->
                 <!-- One panel of numbered rows split by hairlines (ProjectCard), most
                      recently updated first. -->
-                <ol v-else class="project-list pm-panel pm-list m-0 list-none">
+                <ol v-else class="project-list pm-panel pm-list lit-box m-0 list-none">
                   <li v-for="(project, i) in displayedProjects" :key="project.id">
                     <ProjectCard :project="project" :index="i + 1" @delete="confirmDelete" />
                   </li>

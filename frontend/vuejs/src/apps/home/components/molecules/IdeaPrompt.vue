@@ -10,19 +10,26 @@
 
   Enter submits; Shift+Enter adds a line. The textarea grows with its content.
 
-  It only renders on Spotlight pages (Home, About, Terms, Privacy), as a glassy
-  command bar with a glowing gradient edge.
+  It renders on Home, About, Terms and Privacy. Its lower edge is lit like the
+  nav bar's (shared/styles/lit-edge.css): the light rests under the submit
+  button and slides to whichever button is pointed at or focused.
 -->
 <template>
   <form
-    class="grid gap-[14px] rounded-[22px] border border-transparent p-[18px] backdrop-blur-[14px]
-      [background:var(--sl-prompt-bg)_padding-box,var(--sl-prompt-edge)_border-box]
+    ref="form"
+    class="lit-box isolate grid gap-[14px] overflow-hidden rounded-[24px] border border-transparent p-[18px]
+      [background:linear-gradient(var(--sl-surface),var(--sl-surface))_padding-box,var(--sl-prompt-edge)_border-box]
       [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] max-[560px]:p-[14px]"
     :class="focused ? 'shadow-sl-prompt-focus' : 'shadow-sl-prompt'"
     @submit.prevent="submit"
+    @pointerover="onPoint"
+    @focusin="onPoint"
+    @pointerleave="light()"
+    @focusout="light()"
   >
-    <!-- The gradient edge is a second background clipped to the border box, so
-         the panel keeps one element and one radius. -->
+    <!-- The hairline edge is a second background clipped to the border box, so
+         the panel keeps one element and one radius. The fill is a gradient of
+         one colour because only a background's last layer can be a plain one. -->
     <label :for="inputId" class="sr-only">Describe what you want to build</label>
     <textarea
       :id="inputId"
@@ -90,11 +97,13 @@
         </button>
       </div>
     </div>
+
+    <span ref="glow" class="lit-glow" aria-hidden="true"></span>
   </form>
 </template>
 
 <script>
-import { defineComponent, ref, onMounted, nextTick } from 'vue'
+import { defineComponent, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/shared/stores/auth'
 import { savePendingIdea, peekPendingIdea } from '@/apps/home/utils/pendingIdea'
@@ -119,6 +128,40 @@ export default defineComponent({
     const text = ref('')
     const focused = ref(false)
     const input = ref(null)
+    const form = ref(null)
+    const glow = ref(null)
+
+    // Puts the light on the lower edge under a button (the submit button when
+    // none is given). Its leading end moves faster than its trailing one, so it
+    // stretches on the way, as the nav bar's does.
+    let litAt = 0
+    const light = (button, slide = true) => {
+      const target = button ?? form.value?.querySelector('[type="submit"]')
+      if (!target || !glow.value) return
+      const panel = form.value.getBoundingClientRect()
+      const box = target.getBoundingClientRect()
+      const left = Math.max(0, box.left - panel.left - 14)
+      const goingRight = left > litAt
+      glow.value.style.setProperty('--glow-left', !slide ? '0s' : goingRight ? '0.46s' : '0.28s')
+      glow.value.style.setProperty('--glow-right', !slide ? '0s' : goingRight ? '0.28s' : '0.46s')
+      glow.value.style.left = `${left}px`
+      glow.value.style.right = `${Math.max(0, panel.right - box.right - 14)}px`
+      litAt = left
+    }
+    const onPoint = (event) => {
+      const button = event.target.closest('button')
+      if (button) light(button)
+    }
+
+    // The buttons move when the box changes width
+    let observer
+    onMounted(() => {
+      light(undefined, false)
+      if (typeof ResizeObserver === 'undefined') return
+      observer = new ResizeObserver(() => light(undefined, false))
+      observer.observe(form.value)
+    })
+    onBeforeUnmount(() => observer?.disconnect())
 
     const grow = () => {
       const el = input.value
@@ -168,7 +211,7 @@ export default defineComponent({
       grow()
     })
 
-    return { text, focused, input, onFocus, onInput, useSuggestion, submit }
+    return { text, focused, input, form, glow, light, onPoint, onFocus, onInput, useSuggestion, submit }
   }
 })
 </script>

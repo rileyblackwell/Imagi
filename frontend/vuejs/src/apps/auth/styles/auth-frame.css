@@ -29,7 +29,7 @@
   max-width: 420px;
   padding: 28px;
   border: 1px solid var(--fm-panel-line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--fm-panel);
   color: var(--fm-panel-text);
   box-shadow: var(--fm-panel-shadow);
