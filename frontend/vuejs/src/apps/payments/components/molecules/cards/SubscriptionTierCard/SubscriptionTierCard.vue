@@ -2,7 +2,7 @@
      and a soft drop, rows on hairlines, and an ink pill button. The
      recommended plan is edged in ink and carries a small label. -->
 <template>
-  <div class="tier" :class="{ 'tier--featured': isPopular }">
+  <div class="tier lit-box" :class="{ 'tier--featured': isPopular }">
     <!-- Name, and the one mark that distinguishes the recommended plan. A
          plan that isn't featured can still carry a quiet status tag. -->
     <div class="tier__head">
@@ -87,7 +87,7 @@ defineEmits<{
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--fm-panel-line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--fm-panel);
   color: var(--fm-panel-text);
   box-shadow: var(--fm-panel-shadow);

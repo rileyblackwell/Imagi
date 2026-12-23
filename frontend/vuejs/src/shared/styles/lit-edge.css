@@ -1,0 +1,79 @@
+/*
+ * Lit edge — the nav bar's lit lower edge (nav-glass.css), on the raised boxes
+ * of every page: the idea prompt, painted frames, product panels, and the main
+ * panel or card of a page (sign in, plans, projects, settings, dialogs).
+ *
+ * Put `.lit-box` on a rounded box that casts a shadow. It draws a thin line
+ * along the box's lower edge and up round its corners, in the wordmark dot's
+ * dawn colours. Flat rows, notes and small tiles stay plain, and so does a box
+ * that scrolls, since the line would scroll with it: light its wrapper instead.
+ *
+ * `.lit-glow` is the pool of light that rests on the edge under a button, as
+ * the bar's does under a link (IdeaPrompt moves it).
+ *
+ * Two themes, following the site's theme setting (`.dark` on <html>).
+ */
+
+/* No specificity, so a box that is already sticky or fixed stays that way */
+:where(.lit-box) {
+  position: relative;
+}
+
+.lit-box::after,
+.lit-glow {
+  --lit-warm: #f47b52;
+  --lit-cool: #9b84ff;
+  --lit-gold: #f0aa2a;
+  --lit-gap: rgba(255, 255, 255, 0.9);
+  --lit-halo: rgba(244, 123, 82, 0.3);
+  --lit-halo-out: rgba(155, 132, 255, 0.16);
+  position: absolute;
+  pointer-events: none;
+}
+
+.dark .lit-box::after,
+.dark .lit-glow {
+  --lit-warm: #ffb48f;
+  --lit-cool: #b9a8ff;
+  --lit-gold: #ffd36e;
+  --lit-gap: rgba(255, 255, 255, 0.55);
+  --lit-halo: rgba(255, 180, 143, 0.34);
+  --lit-halo-out: rgba(185, 168, 255, 0.16);
+}
+
+/* The masks cut the box down to its rim, then fade the line out as it climbs
+   the sides */
+.lit-box::after {
+  content: '';
+  inset: 0;
+  padding: 0 1.5px 2px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg, var(--lit-warm) 10%, var(--lit-gap) 30%, var(--lit-cool) 50%, var(--lit-gap) 70%, var(--lit-gold) 90%
+  );
+  -webkit-mask:
+    linear-gradient(transparent calc(100% - 46px), #000 calc(100% - 12px)) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(transparent calc(100% - 46px), #000 calc(100% - 12px)) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.lit-glow {
+  bottom: 0;
+  z-index: -1;
+  height: 40px;
+  opacity: 0.85;
+  background: radial-gradient(50% 100% at 50% 100%, var(--lit-halo), var(--lit-halo-out) 55%, transparent);
+  transition:
+    left var(--glow-left, 0s) cubic-bezier(0.22, 1, 0.36, 1),
+    right var(--glow-right, 0s) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit-glow {
+    transition: none;
+  }
+}

@@ -70,6 +70,22 @@ describe('IdeaPrompt', () => {
     expect(restoring.emitted('engage')).toBeTruthy()
   })
 
+  it('rests the light under the submit button and slides it to the button pointed at', async () => {
+    const at = { form: [0, 700], chip: [20, 120], submit: [560, 680] }
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const [left, right] = this.matches('form') ? at.form : this.matches('.idea__chip') ? at.chip : at.submit
+      return { left, right } as DOMRect
+    })
+    const wrapper = mount(IdeaPrompt, { props: { suggestions: [{ label: 'Website', text: 'A website for ' }] } })
+    const glow = wrapper.find('.lit-glow').element as HTMLElement
+    expect([glow.style.left, glow.style.right]).toEqual(['546px', '6px'])
+    await wrapper.find('.idea__chip').trigger('pointerover')
+    expect([glow.style.left, glow.style.right]).toEqual(['6px', '566px'])
+    await wrapper.find('form').trigger('pointerleave')
+    expect(glow.style.left).toBe('546px')
+    spy.mockRestore()
+  })
+
   it('gives suggestion chips a visible focus ring and unique descriptive IDs', () => {
     const wrapper = mount(IdeaPrompt, {
       props: {

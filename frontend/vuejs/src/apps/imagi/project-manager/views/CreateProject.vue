@@ -225,7 +225,7 @@
 
                 <!-- The app as it's being described, and the button that
                      creates it -->
-                <aside class="studio__side pm-panel pm-studio min-w-0 min-[960px]:sticky min-[960px]:top-[calc(57px+1.5rem)]">
+                <aside class="studio__side pm-panel pm-studio lit-box min-w-0 min-[960px]:sticky min-[960px]:top-[calc(57px+1.5rem)]">
                   <figure class="studio__preview m-0 grid gap-[10px]">
                     <figcaption class="pm-studio__caption">
                       Your app, as you answer

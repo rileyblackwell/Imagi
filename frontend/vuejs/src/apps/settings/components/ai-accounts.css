@@ -26,7 +26,7 @@
 .ai-accounts__panel {
   padding: 6px 20px;
   border: 1px solid var(--aa-line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--aa-panel);
   color: var(--aa-text);
   box-shadow: var(--aa-shadow);
@@ -186,7 +186,8 @@
   }
 }
 
-.ai-accounts__foot {
+/* Two classes, so it outranks the note's own m-0 */
+.ai-accounts .ai-accounts__foot {
   margin-top: 16px;
   padding-inline: 4px;
 }

@@ -28,7 +28,7 @@
           aria-modal="true"
           aria-labelledby="workspace-settings-title"
           tabindex="-1"
-          class="settings-panel iw-frame relative w-full max-w-2xl rounded-[18px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.06),0_30px_70px_-24px_rgba(0,0,0,0.45)] overflow-hidden focus:[outline:none]"
+          class="settings-panel iw-frame lit-box relative w-full max-w-2xl rounded-[20px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.06),0_30px_70px_-24px_rgba(0,0,0,0.45)] overflow-hidden focus:[outline:none]"
         >
           <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-[color:var(--fm-panel-line)]">
             <h2 id="workspace-settings-title" class="text-[1rem] font-semibold text-sl-text">
