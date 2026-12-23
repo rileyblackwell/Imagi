@@ -26,6 +26,9 @@ import '@/shared/styles/editorial.css'
 // public pages moving onto it. Scoped to `.spotlight`, light and dark.
 import '@/shared/styles/spotlight.css'
 import '@/shared/styles/site-frame.css'
+
+// The top bar's liquid glass
+import '@/shared/styles/nav-glass.css'
 // Frame, the site's look: the home page (.frame-home) and every other page
 // moved onto it (.frame-page).
 import '@/shared/styles/frame.css'
