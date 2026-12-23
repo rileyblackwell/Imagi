@@ -7,7 +7,7 @@
  * dot's dawn colours, and lights up under the link you are on or pointing at.
  *
  * On an ordinary page the slab has round lower corners. On a phone it also
- * stands in from the sides, so the screen doesn't cut its corners off. In an
+ * stands a sliver in from the sides, so the screen doesn't cut its corners off. In an
  * app shell (the build workspace, the docs) panels butt up against the bar, so
  * it is square and full width: `.nav-slab--flush`.
  *
@@ -63,7 +63,7 @@
 
 @media (max-width: 767px) {
   .nav-slab:not(.nav-slab--flush) {
-    --nav-side: 8px;
+    --nav-side: 3px;
   }
 }
 
@@ -72,7 +72,7 @@
 .nav-slab__glass {
   position: absolute;
   inset: -40px var(--nav-side) calc(-1 * var(--nav-menu-h, 0px));
-  border-radius: 0 0 28px 28px;
+  border-radius: 0 0 24px 24px;
   background: linear-gradient(180deg, var(--glass-top) 40px, var(--glass-tint));
   box-shadow:
     inset 0 -10px 16px -10px var(--glass-shine),

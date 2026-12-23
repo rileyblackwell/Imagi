@@ -21,7 +21,7 @@
     <span ref="glass" class="nav-slab__glass" aria-hidden="true"><span class="nav-slab__lip"></span></span>
     <span v-show="menuHeight === 0" ref="glow" class="nav-slab__glow" aria-hidden="true"></span>
 
-    <div class="relative h-full px-6 sm:px-8 lg:px-12" :class="fluid ? 'w-full' : 'max-w-7xl mx-auto'">
+    <div class="relative h-full px-5 sm:px-8 lg:px-12" :class="fluid ? 'w-full' : 'max-w-7xl mx-auto'">
       <!-- The bar is fixed, so in an app shell everything below it is pushed
            down by the `nav` spacing token (tailwind.config.js): the flush
            slab's height plus its hairline. Change one and change the other. -->
@@ -134,7 +134,7 @@ onMounted(() => {
   if (glass.value) {
     detachGlass = attachLiquidGlass(
       glass.value,
-      props.flush ? { radius: 0, rim: 20, pull: 24, split: 0.13 } : { radius: 28, rim: 28, pull: 40, split: 0.13 }
+      props.flush ? { radius: 0, rim: 20, pull: 24, split: 0.13 } : { radius: 24, rim: 28, pull: 40, split: 0.13 }
     )
   }
   if (typeof ResizeObserver === 'undefined') return
