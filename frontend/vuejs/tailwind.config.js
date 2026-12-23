@@ -119,11 +119,11 @@ export default {
         ],
       },
       spacing: {
-        // The fixed top bar's true height: BaseNavbar's h-14 row plus its 1px
-        // bottom hairline. Anything that sits under the bar (the shell's
+        // The fixed top bar's height in an app shell: the flush slab's 56px plus
+        // its 1px hairline. Anything that sits under the bar (the shell's
         // sidebar, main content and mobile scrim) offsets by this, so the
         // panels sit flush against it instead of leaving a dead strip.
-        // Keep in sync with the row height in BaseNavbar.vue.
+        // Keep in sync with --nav-h in shared/styles/nav-glass.css.
         'nav': 'calc(3.5rem + 1px)',
       },
       // Gradients and layered backgrounds from spotlight.css: `bg-sl-grad`.

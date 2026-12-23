@@ -1,0 +1,188 @@
+/*
+ * Nav glass — the top bar's liquid glass ("Pane").
+ *
+ * The bar is one slab of clear glass across the top of the page. Its lower
+ * edge is the thick part: it bends the page as it passes under
+ * (shared/utils/liquidGlass.ts, in browsers that can), carries the wordmark
+ * dot's dawn colours, and lights up under the link you are on or pointing at.
+ *
+ * On an ordinary page the slab has round lower corners and thins as you scroll
+ * down. In an app shell (the build workspace, the docs) panels butt up against
+ * the bar, so it is square and keeps one height: `.nav-slab--flush`.
+ *
+ * Two themes, following the site's theme setting (`.dark` on <html>). Dark
+ * glass holds more tint, so white labels stay readable over a white screenshot.
+ */
+
+.nav-slab,
+.nav-glass-panel {
+  --glass-top: rgba(255, 255, 255, 0.72);
+  --glass-tint: rgba(255, 255, 255, 0.4);
+  --glass-solid: rgba(255, 255, 255, 0.8);
+  --glass-shine: rgba(255, 255, 255, 1);
+  --glass-rim: rgba(255, 255, 255, 0.35);
+  --glass-edge: rgba(20, 20, 30, 0.12);
+  --glass-drop: rgba(20, 20, 40, 0.26);
+  --glass-hover: rgba(255, 255, 255, 0.7);
+  --glass-warm: #f47b52;
+  --glass-cool: #9b84ff;
+  --glass-gold: #f0aa2a;
+  --glass-halo: rgba(244, 123, 82, 0.42);
+  --glass-halo-out: rgba(155, 132, 255, 0.2);
+  --glass-label: #3c3c3e;
+  /* The plain blur is for browsers without the bend; the bend needs less */
+  --glass-blur: 14px;
+  --glass-blur-bent: 4px;
+  --glass-saturate: 1.7;
+}
+
+.dark :is(.nav-slab, .nav-glass-panel) {
+  --glass-top: rgba(18, 18, 22, 0.8);
+  --glass-tint: rgba(22, 22, 26, 0.62);
+  --glass-solid: rgba(26, 26, 30, 0.82);
+  --glass-shine: rgba(255, 255, 255, 0.42);
+  --glass-rim: rgba(255, 255, 255, 0.08);
+  --glass-edge: rgba(0, 0, 0, 0.6);
+  --glass-drop: rgba(0, 0, 0, 0.8);
+  --glass-hover: rgba(255, 255, 255, 0.1);
+  --glass-warm: #ffb48f;
+  --glass-cool: #d9cfff;
+  --glass-gold: #ffd36e;
+  --glass-halo: rgba(255, 180, 143, 0.5);
+  --glass-halo-out: rgba(185, 168, 255, 0.2);
+  --glass-label: #dedee2;
+}
+
+/* --- The slab ------------------------------------------------------------- */
+
+.nav-slab {
+  --nav-h: 68px;
+  height: var(--nav-h);
+  transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-slab--thin,
+.nav-slab--flush {
+  --nav-h: 56px;
+}
+
+/* The glass runs 40px past the top of the screen, so only its sides and lower
+   edge ever show. It grows down over an open phone menu (--nav-menu-h). */
+.nav-slab__glass {
+  position: absolute;
+  inset: -40px 0 calc(-1 * var(--nav-menu-h, 0px));
+  border-radius: 0 0 30px 30px;
+  background: linear-gradient(180deg, var(--glass-top) 40px, var(--glass-tint));
+  box-shadow:
+    inset 0 -10px 16px -10px var(--glass-shine),
+    0 1px 0 var(--glass-edge),
+    0 18px 36px -18px var(--glass-drop);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  transition: bottom 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-slab--open .nav-slab__glass,
+.nav-glass-panel {
+  --glass-blur-bent: 11px;
+}
+
+.nav-slab--open .nav-slab__glass {
+  background: linear-gradient(180deg, var(--glass-solid), var(--glass-solid));
+}
+
+.nav-slab--flush .nav-slab__glass {
+  border-radius: 0;
+  box-shadow: inset 0 -10px 16px -10px var(--glass-shine), 0 1px 0 var(--glass-edge);
+}
+
+/* The lit lower edge, in the wordmark dot's colours */
+.nav-slab__lip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 0 1.5px 2px;
+  background: linear-gradient(
+    90deg, transparent, #ffb48f 12%, #ffffff 28%, #b9a8ff 50%, #ffffff 72%, #ffd36e 88%, transparent
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.dark .nav-slab__lip {
+  opacity: 0.75;
+}
+
+/* The light under a link. Its leading end moves faster than its trailing one,
+   so it stretches on the way (BaseNavbar sets the two times). */
+.nav-slab__glow {
+  position: absolute;
+  bottom: 0;
+  height: 34px;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 100%, var(--glass-halo), var(--glass-halo-out) 55%, transparent);
+  transition:
+    left var(--glow-left, 0.3s) cubic-bezier(0.22, 1, 0.36, 1),
+    right var(--glow-right, 0.3s) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+
+.nav-slab__glow::after {
+  content: '';
+  position: absolute;
+  inset: auto 14% 0;
+  height: 2.5px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, transparent, var(--glass-warm) 22%, var(--glass-cool) 55%, var(--glass-gold) 80%, transparent);
+}
+
+/* --- The Product menu: a smaller piece of the same glass ------------------- */
+
+.spotlight.nav-glass-panel {
+  border-radius: 24px;
+  background: var(--glass-solid);
+  box-shadow:
+    inset 0 1px 1px var(--glass-shine),
+    0 0 0 0.5px var(--glass-edge),
+    0 2px 5px rgba(20, 20, 40, 0.06),
+    0 18px 36px -14px var(--glass-drop);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+.nav-glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, var(--glass-shine), var(--glass-rim) 28%, transparent 50%, var(--glass-rim) 72%, var(--glass-shine));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-slab,
+  .nav-slab__glass,
+  .nav-slab__glow {
+    transition: none;
+  }
+}
+
+/* No see-through surfaces for people who ask for less transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .nav-slab,
+  .nav-glass-panel {
+    --glass-top: #ffffff;
+    --glass-tint: #ffffff;
+    --glass-solid: #ffffff;
+  }
+
+  .dark :is(.nav-slab, .nav-glass-panel) {
+    --glass-top: #18181b;
+    --glass-tint: #18181b;
+    --glass-solid: #18181b;
+  }
+}

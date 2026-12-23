@@ -13,9 +13,9 @@
     <button
       type="button"
       class="site-nav-link group relative inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-[0.875rem] whitespace-nowrap bg-transparent
-             [transition:color_0.2s_cubic-bezier(0.22,1,0.36,1),background-color_0.2s_cubic-bezier(0.22,1,0.36,1)]
-             hover:text-sl-text hover:bg-sl-chip-bg-hover aria-expanded:text-sl-text aria-expanded:bg-sl-chip-bg-hover"
-      :class="active ? 'is-active text-sl-text font-semibold' : 'text-sl-muted font-medium'"
+             [transition:color_0.2s_cubic-bezier(0.22,1,0.36,1)]
+             hover:text-sl-text aria-expanded:text-sl-text"
+      :class="active ? 'is-active text-sl-text font-semibold' : 'text-[color:var(--glass-label)] font-medium'"
       aria-haspopup="true"
       :aria-expanded="isOpen ? 'true' : 'false'"
       @click="toggleDropdown"
@@ -33,23 +33,19 @@
     </button>
 
     <transition
-      enter-active-class="transition ease-out duration-200"
-      enter-from-class="opacity-0 scale-95 -translate-y-2"
-      enter-to-class="opacity-100 scale-100 translate-y-0"
-      leave-active-class="transition ease-in duration-150"
-      leave-from-class="opacity-100 scale-100 translate-y-0"
-      leave-to-class="opacity-0 scale-95 -translate-y-2"
+      enter-active-class="transition-transform ease-[cubic-bezier(0.3,1.4,0.45,1)] duration-300 motion-reduce:transition-none"
+      enter-from-class="scale-75 -translate-y-2"
+      enter-to-class="scale-100 translate-y-0"
+      leave-active-class="transition-transform ease-in duration-100 motion-reduce:transition-none"
+      leave-from-class="scale-100 translate-y-0"
+      leave-to-class="scale-75 -translate-y-2"
     >
       <div v-show="isOpen" class="absolute left-1/2 -translate-x-1/2 pt-3 w-max origin-top z-50">
-        <!-- The panel is a plain Frame card: `.spotlight` brings the --sl-*
-             tokens (the navbar sits outside every page's .spotlight root) and
-             `.site-frame` sets them to the Frame look, so it is a flat surface
-             with a hairline edge and a soft shadow. `!` so the surface
-             outranks `.spotlight`'s own page background. -->
-        <div
-          class="spotlight site-frame nav-menu relative min-w-[300px] p-[6px] border border-sl-line rounded-[18px]
-                 !bg-sl-surface [box-shadow:var(--sf-panel-shadow)] overflow-hidden isolate"
-        >
+        <!-- A smaller piece of the bar's glass (shared/styles/nav-glass.css).
+             `.spotlight.site-frame` brings the Frame look's --sl-* tokens,
+             since the navbar sits outside every page's .spotlight root. The
+             panel never fades: a see-through parent switches its blur off. -->
+        <div ref="panel" class="spotlight site-frame nav-menu nav-glass-panel relative min-w-[300px] p-[6px] overflow-hidden isolate">
           <slot name="menu"></slot>
         </div>
       </div>
@@ -58,7 +54,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed, type SlotsType } from 'vue'
+import { defineComponent, computed, ref, onMounted, onUnmounted, type SlotsType } from 'vue'
+import { attachLiquidGlass } from '@/shared/utils/liquidGlass'
 
 export default defineComponent({
   name: 'SiteNavbarDropdown',
@@ -104,7 +101,18 @@ export default defineComponent({
       isOpen.value = !isOpen.value
     }
 
+    const panel = ref<HTMLElement>()
+    let detachGlass = () => {}
+    onMounted(() => {
+      if (panel.value) detachGlass = attachLiquidGlass(panel.value, { radius: 24, rim: 18, pull: 22 })
+    })
+    onUnmounted(() => {
+      if (closeTimer) clearTimeout(closeTimer)
+      detachGlass()
+    })
+
     return {
+      panel,
       isOpen,
       openDropdown,
       startCloseTimer,

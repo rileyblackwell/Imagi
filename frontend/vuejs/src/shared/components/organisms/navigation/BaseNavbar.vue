@@ -1,3 +1,6 @@
+<!-- The top bar's frame: one slab of liquid glass with the wordmark and three
+     slots. Its look lives in shared/styles/nav-glass.css and the bending edge
+     in shared/utils/liquidGlass.ts. -->
 <template>
   <!-- top-0 left-0 right-0 is load-bearing, not decoration. A fixed box with
        `top: auto` is painted at its *static* position — where it would have sat
@@ -7,24 +10,28 @@
        so for one layout pass the outgoing page is still in flow above the
        incoming one, and the bar resolves to the bottom of the page you just
        left. It stayed there until the next reload. -->
-  <!-- Crisp text, and a hairline shadow under the border that stays 1px at
-       any DPI. The 20px blur is `!` because it used to be a scoped rule that
-       outranked the blur a layout passes in (DashboardLayout's backdrop-blur-md). -->
   <nav
     aria-label="Primary"
-    class="crisp-text fixed top-0 left-0 right-0 z-50 w-full overflow-visible font-body bg-canvas/80 backdrop-blur-xl
-           supports-[backdrop-filter:blur(20px)]:!backdrop-blur-[20px]
-           border-b border-ink/[0.08] dark:border-white/[0.08]
-           transition-[background-color,border-color,box-shadow] duration-300"
-    :class="isScrolled
-      ? 'shadow-[0_6px_24px_-12px_rgba(20,21,30,0.12)] dark:shadow-[0_8px_28px_-12px_rgba(0,0,0,0.65)]'
-      : '[box-shadow:0_1px_0_0_rgba(15,23,42,0.02)] dark:[box-shadow:0_1px_0_0_rgba(255,255,255,0.03)]'"
+    class="nav-slab crisp-text fixed top-0 left-0 right-0 z-50 w-full overflow-visible font-body"
+    :class="{ 'nav-slab--flush': flush, 'nav-slab--thin': isThin, 'nav-slab--open': menuHeight > 0 }"
+    :style="{ '--nav-menu-h': `${menuHeight}px` }"
   >
-    <div class="relative px-6 sm:px-8 lg:px-12" :class="fluid ? 'w-full' : 'max-w-7xl mx-auto'">
-      <!-- The bar is fixed, so everything below it is pushed down by the
-           `nav` spacing token (tailwind.config.js) — this row's height plus
-           the hairline above. Change one and change the other. -->
-      <div class="relative flex items-center h-14">
+    <!-- The glass is a sibling of the bar's content, not its parent: a menu
+         inside a blurred box can't blur the page behind it. -->
+    <span ref="glass" class="nav-slab__glass" aria-hidden="true"><span class="nav-slab__lip"></span></span>
+    <span v-show="menuHeight === 0" ref="glow" class="nav-slab__glow" aria-hidden="true"></span>
+
+    <div class="relative h-full px-6 sm:px-8 lg:px-12" :class="fluid ? 'w-full' : 'max-w-7xl mx-auto'">
+      <!-- The bar is fixed, so in an app shell everything below it is pushed
+           down by the `nav` spacing token (tailwind.config.js): the flush
+           slab's height plus its hairline. Change one and change the other. -->
+      <div
+        class="relative flex items-center h-full"
+        @pointerover="onPoint"
+        @focusin="onPoint"
+        @pointerleave="lightCurrent"
+        @focusout="lightCurrent"
+      >
         <!-- Left section -->
         <div class="flex items-center z-10">
           <!-- Leading slot sits before the wordmark (e.g. the sidebar toggle) -->
@@ -46,14 +53,20 @@
         </div>
       </div>
     </div>
+
+    <!-- A menu the slab grows down to hold (the phone menu) -->
+    <div ref="menu" class="absolute top-full inset-x-0">
+      <slot name="menu"></slot>
+    </div>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, onUpdated } from 'vue'
 import { ImagiLogo } from '@/shared/components/molecules'
+import { attachLiquidGlass } from '@/shared/utils/liquidGlass'
 
-defineProps({
+const props = defineProps({
   /**
    * When true, the navbar spans the full viewport width with edge padding,
    * keeping the logo and actions in the true corners at every screen size.
@@ -62,21 +75,109 @@ defineProps({
   fluid: {
     type: Boolean,
     default: false
+  },
+  /**
+   * For app shells, whose panels sit right against the bar: square corners and
+   * one fixed height. Otherwise the slab is rounded and thins on scroll.
+   */
+  flush: {
+    type: Boolean,
+    default: false
   }
 })
 
-const isScrolled = ref(false)
+const glass = ref<HTMLElement>()
+const glow = ref<HTMLElement>()
+const menu = ref<HTMLElement>()
+const menuHeight = ref(0)
 
+// Thin on the way down, full again near the top or on the way back up
+const isThin = ref(false)
+let lastY = 0
 const updateScroll = () => {
-  isScrolled.value = window.scrollY > 8
+  const y = window.scrollY
+  const moved = y - lastY
+  lastY = y
+  if (y < 60) isThin.value = false
+  else if (moved > 2) isThin.value = true
+  else if (moved < -6) isThin.value = false
 }
 
+// The light on the lower edge sits under the link being pointed at, or else
+// under the current page's link.
+let isLit = false
+let litAt = 0
+const light = (link: HTMLElement | null | undefined, slide = true) => {
+  const el = glow.value
+  if (!el?.parentElement) return
+  if (!link?.offsetWidth) {
+    el.style.opacity = '0'
+    isLit = false
+    return
+  }
+  const bar = el.parentElement.getBoundingClientRect()
+  const box = link.getBoundingClientRect()
+  const left = box.left - bar.left - 14
+  const goingRight = left > litAt
+  const move = slide && isLit
+  el.style.setProperty('--glow-left', !move ? '0s' : goingRight ? '0.46s' : '0.28s')
+  el.style.setProperty('--glow-right', !move ? '0s' : goingRight ? '0.28s' : '0.46s')
+  el.style.left = `${left}px`
+  el.style.right = `${bar.right - box.right - 14}px`
+  el.style.opacity = '1'
+  litAt = left
+  isLit = true
+}
+
+const currentLink = () =>
+  Array.from(glow.value?.parentElement?.querySelectorAll<HTMLElement>('.site-nav-link.is-active') ?? [])
+    .find((link) => link.offsetWidth)
+const lightCurrent = () => light(currentLink())
+const onPoint = (event: Event) => {
+  const link = (event.target as HTMLElement).closest<HTMLElement>('.site-nav-link')
+  if (link) light(link)
+}
+
+let detachGlass = () => {}
+let observer: ResizeObserver | undefined
+
 onMounted(() => {
-  updateScroll()
+  lastY = window.scrollY
   window.addEventListener('scroll', updateScroll, { passive: true })
+  light(currentLink(), false)
+  if (glass.value) {
+    detachGlass = attachLiquidGlass(
+      glass.value,
+      props.flush ? { radius: 0, rim: 20, pull: 24, split: 0.13 } : { radius: 30, rim: 28, pull: 40, split: 0.13 }
+    )
+  }
+  if (typeof ResizeObserver === 'undefined') return
+  // Follows the menu opening and closing, and links that move when the window
+  // or the typeface changes
+  observer = new ResizeObserver((entries) => {
+    menuHeight.value = menu.value?.offsetHeight ?? 0
+    if (entries.some((entry) => entry.target !== menu.value)) light(currentLink(), false)
+  })
+  if (menu.value) observer.observe(menu.value)
+  const center = menu.value?.parentElement?.querySelector('.justify-center')
+  if (center) {
+    observer.observe(center)
+    if (center.firstElementChild) observer.observe(center.firstElementChild)
+  }
+})
+
+// The slots re-render inside this component, so a new current page lands here
+let lastCurrent: HTMLElement | undefined
+onUpdated(() => {
+  const link = currentLink()
+  if (link === lastCurrent) return
+  lastCurrent = link
+  light(link)
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', updateScroll)
+  observer?.disconnect()
+  detachGlass()
 })
 </script>

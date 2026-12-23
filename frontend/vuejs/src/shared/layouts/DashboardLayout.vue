@@ -20,8 +20,8 @@
          actually guarantees the document can never scroll — see the comment
          there for why sizing alone is not enough. -->
     <div class="flex" :class="appShell ? 'h-full min-h-0 overflow-hidden' : 'min-h-screen'">
-      <!-- Sidebar: the same glass as the navbar (bg-white/80 blur + hairline),
-           so the top bar and the panel read as one continuous frame around the
+      <!-- Sidebar: frosted, with the same hairline the navbar's glass has, so
+           the top bar and the panel read as one continuous frame around the
            page. On mobile it drops below the navbar and becomes an off-canvas
            drawer that floats over the content.
 
@@ -75,11 +75,11 @@
           isSidebarCollapsed ? '' : contentOffsetClass
         ]"
       >
-        <!-- Navbar. It anchors itself to the top of the viewport; this only
-             restates the surface it wears inside the app shell. -->
+        <!-- Navbar. It anchors itself to the top of the viewport; `flush` keeps
+             it square and one height, so the panels below sit against it. -->
         <SiteNavbar
           v-if="siteNav"
-          class="z-20 bg-canvas/80 backdrop-blur-md border-b border-ink/[0.08] dark:border-white/[0.08]"
+          flush
         >
           <template #left-leading>
             <SidebarToggle
@@ -90,15 +90,10 @@
             />
           </template>
         </SiteNavbar>
-        <!-- The glide's curve again; `!` because the bar's own
-             transition-colors would otherwise win. (The site bar above never
-             took this: its root is a fragment, so the old scoped rule did not
-             reach it, and it keeps the bar's own colour transition.) -->
         <BaseNavbar
           v-else
-          class="z-20 bg-canvas/80 backdrop-blur-md border-b border-ink/[0.08] dark:border-white/[0.08]
-                 ![transition:margin_0.32s_var(--app-ease),left_0.32s_var(--app-ease)] motion-reduce:![transition:none]"
           fluid
+          flush
         >
           <!-- The permanent show/hide control, pinned to the far left of the
                top bar (before the wordmark) so collapsing the panel never
