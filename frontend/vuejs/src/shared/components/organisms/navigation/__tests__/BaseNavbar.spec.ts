@@ -42,14 +42,18 @@ describe('BaseNavbar', () => {
     expect(fluidRow.find('nav > div').classes()).not.toContain('max-w-7xl')
   })
 
-  it('keeps one look however far the page is scrolled', async () => {
+  it('is taller at the top of the page and slims once it is scrolled', async () => {
     const w = mount(BaseNavbar, { global: { stubs: { ImagiLogo: true } } })
-    const before = w.find('nav').classes()
-    Object.defineProperty(window, 'scrollY', { value: 300, configurable: true })
-    window.dispatchEvent(new Event('scroll'))
-    await w.vm.$nextTick()
-    expect(w.find('nav').classes()).toEqual(before)
-    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+    const scrollTo = async (y: number) => {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
+      window.dispatchEvent(new Event('scroll'))
+      await w.vm.$nextTick()
+    }
+    expect(w.find('nav').classes()).not.toContain('nav-slab--thin')
+    await scrollTo(300)
+    expect(w.find('nav').classes()).toContain('nav-slab--thin')
+    await scrollTo(0)
+    expect(w.find('nav').classes()).not.toContain('nav-slab--thin')
     w.unmount()
   })
 
