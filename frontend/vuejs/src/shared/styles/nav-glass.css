@@ -6,10 +6,11 @@
  * (shared/utils/liquidGlass.ts, in browsers that can), carries the wordmark
  * dot's dawn colours, and lights up under the link you are on or pointing at.
  *
- * On an ordinary page the slab has round lower corners. On a phone it also
- * stands a sliver in from the sides, so the screen doesn't cut its corners off. In an
- * app shell (the build workspace, the docs) panels butt up against the bar, so
- * it is square and full width: `.nav-slab--flush`.
+ * On an ordinary page the slab has round lower corners, and is a little taller
+ * at the top of the page than below it. On a phone it also stands a sliver in
+ * from the sides, so the screen doesn't cut its corners off. In an app shell
+ * (the build workspace, the docs) panels butt up against the bar, so it is
+ * square, full width and one height: `.nav-slab--flush`.
  *
  * Two themes, following the site's theme setting (`.dark` on <html>). Dark
  * glass holds more tint, so white labels stay readable over a white screenshot.
@@ -58,6 +59,12 @@
 
 .nav-slab {
   --nav-side: 0px;
+  height: 64px;
+  transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-slab--thin,
+.nav-slab--flush {
   height: 56px;
 }
 
@@ -187,6 +194,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nav-slab,
   .nav-slab__glass,
   .nav-slab__glow {
     transition: none;

@@ -13,7 +13,7 @@
   <nav
     aria-label="Primary"
     class="nav-slab crisp-text fixed top-0 left-0 right-0 z-50 w-full overflow-visible font-body"
-    :class="{ 'nav-slab--flush': flush, 'nav-slab--open': menuHeight > 0 }"
+    :class="{ 'nav-slab--flush': flush, 'nav-slab--thin': isThin, 'nav-slab--open': menuHeight > 0 }"
     :style="{ '--nav-menu-h': `${menuHeight}px` }"
   >
     <!-- The glass is a sibling of the bar's content, not its parent: a menu
@@ -78,7 +78,8 @@ const props = defineProps({
   },
   /**
    * For app shells, whose panels sit right against the bar: a square bar the
-   * full width of the screen. Otherwise the slab has round lower corners.
+   * full width of the screen, at one height. Otherwise the slab has round lower
+   * corners and is a little taller at the top of the page.
    */
   flush: {
     type: Boolean,
@@ -90,6 +91,12 @@ const glass = ref<HTMLElement>()
 const glow = ref<HTMLElement>()
 const menu = ref<HTMLElement>()
 const menuHeight = ref(0)
+
+// A little taller at the top of the page, slim everywhere below it
+const isThin = ref(false)
+const updateScroll = () => {
+  isThin.value = window.scrollY > 24
+}
 
 // The light on the lower edge sits under the link being pointed at, or else
 // under the current page's link.
@@ -130,6 +137,8 @@ let detachGlass = () => {}
 let observer: ResizeObserver | undefined
 
 onMounted(() => {
+  updateScroll()
+  window.addEventListener('scroll', updateScroll, { passive: true })
   light(currentLink(), false)
   if (glass.value) {
     detachGlass = attachLiquidGlass(
@@ -162,6 +171,7 @@ onUpdated(() => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('scroll', updateScroll)
   observer?.disconnect()
   detachGlass()
 })
