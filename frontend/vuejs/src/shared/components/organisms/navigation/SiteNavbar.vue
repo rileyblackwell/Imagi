@@ -103,7 +103,7 @@
         v-if="isAuthenticated && isMobileMenuOpen"
         id="site-nav-sheet"
         class="spotlight site-frame !bg-transparent md:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto grid gap-0
-               pb-[1.4rem] pr-[max(1.5rem,env(safe-area-inset-right,0px))] pl-[max(1.5rem,env(safe-area-inset-left,0px))]"
+               pb-[1.4rem] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pl-[max(1.25rem,env(safe-area-inset-left,0px))] sm:px-8"
       >
         <div class="grid gap-[2px] pt-3 pb-[0.85rem] border-b border-b-sl-line">
           <p class="mb-1 text-[14px] text-[color:var(--glass-label)]">Product</p>
