@@ -6,9 +6,10 @@
  * (shared/utils/liquidGlass.ts, in browsers that can), carries the wordmark
  * dot's dawn colours, and lights up under the link you are on or pointing at.
  *
- * On an ordinary page the slab has round lower corners and thins as you scroll
- * down. In an app shell (the build workspace, the docs) panels butt up against
- * the bar, so it is square and keeps one height: `.nav-slab--flush`.
+ * On an ordinary page the slab has round lower corners. On a phone it also
+ * stands in from the sides, so the screen doesn't cut its corners off. In an
+ * app shell (the build workspace, the docs) panels butt up against the bar, so
+ * it is square and full width: `.nav-slab--flush`.
  *
  * Two themes, following the site's theme setting (`.dark` on <html>). Dark
  * glass holds more tint, so white labels stay readable over a white screenshot.
@@ -56,22 +57,22 @@
 /* --- The slab ------------------------------------------------------------- */
 
 .nav-slab {
-  --nav-h: 68px;
-  height: var(--nav-h);
-  transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-side: 0px;
+  height: 56px;
 }
 
-.nav-slab--thin,
-.nav-slab--flush {
-  --nav-h: 56px;
+@media (max-width: 767px) {
+  .nav-slab:not(.nav-slab--flush) {
+    --nav-side: 8px;
+  }
 }
 
 /* The glass runs 40px past the top of the screen, so only its sides and lower
    edge ever show. It grows down over an open phone menu (--nav-menu-h). */
 .nav-slab__glass {
   position: absolute;
-  inset: -40px 0 calc(-1 * var(--nav-menu-h, 0px));
-  border-radius: 0 0 30px 30px;
+  inset: -40px var(--nav-side) calc(-1 * var(--nav-menu-h, 0px));
+  border-radius: 0 0 28px 28px;
   background: linear-gradient(180deg, var(--glass-top) 40px, var(--glass-tint));
   box-shadow:
     inset 0 -10px 16px -10px var(--glass-shine),
@@ -111,6 +112,28 @@
 
 .dark .nav-slab__lip {
   opacity: 0.75;
+}
+
+/* Standing in from the sides, the edge is drawn the whole way round */
+@media (max-width: 767px) {
+  .nav-slab:not(.nav-slab--flush) .nav-slab__glass {
+    box-shadow:
+      inset 0 -10px 16px -10px var(--glass-shine),
+      0 0 0 0.5px var(--glass-edge),
+      0 18px 36px -18px var(--glass-drop);
+  }
+
+  .nav-slab:not(.nav-slab--flush) .nav-slab__lip {
+    background: linear-gradient(90deg, #ffb48f 14%, #ffffff 30%, #b9a8ff 50%, #ffffff 70%, #ffd36e 86%);
+    -webkit-mask:
+      linear-gradient(transparent calc(100% - 50px), #000 calc(100% - 16px)) intersect,
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(transparent calc(100% - 50px), #000 calc(100% - 16px)) intersect,
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
 }
 
 /* The light under a link. Its leading end moves faster than its trailing one,
@@ -164,7 +187,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-slab,
   .nav-slab__glass,
   .nav-slab__glow {
     transition: none;

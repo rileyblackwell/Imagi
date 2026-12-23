@@ -13,7 +13,7 @@
   <nav
     aria-label="Primary"
     class="nav-slab crisp-text fixed top-0 left-0 right-0 z-50 w-full overflow-visible font-body"
-    :class="{ 'nav-slab--flush': flush, 'nav-slab--thin': isThin, 'nav-slab--open': menuHeight > 0 }"
+    :class="{ 'nav-slab--flush': flush, 'nav-slab--open': menuHeight > 0 }"
     :style="{ '--nav-menu-h': `${menuHeight}px` }"
   >
     <!-- The glass is a sibling of the bar's content, not its parent: a menu
@@ -77,8 +77,8 @@ const props = defineProps({
     default: false
   },
   /**
-   * For app shells, whose panels sit right against the bar: square corners and
-   * one fixed height. Otherwise the slab is rounded and thins on scroll.
+   * For app shells, whose panels sit right against the bar: a square bar the
+   * full width of the screen. Otherwise the slab has round lower corners.
    */
   flush: {
     type: Boolean,
@@ -90,18 +90,6 @@ const glass = ref<HTMLElement>()
 const glow = ref<HTMLElement>()
 const menu = ref<HTMLElement>()
 const menuHeight = ref(0)
-
-// Thin on the way down, full again near the top or on the way back up
-const isThin = ref(false)
-let lastY = 0
-const updateScroll = () => {
-  const y = window.scrollY
-  const moved = y - lastY
-  lastY = y
-  if (y < 60) isThin.value = false
-  else if (moved > 2) isThin.value = true
-  else if (moved < -6) isThin.value = false
-}
 
 // The light on the lower edge sits under the link being pointed at, or else
 // under the current page's link.
@@ -142,13 +130,11 @@ let detachGlass = () => {}
 let observer: ResizeObserver | undefined
 
 onMounted(() => {
-  lastY = window.scrollY
-  window.addEventListener('scroll', updateScroll, { passive: true })
   light(currentLink(), false)
   if (glass.value) {
     detachGlass = attachLiquidGlass(
       glass.value,
-      props.flush ? { radius: 0, rim: 20, pull: 24, split: 0.13 } : { radius: 30, rim: 28, pull: 40, split: 0.13 }
+      props.flush ? { radius: 0, rim: 20, pull: 24, split: 0.13 } : { radius: 28, rim: 28, pull: 40, split: 0.13 }
     )
   }
   if (typeof ResizeObserver === 'undefined') return
@@ -176,7 +162,6 @@ onUpdated(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', updateScroll)
   observer?.disconnect()
   detachGlass()
 })
