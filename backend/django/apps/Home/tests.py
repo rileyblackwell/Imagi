@@ -1,8 +1,12 @@
 """Tests for the ops/diagnostic endpoints."""
 
+import os
+import subprocess
+import sys
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.conf import settings
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 
@@ -79,3 +83,31 @@ class DatabaseStatusDisclosureTests(TestCase):
         self.assertNotIn('postgres.railway.internal', serialized)
         self.assertNotIn('5432', serialized)
         self.assertNotIn('password authentication', serialized)
+
+
+class DatabaseConnectionLifetimeTests(SimpleTestCase):
+    """Production must not keep database connections open between requests.
+
+    ASGI gives each request its own thread and Django keeps connections per
+    thread, so a persistent one is never picked up again. With CONN_MAX_AGE at
+    600, health checks alone left idle connections piling up on Postgres.
+    """
+
+    def test_postgres_connections_close_with_the_request(self):
+        # Tests run on SQLite, so load the settings afresh the way production
+        # does, with DATABASE_URL set. Nothing connects to it.
+        env = {
+            **os.environ,
+            'DATABASE_URL': 'postgres://user:pw@db.invalid:5432/imagi',
+            'DJANGO_SECRET_KEY': 'test-only',
+        }
+        result = subprocess.run(
+            [sys.executable, '-c',
+             'from imagi.settings import DATABASES as d;'
+             'print(d["default"]["ENGINE"], d["default"].get("CONN_MAX_AGE", 0))'],
+            cwd=settings.BASE_DIR, env=env, capture_output=True, text=True, check=True,
+        )
+
+        self.assertEqual(
+            result.stdout.split(), ['django.db.backends.postgresql', '0'],
+        )
