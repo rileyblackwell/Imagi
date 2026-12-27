@@ -158,7 +158,12 @@ if DATABASE_URL:
             'PASSWORD': _db.password or '',
             'HOST': _db.hostname or '',
             'PORT': str(_db.port) if _db.port else '',
-            'CONN_MAX_AGE': 600,
+            # Close the connection when each request ends. Under ASGI every
+            # request runs on a thread of its own and connections belong to
+            # threads, so a kept one is never reused: it only sits open,
+            # holding one of Postgres's slots. Django's docs say to leave
+            # persistent connections off under ASGI for this reason.
+            'CONN_MAX_AGE': 0,
         }
     }
 else:
