@@ -613,7 +613,7 @@
         <!-- min-w-0 + overflow-hidden lets the chips truncate rather than
              shove the send button off the edge on a narrow sidebar. -->
         <div class="flex flex-nowrap items-center gap-1 min-w-0 flex-1 overflow-hidden">
-          <!-- Model + reasoning: one chip naming both ("Opus 5.5 · Medium"),
+          <!-- Model + reasoning: one chip naming both ("Opus 5.6 · Medium"),
                opening the model list and the effort meter together. -->
           <div ref="tuneRoot" class="min-w-0">
             <button
@@ -1082,8 +1082,8 @@ const effortOptions = computed<ReasoningEffortOption[]>(() =>
 // gracefully if the lineup changes before this table does.
 const MODEL_RANK: Record<string, number> = {
   'claude-haiku-5-5': 0,
-  'claude-sonnet-5-5': 1,
-  'claude-opus-5-5': 2,
+  'claude-sonnet-5-6': 1,
+  'claude-opus-5-6': 2,
   'claude-fable-5-2': 3,
   'gpt-6-luna': 10,
   'gpt-6.1-terra': 11,
@@ -1116,7 +1116,7 @@ const modelIndex = computed(() =>
 )
 
 /** The distinctive part of the model name for the chip
- *  ("Haiku 5.5", "Opus 5.5", "Fable 5.2"), dropping the "Claude" prefix. */
+ *  ("Haiku 5.5", "Opus 5.6", "Fable 5.2"), dropping the "Claude" prefix. */
 function modelShortName(id?: string | null): string {
   const model = orderedModels.value.find(m => m.id === id) ?? currentModel.value
   if (!model) return 'Model'
@@ -1127,8 +1127,8 @@ function modelShortName(id?: string | null): string {
 // sends no copy, and the composer's fallback list has none either.
 const MODEL_BLURBS: Record<string, string> = {
   'claude-haiku-5-5': 'Fast and inexpensive, yet capable at most tasks. Turn up effort for harder ones.',
-  'claude-sonnet-5-5': 'Quick and capable, a strong everyday builder at a modest price.',
-  'claude-opus-5-5': 'Thoughtful and dependable, with strong judgment on code and design. The default.',
+  'claude-sonnet-5-6': 'Quick and capable, a strong everyday builder at a modest price.',
+  'claude-opus-5-6': 'Thoughtful and dependable, with strong judgment on code and design. The default.',
   'claude-fable-5-2': 'Frontier intelligence for the hardest, most complex work.',
   'gpt-6-luna': 'Fast and inexpensive, capable at most everyday edits.',
   'gpt-6.1-terra': "Quick and capable at half Sol's price, strong at agent work.",
@@ -1154,8 +1154,8 @@ const effortIndex = computed(() => {
 // The tier tag beside each model's name in the menu.
 const MODEL_TIERS: Record<string, string> = {
   'claude-haiku-5-5': 'Fast',
-  'claude-sonnet-5-5': 'Quick',
-  'claude-opus-5-5': 'Balanced',
+  'claude-sonnet-5-6': 'Quick',
+  'claude-opus-5-6': 'Balanced',
   'claude-fable-5-2': 'Frontier',
   'gpt-6-luna': 'Fast',
   'gpt-6.1-terra': 'Quick',
@@ -1190,7 +1190,7 @@ function pickTier(tier: ServiceTier) {
 }
 const speedRows = ref<HTMLButtonElement[]>([])
 
-/** The chip reads "Opus 5.5 · Medium": the model's short name and the
+/** The chip reads "Opus 5.6 · Medium": the model's short name and the
  *  reasoning rung, so both settings are legible without opening anything. */
 const tuneLabel = computed(
   () => `${modelShortName(currentModel.value?.id)} · ${effortOptions.value[effortIndex.value]?.name ?? 'Reasoning'}`

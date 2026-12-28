@@ -1082,7 +1082,7 @@ class ParallelInitialBuildTests(TransactionTestCase):
         with patch.dict(os.environ, env, clear=True), self.settings(OPENAI_KEY=None):
             calls = self._run()
         for slug in calls:
-            self.assertEqual(self.services[slug], ('claude-opus-5-5', None))
+            self.assertEqual(self.services[slug], ('claude-opus-5-6', None))
 
     def test_the_sign_in_restyle_starts_once_the_home_page_lands(self):
         self._run()
@@ -1769,6 +1769,24 @@ class InitialPagePlanTests(SimpleTestCase):
             pages = initial_page_plan.plan_pages('Beanline', 'Coffee', page_brief_cls=PageBrief)
         self.assertEqual([p.slug for p in pages], ['menu'])
 
+    def test_an_answer_that_broke_the_schema_is_not_used(self):
+        from types import SimpleNamespace
+        from apps.Imagi.ProjectManager.services import initial_page_plan
+        from apps.Imagi.ProjectManager.services.initial_build_service import PageBrief
+
+        # Claude 5.6 ends such an answer normally, with this stop reason; its
+        # text can still parse.
+        answer = SimpleNamespace(
+            stop_reason='schema_enforcement_failed',
+            content=[SimpleNamespace(type='text', text=json.dumps({'pages': [self._raw('menu')]}))],
+        )
+        client = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: answer))
+        with patch('apps.Imagi.Build.services.base_agent.ANTHROPIC_API_KEY', 'k'), \
+                patch('anthropic.Anthropic', return_value=client):
+            self.assertIsNone(
+                initial_page_plan.plan_pages('Beanline', 'Coffee', page_brief_cls=PageBrief)
+            )
+
     def test_the_planning_call_is_metered(self):
         from types import SimpleNamespace
         from apps.Imagi.ProjectManager.services import initial_page_plan
@@ -1787,7 +1805,7 @@ class InitialPagePlanTests(SimpleTestCase):
                 'Beanline', 'Coffee', page_brief_cls=PageBrief,
                 meter=lambda model, u: metered.append((model, u)),
             )
-        self.assertEqual(metered, [('claude-sonnet-5-5', usage)])
+        self.assertEqual(metered, [('claude-sonnet-5-6', usage)])
 
     def test_scaffold_routes_every_page_and_lists_the_ones_given(self):
         import subprocess
@@ -2139,7 +2157,7 @@ class HomePageModelFallbackTests(SimpleTestCase):
         from apps.Imagi.ProjectManager.services import initial_build_service
 
         sol = self._service('gpt-6.2-sol', {'success': False, 'error': 'insufficient_quota'})
-        opus = self._service('claude-opus-5-5', {'success': True})
+        opus = self._service('claude-opus-5-6', {'success': True})
         landed = initial_build_service._build_and_apply(
             sol, self._task(), None, 1, 'Build the home page', {}, fallback=lambda: opus,
         )
@@ -2160,8 +2178,8 @@ class HomePageModelFallbackTests(SimpleTestCase):
         from types import SimpleNamespace
         from apps.Imagi.ProjectManager.services import initial_build_service
 
-        builder = {'INITIAL_BUILD_MODEL': 'claude-opus-5-5', 'INITIAL_BUILD_HOME_MODEL': 'gpt-6.2-sol',
-                   'INITIAL_BUILD_FALLBACK_MODEL': 'claude-opus-5-5'}
+        builder = {'INITIAL_BUILD_MODEL': 'claude-opus-5-6', 'INITIAL_BUILD_HOME_MODEL': 'gpt-6.2-sol',
+                   'INITIAL_BUILD_FALLBACK_MODEL': 'claude-opus-5-6'}
         seen = {}
 
         def build_and_apply(service, *args, fallback=None, **kwargs):
@@ -2179,8 +2197,8 @@ class HomePageModelFallbackTests(SimpleTestCase):
                 page = SimpleNamespace(slug=slug)
                 initial_build_service._run_one_page(page, self._task(), 1, 1, 'p', builder, None)
 
-        self.assertEqual(seen['gpt-6.2-sol']().model, 'claude-opus-5-5')
-        self.assertIsNone(seen['claude-opus-5-5'])
+        self.assertEqual(seen['gpt-6.2-sol']().model, 'claude-opus-5-6')
+        self.assertIsNone(seen['claude-opus-5-6'])
 
 
 class DropBusinessToolTablesMigrationTests(TransactionTestCase):

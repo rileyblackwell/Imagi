@@ -388,14 +388,14 @@ describe('AgentService.createConversation', () => {
   it('sends kind, parent and variant_group when dispatching a task', async () => {
     apiPost.mockResolvedValue({ data: { id: 5 } })
     await AgentService.createConversation(3, {
-      modelName: 'claude-opus-5-5',
+      modelName: 'claude-opus-5-6',
       kind: 'task',
       parent: 9,
       variantGroup: 'uuid-1',
     })
     expect(apiPost).toHaveBeenCalledWith('/v1/agents/conversations/', {
       project_id: 3,
-      model_name: 'claude-opus-5-5',
+      model_name: 'claude-opus-5-6',
       title: '',
       kind: 'task',
       parent: 9,
@@ -405,10 +405,10 @@ describe('AgentService.createConversation', () => {
 
   it('omits the task fields entirely for plain conversations', async () => {
     apiPost.mockResolvedValue({ data: { id: 6 } })
-    await AgentService.createConversation(3, { modelName: 'claude-opus-5-5' })
+    await AgentService.createConversation(3, { modelName: 'claude-opus-5-6' })
     expect(apiPost).toHaveBeenCalledWith('/v1/agents/conversations/', {
       project_id: 3,
-      model_name: 'claude-opus-5-5',
+      model_name: 'claude-opus-5-6',
       title: '',
     })
   })

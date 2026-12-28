@@ -105,7 +105,7 @@ describe('Docs details', () => {
 
   it('shows each model’s speed beside its name, in sentence case', () => {
     const w = mount(DocsModels, { global: { stubs } })
-    const opus = w.findAll('.docs-card').find((c) => c.find('.docs-card__title').text() === 'Opus 5.5')
+    const opus = w.findAll('.docs-card').find((c) => c.find('.docs-card__title').text() === 'Opus 5.6')
     expect(opus?.find('.docs-card__meta').text()).toBe('Balanced · default')
   })
 

@@ -10,7 +10,7 @@ without network calls.
 import json
 from types import SimpleNamespace
 
-from agents import Agent, Runner, WebSearchTool, function_tool
+from agents import Agent, RunContextWrapper, Runner, WebSearchTool, function_tool
 from anthropic.types.beta import BetaMessage
 from asgiref.sync import async_to_sync
 from django.test import SimpleTestCase
@@ -33,7 +33,7 @@ from apps.Imagi.Build.services.models_service import (
     resolve_reasoning_effort,
 )
 
-CLAUDE_MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2')
+CLAUDE_MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6', 'claude-fable-5-2')
 
 
 def _message(content, stop_reason='end_turn', usage=None):
@@ -108,22 +108,22 @@ class ClaudeRegistryTests(SimpleTestCase):
     def test_the_agent_is_served_by_the_provider_of_its_model(self):
         retired = build_agent_model('gpt-5.6-terra')
         self.assertIsInstance(retired, AnthropicModel)
-        self.assertEqual(retired.model, 'claude-opus-5-5')
+        self.assertEqual(retired.model, 'claude-opus-5-6')
         # GPT models are plain ids, which the SDK serves through Responses.
         self.assertEqual(build_agent_model('gpt-6.2-sol'), 'gpt-6.2-sol')
-        claude = build_agent_model('claude-opus-5-5')
+        claude = build_agent_model('claude-opus-5-6')
         self.assertIsInstance(claude, AnthropicModel)
-        self.assertEqual(claude.model, 'claude-opus-5-5')
+        self.assertEqual(claude.model, 'claude-opus-5-6')
         self.assertTrue(claude.refusal_fallback)
 
-        agent = create_coding_agent('claude-opus-5-5', 'high', kind='chat')
+        agent = create_coding_agent('claude-opus-5-6', 'high', kind='chat')
         self.assertIsInstance(agent.model, AnthropicModel)
         self.assertEqual(agent.model_settings.reasoning.effort, 'high')
 
 
 class ClaudeRequestTests(SimpleTestCase):
     def test_request_carries_effort_caching_thinking_and_tools(self):
-        model = AnthropicModel('claude-opus-5-5', refusal_fallback=True)
+        model = AnthropicModel('claude-opus-5-6', refusal_fallback=True)
         request = model.build_request(
             'You are Imagi.',
             'hello',
@@ -131,7 +131,7 @@ class ClaudeRequestTests(SimpleTestCase):
             [add, WebSearchTool()],
             None,
         )
-        self.assertEqual(request['model'], 'claude-opus-5-5')
+        self.assertEqual(request['model'], 'claude-opus-5-6')
         # The shared prefix (tools + system) gets its own cache breakpoint, so
         # it is reused across messages, not just within one run's loop.
         self.assertEqual(request['system'], [
@@ -316,6 +316,79 @@ class ClaudeRunnerTests(SimpleTestCase):
         self.assertEqual(client.requests[1]['messages'][-1]['content'][0]['type'], 'server_tool_use')
 
 
+class AppendOnlyRunTests(SimpleTestCase):
+    """Claude 5.6 refuses a request whose system prompt, tools or earlier
+    messages changed under the thinking blocks it sends back, so a run only
+    ever adds to what it sent before."""
+
+    def test_memory_that_changes_mid_run_is_added_not_rewritten(self):
+        from apps.Imagi.Build.services.append_only_prompt import MEMORY_UPDATE_LABEL
+        from apps.Imagi.Build.services.base_agent import AgentContext, ImagiAgentService
+        from apps.Imagi.Build.services.coding_agent import get_dynamic_coding_instructions
+
+        versions = ['Colours: navy', 'Colours: navy', 'Colours: coral', '']
+
+        @function_tool
+        def save(ctx: RunContextWrapper) -> str:
+            """Save a memory."""
+            ctx.context.project_memory = versions.pop(0)
+            return 'saved'
+
+        def step(number):
+            return _message([
+                {'type': 'thinking', 'thinking': '', 'signature': f'sig-{number}'},
+                {'type': 'tool_use', 'id': f'toolu_{number}', 'name': 'save', 'input': {}},
+            ], stop_reason='tool_use')
+
+        client = _FakeClient(
+            step(1), step(2), step(3), step(4), _message([{'type': 'text', 'text': 'Done.'}]),
+        )
+        agent = Agent(
+            name='t', instructions=lambda ctx, agent: get_dynamic_coding_instructions(ctx, agent),
+            model=AnthropicModel('claude-opus-5-6', client=client), tools=[save],
+        )
+        context = AgentContext(user_id=1, project_memory='Colours: green')
+        result = async_to_sync(Runner.run)(
+            agent, 'Go.', context=context,
+            run_config=ImagiAgentService()._run_config(SimpleNamespace(id=1)),
+        )
+        self.assertEqual(result.final_output, 'Done.')
+        self.assertEqual(len(client.requests), 5)
+
+        first = client.requests[0]
+        self.assertIn('Colours: green', first['system'][0]['text'])
+        for earlier, later in zip(client.requests, client.requests[1:]):
+            self.assertEqual(later['system'], first['system'])
+            self.assertEqual(later['tools'], first['tools'])
+            sent = earlier['messages']
+            self.assertEqual(later['messages'][:len(sent)], sent)
+
+        updates = [
+            block['text']
+            for message in client.requests[-1]['messages'] if message['role'] == 'user'
+            for block in (message['content'] if isinstance(message['content'], list) else [])
+            if block['type'] == 'text' and block['text'].startswith(MEMORY_UPDATE_LABEL)
+        ]
+        # One for each change, none for the save that changed nothing.
+        self.assertEqual(len(updates), 3)
+        self.assertIn('Colours: navy', updates[0])
+        self.assertIn('Colours: coral', updates[1])
+        self.assertIn('now empty', updates[2])
+        # A tool's result still comes first in the message that answers it.
+        answer = client.requests[1]['messages'][-1]['content']
+        self.assertEqual([block['type'] for block in answer], ['tool_result', 'text'])
+
+    def test_each_run_starts_from_its_own_instructions(self):
+        from apps.Imagi.Build.services.base_agent import ImagiAgentService
+
+        service = ImagiAgentService()
+        user = SimpleNamespace(id=1)
+        self.assertIsNot(
+            service._run_config(user).call_model_input_filter,
+            service._run_config(user).call_model_input_filter,
+        )
+
+
 class ApiKeyLoadingTests(SimpleTestCase):
     """A key pasted into Railway with a trailing newline made every Claude run
     in production fail with 'Illegal header value' (and logged the key)."""
@@ -434,6 +507,6 @@ class ClaudeToolsetTests(SimpleTestCase):
         self.assertEqual(long_context_tokens(usage, 'claude-haiku-5-5'), {
             'long_context_input_tokens': 150_000, 'long_context_output_tokens': 10,
         })
-        self.assertEqual(long_context_tokens(usage, 'claude-opus-5-5'), {})
+        self.assertEqual(long_context_tokens(usage, 'claude-opus-5-6'), {})
         # 150k at $0.50/M + 10 out at $2.50/M, then 20k at $0.10/M + 5 at $0.50/M.
         self.assertAlmostEqual(usage_payload(usage, 'claude-haiku-5-5')['cost_usd'], 0.077028, places=5)

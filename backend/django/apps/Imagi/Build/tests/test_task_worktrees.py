@@ -2100,11 +2100,11 @@ class ConversationOwnershipTests(TestCase):
         self.client.force_login(self.intruder)
         self.project = Project.objects.create(user=self.owner, name='Owned')
         self.lead = AgentConversation.objects.create(
-            user=self.owner, model_name='claude-opus-5-5',
+            user=self.owner, model_name='claude-opus-5-6',
             project_id=self.project.id, kind='lead', title='Mine',
         )
         self.task = AgentConversation.objects.create(
-            user=self.owner, model_name='claude-opus-5-5',
+            user=self.owner, model_name='claude-opus-5-6',
             project_id=self.project.id, kind='task', parent=self.lead,
             review_status='ready', run_started_at=timezone.now(),
         )
@@ -2193,7 +2193,7 @@ class VersionControlEndpointTests(GitRepoTestMixin, TestCase):
     def test_reset_is_refused_while_the_main_thread_runs(self):
         # `git reset --hard` would wipe the live lead run's uncommitted edits.
         AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', project_id=self.project.id,
+            user=self.user, model_name='claude-opus-5-6', project_id=self.project.id,
             kind='lead', run_started_at=timezone.now(),
         )
 
@@ -2206,7 +2206,7 @@ class VersionControlEndpointTests(GitRepoTestMixin, TestCase):
     def test_reset_is_allowed_while_only_a_task_runs(self):
         # Tasks edit their own worktree, so a canonical reset cannot hurt them.
         AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', project_id=self.project.id,
+            user=self.user, model_name='claude-opus-5-6', project_id=self.project.id,
             kind='task', run_started_at=timezone.now(),
         )
 

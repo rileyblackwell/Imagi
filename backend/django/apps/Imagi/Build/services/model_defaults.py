@@ -63,7 +63,7 @@ def platform_thread_side() -> dict:
 
 def platform_defaults() -> dict:
     """What a person who never saved defaults gets: the coordinator on the
-    default model (Opus 5.5, Medium), threads on Luna, Extra High, with Fast mode on."""
+    default model (Opus 5.6, Medium), threads on Luna, Extra High, with Fast mode on."""
     model = _default_model()
     return {
         'coordinator': {'model': model, 'effort': _effort_for(model, None), 'service_tier': ''},

@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 _BUILDER_SETTINGS = getattr(settings, 'IMAGI_BUILDER', {})
 
 # Default model
-DEFAULT_MODEL = _BUILDER_SETTINGS.get('DEFAULT_MODEL', 'claude-opus-5-5')
+DEFAULT_MODEL = _BUILDER_SETTINGS.get('DEFAULT_MODEL', 'claude-opus-5-6')
 
 # The initial build is bounded by wall-clock time (the founder is waiting on
 # it), and it writes new UI from a description rather than reasoning about
@@ -242,7 +242,8 @@ def get_dynamic_coding_instructions(
         instructions += "\n\n" + roster
 
     # The project's shared memory, which every thread and the coordinator
-    # read (refreshed between model turns, so it stays current mid-run).
+    # read. A change mid-run reaches the model as an added message instead,
+    # since the prompt must not change under a run (append_only_prompt).
     shared = getattr(ctx, 'project_memory', '')
     if shared:
         instructions += "\n\n" + shared

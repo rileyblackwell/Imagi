@@ -108,10 +108,10 @@ class _TaskRunTestCase(TestCase):
         self.user = User.objects.create_user(username='longrun', password='pw123456')
         self.service = ImagiAgentService()
         self.lead = AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', project_id=1, kind='lead',
+            user=self.user, model_name='claude-opus-5-6', project_id=1, kind='lead',
         )
         self.task = AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', project_id=1, kind='task',
+            user=self.user, model_name='claude-opus-5-6', project_id=1, kind='task',
             parent=self.lead, review_status='active', run_started_at=timezone.now(),
         )
 
@@ -242,7 +242,7 @@ class WeeklyAllowanceBudgetTests(_TaskRunTestCase):
 
     def _spend(self, cost):
         from apps.Payments.services.usage_service import record_usage
-        record_usage(self.user, 'claude-opus-5-5', 1_000, 0, cost_usd=cost)
+        record_usage(self.user, 'claude-opus-5-6', 1_000, 0, cost_usd=cost)
 
     def _budgets(self, fake_run):
         seen = []

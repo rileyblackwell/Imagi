@@ -16,10 +16,11 @@ _BUILDER_SETTINGS = getattr(settings, 'IMAGI_BUILDER', {})
 # The build workspace offers two families, each ordered faster → smarter.
 # Anthropic's Claude:
 #   Haiku 5.5   - fast and inexpensive, capable at most everyday edits
-#   Sonnet 5.5  - quick and strong at everyday coding
-#   Opus 5.5    - thoughtful all-rounder (default)
+#   Sonnet 5.6  - quick and strong at everyday coding
+#   Opus 5.6    - thoughtful all-rounder (default)
 #   Fable 5.2   - Anthropic's most capable model, for the hardest work
 #                 (succeeded Fable 5.1, 2026-12-17)
+# (Opus 5.6 and Sonnet 5.6 succeeded Opus 5.5 and Sonnet 5.5, 2026-12-28.)
 # OpenAI's GPT (Riley, 2026-10-12, mainly for their faster service tiers):
 #   GPT 6 Luna   - fast and inexpensive
 #   GPT 6.1 Terra - quick and capable at half Sol's price (Riley, 2026-10-26)
@@ -36,8 +37,7 @@ _BUILDER_SETTINGS = getattr(settings, 'IMAGI_BUILDER', {})
 # a run draws down a user's allowance by what it actually costs (see
 # Payments' plans.py). Cached input is billed at the provider's cached rate,
 # since an agent loop resends most of its prompt every turn and the provider
-# charges a small fraction for it. Haiku 5.5 publishes no separate cache-read
-# rate, so its cached input is metered at the full input rate (never under).
+# charges a small fraction for it.
 # A model with `long_context_*` prices bills a request whose prompt is over
 # `long_context_threshold_tokens` at those rates instead. Not modelled:
 # Anthropic's 1.25x premium on writing the cache (those tokens bill at the
@@ -63,11 +63,11 @@ MODELS = {
         'capabilities': ['code_generation', 'chat', 'analysis'],
         'maxTokens': 1000000,
         'input_price_per_m_tokens': 0.1,
-        'cached_input_price_per_m_tokens': 0.1,
+        'cached_input_price_per_m_tokens': 0.01,
         'output_price_per_m_tokens': 0.5,
         'long_context_threshold_tokens': 100_000,
         'long_context_input_price_per_m_tokens': 0.5,
-        'long_context_cached_input_price_per_m_tokens': 0.5,
+        'long_context_cached_input_price_per_m_tokens': 0.05,
         'long_context_output_price_per_m_tokens': 2.5,
         'api_version': 'messages',
         'supports_temperature': False,
@@ -75,30 +75,30 @@ MODELS = {
         # Haiku has no server-side refusal fallback.
         'refusal_fallback': False,
     },
-    'claude-sonnet-5-5': {
-        'id': 'claude-sonnet-5-5',
-        'name': 'Claude Sonnet 5.5',
+    'claude-sonnet-5-6': {
+        'id': 'claude-sonnet-5-6',
+        'name': 'Claude Sonnet 5.6',
         'provider': 'anthropic',
         'type': 'anthropic',
-        'backend_model': 'claude-sonnet-5-5',
-        'description': 'Anthropic | Claude Sonnet 5.5 — quick and strong at everyday coding',
+        'backend_model': 'claude-sonnet-5-6',
+        'description': 'Anthropic | Claude Sonnet 5.6 — quick and strong at everyday coding',
         'capabilities': ['code_generation', 'chat', 'analysis'],
         'maxTokens': 1000000,
         'input_price_per_m_tokens': 2,
-        'cached_input_price_per_m_tokens': 0.2,
+        'cached_input_price_per_m_tokens': 0.1,
         'output_price_per_m_tokens': 10,
         'api_version': 'messages',
         'supports_temperature': False,
         'supports_reasoning': True,
         'refusal_fallback': True,
     },
-    'claude-opus-5-5': {
-        'id': 'claude-opus-5-5',
-        'name': 'Claude Opus 5.5',
+    'claude-opus-5-6': {
+        'id': 'claude-opus-5-6',
+        'name': 'Claude Opus 5.6',
         'provider': 'anthropic',
         'type': 'anthropic',
-        'backend_model': 'claude-opus-5-5',
-        'description': 'Anthropic | Claude Opus 5.5 — thoughtful and dependable, with strong judgment on code and design',
+        'backend_model': 'claude-opus-5-6',
+        'description': 'Anthropic | Claude Opus 5.6 — thoughtful and dependable, with strong judgment on code and design',
         'capabilities': ['code_generation', 'chat', 'analysis'],
         'maxTokens': 1000000,
         'input_price_per_m_tokens': 4,
@@ -188,13 +188,16 @@ MODELS.update({
 # Anthropic only, and stay there so a conversation doesn't change provider.
 LEGACY_MODEL_ALIASES = {
     'gpt-5.6-luna': 'claude-haiku-5-5',
-    'gpt-5.6-terra': 'claude-opus-5-5',
-    'gpt-5.6-sol': 'claude-opus-5-5',
-    # Superseded within their own family (2026-12-17): a conversation on one
-    # of these carries on with the newer model of the same tier.
+    'gpt-5.6-terra': 'claude-opus-5-6',
+    'gpt-5.6-sol': 'claude-opus-5-6',
+    # Superseded within their own family (2026-12-17 and 2026-12-28): a
+    # conversation on one of these carries on with the newer model of the
+    # same tier.
     'claude-fable-5-1': 'claude-fable-5-2',
     'gpt-6.1-sol': 'gpt-6.2-sol',
     'gpt-6-astra': 'gpt-6.3-astra',
+    'claude-opus-5-5': 'claude-opus-5-6',
+    'claude-sonnet-5-5': 'claude-sonnet-5-6',
 }
 
 # OpenAI's processing tiers, faster → pricier. '' is Standard, the default.
@@ -338,7 +341,7 @@ def get_model_display_name(model_id: str) -> str:
 
 def get_backend_model_id(model_id: str) -> str:
     """
-    Resolve a public model id (e.g. 'claude-opus-5-5', or a retired 'gpt-6-luna')
+    Resolve a public model id (e.g. 'claude-opus-5-6', or a retired 'gpt-6-luna')
     to the real underlying provider model id used for API calls.
 
     Falls back to the given id when the model is unknown or defines no explicit
@@ -375,7 +378,7 @@ def compute_cost_usd(
     Compute the USD cost of a run at the model's list price.
 
     Args:
-        model_id: The public model ID (e.g. 'claude-opus-5-5'), or a tier
+        model_id: The public model ID (e.g. 'claude-opus-5-6'), or a tier
             pricing id from pricing_model_id ('gpt-6.2-sol:ultrafast')
         input_tokens: All input tokens the run consumed, cached ones included
         output_tokens: Output tokens produced by the run

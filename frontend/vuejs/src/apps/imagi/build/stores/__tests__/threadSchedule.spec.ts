@@ -35,7 +35,7 @@ function thread(overrides: Partial<AgentInstance> = {}): AgentInstance {
     variantGroup: '',
     hasWorktree: false,
     totalTokens: null,
-    selectedModelId: 'claude-opus-5-5',
+    selectedModelId: 'claude-opus-5-6',
     selectedEffort: 'medium',
     selectedFile: null,
     conversation: [],
@@ -84,7 +84,7 @@ describe('scheduled threads', () => {
     store.startDispatchedTasks([{
       conversation_id: 12, title: 'Link the shop', brief: 'Link the shop from the menu',
       goal: 'Linking the shop', overview: '', variant_group: '', parent: 1,
-      model_name: 'claude-opus-5-5', waiting: true, depends_on_threads: [11],
+      model_name: 'claude-opus-5-6', waiting: true, depends_on_threads: [11],
     }])
     await settle()
 

@@ -19,10 +19,10 @@ import type { AgentState } from '../types/stores'
 import type { ProjectFile } from '../types/components'
 import { AgentService } from '../services/agentService'
 
-const DEFAULT_MODEL_ID = 'claude-opus-5-5'
+const DEFAULT_MODEL_ID = 'claude-opus-5-6'
 
 // The catalog's `default: true` entry wins over list order, so the effective
-// default stays Opus 5.5 even if the served ordering changes.
+// default stays Opus 5.6 even if the served ordering changes.
 function pickDefaultModelId(models: AIModel[]): string {
   return models.find(m => m.default)?.id ?? models[0]?.id ?? DEFAULT_MODEL_ID
 }
