@@ -71,7 +71,7 @@ if not OPENAI_API_KEY:
 _BUILDER_SETTINGS = getattr(settings, 'IMAGI_BUILDER', {})
 
 # Default model for agents
-DEFAULT_MODEL = _BUILDER_SETTINGS.get('DEFAULT_MODEL', 'claude-opus-5-5')
+DEFAULT_MODEL = _BUILDER_SETTINGS.get('DEFAULT_MODEL', 'claude-opus-5-6')
 
 # Upper bound on agent-loop iterations for a single request. Roomy on
 # purpose: a run should finish the job it was given. What stops a confused
@@ -351,7 +351,8 @@ def make_run_bounds_hook(
 
     With refresh_memory it also re-reads the project's shared memory after
     each model turn, so an entry another thread committed mid-run reaches
-    this one on its next step (project_memory.refresh_context).
+    this one on its next step (project_memory.refresh_context), as a message
+    added to the run (append_only_prompt).
 
     Both are checked after each model turn — the only point the SDK hands us
     control — so a run overshoots by at most the turn in flight.
@@ -1009,7 +1010,8 @@ class AgentContext:
     file_baselines: Dict[str, Any] = field(default_factory=dict)
     # The project's shared memory, as the summary every coordinator and
     # thread prompt carries (project_memory.memory_summary). Built in
-    # _prepare_run and refreshed between model turns.
+    # _prepare_run and refreshed between model turns; a run already going gets
+    # a change as an added message (append_only_prompt).
     project_memory: str = ''
     # What this run's Haiku helpers (web_search, explore_project) have cost.
     # They are metered on their own; this lets the run's cost ceiling count
@@ -1040,7 +1042,7 @@ class ImagiAgentService:
         Initialize the agent service.
 
         Args:
-            model: The public model id to use (default: claude-opus-5-5)
+            model: The public model id to use (default: claude-opus-5-6)
             reasoning_effort: How much reasoning the model should use
                 ('low', 'medium', 'high'). None uses the model default.
             agent_kind: Run the agent in this role regardless of the
@@ -1372,9 +1374,12 @@ class ImagiAgentService:
         extra: Dict[str, Any] = {}
         if model_provider is not None:
             extra["model_provider"] = model_provider
+        # Made fresh for each Runner call: the filter holds that run's state.
+        from .append_only_prompt import AppendOnlyPrompt
         return RunConfig(
             workflow_name="imagi_agent",
             trace_metadata={"user_id": str(user.id)},
+            call_model_input_filter=AppendOnlyPrompt(),
             **extra,
         )
 

@@ -40,7 +40,7 @@ function makeThread(overrides: Partial<AgentInstance> = {}): AgentInstance {
     variantGroup: '',
     hasWorktree: true,
     totalTokens: null,
-    selectedModelId: 'claude-opus-5-5',
+    selectedModelId: 'claude-opus-5-6',
     selectedEffort: 'medium',
     selectedFile: null,
     conversation: [],

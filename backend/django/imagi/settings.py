@@ -372,7 +372,7 @@ GEMINI_CONNECT_ENABLED = os.environ.get('GEMINI_CONNECT_ENABLED', 'false').lower
 # and scripts work without it.
 IMAGI_BUILDER = {
     # Public model id the agent runs on (see Build/services/models_service.py).
-    'DEFAULT_MODEL': 'claude-opus-5-5',
+    'DEFAULT_MODEL': 'claude-opus-5-6',
     # Reasoning effort used when a request doesn't specify one.
     'DEFAULT_REASONING_EFFORT': 'medium',
     # What a coordinator's new threads start on until the person sets their
@@ -453,7 +453,7 @@ IMAGI_BUILDER = {
     # builders.
     'INITIAL_BUILD_MODEL': 'gpt-6-luna',
     'INITIAL_BUILD_SERVICE_TIER': 'fast',
-    'INITIAL_BUILD_FALLBACK_MODEL': 'claude-opus-5-5',
+    'INITIAL_BUILD_FALLBACK_MODEL': 'claude-opus-5-6',
     # GPT runs talk to OpenAI's Responses API over one WebSocket per run, as
     # OpenAI recommends for its fast tiers (Riley, 2026-10-12). 'http' (or the
     # OPENAI_RESPONSES_TRANSPORT environment variable) switches back to HTTPS.
@@ -465,7 +465,7 @@ IMAGI_BUILDER = {
     # one quick call picks usually 5 to 20 pages in all, never more than 20
     # (initial_page_plan.MAX_PAGES). Setting INITIAL_BUILD_PAGES to a list of
     # PAGE_BRIEFS slugs skips the plan and builds exactly those.
-    'INITIAL_BUILD_PLANNER_MODEL': 'claude-sonnet-5-5',
+    'INITIAL_BUILD_PLANNER_MODEL': 'claude-sonnet-5-6',
     # Planned pages build behind home, this many at once (20, the most a plan
     # makes, so every page starts together), each with its own time budget
     # counted from when it starts.
@@ -484,7 +484,7 @@ IMAGI_BUILDER = {
     # Cost and turns are runaway backstops now, not the operative limit — the
     # time budget stops a normal build long before either binds. Both are PER
     # PAGE, so the ceiling for a whole build is this times the page count.
-    # The cost figure is metered at list price (models_service); at Opus 5.5
+    # The cost figure is metered at list price (models_service); at Opus 5.6
     # rates a page is roughly $0.10–0.25, so this stays well above
     # real expected spend. Sized so it never cuts a build short on its own;
     # time does that.

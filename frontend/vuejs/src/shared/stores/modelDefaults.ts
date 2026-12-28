@@ -23,10 +23,10 @@ export interface DefaultsSide {
 export type ModelDefaults = Record<DefaultsRole, DefaultsSide>
 
 /** What someone who never saved defaults starts on, until the server says:
- *  the coordinator on Opus 5.5 at Medium, threads on GPT 6 Luna at Extra
+ *  the coordinator on Opus 5.6 at Medium, threads on GPT 6 Luna at Extra
  *  High with Fast mode on. */
 export const PLATFORM_DEFAULTS: ModelDefaults = {
-  coordinator: { model: 'claude-opus-5-5', effort: 'medium', serviceTier: '' },
+  coordinator: { model: 'claude-opus-5-6', effort: 'medium', serviceTier: '' },
   thread: { model: 'gpt-6-luna', effort: 'xhigh', serviceTier: 'fast' },
 }
 

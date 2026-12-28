@@ -1218,26 +1218,36 @@ class CheckpointTests(TestCase):
 
 class ComputeCostTests(SimpleTestCase):
     def test_bills_at_list_price_with_no_markup(self):
-        # Opus 5.5: $4/M input + $20/M output
-        self.assertEqual(compute_cost_usd('claude-opus-5-5', 1_000_000, 1_000_000), 24.0)
+        # Opus 5.6: $4/M input + $20/M output
+        self.assertEqual(compute_cost_usd('claude-opus-5-6', 1_000_000, 1_000_000), 24.0)
         # Haiku 5.5: $0.10/M input + $0.50/M output
         self.assertEqual(compute_cost_usd('claude-haiku-5-5', 500_000, 200_000), 0.15)
-        # Sonnet 5.5: $2/M input + $10/M output
-        self.assertEqual(compute_cost_usd('claude-sonnet-5-5', 1_000_000, 1_000_000), 12.0)
+        # Sonnet 5.6: $2/M input + $10/M output
+        self.assertEqual(compute_cost_usd('claude-sonnet-5-6', 1_000_000, 1_000_000), 12.0)
         # Fable 5.2: $8/M input + $40/M output
         self.assertEqual(compute_cost_usd('claude-fable-5-2', 1_000_000, 1_000_000), 48.0)
 
     def test_cached_input_bills_at_the_cached_rate(self):
         # An agent loop resends most of its prompt each turn; the provider
         # serves it from cache at a fraction of the input rate.
-        # Opus 5.5: 900k cached at $0.20/M + 100k fresh at $4/M.
-        self.assertEqual(compute_cost_usd('claude-opus-5-5', 1_000_000, 0, 900_000), 0.58)
+        # Opus 5.6: 900k cached at $0.20/M + 100k fresh at $4/M.
+        self.assertEqual(compute_cost_usd('claude-opus-5-6', 1_000_000, 0, 900_000), 0.58)
         # Fable 5.2: 500k cached at $0.20/M + 500k fresh at $8/M.
         self.assertEqual(compute_cost_usd('claude-fable-5-2', 1_000_000, 0, 500_000), 4.1)
-        # Haiku 5.5 publishes no cached rate, so cached input bills in full.
-        self.assertEqual(compute_cost_usd('claude-haiku-5-5', 1_000_000, 0, 1_000_000), 0.1)
+        # Sonnet 5.6: 900k cached at $0.10/M + 100k fresh at $2/M.
+        self.assertEqual(compute_cost_usd('claude-sonnet-5-6', 1_000_000, 0, 900_000), 0.29)
+        # Haiku 5.5: cached input is $0.01/M, or $0.05/M in a long request.
+        self.assertEqual(compute_cost_usd('claude-haiku-5-5', 1_000_000, 0, 1_000_000), 0.01)
+        self.assertEqual(
+            compute_cost_usd(
+                'claude-haiku-5-5', 1_000_000, 0, 1_000_000,
+                long_context_input_tokens=1_000_000,
+                long_context_cached_tokens=1_000_000,
+            ),
+            0.05,
+        )
         # A cached count past the input it belongs to is capped, never negative.
-        self.assertEqual(compute_cost_usd('claude-opus-5-5', 1_000_000, 0, 5_000_000), 0.2)
+        self.assertEqual(compute_cost_usd('claude-opus-5-6', 1_000_000, 0, 5_000_000), 0.2)
 
     def test_haiku_bills_long_prompts_at_its_long_context_rate(self):
         # Haiku 5.5 charges 5x for requests over 100K input tokens: 300k in
@@ -1253,7 +1263,7 @@ class ComputeCostTests(SimpleTestCase):
         # Models without a long-context tier ignore the split.
         self.assertEqual(
             compute_cost_usd(
-                'claude-opus-5-5', 1_000_000, 0,
+                'claude-opus-5-6', 1_000_000, 0,
                 long_context_input_tokens=1_000_000,
             ),
             4.0,
@@ -1268,7 +1278,7 @@ class ModelRegistryTests(SimpleTestCase):
     each mapped to its real API id; retired GPT 5.6 ids resolve to the Claude
     model for their tier."""
 
-    LINEUP = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2']
+    LINEUP = ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6', 'claude-fable-5-2']
     OPENAI_LINEUP = ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.3-astra']
 
     def test_each_tier_resolves_to_its_api_id(self):
@@ -1283,8 +1293,8 @@ class ModelRegistryTests(SimpleTestCase):
 
     def test_retired_gpt_ids_resolve_to_their_successors(self):
         # Stored conversations and older tabs still carry these ids.
-        self.assertEqual(get_backend_model_id('gpt-5.6-sol'), 'claude-opus-5-5')
-        self.assertEqual(get_backend_model_id('gpt-5.6-terra'), 'claude-opus-5-5')
+        self.assertEqual(get_backend_model_id('gpt-5.6-sol'), 'claude-opus-5-6')
+        self.assertEqual(get_backend_model_id('gpt-5.6-terra'), 'claude-opus-5-6')
         self.assertEqual(get_backend_model_id('gpt-5.6-luna'), 'claude-haiku-5-5')
         # GPT 6 ids are offered again, so they are themselves.
         self.assertEqual(canonical_model_id('gpt-6.3-astra'), 'gpt-6.3-astra')
@@ -1294,10 +1304,12 @@ class ModelRegistryTests(SimpleTestCase):
         self.assertEqual(canonical_model_id('claude-fable-5-1'), 'claude-fable-5-2')
         self.assertEqual(get_backend_model_id('claude-fable-5-1'), 'claude-fable-5-2')
         self.assertEqual(get_backend_model_id('gpt-6-astra'), 'gpt-6.3-astra')
+        self.assertEqual(get_backend_model_id('claude-opus-5-5'), 'claude-opus-5-6')
+        self.assertEqual(get_backend_model_id('claude-sonnet-5-5'), 'claude-sonnet-5-6')
         self.assertEqual(get_model_display_name('gpt-6.1-sol'), 'GPT 6.2 Sol')
         # Billed, named and served as the successor it now runs on.
         self.assertEqual(compute_cost_usd('gpt-5.6-terra', 1_000_000, 0), 4.0)
-        self.assertEqual(get_model_display_name('gpt-5.6-terra'), 'Claude Opus 5.5')
+        self.assertEqual(get_model_display_name('gpt-5.6-terra'), 'Claude Opus 5.6')
         # GPT 6.1 Terra is its own model, not the retired 5.6 Terra.
         self.assertEqual(canonical_model_id('gpt-6.1-terra'), 'gpt-6.1-terra')
         self.assertEqual(get_model_display_name('gpt-6.1-terra'), 'GPT 6.1 Terra')
@@ -1311,8 +1323,8 @@ class ModelRegistryTests(SimpleTestCase):
         from apps.Imagi.Build.api.views import resolve_model
         self.assertEqual(resolve_model('gpt-5.6-luna'), 'claude-haiku-5-5')
         self.assertEqual(resolve_model('gpt-6-luna'), 'gpt-6-luna')
-        self.assertEqual(resolve_model('claude-opus-5-5'), 'claude-opus-5-5')
-        self.assertEqual(resolve_model('gpt-oops'), 'claude-opus-5-5')
+        self.assertEqual(resolve_model('claude-opus-5-6'), 'claude-opus-5-6')
+        self.assertEqual(resolve_model('gpt-oops'), 'claude-opus-5-6')
 
 
 class ReasoningEffortLadderTests(SimpleTestCase):
@@ -1321,7 +1333,7 @@ class ReasoningEffortLadderTests(SimpleTestCase):
 
     LADDER = ['low', 'medium', 'high', 'xhigh', 'max']
     REASONING_MODELS = (
-        'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5',
+        'claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6',
         'claude-fable-5-2', 'gpt-5.6-terra',
     )
 
@@ -1406,9 +1418,9 @@ class RunBoundsHookTests(SimpleTestCase):
             self._fire(hook, input_tokens=1_000_000, output_tokens=0)
 
     def test_budget_counts_cached_input_at_the_cached_rate(self):
-        # 1M input on Opus 5.5 is $4 fresh but $0.20 from cache: a $1 budget
+        # 1M input on Opus 5.6 is $4 fresh but $0.20 from cache: a $1 budget
         # stops the first run and lets the cached one carry on.
-        hook = make_run_bounds_hook('claude-opus-5-5', budget_usd=1.0)
+        hook = make_run_bounds_hook('claude-opus-5-6', budget_usd=1.0)
         context = SimpleNamespace(usage=SimpleNamespace(
             input_tokens=1_000_000,
             output_tokens=0,
@@ -1603,7 +1615,7 @@ class ServiceTierTests(TestCase):
         self.assertEqual(pricing_model_id('gpt-6.3-astra', 'ultrafast'), 'gpt-6.3-astra')
         # Luna has no Ultrafast, and Claude has neither.
         self.assertEqual(pricing_model_id('gpt-6-luna', 'ultrafast'), 'gpt-6-luna')
-        self.assertEqual(pricing_model_id('claude-opus-5-5', 'fast'), 'claude-opus-5-5')
+        self.assertEqual(pricing_model_id('claude-opus-5-6', 'fast'), 'claude-opus-5-6')
 
     def test_long_context_rates_apply_on_a_tier_too(self):
         from apps.Imagi.Build.services.models_service import long_context_threshold
@@ -1619,13 +1631,13 @@ class ServiceTierTests(TestCase):
         self.assertEqual(sol.model_settings.extra_args, {'service_tier': 'ultrafast'})
         luna = create_coding_agent('gpt-6-luna', 'low', kind='chat', service_tier='ultrafast')
         self.assertIsNone(luna.model_settings.extra_args)
-        opus = create_coding_agent('claude-opus-5-5', 'low', kind='chat', service_tier='fast')
+        opus = create_coding_agent('claude-opus-5-6', 'low', kind='chat', service_tier='fast')
         self.assertIsNone(opus.model_settings.extra_args)
 
     def test_openai_effort_tops_out_at_xhigh(self):
         self.assertEqual(resolve_reasoning_effort('gpt-6.3-astra', 'max'), 'xhigh')
         self.assertEqual(resolve_reasoning_effort('gpt-6.3-astra', 'high'), 'high')
-        self.assertEqual(resolve_reasoning_effort('claude-opus-5-5', 'max'), 'max')
+        self.assertEqual(resolve_reasoning_effort('claude-opus-5-6', 'max'), 'max')
 
     def test_the_composer_s_tier_is_saved_and_priced(self):
         user = User.objects.create_user(username='tiers', password='pw123456')
@@ -1642,9 +1654,9 @@ class ServiceTierTests(TestCase):
         self.assertEqual(later._pricing_model(), 'gpt-6.2-sol:fast')
 
         # Switching to a Claude model prices at the standard rate.
-        claude = ImagiAgentService(model='claude-opus-5-5')
+        claude = ImagiAgentService(model='claude-opus-5-6')
         claude._prepare_run('Now Claude', user, conversation_id=conversation.id)
-        self.assertEqual(claude._pricing_model(), 'claude-opus-5-5')
+        self.assertEqual(claude._pricing_model(), 'claude-opus-5-6')
 
 
 class ResponsesWebSocketTests(TestCase):
@@ -1669,7 +1681,7 @@ class ResponsesWebSocketTests(TestCase):
     def test_claude_and_the_http_setting_keep_the_default_transport(self):
         from apps.Imagi.Build.services.openai_transport import websocket_provider_for
 
-        self.assertIsNone(websocket_provider_for('claude-opus-5-5'))
+        self.assertIsNone(websocket_provider_for('claude-opus-5-6'))
         self.assertIsNone(websocket_provider_for(None))
         with patch.dict(os.environ, {'OPENAI_RESPONSES_TRANSPORT': 'http'}):
             self.assertIsNone(websocket_provider_for('gpt-6.2-sol'))
@@ -1750,15 +1762,15 @@ class BuildModelSettingsTests(SimpleTestCase):
             gpt = create_coding_agent('gpt-6-luna', 'xhigh', kind=kind).model_settings
             self.assertIs(gpt.store, False, kind)
             self.assertEqual(gpt.response_include, ['reasoning.encrypted_content'], kind)
-            claude = create_coding_agent('claude-opus-5-5', 'high', kind=kind).model_settings
+            claude = create_coding_agent('claude-opus-5-6', 'high', kind=kind).model_settings
             self.assertIsNone(claude.store, kind)
             self.assertIsNone(claude.response_include, kind)
 
     def test_every_model_but_haiku_falls_back_on_a_refusal(self):
         for model, expected in (
             ('claude-haiku-5-5', False),
-            ('claude-sonnet-5-5', True),
-            ('claude-opus-5-5', True),
+            ('claude-sonnet-5-6', True),
+            ('claude-opus-5-6', True),
             ('claude-fable-5-2', True),
         ):
             with self.subTest(model=model):
@@ -1775,7 +1787,7 @@ class UsagePayloadTests(SimpleTestCase):
             output_tokens=1_000,
             input_tokens_details=SimpleNamespace(cached_tokens=90_000),
         )
-        payload = usage_payload(reading, 'claude-opus-5-5')
+        payload = usage_payload(reading, 'claude-opus-5-6')
         # 10k fresh at $4/M + 90k cached at $0.20/M + 1k out at $20/M.
         self.assertEqual(payload['cost_usd'], 0.078)
         self.assertEqual(payload['input_tokens'], 100_000)
@@ -2884,7 +2896,7 @@ class FirstBuildPageRunEndsAtItsWriteTests(SimpleTestCase):
         # Its brief carries what it needs; exploring tools only cost turns.
         from apps.Imagi.Build.services.coding_agent import create_coding_agent
 
-        agent = create_coding_agent('claude-opus-5-5', kind='initial_build')
+        agent = create_coding_agent('claude-opus-5-6', kind='initial_build')
         self.assertEqual(
             {t.name for t in agent.tools},
             {'read_file', 'edit_file', 'update_file', 'create_file'},
@@ -2900,7 +2912,7 @@ class FirstBuildPageRunEndsAtItsWriteTests(SimpleTestCase):
         self.assertTrue(agent.reset_tool_choice)
         # Claude can't be forced to a tool while thinking, and other roles
         # choose their own tools.
-        claude = create_coding_agent('claude-opus-5-5', kind='initial_build')
+        claude = create_coding_agent('claude-opus-5-6', kind='initial_build')
         self.assertIsNone(claude.model_settings.tool_choice)
         chat = create_coding_agent('gpt-6.2-sol', kind='chat')
         self.assertIsNone(chat.model_settings.tool_choice)
@@ -2933,7 +2945,7 @@ class FirstBuildPageRunEndsAtItsWriteTests(SimpleTestCase):
     def test_only_the_first_build_ends_at_a_write(self):
         from apps.Imagi.Build.services import coding_agent
 
-        agent = coding_agent.create_coding_agent('claude-opus-5-5', kind='initial_build')
+        agent = coding_agent.create_coding_agent('claude-opus-5-6', kind='initial_build')
         self.assertIs(agent.tool_use_behavior, coding_agent._finish_after_page_write)
-        chat = coding_agent.create_coding_agent('claude-opus-5-5', kind='chat')
+        chat = coding_agent.create_coding_agent('claude-opus-5-6', kind='chat')
         self.assertIsNot(chat.tool_use_behavior, coding_agent._finish_after_page_write)

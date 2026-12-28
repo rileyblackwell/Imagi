@@ -160,7 +160,7 @@ def plan_pages(name, description, app_details='', design_preferences='', builder
     builder = builder or {}
     if not base_agent.ANTHROPIC_API_KEY:
         return None
-    model = builder.get('INITIAL_BUILD_PLANNER_MODEL') or 'claude-sonnet-5-5'
+    model = builder.get('INITIAL_BUILD_PLANNER_MODEL') or 'claude-sonnet-5-6'
     try:
         import anthropic
 
@@ -186,7 +186,7 @@ def plan_pages(name, description, app_details='', design_preferences='', builder
                 meter(model, response.usage)
             except Exception as e:  # metering must never fail the plan
                 logger.warning("Could not meter the first build's page plan: %s", e)
-        if response.stop_reason in ('refusal', 'max_tokens'):
+        if response.stop_reason in ('refusal', 'max_tokens', 'schema_enforcement_failed'):
             logger.warning("First-build page plan stopped early (%s)", response.stop_reason)
             return None
         text = next(

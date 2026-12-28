@@ -40,12 +40,12 @@
             Fast and inexpensive, yet capable at most tasks—not just small edits and quick questions. Turn up the effort
             and it handles harder work too, while stretching your usage further than the other models.
           </DocsCard>
-          <DocsCard title="Sonnet 5.5">
+          <DocsCard title="Sonnet 5.6">
             <template #meta>Quick</template>
             Quick and capable, a strong everyday builder at a modest price—a good step up from Haiku when a change
             spans a few pages.
           </DocsCard>
-          <DocsCard title="Opus 5.5">
+          <DocsCard title="Opus 5.6">
             <template #meta>Balanced · default</template>
             Thoughtful and dependable, with strong judgment on code and design—pages, features, fixes and questions
             alike. It's the default: start here, and switch only when a task calls for it.
@@ -81,7 +81,7 @@
             How the model picker works
           </h3>
           <p class="docs-note__body">
-            Click the model chip in the chat toolbar (it shows the current model and reasoning, like "Opus 5.5 · Medium").
+            Click the model chip in the chat toolbar (it shows the current model and reasoning, like "Opus 5.6 · Medium").
             A menu opens on the AI account in use. The toggle at its top switches between accounts, and each model has a
             short description and a check next to the one in use. Click another to switch. You can also use the arrow
             keys, and Escape closes the menu. Once you connect ChatGPT, the menu shows ChatGPT's models. Smarter models
@@ -152,7 +152,7 @@
             nudging the effort up lets Haiku take on bigger jobs too.
           </DocsCard>
           <DocsCard title="Everyday building">
-            Stick with the defaults—Opus 5.5 at Medium reasoning. It handles most pages, features, and changes comfortably.
+            Stick with the defaults—Opus 5.6 at Medium reasoning. It handles most pages, features, and changes comfortably.
           </DocsCard>
           <DocsCard title="Complex features">
             Move up to Fable 5.2 and High, Extra High or Max effort when a task is large or intricate and getting it right matters most.

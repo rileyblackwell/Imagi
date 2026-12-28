@@ -46,7 +46,7 @@ export const MODEL_CONFIGS: Record<string, ModelConfig> = {
     contextWindow: 1000000,
     capabilities: ['code_generation', 'chat', 'analysis']
   },
-  'claude-sonnet-5-5':{
+  'claude-sonnet-5-6':{
     maxTokens: 1000000,
     rateLimits: {
       tokensPerMinute: 60000,
@@ -55,7 +55,7 @@ export const MODEL_CONFIGS: Record<string, ModelConfig> = {
     contextWindow: 1000000,
     capabilities: ['code_generation', 'chat', 'analysis']
   },
-  'claude-opus-5-5':{
+  'claude-opus-5-6':{
     maxTokens: 1000000,
     rateLimits: {
       tokensPerMinute: 60000,
@@ -89,7 +89,7 @@ export const MODEL_CONFIGS: Record<string, ModelConfig> = {
 // The models on offer: four Claude, then four GPT, each family ordered
 // faster → smarter, the order the composer's model menu lists them in.
 // Mirrors the backend registry, including prices (the provider's list price,
-// no markup). Opus 5.5 carries the `default` flag: createInstance prefers it
+// no markup). Opus 5.6 carries the `default` flag: createInstance prefers it
 // over list order.
 export const AI_MODELS: AIModel[] = [
   {
@@ -108,14 +108,14 @@ export const AI_MODELS: AIModel[] = [
     api_version: 'messages'
   },
   {
-    id: 'claude-sonnet-5-5',
-    name: 'Claude Sonnet 5.5',
+    id: 'claude-sonnet-5-6',
+    name: 'Claude Sonnet 5.6',
     provider: 'anthropic',
     type: 'anthropic',
     context_window: 1000000,
     features: ['chat', 'code', 'analysis'],
     default: false,
-    description: 'Anthropic | Claude Sonnet 5.5 — quick and capable, a strong everyday builder',
+    description: 'Anthropic | Claude Sonnet 5.6 — quick and capable, a strong everyday builder',
     capabilities: ['code_generation', 'chat', 'analysis'],
     maxTokens: 1000000,
     inputPricePerMTokens: 2,
@@ -123,14 +123,14 @@ export const AI_MODELS: AIModel[] = [
     api_version: 'messages'
   },
   {
-    id: 'claude-opus-5-5',
-    name: 'Claude Opus 5.5',
+    id: 'claude-opus-5-6',
+    name: 'Claude Opus 5.6',
     provider: 'anthropic',
     type: 'anthropic',
     context_window: 1000000,
     features: ['chat', 'code', 'analysis'],
     default: true,
-    description: 'Anthropic | Claude Opus 5.5 — thoughtful and dependable, with strong judgment on code and design',
+    description: 'Anthropic | Claude Opus 5.6 — thoughtful and dependable, with strong judgment on code and design',
     capabilities: ['code_generation', 'chat', 'analysis'],
     maxTokens: 1000000,
     inputPricePerMTokens: 4,
@@ -286,12 +286,14 @@ export function serviceTierForModel(modelId: string | null | undefined, tier: st
  *  the backend's LEGACY_MODEL_ALIASES. */
 export const LEGACY_MODEL_ALIASES: Record<string, string> = {
   'gpt-5.6-luna': 'claude-haiku-5-5',
-  'gpt-5.6-terra': 'claude-opus-5-5',
-  'gpt-5.6-sol': 'claude-opus-5-5',
-  // Superseded within their own family (2026-12-17).
+  'gpt-5.6-terra': 'claude-opus-5-6',
+  'gpt-5.6-sol': 'claude-opus-5-6',
+  // Superseded within their own family (2026-12-17 and 2026-12-28).
   'claude-fable-5-1': 'claude-fable-5-2',
   'gpt-6.1-sol': 'gpt-6.2-sol',
   'gpt-6-astra': 'gpt-6.3-astra',
+  'claude-opus-5-5': 'claude-opus-5-6',
+  'claude-sonnet-5-5': 'claude-sonnet-5-6',
 };
 
 /** The current id for a model: a retired id becomes its successor. */

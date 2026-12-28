@@ -23,10 +23,10 @@ class AppErrorRoutingTests(TestCase):
         self.project = Project.objects.create(user=self.user, name='Beanline')
         service = ImagiAgentService()
         self.lead = service.create_conversation(
-            self.user, 'claude-opus-5-5', project_id=self.project.id, kind='lead'
+            self.user, 'claude-opus-5-6', project_id=self.project.id, kind='lead'
         )
         self.thread = AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', project_id=self.project.id,
+            user=self.user, model_name='claude-opus-5-6', project_id=self.project.id,
             kind='task', parent=self.lead, review_status='accepted', title='Menu page',
         )
         allowed = patch(
@@ -111,7 +111,7 @@ class FollowUpToFinishedThreadTests(TestCase):
         self.project = Project.objects.create(user=self.user, name='Beanline')
         service = ImagiAgentService()
         self.lead = service.create_conversation(
-            self.user, 'claude-opus-5-5', project_id=self.project.id, kind='lead'
+            self.user, 'claude-opus-5-6', project_id=self.project.id, kind='lead'
         )
         self.ctx = AgentContext(
             user_id=self.user.id, project_id=self.project.id,
@@ -122,7 +122,7 @@ class FollowUpToFinishedThreadTests(TestCase):
         for status in ('accepted', 'failed'):
             with self.subTest(status=status):
                 thread = AgentConversation.objects.create(
-                    user=self.user, model_name='claude-opus-5-5',
+                    user=self.user, model_name='claude-opus-5-6',
                     project_id=self.project.id, kind='task', parent=self.lead,
                     review_status=status,
                 )
@@ -140,7 +140,7 @@ class CoordinatorWakeTests(TestCase):
         self.user = User.objects.create_user(username='wakeuser', password='pw123456')
         self.project = Project.objects.create(user=self.user, name='Beanline')
         self.lead = ImagiAgentService().create_conversation(
-            self.user, 'claude-opus-5-5', project_id=self.project.id, kind='lead'
+            self.user, 'claude-opus-5-6', project_id=self.project.id, kind='lead'
         )
         allowed = patch(
             'apps.Imagi.Build.services.usage_limits.check_usage_allowed',
@@ -190,7 +190,7 @@ class CoordinatorWakeTests(TestCase):
 
         item = {
             'conversation_id': self.lead.id, 'prompt': '[App error] x',
-            'model': 'claude-opus-5-5', 'project_id': self.project.id,
+            'model': 'claude-opus-5-6', 'project_id': self.project.id,
         }
 
         async def drain():

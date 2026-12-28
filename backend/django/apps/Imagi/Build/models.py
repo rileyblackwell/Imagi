@@ -662,7 +662,7 @@ class ModelDefaults(models.Model):
     One row per person, made the first time they save. Nothing running
     changes when it is saved: a coordinator reads it when it is created and
     a thread when it is dispatched, so only what starts afterwards uses it.
-    Without a row, the platform defaults apply (Opus 5.5, Medium, Standard).
+    Without a row, the platform defaults apply (Opus 5.6, Medium, Standard).
     """
     user = models.OneToOneField(
         get_user_model(), on_delete=models.CASCADE, related_name='model_defaults'

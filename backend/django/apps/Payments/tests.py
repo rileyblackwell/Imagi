@@ -336,7 +336,7 @@ class SubscriptionUsageTests(APITestCase):
         UsageEvent.objects.filter(pk=earlier.pk).update(
             created_at=timezone.now() - timedelta(hours=6)
         )
-        record_usage(self.user, 'claude-opus-5-5', 1000, 0, cost_usd=0.20)
+        record_usage(self.user, 'claude-opus-5-6', 1000, 0, cost_usd=0.20)
         rows = self.subscriptions()
         self.assertEqual(
             [(r['account'], r['connected'], r['replies_5h'], r['replies_week']) for r in rows],
@@ -348,8 +348,8 @@ class SubscriptionUsageTests(APITestCase):
         UsageEvent.objects.filter(pk=old.pk).update(
             created_at=timezone.now() - timedelta(days=8)
         )
-        record_usage(make_user('other'), 'claude-opus-5-5', 1000, 0, cost_usd=1.0)
-        record_usage(self.user, 'claude-opus-5-5', 1000, 0, cost_usd=0.5)
+        record_usage(make_user('other'), 'claude-opus-5-6', 1000, 0, cost_usd=1.0)
+        record_usage(self.user, 'claude-opus-5-6', 1000, 0, cost_usd=0.5)
         rows = self.subscriptions()
         self.assertEqual([(r['account'], r['replies_week']) for r in rows], [('claude', 1)])
 
@@ -442,7 +442,7 @@ class FreeTierWeeklyCapTests(APITestCase):
             self.assertGreater(plan['weekly_usd'], 0, plan['id'])
 
     def test_anthropic_and_openai_spend_share_one_allowance(self):
-        record_usage(self.user, 'claude-sonnet-5-5', 1_000, 0, cost_usd=12)
+        record_usage(self.user, 'claude-sonnet-5-6', 1_000, 0, cost_usd=12)
         record_usage(self.user, 'gpt-5.6-terra', 1_000, 0, cost_usd=7)
         allowed, payload = check_usage_allowed(self.user)
         self.assertTrue(allowed)

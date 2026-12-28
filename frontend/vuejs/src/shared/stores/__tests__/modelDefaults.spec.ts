@@ -13,9 +13,9 @@ describe('model defaults store', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('starts the coordinator on Opus 5.5 at Medium and threads on Luna, Extra High, Fast', () => {
+  it('starts the coordinator on Opus 5.6 at Medium and threads on Luna, Extra High, Fast', () => {
     const store = useModelDefaultsStore()
-    expect(store.defaults.coordinator).toEqual({ model: 'claude-opus-5-5', effort: 'medium', serviceTier: '' })
+    expect(store.defaults.coordinator).toEqual({ model: 'claude-opus-5-6', effort: 'medium', serviceTier: '' })
     expect(store.defaults.thread).toEqual({ model: 'gpt-6-luna', effort: 'xhigh', serviceTier: 'fast' })
   })
 
@@ -40,13 +40,13 @@ describe('model defaults store', () => {
     api.put.mockResolvedValueOnce({
       data: {
         coordinator: { model: 'gpt-6.2-sol', effort: 'xhigh', service_tier: '' },
-        thread: { model: 'claude-opus-5-5', effort: 'medium', service_tier: '' },
+        thread: { model: 'claude-opus-5-6', effort: 'medium', service_tier: '' },
         saved: true,
       },
     })
     const ok = await store.save({
       coordinator: { model: 'gpt-6.2-sol', effort: 'max', serviceTier: '' },
-      thread: { model: 'claude-opus-5-5', effort: 'medium', serviceTier: '' },
+      thread: { model: 'claude-opus-5-6', effort: 'medium', serviceTier: '' },
     })
     expect(ok).toBe(true)
     expect(api.put.mock.calls[0]![1].coordinator).toEqual({ model: 'gpt-6.2-sol', effort: 'max', service_tier: '' })

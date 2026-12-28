@@ -58,7 +58,7 @@ function makeInstance(overrides: Partial<AgentInstance> = {}): AgentInstance {
     variantGroup: '',
     hasWorktree: false,
     totalTokens: null,
-    selectedModelId: 'claude-opus-5-5',
+    selectedModelId: 'claude-opus-5-6',
     selectedEffort: 'medium',
     selectedFile: null,
     conversation: [],
@@ -138,7 +138,7 @@ describe('useAgentRun', () => {
       expect(live().isProcessing).toBe(false)
       expect(agentService.streamAgent).toHaveBeenCalledWith(
         '42',
-        expect.objectContaining({ prompt: 'Make the header blue', model: 'claude-opus-5-5' }),
+        expect.objectContaining({ prompt: 'Make the header blue', model: 'claude-opus-5-6' }),
         expect.any(Object),
         expect.any(AbortSignal),
       )

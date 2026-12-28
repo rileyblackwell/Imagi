@@ -4,7 +4,7 @@
   The workspace settings' model control: the person's connected AI accounts
   (ChatGPT, Gemini, ...) on top, then that account's lineup faster → smarter,
   each with its tier under its name, the chosen one lifted. Switching the
-  account picks that account's model at the same tier (Opus 5.5 → Sol), so a
+  account picks that account's model at the same tier (Opus 5.6 → Sol), so a
   model is always chosen. The toggle is left out when there is only one.
 -->
 <template>
@@ -73,8 +73,8 @@ watch(accounts, list => {
 // Faster → smarter within each family, the order the composer's model menu uses.
 const RANK: Record<string, number> = {
   'claude-haiku-5-5': 0,
-  'claude-sonnet-5-5': 1,
-  'claude-opus-5-5': 2,
+  'claude-sonnet-5-6': 1,
+  'claude-opus-5-6': 2,
   'claude-fable-5-2': 3,
   'gpt-6-luna': 10,
   'gpt-6.1-terra': 11,
@@ -83,8 +83,8 @@ const RANK: Record<string, number> = {
 }
 const TIERS: Record<string, string> = {
   'claude-haiku-5-5': 'Fast',
-  'claude-sonnet-5-5': 'Quick',
-  'claude-opus-5-5': 'Balanced',
+  'claude-sonnet-5-6': 'Quick',
+  'claude-opus-5-6': 'Balanced',
   'claude-fable-5-2': 'Frontier',
   'gpt-6-luna': 'Fast',
   'gpt-6.1-terra': 'Quick',

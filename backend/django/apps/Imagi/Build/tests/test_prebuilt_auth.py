@@ -415,7 +415,7 @@ class AuthRestyleServiceTests(TransactionTestCase):
 
         return AgentConversation.objects.create(
             user=self.user, project_id=self.project.pk, kind='lead',
-            model_name='claude-opus-5-5', title='Main thread', mode='agent',
+            model_name='claude-opus-5-6', title='Main thread', mode='agent',
         )
 
     def test_brief_matches_the_home_page_through_the_two_open_files(self):

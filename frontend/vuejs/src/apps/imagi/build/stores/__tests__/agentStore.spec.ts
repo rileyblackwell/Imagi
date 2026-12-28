@@ -43,7 +43,7 @@ function makeInstance(overrides: Partial<AgentInstance> = {}): AgentInstance {
     variantGroup: '',
     hasWorktree: false,
     totalTokens: null,
-    selectedModelId: 'claude-opus-5-5',
+    selectedModelId: 'claude-opus-5-6',
     selectedEffort: 'medium',
     selectedFile: null,
     conversation: [],
@@ -161,7 +161,7 @@ describe('agent store adopting threads from the queue', () => {
     store.instances = [makeInstance({ kind: 'lead' })]
     agentService.listCheckIns.mockResolvedValue([{ id: 31, kind: 'question', task: { id: 777, review_status: 'input' } }])
     agentService.getConversation.mockResolvedValue({
-      id: 777, title: 'Gallery photos', kind: 'task', review_status: 'input', model_name: 'claude-opus-5-5',
+      id: 777, title: 'Gallery photos', kind: 'task', review_status: 'input', model_name: 'claude-opus-5-6',
       archived_at: null, updated_at: new Date().toISOString(), parent: null,
     })
 
@@ -371,7 +371,7 @@ describe('agent store startDispatchedTasks', () => {
         + 'headline and a photo, so visitors see what you offer straight away.',
       variant_group: '',
       parent: 1,
-      model_name: 'claude-opus-5-5',
+      model_name: 'claude-opus-5-6',
       ...overrides,
     }
   }
@@ -410,7 +410,7 @@ describe('agent store startDispatchedTasks', () => {
     ])
 
     const model = (id: number) => store.instances.find(i => i.conversationId === id)?.selectedModelId
-    expect(model(9010)).toBe('claude-opus-5-5')
+    expect(model(9010)).toBe('claude-opus-5-6')
     expect(model(9011)).toBe('claude-haiku-5-5')
     expect(model(9012)).toBe('claude-fable-5-2')
     expect(agentService.updateConversation).not.toHaveBeenCalled()
@@ -475,7 +475,7 @@ describe('agent store follow-ups to an existing subagent', () => {
       overview: '',
       variant_group: '',
       parent: 1,
-      model_name: 'claude-opus-5-5',
+      model_name: 'claude-opus-5-6',
       follow_up: true,
     }
   }
@@ -547,7 +547,7 @@ describe('agent store parallel subagents', () => {
       goal: 'Doing a job.',
       variant_group: '',
       parent: 1,
-      model_name: 'claude-opus-5-5',
+      model_name: 'claude-opus-5-6',
       ...overrides,
     }
   }
@@ -679,7 +679,7 @@ describe('agent store failed subagents', () => {
     return {
       id: 1,
       title: 'Job',
-      model_name: 'claude-opus-5-5',
+      model_name: 'claude-opus-5-6',
       project_id: 1,
       kind: 'task',
       parent: 1,
@@ -908,7 +908,7 @@ describe('agent store subagent outcomes', () => {
     return {
       id,
       title: 'Home page',
-      model_name: 'claude-opus-5-5',
+      model_name: 'claude-opus-5-6',
       project_id: 1,
       kind: 'task',
       parent: 1,
@@ -1085,7 +1085,7 @@ describe('agentStore reasoning effort ladder', () => {
     // carried over unclamped they would ride into the next request.
     const store = useAgentStore()
     for (const retired of ['minimal', 'none']) {
-      const instance = makeInstance({ selectedModelId: 'claude-opus-5-5', selectedEffort: retired as ReasoningEffort })
+      const instance = makeInstance({ selectedModelId: 'claude-opus-5-6', selectedEffort: retired as ReasoningEffort })
       store.instances = [instance]
 
       store.setInstanceModel(instance.id, 'claude-fable-5-2')
@@ -1148,7 +1148,7 @@ describe('agent store workspace bootstrap', () => {
     return {
       id: 1,
       title: '',
-      model_name: 'claude-opus-5-5',
+      model_name: 'claude-opus-5-6',
       project_id: 1,
       kind: 'lead',
       parent: null,
@@ -1355,7 +1355,7 @@ describe('agent store thread model setting', () => {
     agentService.updateConversation.mockResolvedValue({})
   })
 
-  const dispatch = (conversationId: number, model = 'claude-opus-5-5') => ({
+  const dispatch = (conversationId: number, model = 'claude-opus-5-6') => ({
     conversation_id: conversationId,
     title: 'Contact page',
     brief: 'Add a contact page.',

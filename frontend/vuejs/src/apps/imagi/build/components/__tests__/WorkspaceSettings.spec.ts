@@ -17,8 +17,8 @@ const api = vi.hoisted(() => ({
 vi.mock('@/shared/services/api', () => ({ default: api }))
 
 const SAVED = {
-  coordinator: { model: 'claude-opus-5-5', effort: 'medium', service_tier: '' },
-  thread: { model: 'claude-opus-5-5', effort: 'medium', service_tier: '' },
+  coordinator: { model: 'claude-opus-5-6', effort: 'medium', service_tier: '' },
+  thread: { model: 'claude-opus-5-6', effort: 'medium', service_tier: '' },
   saved: false,
 }
 
@@ -71,13 +71,13 @@ describe('WorkspaceSettings', () => {
     expect(useWorkspaceSettings().open.value).toBe(false)
   })
 
-  it('opens on Models: a coordinator and a threads default, Opus 5.5 on Medium', async () => {
+  it('opens on Models: a coordinator and a threads default, Opus 5.6 on Medium', async () => {
     await open()
     expect(tab('Models').getAttribute('aria-selected')).toBe('true')
     for (const role of ['coordinator', 'thread'] as const) {
       const [family, model, effort] = radiogroups(group(role))
       expect(checked(family!)).toBe('Claude')
-      expect(checked(model!)).toBe('Opus 5.5')
+      expect(checked(model!)).toBe('Opus 5.6')
       expect(checked(effort!)).toBe('Medium')
     }
     expect(group('coordinator').textContent).toContain('Coordinator')
@@ -95,7 +95,7 @@ describe('WorkspaceSettings', () => {
   it('saves both defaults with one button and changes no running thread', async () => {
     const agents = useAgentStore()
     agents.instances = [
-      { id: 't1', kind: 'task', selectedModelId: 'claude-opus-5-5', selectedEffort: 'medium' } as any,
+      { id: 't1', kind: 'task', selectedModelId: 'claude-opus-5-6', selectedEffort: 'medium' } as any,
     ]
     api.put.mockImplementation(async (_url: string, body: any) => ({ data: { ...body, saved: true } }))
     await open()
@@ -109,11 +109,11 @@ describe('WorkspaceSettings', () => {
     await flushPromises()
     expect(api.put).toHaveBeenCalledWith('/v1/agents/model-defaults/', {
       coordinator: { model: 'claude-fable-5-2', effort: 'medium', service_tier: '' },
-      thread: { model: 'claude-opus-5-5', effort: 'high', service_tier: '' },
+      thread: { model: 'claude-opus-5-6', effort: 'high', service_tier: '' },
     })
     expect(panel()?.textContent).toContain('New defaults set.')
     expect(useModelDefaultsStore().saved).toBe(true)
-    expect(agents.instances[0]).toMatchObject({ selectedModelId: 'claude-opus-5-5', selectedEffort: 'medium' })
+    expect(agents.instances[0]).toMatchObject({ selectedModelId: 'claude-opus-5-6', selectedEffort: 'medium' })
   })
 
   it('shows Fast mode only for a model that offers it, like Luna', async () => {

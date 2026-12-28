@@ -45,7 +45,7 @@ class _ScheduleTestCase(TestCase):
         )
         self.service = ImagiAgentService()
         self.lead = self.service.create_conversation(
-            self.user, 'claude-opus-5-5', project_id=self.project.id, kind='lead'
+            self.user, 'claude-opus-5-6', project_id=self.project.id, kind='lead'
         )
 
     def _ctx(self, conversation=None):
@@ -195,15 +195,15 @@ class ForkedThreadTests(_ScheduleTestCase):
         self.assertEqual(contents[-1], 'Give the about page the same look')
 
     def test_fork_keeps_the_source_model(self):
-        self.source.model_name = 'claude-sonnet-5-5'
+        self.source.model_name = 'claude-sonnet-5-6'
         self.source.reasoning_effort = 'high'
         self.source.save()
         _, fork = self._dispatch('Same look for the about page', fork_from=self.source.id)
-        self.assertEqual((fork.model_name, fork.reasoning_effort), ('claude-sonnet-5-5', 'high'))
+        self.assertEqual((fork.model_name, fork.reasoning_effort), ('claude-sonnet-5-6', 'high'))
 
     def test_cannot_fork_a_thread_from_elsewhere(self):
         stranger = AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', kind='task', project_id=self.project.id,
+            user=self.user, model_name='claude-opus-5-6', kind='task', project_id=self.project.id,
         )
         result = None
         with self.assertRaises(ValueError):
@@ -350,10 +350,10 @@ class ReconcileConflictTests(GitRepoTestMixin, TestCase):
         )
         self.service = ImagiAgentService()
         self.lead = self.service.create_conversation(
-            self.user, 'claude-opus-5-5', project_id=self.project.id, kind='lead'
+            self.user, 'claude-opus-5-6', project_id=self.project.id, kind='lead'
         )
         self.thread = self.service.create_conversation(
-            self.user, 'claude-opus-5-5', project_id=self.project.id,
+            self.user, 'claude-opus-5-6', project_id=self.project.id,
             kind='task', parent=self.lead,
         )
         self.thread.review_status = 'active'

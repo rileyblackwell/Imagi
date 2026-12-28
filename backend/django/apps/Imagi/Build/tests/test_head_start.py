@@ -55,7 +55,7 @@ class HeadStartTests(SimpleTestCase):
 
     def test_only_gpt_pages_are_sent_early(self):
         with mock.patch.object(head_start, '_pool') as pool:
-            self.assertFalse(head_start.begin(7, 'claude-opus-5-5', None, 'p'))
+            self.assertFalse(head_start.begin(7, 'claude-opus-5-6', None, 'p'))
             pool.submit.assert_not_called()
 
     def test_the_early_brief_matches_the_scaffold_it_describes(self):

@@ -668,7 +668,7 @@ def _fallback_model(builder):
     return (
         builder.get('INITIAL_BUILD_FALLBACK_MODEL')
         or builder.get('DEFAULT_MODEL')
-        or 'claude-opus-5-5'
+        or 'claude-opus-5-6'
     )
 
 

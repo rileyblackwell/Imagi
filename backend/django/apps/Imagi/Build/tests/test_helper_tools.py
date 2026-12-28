@@ -2,7 +2,7 @@
 Haiku helpers, thread defaults and saved efforts.
 
 The helpers (web_search, explore_project) run on Haiku whatever model the
-agent is on; new threads start on the coordinator's thread defaults (Opus 5.5
+agent is on; new threads start on the coordinator's thread defaults (Opus 5.6
 on Medium unless the workspace settings say otherwise); and the effort a
 conversation runs at is saved on it, so a thread the server starts runs at
 the effort the user picked for it.
@@ -125,7 +125,7 @@ class HelperToolWiringTests(SimpleTestCase):
         self.assertEqual(agent.model_settings.reasoning.effort, 'medium')
 
     def test_helper_cost_counts_toward_the_runs_ceiling(self):
-        hook = make_run_bounds_hook('claude-opus-5-5', budget_usd=1.0)
+        hook = make_run_bounds_hook('claude-opus-5-6', budget_usd=1.0)
         context = SimpleNamespace(
             usage=SimpleNamespace(input_tokens=1000, output_tokens=100),
             context=SimpleNamespace(helper_cost_usd=2.0),
@@ -151,7 +151,7 @@ class ThreadDefaultsTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='threaddefaults', password='pw123456')
         self.lead = AgentConversation.objects.create(
-            user=self.user, model_name='claude-sonnet-5-5', project_id=None, kind='lead',
+            user=self.user, model_name='claude-sonnet-5-6', project_id=None, kind='lead',
         )
 
     def _dispatch(self):
@@ -188,7 +188,7 @@ class SavedEffortTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='savedeffort', password='pw123456')
         self.thread = AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', kind='task', reasoning_effort='xhigh',
+            user=self.user, model_name='claude-opus-5-6', kind='task', reasoning_effort='xhigh',
         )
 
     def test_a_server_started_run_uses_the_saved_effort(self):
@@ -217,7 +217,7 @@ class ConversationSettingsEndpointTests(TestCase):
         token = Token.objects.create(user=self.user)
         self.client.defaults['HTTP_AUTHORIZATION'] = f'Token {token.key}'
         self.lead = AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', kind='lead',
+            user=self.user, model_name='claude-opus-5-6', kind='lead',
         )
         self.url = f'/api/v1/agents/conversations/{self.lead.id}/'
 
@@ -226,7 +226,7 @@ class ConversationSettingsEndpointTests(TestCase):
 
     def test_defaults_are_reported_before_anything_is_set(self):
         data = self.client.get(self.url).json()
-        self.assertEqual(data['thread_model_name'], 'claude-opus-5-5')
+        self.assertEqual(data['thread_model_name'], 'claude-opus-5-6')
         self.assertEqual(data['thread_reasoning_effort'], 'medium')
         self.assertEqual(data['reasoning_effort'], 'medium')
 

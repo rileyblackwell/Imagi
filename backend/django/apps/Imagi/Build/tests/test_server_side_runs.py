@@ -32,12 +32,12 @@ class _ThreadsTestCase(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='server', password='pw123456')
         self.lead = AgentConversation.objects.create(
-            user=self.user, model_name='claude-opus-5-5', project_id=1, kind='lead',
+            user=self.user, model_name='claude-opus-5-6', project_id=1, kind='lead',
         )
 
     def _task(self, brief='Build the pricing page', **kwargs):
         fields = dict(
-            user=self.user, model_name='claude-opus-5-5', project_id=1, kind='task',
+            user=self.user, model_name='claude-opus-5-6', project_id=1, kind='task',
             parent=self.lead, review_status='active', queued_prompt=brief,
         )
         fields.update(kwargs)

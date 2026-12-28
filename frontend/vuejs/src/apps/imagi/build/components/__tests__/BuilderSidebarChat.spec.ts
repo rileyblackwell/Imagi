@@ -92,7 +92,7 @@ const instance = (overrides: Partial<AgentInstance> = {}): AgentInstance => ({
   variantGroup: '',
   hasWorktree: false,
   totalTokens: null,
-  selectedModelId: 'claude-opus-5-5',
+  selectedModelId: 'claude-opus-5-6',
   selectedEffort: 'medium',
   selectedFile: null,
   conversation: [],
@@ -241,7 +241,7 @@ describe('BuilderSidebarChat dictation', () => {
     const chips = wrapper.findAll('button.control-chip').map(c => c.attributes('aria-label'))
     expect(chips).toEqual(['Model and thinking', 'Usage limits'])
     const chip = tuneChip(wrapper)
-    expect(chip.text()).toBe('Opus 5.5 · Medium')
+    expect(chip.text()).toBe('Opus 5.6 · Medium')
     expect(chip.attributes('aria-controls')).toBe('tune-panel')
     expect(chip.attributes('aria-expanded')).toBe('false')
     expect(tunePanel(wrapper).exists()).toBe(false)
@@ -253,7 +253,7 @@ describe('BuilderSidebarChat dictation', () => {
 
     // The first page: a row per setting with its value, focus on the first.
     // A Claude model has no speed, so there is no speed row.
-    expect(tuneRow(wrapper, 'model').text()).toContain('Opus 5.5')
+    expect(tuneRow(wrapper, 'model').text()).toContain('Opus 5.6')
     expect(tuneRow(wrapper, 'thinking').text()).toContain('Medium')
     expect(tuneRow(wrapper, 'speed').exists()).toBe(false)
     expect(modelRows(wrapper)).toHaveLength(0)
@@ -265,8 +265,8 @@ describe('BuilderSidebarChat dictation', () => {
     const rows = modelRows(wrapper)
     expect(rows.map(r => r.find('.model-row__name').text())).toEqual([
       'Haiku 5.5 Fast',
-      'Sonnet 5.5 Quick',
-      'Opus 5.5 Balanced',
+      'Sonnet 5.6 Quick',
+      'Opus 5.6 Balanced',
       'Fable 5.2 Frontier',
     ])
     expect(rows[2]!.find('.model-row__blurb').text()).toBe(
@@ -426,7 +426,7 @@ describe('BuilderSidebarChat dictation', () => {
     await openTune(wrapper)
     await openPage(wrapper, 'model')
     expect(checked(modelRows(wrapper))).toBe(2)
-    expect(tuneChip(wrapper).text()).toBe('Opus 5.5 · Medium')
+    expect(tuneChip(wrapper).text()).toBe('Opus 5.6 · Medium')
   })
 
   it('Escape puts the menu away and hands focus back to the chip', async () => {
