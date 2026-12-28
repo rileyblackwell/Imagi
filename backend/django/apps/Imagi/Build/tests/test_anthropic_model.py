@@ -344,7 +344,7 @@ class AppendOnlyRunTests(SimpleTestCase):
             step(1), step(2), step(3), step(4), _message([{'type': 'text', 'text': 'Done.'}]),
         )
         agent = Agent(
-            name='t', instructions=get_dynamic_coding_instructions,
+            name='t', instructions=lambda ctx, agent: get_dynamic_coding_instructions(ctx, agent),
             model=AnthropicModel('claude-opus-5-6', client=client), tools=[save],
         )
         context = AgentContext(user_id=1, project_memory='Colours: green')
