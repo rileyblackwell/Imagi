@@ -492,25 +492,118 @@
   padding: 0 2px 3px;
 }
 
-/* Two product panels side by side in one frame as tall as a screenshot's */
-.frame .fm-float {
+/* The Deploy diagram: three cards joined by lines, with a pulse running along
+   each line. The cards step down and up across a wide screen, and stack on a
+   phone. */
+.frame .fm-map {
   display: grid;
-  gap: 20px;
   justify-items: center;
   width: 100%;
+  padding-block: 12px;
+}
+
+.frame .fm-map__node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.frame .fm-map__node b,
+.frame .fm-map__node .fm-panel__muted {
+  display: block;
+}
+
+.frame .fm-map__node b {
+  font-size: 15px;
+}
+
+.frame .fm-map__node .fm-panel__ok {
+  margin-left: auto;
+}
+
+.frame .fm-map__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--sl-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.frame .fm-map__link {
+  width: 20px;
+  height: 44px;
+  overflow: visible;
+}
+
+.frame .fm-map__link path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.frame .fm-map__wire {
+  stroke: color-mix(in srgb, var(--sl-text) 30%, transparent);
+}
+
+.frame .fm-map__flow {
+  stroke: var(--sl-text);
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 14;
+  animation: fm-flow 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.frame .fm-map__link:nth-child(4) .fm-map__flow {
+  animation-delay: 0.5s;
+}
+
+.frame .fm-map__wire--across {
+  display: none;
+}
+
+@keyframes fm-flow {
+  60%,
+  100% {
+    stroke-dashoffset: -101;
+  }
 }
 
 @media (min-width: 960px) {
-  .frame .fm-float {
-    grid-template-columns: auto auto;
+  .frame .fm-map {
+    --step: 56px;
+    grid-template-columns: minmax(0, 270px) minmax(48px, 120px) minmax(0, 270px) minmax(48px, 120px) minmax(0, 270px);
     align-items: center;
     justify-content: center;
-    gap: 72px;
     min-height: 470px;
   }
-  .frame .fm-float .fm-panel {
-    width: 340px;
-    zoom: 1.25;
+  .frame .fm-map__node {
+    padding: 22px 20px;
+    translate: 0 calc(-1 * var(--step));
+  }
+  .frame .fm-map__node:nth-child(3) {
+    translate: 0 var(--step);
+  }
+  .frame .fm-map__link {
+    width: 100%;
+    height: calc(2 * var(--step));
+  }
+  .frame .fm-map__link:nth-child(4) {
+    scale: 1 -1;
+  }
+  .frame .fm-map__wire--across {
+    display: inline;
+  }
+  .frame .fm-map__wire--down {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame .fm-map__flow {
+    display: none;
   }
 }
 
@@ -707,34 +800,6 @@
 .frame .fm-panel__buttons {
   display: flex;
   gap: 8px;
-}
-
-.frame .fm-panel--services {
-  display: grid;
-  grid-template-columns: 1fr 28px 1fr;
-  align-items: center;
-  max-width: 360px;
-}
-
-.frame .fm-panel__service {
-  padding: 12px;
-  border: 1px solid var(--sl-line);
-  border-radius: 12px;
-  background: var(--sl-chip-bg);
-}
-
-.frame .fm-panel__service b {
-  display: block;
-  margin-bottom: 8px;
-  overflow: hidden;
-  font-size: 13.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.frame .fm-panel__link {
-  height: 0;
-  border-top: 2px dashed var(--sl-line);
 }
 
 /* Close-ups of the real workspace screenshot */

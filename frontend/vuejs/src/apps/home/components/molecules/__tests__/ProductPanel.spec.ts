@@ -11,7 +11,7 @@ describe('ProductPanel', () => {
   })
 
   it('leaves the edge of every drawn panel plain, since the frame around it is the lit one', () => {
-    for (const kind of ['ai', 'deploy', 'ask', 'services', 'costs']) {
+    for (const kind of ['ai', 'deploy', 'ask']) {
       expect(mount(ProductPanel, { props: { kind } }).classes()).not.toContain('lit-box')
     }
   })
@@ -21,9 +21,5 @@ describe('ProductPanel', () => {
     expect(text).toContain('Your AI accounts')
     expect(text).toContain('Connected')
     expect(text).toContain('Coming soon')
-  })
-
-  it('shows no prices in the costs panel', () => {
-    expect(mount(ProductPanel, { props: { kind: 'costs' } }).text()).not.toMatch(/\$\d/)
   })
 })

@@ -30,4 +30,13 @@ describe('DeploySection (step 02)', () => {
     expect(w.find('.fm-art').exists()).toBe(true)
     expect(w.findAll('.fm-cols > li')).toHaveLength(3)
   })
+
+  it('draws the app online as a frontend, a backend and Postgres, joined in that order', () => {
+    const map = wrapper().find('.fm-map')
+    expect(map.attributes('aria-hidden')).toBe('true')
+    expect(map.findAll('.fm-map__node b').map((n) => n.text())).toEqual(['Frontend', 'Backend', 'Postgres'])
+    expect(map.findAll('.fm-map__node .fm-panel__ok').every((n) => n.text() === 'Online')).toBe(true)
+    expect(map.findAll('.fm-map__link')).toHaveLength(2)
+    expect(map.text()).not.toContain('Monthly plan')
+  })
 })
