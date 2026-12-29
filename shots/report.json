@@ -1,0 +1,663 @@
+[
+ {
+  "key": "chromium-desktop-light",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "dismissed": {
+   "shown": 0,
+   "errors": [
+    [
+     "dismissed",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 2,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "fixing"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": []
+ },
+ {
+  "key": "chromium-desktop-dark",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 3,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": []
+ },
+ {
+  "key": "chromium-phone-light",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "dismissed": {
+   "shown": 0,
+   "errors": [
+    [
+     "dismissed",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 5,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": [],
+  "switcher": "Coordinator 1 Threads Preview 1",
+  "overflowChat": 0
+ },
+ {
+  "key": "chromium-phone-dark",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 7,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": [],
+  "switcher": "Coordinator 1 Threads Preview 1",
+  "overflowChat": 0
+ },
+ {
+  "key": "webkit-desktop-light",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "dismissed": {
+   "shown": 0,
+   "errors": [
+    [
+     "dismissed",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 10,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": []
+ },
+ {
+  "key": "webkit-desktop-dark",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 11,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": []
+ },
+ {
+  "key": "webkit-phone-light",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "dismissed": {
+   "shown": 0,
+   "errors": [
+    [
+     "dismissed",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 13,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": [],
+  "switcher": "Coordinator 1 Threads Preview 1",
+  "overflowChat": 0
+ },
+ {
+  "key": "webkit-phone-dark",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 15,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": [],
+  "switcher": "Coordinator 1 Threads Preview 1",
+  "overflowChat": 0
+ },
+ {
+  "key": "edge-desktop-light",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 17,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": []
+ },
+ {
+  "key": "edge-phone-light",
+  "overflow": 0,
+  "text": "Something broke in your app |  | Want Imagi to fix it? That uses your AI, so it waits for you. |  | TypeError: Cannot read properties of undefined (reading 'services') at PriceList |  | Fix it",
+  "openAndLeft": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "reopened": {
+   "errors": [
+    [
+     "waiting",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 0,
+   "running": 0,
+   "staged": 0
+  },
+  "pressed": {
+   "app_errors": [
+    {
+     "id": 18,
+     "text": "TypeError: Cannot read properties of undefined (reading 'services') at PriceList",
+     "source": "page",
+     "state": "fixing",
+     "to": "coordinator",
+     "conversation_id": 1,
+     "new": true
+    }
+   ]
+  },
+  "after": {
+   "errors": [
+    [
+     "fixing",
+     "TypeError: Cannot read properties of undefined (reading 'services') at PriceList"
+    ]
+   ],
+   "asked_ai": 1,
+   "running": 0,
+   "staged": 0
+  },
+  "polls": [
+   [
+    "waiting"
+   ],
+   [
+    "done"
+   ]
+  ],
+  "errs": [],
+  "switcher": "Coordinator 1 Threads Preview 1",
+  "overflowChat": 0
+ }
+]
