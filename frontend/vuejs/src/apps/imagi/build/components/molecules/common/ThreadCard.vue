@@ -4,12 +4,12 @@
 
   Slim, and only three things: the title (what the thread is doing), a
   dropdown with the fuller description, and where it stands. A thread is
-  Working (blue, a spinning ring), Failed (red, an X, and Retry) or Finished
-  (green, a check that draws itself in). The mark at the card's left is the
-  whole status, always a small disc in the state's colour: there is no state
-  word on the card and no tint behind it, so the card stays a plain Frame
-  panel (screen readers still hear the state). The spinning ring alone
-  shows that a thread is working.
+  Working (a ring painted in the site's dawn colours, turning), Failed (a red
+  X, and Retry) or Finished (a green check that draws itself in). A thread
+  paused on the user swaps the ring for an orange "!". The mark at the card's
+  left is the whole status: there is no state word on the card and no tint
+  behind it, so the card stays a plain, flat Frame panel (screen readers
+  still hear the state).
 
   The whole card opens the thread; the title is the keyboard's way in.
 -->
@@ -23,54 +23,80 @@
     :aria-current="active ? 'true' : undefined"
     @click="onCardClick"
   >
-    <!-- Row 1: the state's mark, the title, the markers that can sit
-         beside it, and the dropdown -->
-    <div class="flex items-start gap-2">
+    <!-- The state's mark, the title, the markers that can sit beside it,
+         and the dropdown -->
+    <div class="flex min-h-9 items-center gap-3">
       <span class="sr-only thread-card__status">{{ label }}</span>
-      <span :class="['thread-card__mark', `thread-card__mark--${state}`]" aria-hidden="true">
+      <span
+        :class="['thread-card__mark', `thread-card__mark--${state}`, { 'thread-card__mark--asks': asks }]"
+        aria-hidden="true"
+      >
         <svg v-if="state === 'finished'" viewBox="0 0 16 16" width="16" height="16">
           <path class="thread-card__check" d="M4.2 8.4l2.4 2.4 5.2-5.4" />
         </svg>
         <svg v-else-if="state === 'failed'" viewBox="0 0 16 16" width="16" height="16">
           <path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" />
         </svg>
-        <svg v-else class="thread-card__spinner" viewBox="0 0 16 16" width="14" height="14">
-          <circle class="thread-card__track" cx="8" cy="8" r="6" />
-          <circle class="thread-card__arc" cx="8" cy="8" r="6" />
+        <svg v-else-if="asks" viewBox="0 0 16 16" width="16" height="16">
+          <path d="M8 4.2v4.4M8 11.6v.1" />
         </svg>
+        <span v-else class="thread-card__spinner"></span>
       </span>
-      <button
-        type="button"
-        class="thread-card__title flex-1 min-w-0 text-left text-[14.5px] font-semibold leading-[1.35] tracking-[-0.01em] text-sl-text
-          line-clamp-2 [overflow-wrap:anywhere] bg-transparent [border:none] p-0 cursor-pointer
-          rounded-[6px] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
-        @click.stop="emit('open')"
-      >{{ title }}</button>
+
+      <!-- The title, then what the thread needs from the user: beside the
+           title when both fit on the line, under it when they don't -->
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <button
+          type="button"
+          class="thread-card__title min-w-0 [flex:1_1_auto] text-left text-[14.5px] font-semibold leading-[1.35] tracking-[-0.01em] text-sl-text
+            line-clamp-2 [overflow-wrap:anywhere] bg-transparent [border:none] p-0 cursor-pointer
+            rounded-[6px] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+          @click.stop="emit('open')"
+        >{{ title }}</button>
+        <div v-if="waitsOnYou || action" class="thread-card__row2 flex min-w-0 max-w-full items-center gap-2.5">
+          <span
+            v-if="waitsOnYou"
+            class="thread-card__waits min-w-0 truncate text-[13px] font-semibold text-[color:var(--sl-wait)]"
+          >{{ waitsOnYou }}</span>
+          <span
+            v-if="meta"
+            class="thread-card__meta shrink-0 text-[12.5px] tabular-nums text-sl-muted"
+          >{{ meta }}</span>
+          <button
+            v-if="action"
+            type="button"
+            class="thread-card__action iw-press inline-flex h-7 items-center rounded-full px-3.5 text-[13px] font-semibold leading-none
+              bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] [border:none] cursor-pointer
+              [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out)] hover:opacity-[0.86]
+              focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+            @click.stop="emit('retry')"
+          >{{ action }}</button>
+        </div>
+      </div>
 
       <!-- One of several parallel takes on the same brief -->
       <span
         v-if="badge"
-        class="thread-card__badge shrink-0 mt-[2px] px-1.5 rounded-full bg-sl-chip-bg text-sl-muted text-[11px] font-semibold leading-4 tabular-nums"
+        class="thread-card__badge shrink-0 px-2 rounded-full bg-sl-chip-bg text-sl-muted text-[12px] font-semibold leading-5 tabular-nums"
       >{{ badge }}</span>
 
       <!-- It finished while you were looking elsewhere -->
       <span
         v-if="unread"
-        class="thread-card__unread shrink-0 w-[7px] h-[7px] mt-[7px] rounded-full bg-[color:var(--sl-text)]"
+        class="thread-card__unread shrink-0 w-[7px] h-[7px] rounded-full bg-[color:var(--sl-text)]"
         title="Finished while you were away"
       ></span>
 
-      <!-- The place's own note ("5m ago") sits on the title's row, so a
-           card in the Threads tab stays one row, like it is in the chat. -->
+      <!-- The place's own note ("5m ago") -->
       <span
         v-if="meta && !waitsOnYou && !action"
-        class="thread-card__meta shrink-0 mt-[2px] text-[12px] tabular-nums text-sl-faint"
+        class="thread-card__meta shrink-0 text-[12.5px] tabular-nums text-sl-muted"
       >{{ meta }}</span>
 
       <button
         v-if="hasDetails"
         type="button"
-        class="thread-card__toggle shrink-0 -mr-1 -mt-0.5 grid place-items-center w-7 h-7 rounded-full text-sl-muted bg-transparent [border:none] cursor-pointer
+        class="thread-card__toggle shrink-0 -ml-1.5 grid place-items-center w-7 h-7 rounded-full text-sl-muted bg-transparent [border:none] cursor-pointer
           [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
           hover:bg-sl-chip-bg hover:text-sl-text focus-visible:![outline:none] focus-visible:shadow-iw-focus"
         :aria-expanded="expanded"
@@ -79,34 +105,11 @@
         @click.stop="expanded = !expanded"
       >
         <i
-          class="fas fa-chevron-down text-[11px] [transition:transform_var(--iw-dur-3)_var(--iw-ease-out)] motion-reduce:[transition:none]"
+          class="fas fa-chevron-down text-[10px] [transition:transform_var(--iw-dur-3)_var(--iw-ease-out)] motion-reduce:[transition:none]"
           :class="{ 'rotate-180': expanded }"
           aria-hidden="true"
         ></i>
       </button>
-    </div>
-
-    <!-- Row 2, only when there is something to say: a note when it is
-         paused on the user, or Retry when it failed (the place's own note
-         moves down here beside them) -->
-    <div v-if="waitsOnYou || action" class="thread-card__row2 flex items-center gap-2 min-h-[26px] pl-7">
-      <span
-        v-if="waitsOnYou"
-        class="thread-card__waits inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-[color:var(--sl-wait)]"
-      ><span class="thread-card__waits-dot shrink-0" aria-hidden="true"></span><span class="truncate">{{ waitsOnYou }}</span></span>
-      <button
-        v-if="action"
-        type="button"
-        class="thread-card__action iw-press ml-auto inline-flex items-center rounded-full px-3 py-[5px] text-[12.5px] font-semibold leading-none
-          bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] [border:none] cursor-pointer
-          [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out)] hover:opacity-[0.86]
-          focus-visible:![outline:none] focus-visible:shadow-iw-focus"
-        @click.stop="emit('retry')"
-      >{{ action }}</button>
-      <span
-        v-else-if="meta"
-        class="thread-card__meta ml-auto shrink-0 text-[12px] tabular-nums text-sl-faint"
-      >{{ meta }}</span>
     </div>
 
     <!-- The dropdown: the fuller description of the work -->
@@ -114,22 +117,22 @@
       <div
         v-if="expanded && hasDetails"
         :id="detailsId"
-        class="thread-card__details mt-1 ml-7 border-t border-t-[color:var(--sl-line)] pt-2"
+        class="thread-card__details ml-9 pr-2 pt-1.5 pb-2"
         @click.stop
       >
         <p
           v-if="plan"
-          class="thread-card__plan mb-1 text-[12.5px] leading-[1.45] text-sl-muted [overflow-wrap:anywhere]"
+          class="thread-card__plan mb-1.5 text-[13.5px] font-medium leading-[1.5] text-sl-text [overflow-wrap:anywhere]"
         >{{ plan }}</p>
         <p
           v-if="description"
-          class="thread-card__description whitespace-pre-wrap text-[13.5px] leading-[1.55] text-sl-muted [overflow-wrap:anywhere]"
+          class="thread-card__description whitespace-pre-wrap text-[14px] leading-[1.55] text-sl-muted [overflow-wrap:anywhere]"
         >{{ description }}</p>
         <p
           v-if="hint"
-          class="thread-card__hint mt-1 text-[12.5px] leading-[1.4] text-sl-faint"
+          class="thread-card__hint mt-1.5 text-[13px] leading-[1.45] text-sl-muted"
         >{{ hint }}</p>
-        <div class="mt-1.5 flex items-center gap-3">
+        <div class="mt-2.5 flex items-center gap-4">
           <button type="button" :class="['thread-card__open', QUIET_BUTTON]" @click="emit('open')">
             Open thread
           </button>
@@ -147,7 +150,7 @@
 
     <!-- Anything the place showing the card adds below it (the Threads
          tab's answer choices). -->
-    <div v-if="$slots.default" class="thread-card__extra mt-1.5 pl-7" @click.stop>
+    <div v-if="$slots.default" class="thread-card__extra pb-2 pl-9 pr-2 pt-1.5 empty:hidden" @click.stop>
       <slot />
     </div>
   </article>
@@ -167,7 +170,7 @@ import {
 import { isHeldThread } from '../../../stores/agentStore'
 
 const QUIET_BUTTON =
-  'inline-flex cursor-pointer items-center rounded-iw-sm p-0 py-0.5 text-[12.5px] font-semibold text-sl-muted bg-transparent [border:none] ' +
+  'inline-flex cursor-pointer items-center rounded-iw-sm p-0 py-0.5 text-[13px] font-semibold text-sl-muted bg-transparent [border:none] ' +
   '[transition:color_var(--iw-dur-2)_var(--iw-ease-out)] hover:text-sl-text focus-visible:shadow-iw-focus focus-visible:![outline:none]'
 
 /** Ties each card's dropdown to its toggle (aria-controls needs a
@@ -227,6 +230,9 @@ const discardable = computed(() => state.value === 'failed')
 /** Paused on the user while still working: a question, a pick, a hold. */
 const waitsOnYou = computed(() => threadCardWaitsOnYou(props.instance))
 
+/** The "!" takes the ring's place: a thread waiting on you isn't moving. */
+const asks = computed(() => state.value === 'working' && !!waitsOnYou.value)
+
 const slots = useSlots()
 
 /** Where a question is answered: in the one queue, not on the card (unless
@@ -245,19 +251,13 @@ function onCardClick() {
 </script>
 
 <style scoped>
-/* The card: a Frame panel with a crisp hairline, a faint top light and a
-   soft, short drop, so it sits just above the chat like a message's rich
-   preview. --tc-hue, the colour of the state's mark, is set per state below. */
+/* The card: a flat Frame panel with a hairline, as round as the chat's
+   bubbles. --tc-hue, the colour of the state's mark, is set per state below. */
 .thread-card {
-  gap: 4px;
-  padding: 11px 13px 10px;
-  border: 1px solid rgba(20, 20, 30, 0.075);
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 1px rgba(20, 20, 40, 0.03),
-    0 6px 18px -12px rgba(20, 20, 40, 0.22);
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--sl-line);
+  border-radius: 20px;
+  background: var(--sl-surface);
   transition:
     border-color var(--iw-dur-3) var(--iw-ease-out),
     box-shadow var(--iw-dur-2) var(--iw-ease-out),
@@ -265,79 +265,47 @@ function onCardClick() {
 }
 
 .thread-card:hover {
-  border-color: rgba(20, 20, 30, 0.11);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(20, 20, 40, 0.04),
-    0 10px 24px -14px rgba(20, 20, 40, 0.28);
+  border-color: color-mix(in srgb, var(--sl-text) 20%, transparent);
 }
 
-.thread-card--active {
+.thread-card--active,
+.thread-card--active:hover {
   border-color: var(--sl-text);
   box-shadow: inset 0 0 0 1px var(--sl-text);
 }
 
-.dark .thread-card {
-  border-color: rgba(255, 255, 255, 0.07);
-  background: linear-gradient(180deg, #202026 0%, #1b1b1f 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px -14px rgba(0, 0, 0, 0.6);
-}
-
-.dark .thread-card:hover {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.dark .thread-card--active {
-  border-color: var(--sl-text);
-  box-shadow: inset 0 0 0 1px var(--sl-text);
-}
-
-.thread-card--working { --tc-hue: #2f7bd6; }
 .thread-card--failed { --tc-hue: #d42c3c; }
 .thread-card--finished { --tc-hue: #0f8a46; }
 
-.dark .thread-card--working { --tc-hue: #6cb2ff; }
 .dark .thread-card--failed { --tc-hue: #ff6b80; }
 .dark .thread-card--finished { --tc-hue: #4fd18b; }
 
-/* The state's mark at the left, always a disc of the same size: a pale
-   blue disc with a spinning ring while it works, a red disc with an X when
-   it failed, a green disc whose check draws itself in when it finishes. */
+/* The state's mark at the left, always the same size: a pale disc in the
+   state's colour with its glyph, or the painted ring while it works. */
 .thread-card__mark {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  margin-top: 0.5px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   color: var(--tc-hue);
-  background: color-mix(in srgb, var(--tc-hue) 13%, transparent);
+  background: color-mix(in srgb, var(--tc-hue) 14%, transparent);
+}
+
+.thread-card__mark--working { background: none; }
+
+.thread-card__mark--asks {
+  --tc-hue: var(--sl-wait);
+  background: color-mix(in srgb, var(--tc-hue) 14%, transparent);
 }
 
 .thread-card__mark svg {
   fill: none;
   stroke: currentColor;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.thread-card__mark--failed,
-.thread-card__mark--finished {
-  background: var(--tc-hue);
-  color: #fff;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--tc-hue) 35%, transparent);
-}
-
-.dark .thread-card__mark--failed,
-.dark .thread-card__mark--finished {
-  color: #141414;
-  box-shadow: none;
-}
-
-.thread-card__mark--failed svg,
-.thread-card__mark--finished svg {
-  stroke-width: 2.2;
 }
 
 .thread-card--just-finished .thread-card__mark--finished {
@@ -350,33 +318,16 @@ function onCardClick() {
   animation: tc-draw 420ms 160ms var(--iw-ease-out, ease-out) forwards;
 }
 
-.thread-card__track {
-  stroke-width: 2.2;
-  opacity: 0.2;
-}
-
-.thread-card__arc {
-  stroke-width: 2.2;
-  stroke-dasharray: 12 40;
-}
-
-/* The note when a working thread is paused on you: a small dot that
-   breathes, then the note. */
-.thread-card__waits-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-  animation: tc-breathe 1.8s ease-in-out infinite;
-}
-
-@keyframes tc-breathe {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
+/* Working: a ring cut from the dawn gradient (--iw-ring), fading out at its
+   tail so the turn reads even at this size. */
 .thread-card__spinner {
-  animation: tc-spin 0.9s linear infinite;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--iw-ring);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: tc-spin 1.4s linear infinite;
 }
 
 @keyframes tc-spin {
@@ -418,8 +369,7 @@ function onCardClick() {
   .thread-card--just-finished,
   .thread-card__unread,
   .thread-card--just-finished .thread-card__mark--finished,
-  .thread-card__spinner,
-  .thread-card__waits-dot { animation: none; }
+  .thread-card__spinner { animation: none; }
   .thread-card--just-finished .thread-card__check { animation: none; stroke-dashoffset: 0; }
 }
 </style>
