@@ -168,7 +168,7 @@
                     <span class="flex-1">{{ deleteBanner.message }}</span>
                     <button
                       type="button"
-                      class="btn btn--icon btn--sm -my-1.5 -mr-2"
+                      class="btn btn--icon btn--sm -my-1.5"
                       aria-label="Dismiss notification"
                       @click="dismissDeleteBanner"
                     >

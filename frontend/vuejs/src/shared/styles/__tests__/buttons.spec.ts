@@ -33,13 +33,31 @@ const base = (name: string) => name.split(/:(?![^[]*\])/).pop()!.replace(/^!/, '
 describe('One set of buttons', () => {
   it('has the six kinds, each defined once', () => {
     const css = read('shared/styles/buttons.css')
-    for (const kind of ['.btn', '.btn--second', '.btn--quiet', '.btn--icon', '.switch']) {
+    for (const kind of ['.btn', '.btn--second', '.btn--quiet', '.btn--delete', '.btn--icon', '.switch']) {
       expect(css).toContain(`${kind} {`)
     }
   })
 
+  it('gives Delete red words, Icon a thin circle and Switch a filled pill', () => {
+    const css = read('shared/styles/buttons.css')
+    const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split('}')[0]
+    expect(rule('.btn--delete')).toContain('color: var(--sl-bad)')
+    expect(rule('.btn--icon:not(.btn--fill)')).toContain('border-color: var(--sl-line-strong)')
+    expect(rule(".switch > button:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])")).toContain(
+      'background: var(--sl-text)'
+    )
+  })
+
+  it('draws every button that starts with a bin as Delete, unless it is a quiet one', () => {
+    const bins = files.flatMap((f) => read(f).split(/<button\b/).slice(1).map((b) => b.split('</button>')[0]!)).filter((b) => b.includes('fa-trash-can'))
+    expect(bins.length).toBeGreaterThan(1)
+    expect(bins.filter((b) => !/btn--delete|btn--quiet/.test(b))).toEqual([])
+  })
+
   it('draws the Settings menus like a switch when they become a row', () => {
-    expect(read('shared/styles/buttons.css')).toContain(".side-list :is([aria-current='page'], [aria-selected='true'])::after")
+    expect(read('shared/styles/buttons.css')).toMatch(
+      /@media \(max-width: 767\.98px\) \{[^@]*\.side-list :is\(\[aria-current='page'\], \[aria-selected='true'\]\) \{\s*background: var\(--sl-text\)/
+    )
     expect(files.filter((f) => /\bside-list\b/.test(read(f))).sort()).toEqual([
       'apps/imagi/build/components/organisms/workspace/WorkspaceSettings.vue',
       'apps/settings/views/Settings.vue',

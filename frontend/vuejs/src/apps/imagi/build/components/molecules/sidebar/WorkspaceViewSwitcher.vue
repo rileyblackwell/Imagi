@@ -32,7 +32,7 @@
       {{ v.label }}
       <span
         v-if="v.count"
-        class="ws-view-count inline-flex items-center justify-center min-w-[1rem] h-4 px-1 rounded-full bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] text-[0.625rem] font-semibold tabular-nums leading-none"
+        class="ws-view-count inline-flex items-center justify-center min-w-[1rem] h-4 px-1 rounded-full bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] text-[0.625rem] font-semibold tabular-nums leading-none [[aria-pressed=true]>&]:bg-[color:var(--sl-bg)] [[aria-pressed=true]>&]:text-[color:var(--sl-text)]"
       >{{ v.count }}</span>
     </button>
   </div>

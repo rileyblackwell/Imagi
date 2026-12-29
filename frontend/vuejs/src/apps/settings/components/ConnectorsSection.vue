@@ -30,7 +30,7 @@
             <span class="text-[0.875rem] text-sl-muted">Remove {{ connector.name }}?</span>
             <button
               type="button"
-              class="connector__confirm btn btn--sm"
+              class="connector__confirm btn btn--delete btn--sm"
               :disabled="removing === connector.id"
               :aria-busy="removing === connector.id || undefined"
               @click="remove(connector)"

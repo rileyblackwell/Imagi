@@ -28,8 +28,8 @@
       <!-- Bottom line: what Imagi is on the left, then the copyright, with the
            theme switch in the right corner on the copyright's own line. On a
            phone the first sentence sits above that line, and takes the licence
-           with it so the two always fit side by side. The switch is pulled out
-           by its own padding, so its last word ends on the page's edge. -->
+           with it so the two always fit side by side. On the
+           narrowest phones the switch leans into the page's margin to fit. -->
       <div class="flex flex-col gap-y-1 py-4 border-t border-t-sl-line min-[760px]:flex-row min-[760px]:items-center min-[760px]:justify-between min-[760px]:gap-x-6">
         <p class="m-0 text-[13px] text-sl-muted">
           Imagi is the easiest way to build and deploy apps.
@@ -40,7 +40,7 @@
             &copy; {{ currentYear }} Imagi.
             <span class="max-[759.98px]:hidden">MIT licensed.</span>
           </p>
-          <ThemeToggle class="-mr-3" />
+          <ThemeToggle class="max-[359.98px]:-mr-3" />
         </div>
       </div>
     </div>

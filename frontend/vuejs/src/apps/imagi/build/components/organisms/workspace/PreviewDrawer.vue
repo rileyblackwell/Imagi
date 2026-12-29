@@ -30,7 +30,7 @@
           <span
             v-if="t.count"
             class="min-w-[1.125rem] px-[0.3125rem] rounded-full text-[0.625rem] tabular-nums text-center"
-            :class="t.key === 'console' && errorCount ? 'bg-sl-bad text-white' : 'bg-sl-chip-bg-hover text-sl-muted'"
+            :class="t.key === 'console' && errorCount ? 'bg-sl-bad text-white' : 'bg-sl-chip-bg-hover text-sl-muted [[aria-selected=true]>&]:bg-sl-bg [[aria-selected=true]>&]:text-sl-text'"
           >{{ t.count }}</span>
         </button>
       </div>
@@ -99,7 +99,7 @@
 
       <!-- Server logs: Django and Vite as they write them. -->
       <template v-else>
-        <div class="switch flex px-1 border-b border-b-sl-line" role="group" aria-label="Which server">
+        <div class="switch flex px-2 py-1 border-b border-b-sl-line" role="group" aria-label="Which server">
           <button
             v-for="s in sources"
             :key="s.key"

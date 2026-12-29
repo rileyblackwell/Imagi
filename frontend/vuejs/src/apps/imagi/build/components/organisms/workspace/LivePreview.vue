@@ -36,7 +36,7 @@
         >{{ returnCount }}</span>
       </button>
 
-      <div class="flex items-center gap-px shrink-0">
+      <div class="flex items-center gap-1 shrink-0">
         <button type="button" class="btn btn--icon btn--sm" :disabled="!canGoBack || !appReady" title="Back" aria-label="Back" @click="goBack">
           <i class="fas fa-arrow-left"></i>
         </button>
@@ -239,7 +239,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-px shrink-0">
+      <div class="flex items-center gap-1 shrink-0">
         <button
           type="button"
           class="btn btn--icon btn--sm"

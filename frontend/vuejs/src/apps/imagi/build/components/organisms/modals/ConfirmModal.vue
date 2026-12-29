@@ -38,7 +38,7 @@
               <!-- Close button -->
               <button
                 type="button"
-                class="btn btn--icon btn--sm -mr-2 -mt-1"
+                class="btn btn--icon btn--sm"
                 @click="handleCancel"
                 aria-label="Close"
               >
@@ -61,11 +61,12 @@
             <button
               type="button"
               class="btn btn--sm"
+              :class="{ 'btn--delete': options.type === 'danger' }"
               @click="handleConfirm"
               :disabled="isProcessing"
               :aria-busy="isProcessing || undefined"
             >
-              <!-- The bin marks a button that deletes -->
+              <!-- The bin and the red words mark a button that deletes -->
               <i v-if="options.type === 'danger' && !isProcessing" class="fas fa-trash-can" aria-hidden="true"></i>
               {{ isProcessing ? 'Working…' : options.confirmText || 'Confirm' }}
             </button>

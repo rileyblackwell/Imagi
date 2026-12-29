@@ -1,7 +1,7 @@
 <!--
   Settings, loosely after Claude's: a column of sections on the left and the
   chosen section on the right. Below md the column becomes a row that
-  scrolls sideways, with the Switch's blended line under the chosen one. The section lives in the address
+  scrolls sideways, drawn like a Switch, the chosen one a filled pill. The section lives in the address
   (/settings/<section>), so each one can be linked to; /settings is Profile,
   and an unknown section goes back to Profile.
 -->
