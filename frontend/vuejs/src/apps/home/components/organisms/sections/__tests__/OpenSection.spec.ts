@@ -28,7 +28,7 @@ describe('OpenSection (why build with Imagi)', () => {
   })
 
   it('gives three reasons, each a heading and one line, with no labels or sub-points', () => {
-    const cards = wrapper().findAll('.fm-cols li')
+    const cards = wrapper().findAll('.fm-tiles > li')
     expect(cards.map((c) => c.find('h3').text())).toEqual([
       'Bring your own AI',
       'Launch when you\u2019re ready',
@@ -40,6 +40,12 @@ describe('OpenSection (why build with Imagi)', () => {
       'Imagi is open source, so nothing\u2019s hidden, you\u2019re never locked in, and you\u2019re free to change Imagi itself to make it your own.'
     ])
     expect(wrapper().find('.sl-highlights').exists()).toBe(false)
+  })
+
+  it('keeps each reason and its picture together in one painted tile', () => {
+    const tiles = wrapper().findAll('.fm-tiles > li')
+    expect(tiles.map((t) => t.find('product-panel-stub').attributes('kind'))).toEqual(['ai', 'deploy', 'repo'])
+    expect(tiles.every((t) => t.classes().includes('fm-art'))).toBe(true)
   })
 
   it('shows the reasons as pieces of the app, not icons', () => {

@@ -53,8 +53,6 @@
   --fm-shot-shadow: 0 40px 80px -30px rgba(40, 20, 10, 0.55);
   --fm-shine: #ffffff;
   --fm-drop: rgba(20, 20, 40, 0.26);
-  --fm-band: #f7f7f6;
-  --fm-seam: linear-gradient(90deg, transparent 4%, #ff9d73 24%, #a48fff 50%, #ffc247 76%, transparent 96%);
 
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #ffb48f, transparent 60%),
     radial-gradient(55% 70% at 85% 25%, #b9a8ff, transparent 62%),
@@ -104,8 +102,6 @@
   --fm-shot-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
   --fm-shine: rgba(255, 255, 255, 0.22);
   --fm-drop: rgba(0, 0, 0, 0.8);
-  --fm-band: #151518;
-  --fm-seam: linear-gradient(90deg, transparent 4%, #ffb48f 24%, #b9a8ff 50%, #ffd36e 76%, transparent 96%);
 
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #7a3a2c, transparent 60%),
     radial-gradient(55% 70% at 85% 25%, #3d3270, transparent 62%),
@@ -293,15 +289,10 @@
   padding-top: clamp(88px, 11vw, 150px);
 }
 
-/* The homepage's sections: every other one stands on a soft band, and each
-   starts under a quiet copy of the nav bar's line. The hero and the closing
-   stay on the page's own ground. */
+/* The homepage's sections share the page's one background. Each starts under a
+   thin neutral line as wide as the content, with plenty of room either side. */
 .frame.home-page :is(.fm-sec, .fm-closing) {
-  padding-block: clamp(72px, 9vw, 128px);
-}
-
-.frame.home-page .fm-sec:nth-child(even) {
-  background: var(--fm-band);
+  padding-block: clamp(104px, 14vw, 208px);
 }
 
 .frame.home-page :is(.fm-sec, .fm-closing)::before {
@@ -309,8 +300,24 @@
   position: absolute;
   inset: 0 0 auto;
   height: 1px;
-  opacity: 0.5;
-  background: var(--fm-seam);
+  width: min(1160px, 100% - 2 * clamp(16px, 4vw, 40px));
+  margin-inline: auto;
+  background: var(--sl-line-strong);
+}
+
+/* Centred section head: headline, then its lede */
+.frame .fm-mid {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  margin-bottom: clamp(56px, 7vw, 104px);
+  text-align: center;
+}
+
+.frame .fm-mid .sl-lede {
+  margin: 0;
+  max-width: 56ch;
+  text-wrap: balance;
 }
 
 /* Section head: headline on the left, its lede on the right */
@@ -463,13 +470,65 @@
 
 @media (min-width: 880px) {
   .frame .fm-float {
-    grid-template-columns: repeat(3, 1fr);
     align-items: center;
   }
-  .frame .fm-float--3 > :nth-child(2) { translate: 0 -28px; }
-  .frame .fm-float--3 > :nth-child(3) { translate: 0 18px; }
   .frame .fm-float--2 {
     grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+/* Painted tiles: one point each, its words and its product panel together.
+   The first stands tall on the left, the other two stack beside it. */
+.frame .fm-tiles {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame .fm-tiles > .fm-art {
+  grid-template-rows: auto 1fr;
+  gap: 32px;
+  padding: clamp(28px, 3.4vw, 48px);
+}
+
+.frame .fm-tile__words {
+  justify-self: start;
+}
+
+.frame .fm-tile__words h3 {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.frame .fm-tile__words p {
+  margin: 10px 0 0;
+  max-width: 44ch;
+  color: color-mix(in srgb, var(--sl-text) 82%, transparent);
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@media (min-width: 960px) {
+  .frame .fm-tiles {
+    grid-template-columns: 1fr 1.25fr;
+    gap: 28px;
+  }
+  .frame .fm-tiles > :first-child {
+    grid-row: span 2;
+  }
+  .frame .fm-tiles > :first-child .fm-panel {
+    zoom: 1.2;
+  }
+  .frame .fm-tiles > :not(:first-child) {
+    grid-template: auto / 1fr 1fr;
+    min-height: 340px;
   }
 }
 
@@ -690,7 +749,7 @@
 
 /* --- Spacing between pieces ---------------------------------------------- */
 
-/* The next section stands on its own band, so the hero keeps space below it */
+/* The next section starts under its own line, so the hero keeps space below it */
 .frame.home-page .sl-opener {
   padding-bottom: clamp(72px, 9vw, 120px);
 }
