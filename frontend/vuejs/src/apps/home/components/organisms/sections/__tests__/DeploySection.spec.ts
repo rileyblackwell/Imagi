@@ -23,4 +23,11 @@ describe('DeploySection (step 02)', () => {
     ])
     expect(w.text()).not.toMatch(/\$\d/)
   })
+
+  it('shares one layout with Build: a centred head, a painted frame, then three columns', () => {
+    const w = wrapper()
+    expect(w.find('.fm-mid h2').exists()).toBe(true)
+    expect(w.find('.fm-art').exists()).toBe(true)
+    expect(w.findAll('.fm-cols > li')).toHaveLength(3)
+  })
 })

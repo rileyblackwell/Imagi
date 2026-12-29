@@ -44,4 +44,11 @@ describe('FeaturesSection (step 01, Build)', () => {
     expect(w.findAll('product-panel-stub')).toHaveLength(0)
     expect(w.text()).not.toContain('Needs your answer')
   })
+
+  it('shares one layout with Deploy: a centred head, a painted frame, then three columns', () => {
+    const w = wrapper()
+    expect(w.find('.fm-mid h2').exists()).toBe(true)
+    expect(w.find('.fm-art').exists()).toBe(true)
+    expect(w.findAll('.fm-cols > li')).toHaveLength(3)
+  })
 })
