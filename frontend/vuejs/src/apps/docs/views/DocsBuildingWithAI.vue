@@ -253,8 +253,9 @@
           <DocsCard title="Threads">
             The <strong class="ink-strong">Threads</strong> switch in the chat header opens a pane that lists every
             thread under Waiting on you, Working, and Finished. Open any thread to read it, and type into it to steer it
-            directly—a change, an answer, or "keep going". Each card's dot tells you its state at a glance: blue while
-            it's working, amber when it needs you, green when it's done, red if it stopped.
+            directly—a change, an answer, or "keep going". The mark on each card tells you its state at a glance: a
+            turning ring while it's working, an exclamation mark when it needs you, a check when it's done, a cross if
+            it stopped.
           </DocsCard>
           <DocsCard title="Questions">
             When a thread or the coordinator needs a decision, it asks right in your chat, often with a few one-tap
