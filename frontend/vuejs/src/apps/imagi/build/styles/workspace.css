@@ -280,59 +280,6 @@
   50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--sl-work) 6%, transparent); }
 }
 
-/* Buttons: 32px pills. Ink for the one action, a hairline for the rest. */
-.iw-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--sl-text);
-  color: var(--sl-bg);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: opacity var(--iw-dur-2) var(--iw-ease-out), background-color var(--iw-dur-2) var(--iw-ease-out),
-    border-color var(--iw-dur-2) var(--iw-ease-out), color var(--iw-dur-2) var(--iw-ease-out),
-    transform var(--iw-dur-1) var(--iw-ease-out);
-}
-
-.iw-btn:hover:not(:disabled) { opacity: 0.86; }
-
-.iw-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--iw-focus-ring);
-}
-
-.iw-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.iw-btn--quiet {
-  border-color: var(--sl-line);
-  background: transparent;
-  color: var(--sl-text);
-}
-
-.iw-btn--quiet:hover:not(:disabled) {
-  opacity: 1;
-  border-color: var(--sl-line-strong);
-  background: var(--sl-chip-bg);
-}
-
-/* The compact size, for a pill inside a row */
-.iw-btn--sm {
-  min-height: 26px;
-  padding: 0 11px;
-  font-size: 12px;
-}
-
 /* A label in a panel's head: 13px, semibold, muted, sentence case */
 .iw-label {
   font-size: 13px;

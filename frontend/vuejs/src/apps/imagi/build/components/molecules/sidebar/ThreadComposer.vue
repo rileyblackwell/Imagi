@@ -20,10 +20,9 @@
       <p class="text-[13px] leading-snug text-sl-muted">
         {{ lockedNote }}
       </p>
-      <!-- Ink primary, the composer's send recipe -->
       <button
         type="button"
-        class="iw-btn iw-press mt-2.5 w-full"
+        class="btn btn--sm mt-2.5 w-full"
         @click="emit('back')"
       >
         {{ backLabel }}
@@ -56,7 +55,7 @@
       </p>
       <button
         type="button"
-        class="iw-btn iw-btn--sm iw-press shrink-0"
+        class="btn btn--sm"
         @click="retry"
       >
         Try again

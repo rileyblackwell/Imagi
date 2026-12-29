@@ -115,11 +115,10 @@
             type="button"
             aria-label="Back"
             data-testid="tune-back"
-            class="tune-back inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-sl-muted [border:0] ![outline:none]
-              [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out)] hover:bg-[color:var(--sl-chip-bg)] hover:text-sl-text focus-visible:shadow-iw-focus"
+            class="tune-back btn btn--icon btn--sm"
             @click="tuneBack"
           >
-            <i class="fas fa-chevron-left text-[0.6875rem]" aria-hidden="true"></i>
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
           </button>
           <span v-if="tunePage === 'model'" id="tune-model-heading" class="text-[12px] font-semibold text-sl-text">Model</span>
           <span v-else-if="tunePage === 'thinking'" id="tune-effort-heading" class="text-[12px] font-semibold text-sl-text">Thinking</span>
@@ -135,7 +134,7 @@
               v-if="accounts.length > 1"
               role="radiogroup"
               aria-label="AI account"
-              class="inline-flex rounded-full bg-sl-chip-bg p-0.5"
+              class="switch -my-1.5"
               data-testid="model-account-toggle"
               @keydown="onAccountKeydown"
             >
@@ -147,14 +146,6 @@
                 role="radio"
                 :aria-checked="f.id === account"
                 :tabindex="f.id === account ? 0 : -1"
-                :class="[
-                  'cursor-pointer rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold leading-[1.125rem] [border:0] ![outline:none]',
-                  '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
-                  'hover:text-sl-text focus-visible:shadow-iw-focus',
-                  f.id === account
-                    ? 'bg-[color:var(--sl-surface)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.08)] dark:bg-white/[0.12] dark:[box-shadow:none]'
-                    : 'bg-transparent text-sl-muted',
-                ]"
                 :data-testid="`model-account-${f.id}`"
                 @click="account = f.id"
               >{{ f.name }}</button>
@@ -497,7 +488,7 @@
       </p>
       <button
         type="button"
-        class="mic-allow iw-btn iw-press mt-2 w-full"
+        class="mic-allow btn btn--sm mt-2 w-full"
         @click="unlockMicInputs"
       >
         Allow microphone access
@@ -565,9 +556,7 @@
         type="button"
         title="Cancel queued message"
         aria-label="Cancel queued message"
-        class="iw-press shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full text-sl-faint hover:bg-sl-chip-bg hover:text-sl-text
-          ![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]
-          focus-visible:shadow-iw-focus focus-visible:![outline:none]"
+        class="btn btn--icon btn--sm -my-1 -mr-1"
         @click="cancelQueuedPrompt"
       >
         <i class="fas fa-times text-[10px]"></i>
@@ -623,7 +612,7 @@
               aria-controls="tune-panel"
               :aria-expanded="tuneOpen"
               :disabled="!instance"
-              :class="['control-chip iw-press', CHIP, tuneOpen ? CHIP_OPEN : CHIP_SHUT]"
+              class="control-chip btn btn--quiet btn--sm min-w-0 max-w-full"
               @click="toggleTune"
             >
               <span class="truncate">{{ tuneLabel }}</span>
@@ -641,7 +630,7 @@
               title="Plan usage limits"
               aria-label="Usage limits"
               :aria-expanded="usageOpen"
-              :class="['control-chip iw-press', CHIP, usageOpen ? CHIP_OPEN : CHIP_SHUT]"
+              class="control-chip btn btn--quiet btn--sm"
               @click="toggleUsage"
             >
               <!-- The week's usage at a glance, kept current as runs finish;
@@ -674,8 +663,7 @@
           :aria-pressed="isRecording"
           :aria-expanded="dictationSupported ? micOpen : undefined"
           :disabled="!instance || isTranscribing"
-          class="btn-send iw-press relative flex shrink-0 items-center justify-center w-9 h-9 rounded-full border
-            [-webkit-touch-callout:none] [transform:translateZ(0)] touch-none select-none focus-visible:![outline:none] disabled:cursor-not-allowed"
+          class="btn-send btn btn--icon btn--sm [-webkit-touch-callout:none] [transform:translateZ(0)] touch-none select-none"
           :class="sendClass"
           :style="isRecording ? micRingStyle : undefined"
           @pointerdown="onSendPointerDown"
@@ -753,17 +741,6 @@ const instance = toRef(props, 'instance')
    hairlines. */
 const POPOVER =
   'rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-sl-text [box-shadow:var(--sl-card-shadow)]'
-
-/** Control chip: the compact model / reasoning / usage buttons. Ghost until
- *  hovered or open, so the input shell stays the focal point. */
-const CHIP =
-  'inline-flex max-w-full cursor-pointer items-center gap-[0.3rem] rounded-iw-sm border border-transparent px-[0.55rem] py-[0.3rem] ' +
-  'text-[0.75rem] font-medium ![outline:none] ' +
-  '![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)] ' +
-  'focus-visible:shadow-iw-focus disabled:cursor-not-allowed disabled:opacity-50 ' +
-  'enabled:hover:bg-sl-chip-bg enabled:hover:text-sl-text'
-const CHIP_SHUT = 'bg-transparent text-sl-muted'
-const CHIP_OPEN = 'control-chip--active bg-sl-chip-bg text-sl-text'
 
 /** Menu rows: name, tier tag and what it is for, with a check on the one in
  *  use. Ghost rows that tint on hover, like the chip. */
@@ -1532,39 +1509,21 @@ const sendGlyphClass = computed(() => {
   }
 })
 
-/** Red while the mic is live; an ink pill with an arrow once there are words
- *  to send (a hold still adds to them), and ink with the stop glyph when a
- *  click stops a run; a hairline ghost otherwise — still pressable, because
- *  a hold records into an empty box. */
 /* The send button's states. Send, stop and the mic are the same button in
-   different states, so the swap between them is a colour and shadow change on
-   one shape rather than controls trading places. Each state carries its whole
-   transition and its focus ring, since a hovered ready or recording button
-   keeps its own shadow over the ring. */
-const SEND_TRANSITION =
-  '![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]'
+   different states, so the swap between them is a colour change on one shape
+   rather than controls trading places.
 
-/** Nothing to send yet: a quiet shape in the control chips' ghost register.
- *  Still pressable, because a hold records into an empty box. */
-const SEND_IDLE = `btn-send--idle ${SEND_TRANSITION} border-[color:var(--sl-line-strong)] bg-transparent text-sl-muted focus-visible:shadow-iw-focus
-  enabled:hover:bg-sl-chip-bg enabled:hover:text-sl-text disabled:opacity-60`
-
-/** A click stops the run (or sends, where the browser cannot record): ink,
- *  the site's primary button. */
-const SEND_INK = `border-transparent bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] focus-visible:shadow-iw-focus
-  enabled:hover:bg-[color:color-mix(in_srgb,var(--sl-text)_86%,var(--sl-surface))]`
-const SEND_ACTIVE = `btn-send--active ${SEND_TRANSITION} ${SEND_INK}`
-
-/** Live: red, with a ring whose width is the voice level (set inline as
- *  --dictate-ring). It sits still on silence and swells as you speak. */
-const SEND_RECORDING = `btn-send--recording border-transparent bg-red-600 text-white
+   Nothing to send yet is a plain icon button, still pressable, because a hold
+   records into an empty box. Words to send, or a run a click would stop, make
+   it black. Live recording is red, the one time it is, with a ring whose width
+   is the voice level (set inline as --dictate-ring): still on silence, wider as
+   you speak. */
+const SEND_IDLE = 'btn-send--idle'
+const SEND_ACTIVE = 'btn-send--active btn--fill'
+const SEND_READY = 'btn-send--ready btn--fill'
+const SEND_RECORDING = `btn-send--recording btn--fill bg-red-600 text-white dark:bg-red-500
   ![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_80ms_linear]
-  [box-shadow:0_0_0_var(--dictate-ring,2px)_rgba(220,38,38,0.35)] focus-visible:shadow-iw-focus
-  enabled:hover:focus-visible:[box-shadow:0_0_0_var(--dictate-ring,2px)_rgba(220,38,38,0.35)] dark:bg-red-500`
-
-/** Words to send: the ink send pill, wearing an arrow. Only live recording
- *  is red, so the two never read as the same state. */
-const SEND_READY = `btn-send--ready ${SEND_TRANSITION} ${SEND_INK}`
+  [box-shadow:0_0_0_var(--dictate-ring,2px)_rgba(220,38,38,0.35)]`
 
 const sendClass = computed(() => {
   if (isRecording.value) return SEND_RECORDING

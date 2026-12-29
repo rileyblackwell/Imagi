@@ -26,15 +26,10 @@
         v-for="(option, i) in options"
         :key="option"
         type="button"
-        class="question-option iw-press inline-flex min-h-9 max-w-full items-center gap-2 rounded-[18px] border px-4 py-1.5 text-left text-[13.5px] font-semibold leading-[1.35]
-          ![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),opacity_var(--iw-dur-2)_var(--iw-ease-out)]
-          focus-visible:shadow-iw-focus focus-visible:![outline:none] disabled:cursor-default"
+        class="question-option btn btn--sm btn--wrap"
         :class="[
-          option === picked && 'question-option--picked',
-          inked(option, i)
-            ? 'border-transparent bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] enabled:hover:opacity-[0.86]'
-            : 'border-[color:var(--sl-line)] bg-transparent text-sl-text enabled:hover:border-sl-line-strong enabled:hover:bg-[color:var(--sl-chip-bg)]',
-          disabled && option !== picked && 'opacity-60',
+          !inked(option, i) && 'btn--second',
+          option === picked && 'question-option--picked !opacity-100',
         ]"
         :data-picked="option === picked || undefined"
         :disabled="disabled"

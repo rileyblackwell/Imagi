@@ -23,7 +23,7 @@
             :disabled="!canGoBack || phase !== 'ready'"
             title="Back"
             aria-label="Back"
-            :class="NAV"
+            class="btn btn--icon btn--sm"
           >
             <i class="fas fa-arrow-left"></i>
           </button>
@@ -34,7 +34,7 @@
             :disabled="!canGoForward || phase !== 'ready'"
             title="Forward"
             aria-label="Forward"
-            :class="NAV"
+            class="btn btn--icon btn--sm"
           >
             <i class="fas fa-arrow-right"></i>
           </button>
@@ -44,25 +44,25 @@
             @click="reload"
             title="Refresh page"
             aria-label="Refresh page"
-            :class="NAV"
+            class="btn btn--icon btn--sm"
           >
             <i class="fas fa-rotate-right" :class="{ 'fa-spin': busy }"></i>
           </button>
 
           <!-- Home has a second door (the home page is a row in the page
-               menu), which is why it alone stands down on the narrowest phones. -->
+               menu), which is why it alone stands down on narrow phones. -->
           <button
             type="button"
             @click="goHome"
             title="Go to home page"
             aria-label="Go to home page"
-            :class="[NAV, 'max-[359px]:hidden']"
+            class="btn btn--icon btn--sm max-[413px]:hidden"
           >
             <i class="fas fa-house"></i>
           </button>
         </div>
 
-        <span class="shrink-0 w-px h-[1.125rem] mx-0.5 bg-sl-line-strong max-[359px]:hidden" aria-hidden="true"></span>
+        <span class="shrink-0 w-px h-[1.125rem] mx-0.5 bg-sl-line-strong max-[413px]:hidden" aria-hidden="true"></span>
 
         <!-- The nameplate: the section of the app this page lives in, then the
              page itself ("home / About"). Also opens the page menu. Narrow
@@ -164,10 +164,7 @@
           v-if="canReturnToChat"
           type="button"
           @click="emit('return-to-chat')"
-          class="shrink-0 inline-flex items-center gap-[0.3125rem] h-8 px-3 rounded-full bg-sl-chip-bg text-sl-muted text-[0.75rem] font-medium whitespace-nowrap cursor-pointer
-            [transition:background-color_0.16s_ease,color_0.16s_ease] hover:bg-sl-chip-bg-hover hover:text-sl-text
-            max-[767px]:h-7 max-[767px]:gap-1 max-[767px]:px-2
-            focus-visible:![outline:none] focus-visible:[box-shadow:0_0_0_2px_var(--sl-focus)]"
+          class="btn btn--second btn--sm"
           aria-label="Back to the coordinator"
         >
           <!-- !: Font Awesome's .fas sets display too. -->
@@ -347,10 +344,7 @@
               @click="dismissConsoleBanner"
               title="Dismiss"
               aria-label="Dismiss"
-              class="inline-flex items-center justify-center shrink-0 w-7 h-7 rounded-full text-[0.6875rem] cursor-pointer
-                [transition:background-color_0.14s_ease,color_0.14s_ease]
-                text-sl-faint hover:bg-sl-chip-bg hover:text-sl-text
-                focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
+              class="btn btn--icon btn--sm"
             >
               <i class="fas fa-times"></i>
             </button>
@@ -386,7 +380,7 @@
                   [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] leading-[1.5] text-left
                   whitespace-pre-wrap [word-break:break-word] text-sl-muted"
               >{{ error }}</pre>
-              <button @click="startPreview" :class="BTN">
+              <button @click="startPreview" class="btn btn--sm mt-2.5">
                 Try again
               </button>
             </div>
@@ -397,7 +391,7 @@
             <div :class="['pv-notice', NOTICE]">
               <h3 :class="NOTICE_TITLE">Your preview dozed off</h3>
               <p :class="NOTICE_BODY">The session shuts down after a quiet spell to save you money. Everything you built is safe.</p>
-              <button @click="startPreview" :class="BTN">
+              <button @click="startPreview" class="btn btn--sm mt-2.5">
                 Wake it up
               </button>
             </div>
@@ -450,9 +444,6 @@ const emit = defineEmits<{
 // Class lists shared by several elements of the template
 // ---------------------------------------------------------------------------
 
-/** A dock button (back, forward, refresh, home). Phones get a tighter one. */
-const NAV =
-  'inline-flex items-center justify-center w-8 h-8 max-[767px]:w-7 max-[767px]:h-7 rounded-full text-[0.75rem] text-sl-muted cursor-pointer [transition:color_0.15s_ease,background-color_0.15s_ease,transform_0.15s_ease] enabled:hover:text-sl-text enabled:hover:bg-sl-chip-bg-hover enabled:active:scale-[0.92] disabled:opacity-30 disabled:cursor-not-allowed focus-visible:![outline:none] focus-visible:[box-shadow:0_0_0_2px_var(--sl-focus)]'
 /** Page counts in the page menu. */
 const COUNT = 'text-[0.6875rem] font-medium tabular-nums tracking-[0] text-sl-faint'
 const ALERT_DETAIL =
@@ -467,8 +458,6 @@ const NOTICE =
   'lit-box flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[20px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-center [box-shadow:var(--sl-card-shadow)]'
 const NOTICE_TITLE = 'text-[1.0625rem] font-semibold tracking-[-0.01em] text-sl-text'
 const NOTICE_BODY = 'max-w-[19rem] text-[0.8125rem] leading-[1.5] text-sl-muted'
-/** The notices' one button: the ink pill. */
-const BTN = 'iw-btn iw-press mt-2.5'
 
 type Phase = 'idle' | 'starting' | 'ready' | 'stopped' | 'error'
 

@@ -9,13 +9,13 @@
         <div class="flex flex-col sm:flex-row gap-2 justify-center">
           <router-link
             to="/imagi/projects"
-            class="iw-btn iw-press !min-h-9 !px-5"
+            class="btn"
           >
             <span>Go to Dashboard</span>
           </router-link>
           <button
             @click="$emit('retry')"
-            class="iw-btn iw-btn--quiet iw-press !min-h-9 !px-5"
+            class="btn btn--second"
           >
             Retry
           </button>

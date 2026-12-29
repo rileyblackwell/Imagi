@@ -15,7 +15,7 @@ const read = (f: string) => readFileSync(resolve(SRC, f), 'utf8')
 
 /** Button classes that used to be drawn page by page. */
 const RETIRED =
-  /\b(?:btn-primary|btn-outline|af-btn|pm-btn|docs-btn|ai-accounts__btn|ai-setup__btn|fm-panel__btn|outlineBtn|quietBtn)(?![\w])/g
+  /\b(?:btn-primary|btn-outline|af-btn|pm-btn|docs-btn|ai-accounts__btn|ai-setup__btn|fm-panel__btn|iw-btn|outlineBtn|quietBtn)(?![\w])/g
 
 /** Tailwind classes that would change how a button looks rather than where it sits. */
 const REDRAW =

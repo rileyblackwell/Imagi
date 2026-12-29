@@ -24,11 +24,11 @@
       <button
         v-if="canReturnToChat"
         type="button"
-        class="inline-flex items-center gap-[0.3125rem] h-[1.875rem] px-2.5 rounded-full bg-sl-chip-bg text-sl-muted text-[0.6875rem] shrink-0"
+        class="btn btn--second btn--sm"
         aria-label="Back to the coordinator"
         @click="emit('return-to-chat')"
       >
-        <i class="fas fa-chevron-left text-[0.5rem] opacity-60"></i>
+        <i class="fas fa-chevron-left text-[0.5rem]"></i>
         <i class="fas fa-comments"></i>
         <span
           v-if="returnCount"
@@ -37,15 +37,15 @@
       </button>
 
       <div class="flex items-center gap-px shrink-0">
-        <button type="button" :class="btnClass()" :disabled="!canGoBack || !appReady" title="Back" aria-label="Back" @click="goBack">
+        <button type="button" class="btn btn--icon btn--sm" :disabled="!canGoBack || !appReady" title="Back" aria-label="Back" @click="goBack">
           <i class="fas fa-arrow-left"></i>
         </button>
-        <button type="button" :class="btnClass()" :disabled="!canGoForward || !appReady" title="Forward" aria-label="Forward" @click="goForward">
+        <button type="button" class="btn btn--icon btn--sm" :disabled="!canGoForward || !appReady" title="Forward" aria-label="Forward" @click="goForward">
           <i class="fas fa-arrow-right"></i>
         </button>
         <button
           type="button"
-          :class="btnClass()"
+          class="btn btn--icon btn--sm"
           :disabled="!session"
           title="Reload (Shift-click for a hard reload)"
           aria-label="Reload"
@@ -56,7 +56,7 @@
         </button>
         <button
           type="button"
-          :class="[btnClass(), '[@container_lp_(max-width:560px)]:hidden']"
+          class="btn btn--icon btn--sm [@container_lp_(max-width:560px)]:hidden"
           :disabled="!session"
           title="Home page"
           aria-label="Home page"
@@ -169,7 +169,7 @@
         <button
           type="button"
           data-testid="server-status"
-          class="iw-btn iw-btn--quiet !min-h-0 h-[1.875rem] !gap-2 !pl-3 !pr-2.5"
+          class="btn btn--second btn--sm"
           :aria-expanded="statusOpen"
           aria-haspopup="dialog"
           :title="overall.title"
@@ -233,7 +233,7 @@
             <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('restart_frontend')">Restart frontend</button>
             <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('restart_backend')">Restart backend</button>
             <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('migrate')">Update the database</button>
-            <button type="button" :class="[POP_ACTION, 'text-sl-bad']" :disabled="!!actionBusy" @click="runAction('reset_database')">Reset test data</button>
+            <button type="button" :class="[POP_ACTION, 'text-sl-text']" :disabled="!!actionBusy" @click="runAction('reset_database')">Reset test data</button>
           </div>
           <p v-if="actionNote" class="mt-1.5 text-[0.75rem] text-sl-muted" aria-live="polite">{{ actionNote }}</p>
         </div>
@@ -242,7 +242,7 @@
       <div class="flex items-center gap-px shrink-0">
         <button
           type="button"
-          :class="btnClass(picking)"
+          class="btn btn--icon btn--sm"
           :disabled="!appReady"
           title="Pick an element to ask the agent about (Ctrl+Shift+C)"
           aria-label="Pick an element"
@@ -254,7 +254,7 @@
         </button>
         <button
           type="button"
-          :class="btnClass()"
+          class="btn btn--icon btn--sm"
           :disabled="!session"
           title="Open in a new tab"
           aria-label="Open in a new tab"
@@ -336,7 +336,7 @@
         </div>
         <button
           type="button"
-          class="grid place-items-center shrink-0 w-[1.625rem] h-[1.625rem] rounded-full text-sl-muted text-[0.6875rem] hover:bg-sl-chip-bg-hover hover:text-sl-text"
+          class="btn btn--icon btn--sm"
           title="Dismiss"
           aria-label="Dismiss"
           @click="dismissBanner"
@@ -408,7 +408,7 @@
               whitespace-pre-wrap [word-break:break-word] text-sl-muted"
           >{{ failureText }}</pre>
           <div :class="NOTICE_ACTIONS">
-            <button type="button" :class="CTA" @click="startPreview">Try again</button>
+            <button type="button" class="btn btn--sm" @click="startPreview">Try again</button>
           </div>
         </div>
       </div>
@@ -418,7 +418,7 @@
           <h3 :class="NOTICE_TITLE">Your preview went to sleep</h3>
           <p :class="NOTICE_BODY">It stops after a quiet spell to keep costs down. Everything you built is safe.</p>
           <div :class="NOTICE_ACTIONS">
-            <button type="button" :class="CTA" @click="startPreview">Wake it up</button>
+            <button type="button" class="btn btn--sm" @click="startPreview">Wake it up</button>
           </div>
         </div>
       </div>
@@ -484,14 +484,6 @@ const emit = defineEmits<{
 // site default (`.frame :focus-visible`: 2px --sl-focus, 3px out).
 // ---------------------------------------------------------------------------
 
-/** A toolbar button; `on` while its tool (picker, drawer) is engaged. */
-function btnClass(on = false): string[] {
-  return [
-    'relative inline-grid place-items-center w-[1.875rem] h-[1.875rem] rounded-full text-[0.75rem] [transition:color_0.2s_var(--lp-ease),background-color_0.2s_var(--lp-ease)] motion-reduce:[transition:none] disabled:opacity-50 disabled:cursor-not-allowed',
-    on ? 'text-sl-text bg-sl-chip-bg-hover' : 'text-sl-muted enabled:hover:text-sl-text enabled:hover:bg-sl-chip-bg-hover',
-  ]
-}
-
 /** The suggestions list and the servers popover. */
 const POPOVER =
   'absolute z-20 rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] [box-shadow:var(--sl-card-shadow)]'
@@ -528,8 +520,6 @@ const NOTICE_BODY = 'mt-1.5 text-[0.8125rem] leading-[1.5] text-sl-muted'
 const NOTICE_ACTIONS = 'flex gap-2 mt-4'
 const STAGES = 'grid gap-0.5 mt-3.5 p-0 list-none'
 const CLOCK = 'mt-3 text-[0.6875rem] tabular-nums text-sl-muted'
-/** The lit button: the one action that matters on each notice. */
-const CTA = 'iw-btn iw-press shrink-0'
 
 const STAGE_TONE: Record<string, string> = {
   running: 'text-sl-text',

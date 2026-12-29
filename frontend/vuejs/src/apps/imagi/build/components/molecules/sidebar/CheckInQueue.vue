@@ -75,13 +75,10 @@
             type="button"
             title="Open this thread"
             aria-label="Open this thread"
-            class="check-in__open iw-press -mr-1 inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-sl-faint
-              hover:bg-sl-chip-bg hover:text-sl-text
-              [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]
-              focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+            class="check-in__open btn btn--icon btn--sm -my-1.5 -mr-2"
             @click="emit('view', current)"
           >
-            <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
+            <i class="fas fa-arrow-up-right-from-square"></i>
           </button>
         </div>
 
@@ -124,7 +121,7 @@
             <button
               type="button"
               :disabled="!answer.trim()"
-              class="iw-btn iw-press"
+              class="btn btn--sm"
               @click="sendAnswer"
             >
               Send answer
@@ -134,7 +131,7 @@
               v-if="queue.length > 1"
               type="button"
               title="Move this to the back of the queue"
-              class="iw-btn iw-btn--quiet iw-press"
+              class="btn btn--second btn--sm"
               @click="emit('later', current)"
             >
               Later
@@ -149,16 +146,16 @@
           <button
             type="button"
             :disabled="busy"
-            class="iw-btn iw-press"
+            :aria-busy="busy || undefined"
+            class="btn btn--sm"
             @click="emit('accept', current)"
           >
-            <i v-if="busy" class="fas fa-circle-notch fa-spin text-[10px]"></i>
-            <span v-else>Use this one</span>
+            Use this one
           </button>
           <button
             type="button"
             :disabled="busy"
-            class="iw-btn iw-btn--quiet iw-press"
+            class="btn btn--second btn--sm"
             @click="emit('dismiss', current)"
           >
             Discard

@@ -11,13 +11,8 @@
     <button
       type="button"
       data-testid="deploy-button"
-      class="inline-flex items-center gap-[0.4375rem] h-[1.875rem] px-3.5 rounded-full border
-        text-[0.75rem] font-semibold whitespace-nowrap
-        transition-[border-color,background-color,opacity] duration-200 motion-reduce:transition-none
-        focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
-      :class="state === 'live' || state === 'deploying'
-        ? 'pl-3 border-[color:var(--sl-line)] bg-transparent text-sl-text hover:border-sl-line-strong hover:bg-[color:var(--sl-chip-bg)]'
-        : 'border-transparent bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] hover:opacity-[0.86]'"
+      class="btn btn--sm"
+      :class="{ 'btn--second': state === 'live' || state === 'deploying' }"
       :aria-expanded="open"
       aria-haspopup="dialog"
       :title="pillTitle"
@@ -54,7 +49,7 @@
           >{{ displayUrl }}</a>
           <button
             type="button"
-            class="mt-1.5 text-[0.75rem] text-sl-muted hover:text-sl-text"
+            class="btn btn--quiet btn--sm -ml-3.5"
             @click="copyUrl"
           >{{ copied ? 'Copied' : 'Copy address' }}</button>
         </div>
@@ -94,7 +89,7 @@
         <button
           type="button"
           data-testid="deploy-start"
-          class="iw-btn iw-press mt-3 w-full"
+          class="btn btn--sm mt-3 w-full"
           :disabled="!canStart"
           @click="startDeploy"
         >{{ startLabel }}</button>

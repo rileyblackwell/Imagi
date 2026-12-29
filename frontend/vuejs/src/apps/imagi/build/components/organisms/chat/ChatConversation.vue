@@ -78,9 +78,7 @@
               <button
                 v-if="message.checkpoint && message.dbId && restoreAllowed"
                 type="button"
-                class="mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium text-sl-faint hover:text-sl-text hover:bg-sl-chip-bg opacity-0 group-hover:opacity-100 focus-visible:opacity-100
-                  [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out),background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
-                  focus-visible:shadow-iw-focus focus-visible:![outline:none] [@media(hover:none)]:!opacity-[0.55]"
+                class="btn btn--quiet btn--sm mt-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:!opacity-[0.55]"
                 title="Restore your app and this conversation to the moment before this message"
                 @click="emit('restore-checkpoint', message)"
               >
