@@ -971,6 +971,8 @@ class AgentContext:
     # how it should look; part of every coordinator and thread prompt.
     project_app_details: Optional[str] = None
     project_design: Optional[str] = None
+    # What the user wants every change checked for (workspace settings).
+    project_checks: Optional[str] = None
     project_path: Optional[str] = None
     # Root directory this run's file tools operate on: the canonical
     # project_path for chat/lead runs, the task's git worktree for
@@ -996,6 +998,11 @@ class AgentContext:
     # instructions (tools.lead_task_roster). Built in _prepare_run because the
     # instructions callable runs on the event loop, where the ORM may not.
     task_roster: str = ''
+    # Lead runs only: the app's dev servers in one line (server_feed.summary),
+    # read as the run starts.
+    server_status: str = ''
+    # Task runs only: how many times this run has had the preview checked.
+    preview_checks: int = 0
     # Task runs only: each file the thread writes is also copied into the
     # project the preview serves, so the user and the thread see it at once
     # (live_apply). Off for drafts and the first build's pages.
@@ -1309,21 +1316,38 @@ class ImagiAgentService:
         if source is None or depth >= FORK_MAX_DEPTH:
             return []
         inherited = self._forked_history(source, depth + 1)
-        source_messages = AgentMessage.objects.filter(conversation=source)
-        if conversation.fork_point:
-            source_messages = source_messages.filter(id__lte=conversation.fork_point)
+        # No fork point: the source had said nothing yet when it was forked.
+        source_messages = list(
+            AgentMessage.objects.filter(
+                conversation=source, id__lte=conversation.fork_point or 0,
+            ).order_by('created_at', 'id')
+        )
         job = (source.goal or source.title or '').strip()
         inherited.append({
             "role": "user",
             "content": (
-                f"[Forked thread] You start from another thread's conversation"
+                "[Forked thread] You start from another thread's conversation"
                 + (f' ("{job}")' if job else '')
-                + ". It follows as your context; your own job comes after it, "
-                "and that thread carries on separately."
+                + ". It follows as your context."
             ),
         })
-        for msg in source_messages.order_by('created_at', 'id'):
+        for msg in source_messages:
             inherited.append({"role": msg.role, "content": _label_task_report(msg)})
+
+        # Where the shared part ends. Without it, a request the source was
+        # still working on reads as one more thing for the fork to do.
+        from .scheduling import pending_briefs_at_fork
+        pending = pending_briefs_at_fork(
+            conversation, '\n'.join(m.content or '' for m in source_messages)
+        )
+        note = (
+            "[Forked thread] That is where the other thread stood when you "
+            "started. It is finishing its own requests itself, in parallel, so "
+            "don't do them; your job is only what comes next."
+        )
+        if pending:
+            note += " It had also just been given:\n" + "\n\n".join(pending)
+        inherited.append({"role": "user", "content": note})
         return inherited
 
     def get_project_info(self, project_id: Optional[int], user) -> Dict[str, Any]:
@@ -1334,6 +1358,7 @@ class ImagiAgentService:
             "project_description": None,
             "project_app_details": None,
             "project_design": None,
+            "project_checks": None,
             "project_path": None,
         }
 
@@ -1347,6 +1372,7 @@ class ImagiAgentService:
             project_info["project_description"] = getattr(project, 'description', None)
             project_info["project_app_details"] = getattr(project, 'app_details', None)
             project_info["project_design"] = getattr(project, 'design_preferences', None)
+            project_info["project_checks"] = getattr(project, 'check_instructions', None)
             project_info["project_path"] = getattr(project, 'project_path', None)
 
             # Make sure the working copy exists on disk before the agent's
@@ -1502,6 +1528,7 @@ class ImagiAgentService:
             project_description=project_info["project_description"],
             project_app_details=project_info.get("project_app_details"),
             project_design=project_info.get("project_design"),
+            project_checks=project_info.get("project_checks"),
             project_path=project_info["project_path"],
             effective_project_path=effective_root,
             conversation_id=conversation.id,
@@ -1535,6 +1562,13 @@ class ImagiAgentService:
                 context.task_roster = lead_task_roster(conversation)
             except Exception as e:  # pragma: no cover - best effort
                 logger.warning(f"Could not build the lead's subagent roster: {e}")
+            try:
+                from apps.Imagi.ProjectManager.models import Project
+                from .server_feed import summary
+                project = Project.objects.filter(id=project_id, user=user).first()
+                context.server_status = summary(project) if project else ''
+            except Exception as e:  # pragma: no cover - best effort
+                logger.warning(f"Could not read the dev servers' state: {e}")
         # The `agent` property builds the kind-matched variant (delegation
         # tools for lead, ask_user for task) from here on. An explicit
         # agent_kind wins: it selects the persona while the conversation keeps

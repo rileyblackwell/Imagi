@@ -516,6 +516,19 @@ class LivePreviewService:
         token = state.get('token')
         if ports.get('live_token') != token:
             return {'running': False, 'progress': progress}
+        servers = self.server_states(ports)
+        backend, frontend = servers['backend'], servers['frontend']
+        return {
+            'running': backend['state'] != 'stopped' or frontend['state'] != 'stopped',
+            'backend': backend,
+            'frontend': frontend,
+            'progress': progress,
+            'started_at': state.get('started_at'),
+            'agent': self.agent_activity(),
+        }
+
+    def server_states(self, ports: Dict) -> Dict[str, Dict]:
+        """How each dev server is doing, from its port, process and log."""
         backend = self._server_state(
             ports.get('backend_port'), self.servers.backend_pid_file, self.servers.backend_log_file,
             reload_marker=re.compile(r'changed, reloading|Performing system checks'),
@@ -526,14 +539,7 @@ class LivePreviewService:
             reload_marker=re.compile(r'server restarted|restarting server', re.I),
             ready_marker=re.compile(r'ready in|Local:', re.I),
         )
-        return {
-            'running': backend['state'] != 'stopped' or frontend['state'] != 'stopped',
-            'backend': backend,
-            'frontend': frontend,
-            'progress': progress,
-            'started_at': state.get('started_at'),
-            'agent': self.agent_activity(),
-        }
+        return {'backend': backend, 'frontend': frontend}
 
     def _server_state(self, port, pid_file, log_file, reload_marker, ready_marker) -> Dict:
         alive = self._pid_alive(pid_file)

@@ -277,6 +277,8 @@ def start_detached_run(
                     # A slot is free, and a follow-up may have been staged
                     # for a thread while it was busy: start what is waiting.
                     await _kick_threads(user)
+                    from .app_errors import report_crash_after_run
+                    await report_crash_after_run(user, run.conversation_id)
                 # This thread's database connection goes with its executor.
                 await sync_to_async(connections.close_all)()
 

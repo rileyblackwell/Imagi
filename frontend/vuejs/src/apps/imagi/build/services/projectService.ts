@@ -178,6 +178,19 @@ export const ProjectService = {
     throw new Error('Failed to fetch projects - no data received')
   },
 
+  /** What the owner wants every change in this project checked for. */
+  async getChecks(projectId: string): Promise<string> {
+    const { data } = await api.get(`/v1/project-manager/projects/${projectId}/`)
+    return data?.check_instructions ?? ''
+  },
+
+  async saveChecks(projectId: string, checks: string): Promise<string> {
+    const { data } = await api.patch(`/v1/project-manager/projects/${projectId}/`, {
+      check_instructions: checks.trim(),
+    })
+    return data?.check_instructions ?? ''
+  },
+
   /**
    * Create a new project
    * Used by dashboard for project creation

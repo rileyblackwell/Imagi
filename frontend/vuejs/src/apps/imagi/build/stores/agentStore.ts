@@ -180,8 +180,10 @@ function dtoToInstance(dto: ConversationDto, fallbackModelId: string | null): Ag
  *  land (or blocked because one of them stopped), with no run of its own. */
 export function isHeldThread(instance: AgentInstance): boolean {
   const status = instance.schedule?.status
-  return instance.kind === 'task' && !instance.isProcessing &&
-    instance.reviewStatus === 'active' && (status === 'waiting' || status === 'blocked')
+  // A finished thread can have a follow-up held too: it has more to do.
+  return instance.kind === 'task' && !instance.isProcessing && !instance.archivedAt &&
+    (instance.reviewStatus === 'active' || instance.reviewStatus === 'accepted') &&
+    (status === 'waiting' || status === 'blocked')
 }
 
 /** The three states a thread can be in, everywhere it is shown: working on
@@ -779,7 +781,26 @@ export const useAgentStore = defineStore('agent', {
     deliverFollowUp(task: DispatchedTaskDto) {
       const instance = this.instances.find(i => i.conversationId === task.conversation_id)
       if (!instance || instance.kind !== 'task' || !task.brief) return
+      if (task.waiting) {
+        // Held on the schedule until other threads land: the server delivers
+        // it then. A thread that is mid-run shows it once that run ends.
+        if (!instance.isProcessing) void this._holdFollowUp(instance)
+        return
+      }
       this._sendToThread(instance, task.brief)
+    },
+
+    /** An idle thread with a follow-up waiting on other work: it reads as
+     *  scheduled, not finished, and is followed once it is released. */
+    async _holdFollowUp(instance: AgentInstance) {
+      if (instance.conversationId == null) return
+      try {
+        const dto = await AgentService.getConversation(instance.conversationId)
+        instance.schedule = dto.schedule ?? null
+        this._setTaskReviewStatus(instance, dto.review_status || '')
+      } catch (e) {
+        console.error('Failed to read a scheduled follow-up', instance.conversationId, e)
+      }
     },
 
     /** One message into a thread, from the coordinator or from the user
@@ -787,10 +808,8 @@ export const useAgentStore = defineStore('agent', {
     _sendToThread(instance: AgentInstance, message: string) {
       const conversationId = instance.conversationId
       if (conversationId == null) return
-      const join = (waiting?: string | null) =>
-        waiting ? `${waiting}\n\n${message}` : message
       if (instance.isProcessing) {
-        this.queuePrompt(instance.id, join(instance.queuedPrompt))
+        this.queuePrompt(instance.id, message)
         return
       }
       // The run's start re-opens it server-side and supersedes whatever it
@@ -800,7 +819,9 @@ export const useAgentStore = defineStore('agent', {
       instance.hasUnread = false
       firedDispatches.delete(conversationId)
       dispatchRetryAt.delete(conversationId)
-      instance.pendingBrief = join(instance.pendingBrief)
+      instance.pendingBrief = instance.pendingBrief
+        ? `${instance.pendingBrief}\n\n${message}`
+        : message
       this.firePendingDispatches()
     },
 
@@ -998,11 +1019,14 @@ export const useAgentStore = defineStore('agent', {
     },
 
     /** Hold one prompt to auto-send when this instance's run finishes.
-     *  Submitting again while still running replaces it. */
+     *  Submitting again while still running adds to it, so nothing the user
+     *  sent is lost and the coordinator places it all in one turn. */
     queuePrompt(instanceId: string, prompt: string) {
       const instance = this._findInstance(instanceId)
       if (!instance) return
-      instance.queuedPrompt = prompt
+      instance.queuedPrompt = instance.queuedPrompt
+        ? `${instance.queuedPrompt}\n\n${prompt}`
+        : prompt
     },
 
     clearQueuedPrompt(instanceId: string) {

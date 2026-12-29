@@ -9,7 +9,8 @@ developer runs instead, in the thread's own copy of the project:
 1. makemigrations, so migrations are Django's own and match the models;
 2. check, Django's system checks (bad URLs, models, settings, admin);
 3. migrate, every migration from nothing, into a scratch database, so a
-   migration that would break the preview fails here first.
+   migration that would break the preview fails here first;
+4. test, when asked: the project's own tests, in Django's test database.
 
 The project's real database is never touched. It runs on Imagi's own Python,
 the same interpreter the preview runs the project on, with the same trimmed
@@ -68,8 +69,9 @@ def _tail(text: str) -> str:
     return text if len(text) <= OUTPUT_TAIL_CHARS else '…' + text[-OUTPUT_TAIL_CHARS:]
 
 
-def check_backend(project_root: str) -> dict:
-    """Run makemigrations, check and a scratch migrate in ``project_root``.
+def check_backend(project_root: str, run_tests: bool = False) -> dict:
+    """Run makemigrations, check and a scratch migrate in ``project_root``,
+    and its tests with ``run_tests``.
 
     Returns {'ok', 'steps': [{'command', 'ok', 'output'}], 'new_migrations':
     [paths relative to project_root], 'changed_migrations': [...]}; on a
@@ -98,11 +100,14 @@ def check_backend(project_root: str) -> dict:
             DJANGO_SETTINGS_MODULE='imagi_check_settings',
             PYTHONPATH=scratch,
         )
-        for command in (
+        commands = [
             ['makemigrations', '--noinput'],
             ['check'],
             ['migrate', '--noinput'],
-        ):
+        ]
+        if run_tests:
+            commands.append(['test', '--noinput'])
+        for command in commands:
             label = 'manage.py ' + ' '.join(command)
             try:
                 result = subprocess.run(
@@ -129,7 +134,7 @@ def check_backend(project_root: str) -> dict:
     after = _migration_files(backend_path)
     rel = lambda p: os.path.relpath(p, project_root)  # noqa: E731
     return {
-        'ok': all(s['ok'] for s in steps) and len(steps) == 3,
+        'ok': all(s['ok'] for s in steps) and len(steps) == len(commands),
         'steps': steps,
         'new_migrations': sorted(rel(p) for p in after if p not in before),
         'changed_migrations': sorted(

@@ -522,6 +522,17 @@ describe('agent store follow-ups to an existing subagent', () => {
       .toBe('Make it blue.\n\nAnd a bit bigger.')
   })
 
+  it('joins messages sent to the coordinator while it is busy', () => {
+    const store = useAgentStore()
+    const lead = makeInstance({ kind: 'lead', conversationId: 9700, isProcessing: true })
+    store.instances.push(lead)
+
+    store.queuePrompt(lead.id, 'Add a menu')
+    store.queuePrompt(lead.id, 'Then link the shop from it')
+
+    expect(store.instances[0]!.queuedPrompt).toBe('Add a menu\n\nThen link the shop from it')
+  })
+
   it('ignores a follow-up for a subagent this tab does not have', async () => {
     const store = useAgentStore()
     const runs = vi.fn()

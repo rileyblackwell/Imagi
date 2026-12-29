@@ -1844,7 +1844,8 @@ function handleStopClick() {
   // wake, but it shouldn't silently vanish either — hand it back to the
   // input for the user to send or discard.
   if (current?.queuedPrompt) {
-    if (!prompt.value.trim()) prompt.value = current.queuedPrompt
+    const typed = prompt.value.trim()
+    prompt.value = typed ? `${current.queuedPrompt}\n\n${typed}` : current.queuedPrompt
     store.clearQueuedPrompt(current.id)
   }
   emit('stop')

@@ -41,6 +41,8 @@ const KIND_BY_TOOL: Record<string, ActivityKind> = {
   delete_directory: 'change',
   create_app: 'change',
   browser: 'check',
+  check_preview: 'check',
+  server_logs: 'check',
   check_backend: 'check',
   web_search: 'web',
   web_search_call: 'web',

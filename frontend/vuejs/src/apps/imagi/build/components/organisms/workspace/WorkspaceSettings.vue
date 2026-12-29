@@ -3,7 +3,7 @@
 
   Opened from the gear in either pane's header. The settings you reach for
   while building, without leaving the workspace: the models new coordinators
-  and threads start on, your AI accounts, this week's usage, and your account
+  and threads start on, what this project's threads always check, your AI accounts, this week's usage, and your account
   (plan, theme, and the way to the rest of Settings).
 
   Models, AI accounts and usage are the same pieces Settings shows, so the
@@ -88,6 +88,13 @@
                 <DefaultModelsForm />
               </template>
 
+              <template v-else-if="current === 'checks'">
+                <p class="m-0 mb-4 text-[12px] leading-[1.45] text-sl-muted">
+                  Threads try their own work in the preview before they finish. Add anything they should always check in this project.
+                </p>
+                <ChecksForm />
+              </template>
+
               <template v-else-if="current === 'ai-accounts'">
                 <p class="m-0 mb-4 text-[12px] leading-[1.45] text-sl-muted">
                   Imagi builds with your own AI plan, so you don't pay twice.
@@ -155,15 +162,17 @@ import { useUsageStore } from '@/shared/stores/usage'
 import { ThemeToggle } from '@/shared/components/atoms'
 import AiAccountList from '@/apps/settings/components/AiAccountList.vue'
 import UsageSummary from '@/apps/settings/components/UsageSummary.vue'
+import ChecksForm from './ChecksForm.vue'
 import DefaultModelsForm from './DefaultModelsForm.vue'
 // The Frame panel and pill (.iw-frame, .iw-btn): teleported out of the
 // workspace root, so it brings them.
 import '../../../styles/workspace.css'
 
-type TabId = 'models' | 'ai-accounts' | 'usage' | 'account'
+type TabId = 'models' | 'checks' | 'ai-accounts' | 'usage' | 'account'
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'models', label: 'Models' },
+  { id: 'checks', label: 'Checks' },
   { id: 'ai-accounts', label: 'AI accounts' },
   { id: 'usage', label: 'Usage' },
   { id: 'account', label: 'Account' },
