@@ -42,15 +42,15 @@ describe('OpenSection (why build with Imagi)', () => {
     expect(wrapper().find('.sl-highlights').exists()).toBe(false)
   })
 
-  it('keeps each reason and its picture together in one painted tile', () => {
+  it('keeps each reason in one painted tile, with a picture on all but the open source one', () => {
     const tiles = wrapper().findAll('.fm-tiles > li')
-    expect(tiles.map((t) => t.find('product-panel-stub').attributes('kind'))).toEqual(['ai', 'deploy', 'repo'])
+    expect(tiles.map((t) => t.findAll('product-panel-stub').map((p) => p.attributes('kind')))).toEqual([['ai'], ['deploy'], []])
     expect(tiles.every((t) => t.classes().includes('fm-art'))).toBe(true)
   })
 
   it('shows the reasons as pieces of the app, not icons', () => {
     const w = wrapper()
-    expect(w.findAll('product-panel-stub').map((p) => p.attributes('kind'))).toEqual(['ai', 'deploy', 'repo'])
+    expect(w.findAll('product-panel-stub').map((p) => p.attributes('kind'))).toEqual(['ai', 'deploy'])
     expect(w.find('.sl-card__icon').exists()).toBe(false)
   })
 })

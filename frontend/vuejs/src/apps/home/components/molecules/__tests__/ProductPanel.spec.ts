@@ -11,7 +11,7 @@ describe('ProductPanel', () => {
   })
 
   it('leaves the edge of every drawn panel plain, since the frame around it is the lit one', () => {
-    for (const kind of ['ai', 'deploy', 'repo', 'ask', 'services', 'costs']) {
+    for (const kind of ['ai', 'deploy', 'ask', 'services', 'costs']) {
       expect(mount(ProductPanel, { props: { kind } }).classes()).not.toContain('lit-box')
     }
   })

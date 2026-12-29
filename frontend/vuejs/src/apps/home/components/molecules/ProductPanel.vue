@@ -41,17 +41,6 @@
       <div class="fm-panel__url"><span class="fm-panel__ok"></span>ticker-insights.up.railway.app</div>
     </template>
 
-    <template v-else-if="kind === 'repo'">
-      <p class="fm-panel__title">imagi</p>
-      <ul class="fm-panel__files">
-        <li>backend/</li>
-        <li>docs/</li>
-        <li>frontend/</li>
-        <li>railway/</li>
-        <li>LICENSE<span class="fm-panel__muted">MIT License</span></li>
-      </ul>
-    </template>
-
     <template v-else-if="kind === 'ask'">
       <div class="fm-panel__who">
         <span class="fm-panel__avatar">i</span><b>Coordinator</b><span class="fm-panel__ask">Needs your answer</span>
@@ -73,7 +62,7 @@
 <script>
 import { defineComponent } from 'vue'
 
-export const PANEL_KINDS = ['ai', 'deploy', 'repo', 'ask', 'threads', 'browser', 'services', 'costs']
+export const PANEL_KINDS = ['ai', 'deploy', 'ask', 'threads', 'browser', 'services', 'costs']
 
 export default defineComponent({
   name: 'ProductPanel',
