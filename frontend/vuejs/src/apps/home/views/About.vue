@@ -31,13 +31,12 @@
             <p class="fm-step"><span>Why Imagi</span></p>
             <h2 class="sl-display sl-h2">App builders should be open and affordable</h2>
             <p class="sl-lede">
-              AI app builders have shown that anyone can make software by describing it. Most
-              are closed, and charging for AI at API prices means your usage runs out fast.
-              Imagi is open source, and you build with the AI subscription you already pay for.
+              Imagi makes it simple to build an app and affordable to put it online. You build
+              with the AI subscription you already pay for, so there&rsquo;s no extra AI bill.
             </p>
           </div>
 
-          <ul class="fm-cols fm-cols--4">
+          <ul class="fm-cols">
             <li v-for="item in principles" :key="item.title">
               <h3 class="sl-card__title">{{ item.title }}</h3>
               <p>{{ item.body }}</p>
@@ -189,11 +188,9 @@ export default defineComponent({
     DeployMap
   },
   setup() {
-    // The homepage's three reasons, plus who Imagi is for
     const principles = [
-      { title: 'Bring your own AI', body: 'Connect the AI subscription you already pay for, so there’s no extra AI bill.' },
-      { title: 'Launch when you’re ready', body: 'One click puts your app online with its own link.' },
-      { title: 'Open and transparent', body: 'Imagi’s code is public under the MIT license, so nothing’s hidden and you’re never locked in.' },
+      { title: 'Low cost to deploy', body: 'Building is free. Putting your app online takes one click, on a plan from $10 a month.' },
+      { title: 'Open source', body: 'Imagi’s code is public under the MIT license, so you’re never locked in.' },
       { title: 'For everyone', body: 'Whether you code or not. You ask in plain words, and every app is a real React and Django codebase.' }
     ]
 
