@@ -8,13 +8,13 @@
   weight rather than switching between two different-looking rows.
 -->
 <template>
-  <ul class="flex flex-col gap-1" aria-label="Agent plan">
+  <ul class="flex flex-col gap-2.5" aria-label="Agent plan">
     <li
       v-for="(step, index) in steps"
       :key="index"
-      class="flex items-start gap-2 min-w-0 text-xs leading-relaxed"
+      class="flex items-start gap-[11px] min-w-0 text-[14px] leading-[1.45]"
     >
-      <span class="flex w-3.5 shrink-0 items-center justify-center mt-[3px]">
+      <span class="flex h-5 w-4 shrink-0 items-center justify-center">
         <!-- Keyed on the status so each grade change plays its own pop
              instead of one icon silently becoming another. -->
         <Transition
@@ -24,17 +24,18 @@
           leave-active-class="[transition:opacity_var(--iw-dur-1)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]"
           leave-to-class="scale-[0.6] opacity-0"
         >
-          <!-- A finished step: the rail's green, a filled tick. -->
+          <!-- The live steps' marks: a green tick, the working dot, an empty
+               ring. -->
           <i
             v-if="step.status === 'completed'"
             key="done"
-            class="fas fa-check grid h-3.5 w-3.5 place-items-center rounded-[50%] bg-sl-ok text-[0.4375rem] text-[color:rgb(var(--app-canvas,255_255_255))]"
+            class="fas fa-check text-[11px] text-sl-ok"
           ></i>
-          <i
+          <span
             v-else-if="step.status === 'in_progress'"
             key="running"
-            class="fas fa-circle-notch fa-spin text-[9px] text-sl-muted"
-          ></i>
+            class="iw-live !h-[7px] !w-[7px]"
+          ></span>
           <span
             v-else
             key="pending"
@@ -61,7 +62,7 @@ defineProps<{
 }>()
 
 function stepTextClass(step: AgentPlanStep): string {
-  if (step.status === 'completed') return 'text-sl-faint'
+  if (step.status === 'completed') return 'text-sl-muted'
   if (step.status === 'in_progress') return 'font-medium text-sl-text'
   return 'text-sl-muted'
 }

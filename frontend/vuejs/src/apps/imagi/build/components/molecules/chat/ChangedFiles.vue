@@ -3,28 +3,33 @@
        each file is ("Home page", "Booking form"), never by its path. The code
        itself stays folded away behind "Show code" on each row: most people
        building with Imagi never want to see it, and the ones who do can. -->
-  <section v-if="rows.length" class="changed-files mt-2.5" aria-label="What changed">
-    <p class="mb-1 text-[12px] font-medium text-sl-muted">What changed</p>
-    <ul class="changed-files__list overflow-hidden rounded-[10px] border border-sl-line">
+  <section v-if="rows.length" class="changed-files" aria-label="What changed">
+    <ul class="changed-files__list overflow-hidden rounded-[20px] border border-[color:var(--fm-panel-line)] py-1.5">
       <li
-        v-for="(row, i) in rows"
+        v-for="row in rows"
         :key="row.key"
-        :class="['changed-files__row', { 'border-t border-sl-line': i > 0 }]"
+        class="changed-files__row"
       >
-        <div class="flex min-h-[34px] items-center gap-2 px-3 py-1.5 text-[13px]">
-          <span class="changed-files__name truncate text-sl-text" :title="row.path">{{ row.name }}</span>
-          <span v-if="row.tag" :class="['changed-files__tag shrink-0 text-[11px]', row.tagClass]">{{ row.tag }}</span>
+        <div class="flex min-h-[42px] items-center gap-2 pl-[18px] pr-3 text-[14px] leading-[1.4]">
+          <span class="changed-files__name min-w-0 flex-1 truncate text-sl-text" :title="row.path">{{ row.name }}</span>
+          <span v-if="row.tag" :class="['changed-files__tag shrink-0 text-[13px]', row.tagClass]">{{ row.tag }}</span>
           <button
             v-if="row.diff"
             type="button"
-            class="changed-files__toggle ml-auto shrink-0 rounded-md px-1.5 py-0.5 text-[12px] text-sl-muted hover:text-sl-text focus-visible:outline focus-visible:outline-2"
+            class="changed-files__toggle grid h-7 w-7 shrink-0 place-items-center rounded-full text-sl-muted hover:bg-sl-chip-bg hover:text-sl-text focus-visible:shadow-iw-focus focus-visible:![outline:none]"
+            :title="open.has(row.key) ? 'Hide code' : 'Show code'"
             :aria-expanded="open.has(row.key)"
             @click="toggle(row.key)"
           >
-            {{ open.has(row.key) ? 'Hide code' : 'Show code' }}
+            <span class="sr-only">{{ open.has(row.key) ? 'Hide code' : 'Show code' }}</span>
+            <i
+              class="fas fa-chevron-down text-[10px] [transition:transform_var(--iw-dur-3)_var(--iw-ease-out)]"
+              :class="{ 'rotate-180': open.has(row.key) }"
+              aria-hidden="true"
+            ></i>
           </button>
         </div>
-        <div v-if="row.diff && open.has(row.key)" class="changed-files__code border-t border-sl-line">
+        <div v-if="row.diff && open.has(row.key)" class="changed-files__code border-y border-[color:var(--fm-panel-line)] my-1.5 [li:last-child_&]:mb-0 [li:last-child_&]:border-b-0">
           <pre class="max-h-[320px] overflow-auto px-3 py-2 font-mono text-[11.5px] leading-[1.55]"><span
               v-for="(line, n) in row.lines"
               :key="n"
@@ -53,7 +58,7 @@ const props = defineProps<{
 
 const TAGS: Record<FileChange['change'], { label: string; cls: string }> = {
   added: { label: 'New', cls: 'text-sl-ok' },
-  updated: { label: 'Updated', cls: 'text-sl-faint' },
+  updated: { label: 'Updated', cls: 'text-sl-muted' },
   removed: { label: 'Removed', cls: 'text-sl-bad' },
 }
 
