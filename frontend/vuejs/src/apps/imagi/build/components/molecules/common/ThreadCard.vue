@@ -56,7 +56,7 @@
         <div v-if="waitsOnYou || action" class="thread-card__row2 flex min-w-0 max-w-full items-center gap-2.5">
           <span
             v-if="waitsOnYou"
-            class="thread-card__waits min-w-0 truncate text-[13px] font-semibold text-[color:var(--fm-ask)]"
+            class="thread-card__waits min-w-0 truncate text-[13px] font-semibold text-[color:var(--sl-wait)]"
           >{{ waitsOnYou }}</span>
           <span
             v-if="meta"
@@ -66,7 +66,7 @@
             v-if="action"
             type="button"
             class="thread-card__action iw-press inline-flex h-7 items-center rounded-full px-3.5 text-[13px] font-semibold leading-none
-              bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] [border:none] cursor-pointer
+              bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] [border:none] cursor-pointer
               [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out)] hover:opacity-[0.86]
               focus-visible:![outline:none] focus-visible:shadow-iw-focus"
             @click.stop="emit('retry')"
@@ -83,7 +83,7 @@
       <!-- It finished while you were looking elsewhere -->
       <span
         v-if="unread"
-        class="thread-card__unread shrink-0 w-[7px] h-[7px] rounded-full bg-[color:var(--fm-ink)]"
+        class="thread-card__unread shrink-0 w-[7px] h-[7px] rounded-full bg-[color:var(--sl-text)]"
         title="Finished while you were away"
       ></span>
 
@@ -255,9 +255,9 @@ function onCardClick() {
    bubbles. --tc-hue, the colour of the state's mark, is set per state below. */
 .thread-card {
   padding: 10px 10px 10px 16px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 20px;
-  background: var(--fm-panel);
+  background: var(--sl-surface);
   transition:
     border-color var(--iw-dur-3) var(--iw-ease-out),
     box-shadow var(--iw-dur-2) var(--iw-ease-out),
@@ -265,13 +265,13 @@ function onCardClick() {
 }
 
 .thread-card:hover {
-  border-color: color-mix(in srgb, var(--fm-ink) 20%, transparent);
+  border-color: color-mix(in srgb, var(--sl-text) 20%, transparent);
 }
 
 .thread-card--active,
 .thread-card--active:hover {
-  border-color: var(--fm-ink);
-  box-shadow: inset 0 0 0 1px var(--fm-ink);
+  border-color: var(--sl-text);
+  box-shadow: inset 0 0 0 1px var(--sl-text);
 }
 
 .thread-card--failed { --tc-hue: #d42c3c; }
@@ -296,7 +296,7 @@ function onCardClick() {
 .thread-card__mark--working { background: none; }
 
 .thread-card__mark--asks {
-  --tc-hue: var(--fm-ask);
+  --tc-hue: var(--sl-wait);
   background: color-mix(in srgb, var(--tc-hue) 14%, transparent);
 }
 

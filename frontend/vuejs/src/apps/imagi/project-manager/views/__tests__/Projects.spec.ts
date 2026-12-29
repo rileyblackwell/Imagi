@@ -85,7 +85,7 @@ describe('Projects (list)', () => {
   it('is a Frame page headed Projects, with a Create new app button and no create form', async () => {
     const wrapper = mountPage()
     await flushPromises()
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['spotlight', 'frame-page', 'projects-page']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['frame', 'projects-page']))
     expect(wrapper.find('h1').text()).toBe('Projects')
     const create = link(wrapper, 'create-new-app')
     expect(create?.text()).toBe('Create new app')

@@ -51,7 +51,7 @@ describe('AiSetup (connect your AI accounts)', () => {
   it('opens in the Frame look with plain words and one ink button', async () => {
     const w = mountPage()
     await flushPromises()
-    expect(w.classes()).toEqual(expect.arrayContaining(['spotlight', 'frame-page']))
+    expect(w.classes()).toEqual(expect.arrayContaining(['frame']))
     expect(w.find('.sl-eyebrow').text()).toBe('Before you build')
     expect(w.find('h1').text()).toBe('Connect your AI accounts')
     expect(w.find('h1 .sl-run').exists()).toBe(false)

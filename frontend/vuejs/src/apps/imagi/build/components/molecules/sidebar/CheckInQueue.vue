@@ -115,7 +115,7 @@
             v-model="answer"
             rows="2"
             :placeholder="current.options?.length ? 'Or type your own answer…' : 'Answer to send back…'"
-            class="mt-3 block w-full resize-none rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] px-3.5 py-2.5 text-[14px] max-md:text-base leading-[1.5] text-sl-text placeholder:text-sl-faint
+            class="mt-3 block w-full resize-none rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] px-3.5 py-2.5 text-[14px] max-md:text-base leading-[1.5] text-sl-text placeholder:text-sl-faint
               [outline:none] [transition:border-color_var(--iw-dur-2)_var(--iw-ease-out)]
               focus:border-sl-line-strong"
             @keydown.enter.exact.prevent="sendAnswer"
@@ -195,11 +195,11 @@ const emit = defineEmits<{
    panel's surface and hairline, peeking out below the card. */
 const LAYER_BEFORE =
   "before:content-[''] before:absolute before:left-2 before:right-2 before:bottom-[0.0625rem] before:z-[1] before:h-2.5 " +
-  'before:border before:border-[color:var(--fm-panel-line)] before:[border-top:none] before:rounded-b-[14px] before:bg-[color:var(--fm-panel)] ' +
+  'before:border before:border-[color:var(--sl-line)] before:[border-top:none] before:rounded-b-[14px] before:bg-[color:var(--sl-surface)] ' +
   'before:[transition:opacity_var(--iw-dur-3)_var(--iw-ease-out),transform_var(--iw-dur-3)_var(--iw-ease-out)]'
 const LAYER_AFTER =
   "after:content-[''] after:absolute after:left-4 after:right-4 after:-bottom-0.5 after:z-0 after:h-2.5 " +
-  'after:border after:border-[color:var(--fm-panel-line)] after:[border-top:none] after:rounded-b-[14px] after:bg-[color:var(--fm-panel)] ' +
+  'after:border after:border-[color:var(--sl-line)] after:[border-top:none] after:rounded-b-[14px] after:bg-[color:var(--sl-surface)] ' +
   'after:[transition:opacity_var(--iw-dur-3)_var(--iw-ease-out),transform_var(--iw-dur-3)_var(--iw-ease-out)]'
 
 const answer = ref('')

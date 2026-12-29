@@ -40,8 +40,8 @@
           >{{ t.count }}</span>
         </button>
       </div>
-      <!-- No ! on the outline: `.spotlight :focus-visible` has always won
-           here, so the field takes the Spotlight ring when focused. -->
+      <!-- No ! on the outline: `.frame :focus-visible` has always won
+           here, so the field takes the site ring when focused. -->
       <input
         v-model="filter"
         type="search"
@@ -105,7 +105,7 @@
 
       <!-- Server logs: Django and Vite as they write them. -->
       <template v-else>
-        <div class="flex gap-1 px-3 py-1.5 border-b border-b-sl-line font-sl-body" role="group" aria-label="Which server">
+        <div class="flex gap-1 px-3 py-1.5 border-b border-b-sl-line font-sl" role="group" aria-label="Which server">
           <button
             v-for="s in sources"
             :key="s.key"
@@ -157,8 +157,8 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// Shared class lists. The focus ring is the Spotlight one (2px --sl-focus);
-// the ! offsets beat `.spotlight :focus-visible`, which sets 3px.
+// Shared class lists. The focus ring is the site one (2px --sl-focus);
+// the ! offsets beat `.frame :focus-visible`, which sets 3px.
 const ICON_BTN =
   'inline-grid place-items-center w-[1.625rem] h-[1.625rem] rounded-full text-sl-muted text-[0.6875rem] hover:text-sl-text hover:bg-sl-chip-bg-hover focus-visible:!outline-offset-2'
 const ROW = 'flex items-start gap-2 px-3 py-1 border-b border-b-sl-line leading-[1.45]'
@@ -170,9 +170,9 @@ const ROW_TONE: Record<ConsoleEntry['level'], string> = {
 }
 const LVL = 'shrink-0 w-3 mt-[0.2rem] text-[0.625rem] opacity-80'
 const TEXT = 'flex-1 min-w-0 whitespace-pre-wrap [word-break:break-word]'
-const EMPTY = 'px-3 py-4 font-sl-body text-sl-muted'
+const EMPTY = 'px-3 py-4 font-sl text-sl-muted'
 const TH =
-  'sticky top-0 px-3 py-[0.3125rem] border-b border-b-sl-line-strong bg-sl-surface dark:bg-sl-surface-2 font-sl-body text-[0.75rem] font-semibold text-left text-sl-muted'
+  'sticky top-0 px-3 py-[0.3125rem] border-b border-b-sl-line-strong bg-sl-surface dark:bg-sl-surface-2 font-sl text-[0.75rem] font-semibold text-left text-sl-muted'
 const TD = 'px-3 py-1 border-b border-b-sl-line'
 
 const filter = ref('')

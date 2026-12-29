@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import SiteNavbarDropdown from '../SiteNavbarDropdown.vue'
 
 /**
- * The Product menu's panel sits in the navbar, outside every page's .spotlight
+ * The Product menu's panel sits in the navbar, outside every page's .frame
  * root, so it carries its own — that is where its colours come from in both
  * themes. And the trigger reports its state, for screen readers and for the
  * chevron.
@@ -15,10 +15,9 @@ describe('SiteNavbarDropdown', () => {
       slots: { default: 'Product', menu: '<a href="#">Imagi</a>' },
     })
 
-  it('renders its panel as a Spotlight surface', () => {
+  it('renders its panel as its own Frame surface', () => {
     const panel = mountMenu(true).find('.nav-menu')
-    expect(panel.classes()).toContain('spotlight')
-    expect(panel.classes()).toContain('site-frame')
+    expect(panel.classes()).toContain('frame')
     expect(panel.text()).toContain('Imagi')
   })
 

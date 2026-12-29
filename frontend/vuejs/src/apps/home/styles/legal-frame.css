@@ -1,6 +1,6 @@
 /*
  * The Privacy Policy and Terms of Service in the Frame look
- * (shared/styles/frame.css, .frame-page).
+ * (shared/styles/frame.css).
  *
  * Long-form legal reading: one left-aligned column at a comfortable measure
  * (about 68 characters), Instrument Sans headings at weight 500 with tight
@@ -24,7 +24,7 @@
 
 /* --- Opener --------------------------------------------------------------- */
 
-.spotlight.legal-page .legal-opener {
+.frame.legal-page .legal-opener {
   padding-bottom: clamp(36px, 5vw, 56px);
 }
 
@@ -36,14 +36,14 @@
   text-align: left;
 }
 
-.spotlight.legal-page .legal-title {
+.frame.legal-page .legal-title {
   font-size: clamp(40px, 5.4vw, 64px);
   line-height: 1.02;
   letter-spacing: -0.035em;
   color: var(--sl-text);
 }
 
-.spotlight.legal-page .legal-head .sl-lede {
+.frame.legal-page .legal-head .sl-lede {
   max-width: 60ch;
 }
 
@@ -61,11 +61,11 @@
 
 .legal-page .legal-toc {
   padding: 16px 18px 6px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 18px;
-  background: var(--fm-panel);
+  background: var(--sl-surface);
   box-shadow: var(--sl-card-shadow);
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -74,7 +74,7 @@
   margin: 0 0 4px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
 }
 
 .legal-page .legal-toc__list {
@@ -86,7 +86,7 @@
 
 .legal-page .legal-toc__list > li {
   min-width: 0;
-  border-top: 1px solid var(--fm-panel-line);
+  border-top: 1px solid var(--sl-line);
 }
 
 .legal-page .legal-toc__list > li.legal-toc__first {
@@ -113,20 +113,20 @@
   gap: 12px;
   padding: 10px 0;
   font-weight: 500;
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
 .legal-page .legal-toc__link:hover {
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
 }
 
 .legal-page .legal-toc__num {
   flex: none;
   min-width: 2ch;
   font-size: 13px;
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -141,7 +141,7 @@
   margin: clamp(44px, 5.5vw, 60px) 0 0;
   padding-top: clamp(36px, 4.5vw, 48px);
   border-top: 1px solid var(--sl-line);
-  font-family: var(--sl-font-display);
+  font-family: var(--sl-font);
   font-size: clamp(23px, 2.3vw, 28px);
   font-weight: 500;
   line-height: 1.18;
@@ -154,7 +154,7 @@
 .legal-page .legal-prose .sec-num {
   display: block;
   margin-bottom: 8px;
-  font-family: var(--sl-font-body);
+  font-family: var(--sl-font);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;

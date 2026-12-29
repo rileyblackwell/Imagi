@@ -16,8 +16,8 @@
         transition-[border-color,background-color,opacity] duration-200 motion-reduce:transition-none
         focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
       :class="state === 'live' || state === 'deploying'
-        ? 'pl-3 border-[color:var(--fm-panel-line)] bg-transparent text-sl-text hover:border-sl-line-strong hover:bg-[color:var(--fm-panel-tint)]'
-        : 'border-transparent bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] hover:opacity-[0.86]'"
+        ? 'pl-3 border-[color:var(--sl-line)] bg-transparent text-sl-text hover:border-sl-line-strong hover:bg-[color:var(--sl-chip-bg)]'
+        : 'border-transparent bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] hover:opacity-[0.86]'"
       :aria-expanded="open"
       aria-haspopup="dialog"
       :title="pillTitle"
@@ -31,8 +31,8 @@
     <div
       v-if="open"
       data-testid="deploy-panel"
-      class="absolute z-20 top-[calc(100%+0.375rem)] right-0 w-72 max-w-[calc(100vw-1.5rem)] p-4 rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]
-        [box-shadow:var(--iw-card-shadow)]"
+      class="absolute z-20 top-[calc(100%+0.375rem)] right-0 w-72 max-w-[calc(100vw-1.5rem)] p-4 rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)]
+        [box-shadow:var(--sl-card-shadow)]"
       role="dialog"
       aria-label="Put your app online"
       @keydown.esc.stop="open = false"
@@ -81,7 +81,7 @@
           spellcheck="false"
           maxlength="40"
           :disabled="!info.available || state === 'deploying' || starting"
-          class="w-full h-8 px-3 rounded-full border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] text-[0.8125rem] text-sl-text
+          class="w-full h-8 px-3 rounded-full border border-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] text-[0.8125rem] text-sl-text
             focus:border-sl-line-strong focus:outline-none disabled:opacity-60"
         />
         <p class="mt-1 text-[0.6875rem] text-sl-faint">Your web address starts with this name.</p>

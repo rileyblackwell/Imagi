@@ -12,7 +12,7 @@
     <!-- eslint-disable-next-line vue/no-v-html -- sanitized to SVG shapes only -->
     <div
       v-if="safeVisual"
-      class="question-visual overflow-hidden rounded-[20px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] p-3 text-sl-text
+      class="question-visual overflow-hidden rounded-[20px] border border-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] p-3 text-sl-text
         [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-56 [&_svg]:w-full"
       role="img"
       aria-label="Sketch for this question"
@@ -32,8 +32,8 @@
         :class="[
           option === picked && 'question-option--picked',
           inked(option, i)
-            ? 'border-transparent bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] enabled:hover:opacity-[0.86]'
-            : 'border-[color:var(--fm-panel-line)] bg-transparent text-sl-text enabled:hover:border-sl-line-strong enabled:hover:bg-[color:var(--fm-panel-tint)]',
+            ? 'border-transparent bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] enabled:hover:opacity-[0.86]'
+            : 'border-[color:var(--sl-line)] bg-transparent text-sl-text enabled:hover:border-sl-line-strong enabled:hover:bg-[color:var(--sl-chip-bg)]',
           disabled && option !== picked && 'opacity-60',
         ]"
         :data-picked="option === picked || undefined"

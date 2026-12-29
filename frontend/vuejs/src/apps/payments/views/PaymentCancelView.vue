@@ -2,7 +2,7 @@
      ../layouts/payStage.ts). -->
 <template>
   <PaymentLayout>
-    <div class="editorial payment-cancel-view">
+    <div class="payment-cancel-view">
       <section :class="pay.stage">
         <div class="pay-rise" :class="pay.inner">
           <h1 class="sl-display" :class="pay.title">Payment cancelled</h1>

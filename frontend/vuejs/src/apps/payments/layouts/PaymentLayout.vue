@@ -1,8 +1,8 @@
-<!-- Payment layout — the Frame page (shared/styles/frame.css, .frame-page)
+<!-- Payment layout — the Frame page (shared/styles/frame.css)
      shared by the pricing page and the checkout return pages. The root sits
      outside DefaultLayout so the navbar and footer take its colours too. -->
 <template>
-  <div class="spotlight frame-page payment-root">
+  <div class="frame payment-root">
   <DefaultLayout>
     <div class="payment-layout brand-selection relative min-h-screen">
       <div class="relative min-h-screen">
@@ -53,12 +53,12 @@ export default defineComponent({
 
 /* The second button reads as the panels' quiet pill: transparent, one
    hairline. (The primary is already ink on a Frame page.) */
-.spotlight.frame-page.payment-root .btn-outline {
+.frame.payment-root .btn-outline {
   background: transparent;
   border-color: var(--sl-line-strong);
 }
 
-.spotlight.frame-page.payment-root .btn-outline:hover {
+.frame.payment-root .btn-outline:hover {
   background: transparent;
   border-color: var(--sl-text);
 }

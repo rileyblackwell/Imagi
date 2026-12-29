@@ -1,11 +1,11 @@
 <!--
-  The docs shell, in the Frame look (shared/styles/frame.css, .frame-page),
+  The docs shell, in the Frame look (shared/styles/frame.css),
   with the docs' own reading styles in ../styles/docs-frame.css.
 -->
 <template>
   <DashboardLayout
     storageKey="docs_sidebar_collapsed"
-    class="spotlight frame-page docs-frame"
+    class="frame docs-frame"
     aside-width-class="w-64"
     content-offset-class="md:ml-64"
     mobile-default-collapsed

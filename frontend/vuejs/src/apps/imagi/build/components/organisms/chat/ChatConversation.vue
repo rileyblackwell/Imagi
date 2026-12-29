@@ -703,7 +703,7 @@ const formatMessage = (message: AIMessage, index: number): string => {
    hairline, 10px corners) and scrolls within its own box; inline code is a
    quiet grey chip in the text colour. */
 .prose :deep(pre) {
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
   border: 1px solid var(--sl-line);
   border-radius: 10px;
   padding: 0.75rem 0.875rem;

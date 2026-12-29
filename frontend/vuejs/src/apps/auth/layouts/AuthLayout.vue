@@ -1,9 +1,9 @@
-<!-- Auth layout in the Frame look (shared/styles/frame.css, .frame-page):
+<!-- Auth layout in the Frame look (shared/styles/frame.css):
      the form in one flat card, like the homepage's product panels, on a
      plain white or near-black page. The card's own rules live in
      apps/auth/styles/auth-frame.css. -->
 <template>
-  <div class="spotlight frame-page auth-frame auth-root">
+  <div class="frame auth-frame auth-root">
   <DefaultLayout minimal-nav>
     <div class="auth-stage">
       <div class="auth-panel lit-box auth-rise">

@@ -51,7 +51,7 @@
     </template>
 
     <form :class="[card, 'mt-6 p-6 grid gap-5']" novalidate @submit.prevent="add">
-      <h3 class="m-0 font-sl-display text-[1.125rem] font-bold tracking-[-0.01em] text-sl-text">Add connector</h3>
+      <h3 class="m-0 font-sl text-[1.125rem] font-bold tracking-[-0.01em] text-sl-text">Add connector</h3>
 
       <div>
         <label for="connector-name" :class="label">Name</label>

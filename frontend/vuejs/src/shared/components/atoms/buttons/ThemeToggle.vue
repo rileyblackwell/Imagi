@@ -1,5 +1,5 @@
-<!-- The theme switch: a Spotlight segmented control of System, Light and Dark.
-     It reads the --sl-* tokens of the .spotlight root it sits in (the
+<!-- The theme switch: a segmented control of System, Light and Dark.
+     It reads the --sl-* tokens of the .frame root it sits in (the
      footer's), with fallbacks so it still draws anywhere else. -->
 <template>
   <div

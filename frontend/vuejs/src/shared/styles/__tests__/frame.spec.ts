@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const css = readFileSync(resolve(__dirname, '../spotlight.css'), 'utf8')
+const css = readFileSync(resolve(__dirname, '../frame.css'), 'utf8')
 
 // The declarations inside the first `<selector> {` block
 function tokens(selector: string): Set<string> {
@@ -12,12 +12,12 @@ function tokens(selector: string): Set<string> {
 }
 
 // Tokens that are the same in both themes by design
-const SHARED = ['--sl-grad', '--sl-on-accent', '--sl-font-display', '--sl-font-body']
+const SHARED = ['--sl-font']
 
-describe('Spotlight palettes', () => {
+describe('Frame palette', () => {
   it('gives every colour token a dark-theme value too', () => {
-    const light = tokens('.spotlight')
-    const dark = tokens('.dark .spotlight')
+    const light = tokens('.frame')
+    const dark = tokens('.dark .frame')
     const missing = [...light].filter((t) => !dark.has(t) && !SHARED.includes(t))
     expect(missing).toEqual([])
   })

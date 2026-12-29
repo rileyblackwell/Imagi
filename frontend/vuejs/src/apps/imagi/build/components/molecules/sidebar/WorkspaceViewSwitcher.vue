@@ -17,7 +17,7 @@
 -->
 <template>
   <div
-    class="ws-views items-center gap-0.5 p-0.5 rounded-full border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]"
+    class="ws-views items-center gap-0.5 p-0.5 rounded-full border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)]"
     :class="stretch ? 'flex w-full' : 'inline-flex'"
     role="group"
     aria-label="Workspace view"
@@ -34,7 +34,7 @@
         '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]',
         'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
         current === v.id
-          ? 'bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)]'
+          ? 'bg-[color:var(--sl-text)] text-[color:var(--sl-bg)]'
           : 'text-sl-muted hover:text-sl-text',
       ]"
       @click="emit('select', v.id)"
@@ -45,8 +45,8 @@
         :class="[
           'ws-view-count inline-flex items-center justify-center min-w-[1rem] h-4 px-1 rounded-full text-[0.625rem] font-semibold tabular-nums leading-none',
           current === v.id
-            ? 'bg-[color:var(--fm-on-ink)] text-[color:var(--fm-ink)]'
-            : 'bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)]',
+            ? 'bg-[color:var(--sl-bg)] text-[color:var(--sl-text)]'
+            : 'bg-[color:var(--sl-text)] text-[color:var(--sl-bg)]',
         ]"
       >{{ v.count }}</span>
     </button>

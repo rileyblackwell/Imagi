@@ -87,7 +87,7 @@
     <div
       class="pane-header iw-surface relative grid grid-cols-[minmax(0,auto)_minmax(3.5rem,1fr)_auto] items-center gap-1 min-h-[3.0625rem] py-[0.4375rem] px-2
         bg-iw-material-bg [backdrop-filter:var(--iw-material-filter)]
-        after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-px after:bg-[color:var(--iw-hairline)] after:[transform:scaleY(0.5)] after:origin-bottom
+        after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-px after:bg-[color:var(--sl-line)] after:[transform:scaleY(0.5)] after:origin-bottom
         [@container(max-width:28rem)]:grid-cols-[minmax(0,1fr)_auto]"
     >
       <!-- Left column: a ghost of the switch cluster, and load-bearing. Reserving
@@ -224,7 +224,7 @@
               :class="BADGE_DOT"
               aria-hidden="true"
             ></span>
-            <span v-else-if="s.fresh" :class="[BADGE_DOT, 'bg-sl-cool']" aria-hidden="true"></span>
+            <span v-else-if="s.fresh" :class="[BADGE_DOT, 'bg-sl-text']" aria-hidden="true"></span>
           </span>
           <!-- The word is the first thing to go when the pane runs out of room
                (see the narrow rungs on the label), which is what the icon and
@@ -335,8 +335,8 @@ const SWITCH = [
   'pane-switch inline-flex items-center gap-[0.3125rem] shrink-0 h-7 rounded-full border cursor-pointer text-[0.75rem] font-medium',
   '[@container(max-width:28rem)]:h-[1.625rem] [@container(max-width:28rem)]:gap-1',
   '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]',
-  'border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-muted',
-  'hover:border-[color:var(--sl-line-strong)] hover:bg-[color:var(--fm-panel-tint)] hover:text-sl-text',
+  'border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-sl-muted',
+  'hover:border-[color:var(--sl-line-strong)] hover:bg-[color:var(--sl-chip-bg)] hover:text-sl-text',
   'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
 ]
 /* A destination: the pill. */
@@ -361,7 +361,7 @@ const LABEL = 'pane-switch-label whitespace-nowrap [@container(max-width:15rem)]
 /* Count of what is waiting on the other side — ink, the recipe this
    workspace keeps for things you act on. It is the one element in the
    masthead that earns it. */
-const COUNT = 'pane-switch-count inline-flex items-center justify-center min-w-[1.0625rem] h-[1.0625rem] px-1 rounded-full bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] text-[0.625rem] font-semibold tabular-nums leading-none'
+const COUNT = 'pane-switch-count inline-flex items-center justify-center min-w-[1.0625rem] h-[1.0625rem] px-1 rounded-full bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] text-[0.625rem] font-semibold tabular-nums leading-none'
 /* The status line's dot, sized down for the switch icon: the link to a
    working subagent reads as live without stealing attention. */
 const BADGE_DOT = 'absolute -top-0.5 -right-[3px] w-1.5 h-1.5 rounded-full [box-shadow:0_0_0_2px_rgba(var(--iw-surface),0.9)]'

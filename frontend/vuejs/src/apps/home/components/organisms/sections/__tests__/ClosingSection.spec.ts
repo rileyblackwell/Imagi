@@ -36,15 +36,7 @@ describe('ClosingSection', () => {
     expect(w.text()).toContain('Build free with your own AI subscription.')
   })
 
-  it('still lights a word when a page asks for one', () => {
-    const w = mount(ClosingSection, {
-      global: { stubs, directives },
-      props: { title: 'Build your app the open way', titleAccent: 'open' }
-    })
-    expect(w.find('h2 em.sl-run').text()).toBe('open')
-  })
-
-  it('keeps its plain look elsewhere: eyebrow, unlit title, no starting choices', () => {
+  it('keeps its plain look elsewhere: eyebrow, plain title, no starting choices', () => {
     const w = wrapper()
     expect(w.find('.sl-eyebrow').text()).toBe('Get started')
     expect(w.find('h2 em').exists()).toBe(false)

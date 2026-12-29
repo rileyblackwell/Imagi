@@ -13,7 +13,7 @@
 
       <div v-else-if="usage.plan" class="plan-current">
         <p class="m-0 text-[0.875rem] text-sl-muted">Your plan</p>
-        <p class="m-0 mt-1 font-sl-display text-[1.5rem] font-bold tracking-[-0.02em] text-sl-text">{{ usage.plan.name }}</p>
+        <p class="m-0 mt-1 font-sl text-[1.5rem] font-bold tracking-[-0.02em] text-sl-text">{{ usage.plan.name }}</p>
         <p v-if="planLine" class="mt-2" :class="note" data-testid="plan-line">{{ planLine }}</p>
       </div>
 

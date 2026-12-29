@@ -4,7 +4,7 @@
        itself stays folded away behind "Show code" on each row: most people
        building with Imagi never want to see it, and the ones who do can. -->
   <section v-if="rows.length" class="changed-files" aria-label="What changed">
-    <ul class="changed-files__list overflow-hidden rounded-[20px] border border-[color:var(--fm-panel-line)] py-1.5">
+    <ul class="changed-files__list overflow-hidden rounded-[20px] border border-[color:var(--sl-line)] py-1.5">
       <li
         v-for="row in rows"
         :key="row.key"
@@ -29,7 +29,7 @@
             ></i>
           </button>
         </div>
-        <div v-if="row.diff && open.has(row.key)" class="changed-files__code border-y border-[color:var(--fm-panel-line)] my-1.5 [li:last-child_&]:mb-0 [li:last-child_&]:border-b-0">
+        <div v-if="row.diff && open.has(row.key)" class="changed-files__code border-y border-[color:var(--sl-line)] my-1.5 [li:last-child_&]:mb-0 [li:last-child_&]:border-b-0">
           <pre class="max-h-[320px] overflow-auto px-3 py-2 font-mono text-[11.5px] leading-[1.55]"><span
               v-for="(line, n) in row.lines"
               :key="n"
