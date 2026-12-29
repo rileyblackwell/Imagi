@@ -1,7 +1,7 @@
 <!--
   Settings, loosely after Claude's: a column of sections on the left and the
-  chosen section on the right. Below md the column becomes a row of pills
-  that scrolls sideways. The section lives in the address
+  chosen section on the right. Below md the column becomes a row that
+  scrolls sideways, with the Switch's blended line under the chosen one. The section lives in the address
   (/settings/<section>), so each one can be linked to; /settings is Profile,
   and an unknown section goes back to Profile.
 -->
@@ -19,18 +19,18 @@
         <div class="grid gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-16 lg:gap-24 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <nav aria-label="Settings" class="settings-nav min-w-0">
             <ul
-              class="m-0 p-0 list-none flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none]
-                     md:flex-col md:gap-1 md:overflow-visible md:pb-0 md:mx-0 md:px-0 md:sticky md:top-[calc(3.5rem+24px)]"
+              ref="list"
+              class="side-list m-0 p-1 list-none flex gap-1 overflow-x-auto -mx-4 [scrollbar-width:none]
+                     md:flex-col md:gap-1 md:overflow-visible md:p-0 md:mx-0 md:sticky md:top-[calc(3.5rem+24px)]"
             >
               <li v-for="item in sections" :key="item.slug" class="shrink-0">
                 <router-link
                   :to="{ name: 'settings', params: { section: item.slug } }"
-                  class="settings-nav__link flex items-center whitespace-nowrap rounded-full h-10 px-4 text-[0.9375rem]
-                         border [transition:background-color_0.2s_ease,color_0.2s_ease,border-color_0.2s_ease] focus-ring
-                         md:rounded-[12px] md:border-transparent"
+                  class="settings-nav__link flex items-center whitespace-nowrap rounded-[12px] h-10 px-3 text-[0.9375rem]
+                         [transition:background-color_0.2s_ease,color_0.2s_ease] focus-ring md:px-4"
                   :class="current === item.slug
-                    ? 'is-active border-sl-line-strong bg-sl-chip-bg-hover text-sl-text font-semibold md:bg-sl-chip-bg-hover'
-                    : 'border-sl-line text-sl-muted font-medium hover:text-sl-text hover:bg-sl-chip-bg'"
+                    ? 'is-active text-sl-text font-semibold md:bg-sl-chip-bg-hover'
+                    : 'text-sl-muted font-medium hover:text-sl-text md:hover:bg-sl-chip-bg'"
                   :aria-current="current === item.slug ? 'page' : undefined"
                 >
                   {{ item.label }}
@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { DefaultLayout } from '@/shared/layouts'
 import SettingsSection from '../components/SettingsSection.vue'
@@ -109,6 +109,21 @@ const requested = computed(() => {
 
 const current = computed<SettingsSlug>(() =>
   sections.some((s) => s.slug === requested.value) ? (requested.value as SettingsSlug) : 'profile',
+)
+
+// On a phone the row can be wider than the screen: bring the chosen one into it.
+const list = ref<HTMLElement | null>(null)
+watch(
+  current,
+  async () => {
+    await nextTick()
+    const row = list.value
+    const link = row?.querySelector<HTMLElement>('[aria-current]')
+    if (!row || !link) return
+    const [r, l] = [row.getBoundingClientRect(), link.getBoundingClientRect()]
+    row.scrollLeft += l.left + l.width / 2 - (r.left + r.width / 2)
+  },
+  { immediate: true, flush: 'post' },
 )
 
 // An unknown section goes back to Profile, in the address too.

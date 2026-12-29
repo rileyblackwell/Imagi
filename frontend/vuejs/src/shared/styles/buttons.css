@@ -13,6 +13,9 @@
  *                        under the one you're on. .switch--fill shares out
  *                        the width it is given.
  *
+ * A side list (.side-list, the two Settings menus) is not a button, but below
+ * 768px it becomes a row, and there it is drawn like a Switch.
+ *
  * Two sizes. Big (44px) is for a page's main step; .btn--sm (32px) is for
  * toolbars, rows and cards. On a phone the small one grows to 36px and can be
  * tapped anywhere within 44px. .btn--wrap is for words of any length, like the
@@ -249,13 +252,33 @@
   color: var(--sl-text);
 }
 
-.switch > :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])::after {
+.switch > :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])::after,
+.side-list :is([aria-current='page'], [aria-selected='true'])::after {
   content: '';
   position: absolute;
-  inset: auto var(--switch-pad) 1px;
+  inset: auto var(--switch-line, var(--switch-pad)) 1px;
   height: 2.5px;
   border-radius: 9px;
   background: linear-gradient(90deg, var(--day-peach), var(--day-lilac) 52%, var(--day-gold));
+}
+
+/* However wide its share, the line stays about as long as a word */
+.switch--fill > button {
+  --switch-line: max(var(--switch-pad), calc(50% - 40px));
+}
+
+.side-list {
+  --switch-pad: 12px;
+}
+
+.side-list :is(a, button) {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .side-list :is(a, button)::after {
+    display: none;
+  }
 }
 
 .switch > button:disabled {

@@ -38,6 +38,14 @@ describe('One set of buttons', () => {
     }
   })
 
+  it('draws the Settings menus like a switch when they become a row', () => {
+    expect(read('shared/styles/buttons.css')).toContain(".side-list :is([aria-current='page'], [aria-selected='true'])::after")
+    expect(files.filter((f) => /\bside-list\b/.test(read(f))).sort()).toEqual([
+      'apps/imagi/build/components/organisms/workspace/WorkspaceSettings.vue',
+      'apps/settings/views/Settings.vue',
+    ])
+  })
+
   it('has no page drawing its own', () => {
     expect(files.length).toBeGreaterThan(100)
     expect(files.flatMap((f) => (read(f).match(RETIRED) ?? []).map((name) => `${f}: ${name}`))).toEqual([])
