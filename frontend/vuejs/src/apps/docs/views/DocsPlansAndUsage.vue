@@ -2,6 +2,7 @@
   <DocsLayout>
     <div class="docs-page">
       <DocsPageHeader
+        tone="peach"
         badge-text="Pricing"
         title="Plans & Usage"
         description="Imagi is free to build with and paid to deploy. Here are the four plans, and how AI usage works."

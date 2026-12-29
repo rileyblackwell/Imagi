@@ -60,7 +60,7 @@
             @keydown.ctrl.enter.prevent="save"
           ></textarea>
           <p class="px-0.5 text-right text-[0.6875rem] text-sl-muted">
-            <span :class="draftBody.length > memory.summary_max_chars && 'text-sl-wait'">
+            <span :class="draftBody.length > memory.summary_max_chars && 'font-semibold text-sl-text'">
               {{ draftBody.length.toLocaleString() }} / {{ memory.summary_max_chars.toLocaleString() }} characters
             </span>
           </p>
@@ -265,7 +265,7 @@
           <li v-for="item in memory.pending" :key="item.thread.id" :class="[CHANGE, 'border-dashed bg-sl-chip-bg']">
             <p :class="BYLINE">{{ item.thread.title || 'A thread' }}</p>
             <p v-for="(note, i) in item.notes" :key="i" :class="[DIFF, 'text-sl-text']">
-              <span :class="[DIFF_MARK, 'text-sl-ok']" aria-hidden="true">+</span><span>{{ note.title || note.text }}</span>
+              <span :class="[DIFF_MARK, 'text-sl-text']" aria-hidden="true">+</span><span>{{ note.title || note.text }}</span>
             </p>
           </li>
         </ul>
@@ -306,7 +306,7 @@
               :class="[DIFF, line.gone ? 'text-sl-muted' : 'text-sl-text']"
             >
               <span
-                :class="[DIFF_MARK, line.mark === '+' ? 'text-sl-ok' : line.mark === '~' ? 'text-sl-text' : 'text-sl-muted']"
+                :class="[DIFF_MARK, line.mark === '+' || line.mark === '~' ? 'text-sl-text' : 'text-sl-muted']"
                 aria-hidden="true"
               >{{ line.mark }}</span>
               <span

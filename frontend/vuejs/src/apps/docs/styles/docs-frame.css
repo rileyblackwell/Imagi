@@ -5,7 +5,8 @@
  * measure of about 70 characters, Instrument Sans headings at weight 500 with
  * tight tracking, sections split by hairlines, and short points set in
  * columns split by space, as under the homepage's frames. Only a card that is a
- * link is drawn as a box. No coral, no glow, no uppercase labels.
+ * link is drawn as a box. The masthead sits on a painted frame; nothing below
+ * it is coloured.
  *
  * Everything here hangs off the layout's root, `.frame
  * .docs-frame`, so it reads the Frame tokens (--sl-*, --fm-*) and follows the
@@ -57,11 +58,9 @@
   line-height: 1.7;
 }
 
-/* Masthead: a quiet label, the page title, its lede, then a hairline */
+/* Masthead: a quiet label, the page title and its lede on a painted frame */
 .docs-frame .docs-header {
-  padding-bottom: clamp(56px, 6vw, 80px);
   margin-bottom: clamp(56px, 6vw, 80px);
-  border-bottom: 1px solid var(--sl-line-strong);
 }
 
 .docs-frame .docs-header .sl-eyebrow {

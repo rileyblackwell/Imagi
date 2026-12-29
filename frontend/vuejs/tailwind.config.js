@@ -22,7 +22,7 @@ export default {
           [
             'bg', 'bg-deep', 'surface', 'surface-2', 'line', 'line-strong',
             'chip-bg', 'chip-bg-hover', 'text', 'muted', 'faint', 'placeholder',
-            'focus', 'ok', 'bad', 'wait', 'work',
+            'focus', 'bad', 'work',
           ].map((name) => [name, `var(--sl-${name})`]),
         ),
 

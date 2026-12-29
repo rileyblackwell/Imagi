@@ -27,8 +27,8 @@
   --glass-solid: rgba(255, 255, 255, 0.8);
   --glass-shine: rgba(255, 255, 255, 1);
   --glass-rim: rgba(255, 255, 255, 0.35);
-  --glass-edge: rgba(20, 20, 30, 0.12);
-  --glass-drop: rgba(20, 20, 40, 0.26);
+  --glass-edge: rgba(20, 20, 20, 0.12);
+  --glass-drop: rgba(20, 20, 20, 0.26);
   --glass-hover: rgba(255, 255, 255, 0.7);
   --glass-warm: var(--day-peach);
   --glass-cool: var(--day-lilac);
@@ -59,8 +59,8 @@
 /* --- The slab ------------------------------------------------------------- */
 
 .nav-slab {
-  --slab-rim: rgb(20 20 30 / calc(0.09 * var(--under, 0)));
-  --slab-drop: rgb(20 20 40 / calc(0.26 * var(--under, 0)));
+  --slab-rim: rgb(20 20 20 / calc(0.09 * var(--under, 0)));
+  --slab-drop: rgb(20 20 20 / calc(0.26 * var(--under, 0)));
   height: 64px;
   transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -90,8 +90,8 @@
 
 /* An open menu settles the bar wherever the page is */
 .nav-slab--open .nav-slab__glass {
-  --slab-rim: rgb(20 20 30 / 0.09);
-  --slab-drop: rgb(20 20 40 / 0.26);
+  --slab-rim: rgb(20 20 20 / 0.09);
+  --slab-drop: rgb(20 20 20 / 0.26);
   background: var(--glass-top);
 }
 
@@ -139,7 +139,7 @@
   box-shadow:
     inset 0 1px 1px var(--glass-shine),
     0 0 0 0.5px var(--glass-edge),
-    0 2px 5px rgba(20, 20, 40, 0.06),
+    0 2px 5px rgba(20, 20, 20, 0.06),
     0 18px 36px -14px var(--glass-drop);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));

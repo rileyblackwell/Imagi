@@ -311,8 +311,8 @@
                 h-[max(2rem,var(--pv-thumb-size,100%))] top-[calc((100%-max(2rem,var(--pv-thumb-size,100%)))*var(--pv-thumb-at,0))]
                 [transition:width_160ms_ease,background-color_160ms_ease] motion-reduce:[transition:none]"
               :class="thumbDragging
-                ? 'w-2 bg-[rgba(20,21,30,0.55)]'
-                : 'w-1.5 bg-[rgba(20,21,30,0.38)] group-hover/bar:w-2 group-hover/bar:bg-[rgba(20,21,30,0.55)]'"
+                ? 'w-2 bg-[rgba(20,20,20,0.55)]'
+                : 'w-1.5 bg-[rgba(20,20,20,0.38)] group-hover/bar:w-2 group-hover/bar:bg-[rgba(20,20,20,0.55)]'"
               :style="thumbStyle"
             ></div>
           </div>
@@ -353,7 +353,7 @@
           <!-- Starting: the wait is long enough (first start installs the whole
                dependency tree) that it gets a real progress story — an elapsed
                clock and copy that tracks which stage the wait is in. -->
-          <div v-if="phase === 'starting'" :class="[VEIL, VEIL_GLASS]">
+          <div v-if="phase === 'starting'" :class="VEIL">
             <div :class="['pv-notice', NOTICE]">
               <!-- A ring of ink drawn once around, with a heartbeat at the centre. -->
               <div class="pv-orbit relative grid place-items-center w-[3.25rem] h-[3.25rem] mb-1.5" aria-hidden="true">
@@ -369,7 +369,7 @@
           </div>
 
           <!-- Error overlay -->
-          <div v-else-if="phase === 'error'" :class="[VEIL, 'bg-sl-bg-deep']">
+          <div v-else-if="phase === 'error'" :class="VEIL">
             <div :class="['pv-notice', NOTICE]">
               <h3 :class="NOTICE_TITLE">The preview couldn't start</h3>
               <p :class="NOTICE_BODY">This is the preview server, not your app's code — a retry usually clears it.</p>
@@ -387,7 +387,7 @@
           </div>
 
           <!-- Stopped overlay (session ended, e.g. idle shutdown or restart) -->
-          <div v-else-if="phase === 'stopped'" :class="[VEIL, VEIL_GLASS]">
+          <div v-else-if="phase === 'stopped'" :class="VEIL">
             <div :class="['pv-notice', NOTICE]">
               <h3 :class="NOTICE_TITLE">Your preview dozed off</h3>
               <p :class="NOTICE_BODY">The session shuts down after a quiet spell to save you money. Everything you built is safe.</p>
@@ -449,13 +449,12 @@ const COUNT = 'text-[0.6875rem] font-medium tabular-nums tracking-[0] text-sl-fa
 const ALERT_DETAIL =
   'truncate [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] text-sl-muted'
 
-// Notices (starting / stopped / error): a veil over the stage holding one card.
-const VEIL = 'absolute inset-0 flex items-center justify-center p-6 [backdrop-filter:blur(6px)]'
-const VEIL_GLASS =
-  'bg-[color:color-mix(in_srgb,var(--sl-bg-deep)_86%,transparent)] dark:bg-[color:color-mix(in_srgb,var(--sl-bg-deep)_88%,transparent)]'
+// Notices (starting / stopped / error): the stage painted in the homepage's
+// daylight colours, holding one card.
+const VEIL = 'absolute inset-0 flex items-center justify-center p-6 [background:var(--fm-art-sky)]'
 /** A notice: the home page's flat panel — a hairline and a soft drop. */
 const NOTICE =
-  'lit-box flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[20px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-center [box-shadow:var(--sl-card-shadow)]'
+  'flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[20px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-center [box-shadow:var(--sl-card-shadow)]'
 const NOTICE_TITLE = 'text-[1.0625rem] font-semibold tracking-[-0.01em] text-sl-text'
 const NOTICE_BODY = 'max-w-[19rem] text-[0.8125rem] leading-[1.5] text-sl-muted'
 

@@ -1,10 +1,18 @@
 /*
  * Frame — Imagi's look, on every page.
  *
- * White or near-black pages, Instrument Sans throughout, ink pill buttons,
- * hairlines, and flat white panels. Colour appears in two places only: the
- * painted frames that pictures sit in, and the lit lower edge that the nav bar
- * (nav-glass.css) and raised boxes (lit-edge.css) share.
+ * Three colour looks, on every page, and nothing else:
+ *   1. Black and white: white or near-black pages, ink text, ink pill buttons,
+ *      hairlines and flat panels.
+ *   2. The daylight colours (--fm-art-*): behind pictures, live previews and a
+ *      few page titles, and on your own messages in the workspace. Cards, lists
+ *      and forms sit on the plain page.
+ *   3. The blended line (peach, lilac and gold): the lit lower edge that the
+ *      nav bar (nav-glass.css) and raised boxes (lit-edge.css) share, and the
+ *      wordmark's dot. Meters and rings blend the same way (--day-meter).
+ * Small marks take single daylight colours (--day-*, tokens.css). The one
+ * exception is red (--sl-bad), for a problem, a delete or live recording.
+ * New colour values don't go in a component.
  *
  * A page puts `.frame` on its root. Everything outside the page root that
  * needs the tokens (the nav's menus, the footer, dialogs teleported to <body>)
@@ -18,7 +26,7 @@
 .frame {
   /* Page and surfaces */
   --sl-bg: #ffffff;
-  --sl-bg-deep: #f6f6f5;
+  --sl-bg-deep: #f6f6f6;
   --sl-surface: #ffffff;
   --sl-surface-2: #ffffff;
   --sl-line: rgba(20, 20, 20, 0.09);
@@ -34,16 +42,15 @@
   --sl-focus: #141414;
   --sl-selection: rgba(255, 150, 110, 0.28);
 
-  /* How work went: finished, stopped, needs you, still working */
-  --sl-ok: #0f8a46;
+  /* A problem, and work still going. Finished and needs-you are ink words
+     beside a daylight mark (--day-*, tokens.css). */
   --sl-bad: #d42c3c;
-  --sl-wait: #d9480f;
   --sl-work: #7a66e8;
 
   /* Depth: a card on the page, a panel lifted off it, the prompt */
-  --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 18px 44px -20px rgba(30, 20, 10, 0.22);
-  --sl-card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.05), 0 22px 50px -20px rgba(30, 20, 10, 0.28);
-  --sl-panel-shadow: 0 30px 60px -24px rgba(30, 20, 10, 0.35);
+  --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 18px 44px -20px rgba(0, 0, 0, 0.2);
+  --sl-card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.05), 0 22px 50px -20px rgba(0, 0, 0, 0.26);
+  --sl-panel-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.32);
   --sl-prompt-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 40px -14px rgba(0, 0, 0, 0.16);
   --sl-prompt-shadow-focus: 0 0 0 4px rgba(20, 20, 20, 0.07), 0 12px 40px -14px rgba(0, 0, 0, 0.2);
 
@@ -53,11 +60,15 @@
   --fm-shot-shadow: 0 40px 80px -30px rgba(40, 20, 10, 0.55);
   --fm-ink: #141414; /* words and lines straight on the paint, in both themes */
   --fm-shine: #ffffff;
-  --fm-drop: rgba(20, 20, 40, 0.26);
+  --fm-drop: rgba(20, 20, 20, 0.26);
 
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #ffb48f, transparent 60%),
     radial-gradient(55% 70% at 85% 25%, #b9a8ff, transparent 62%),
     radial-gradient(70% 80% at 60% 100%, #ffd36e, transparent 60%), #f6c9b7;
+  /* Sky with its pools spread wide, so a one-line message stays smooth */
+  --fm-art-sky-wide: radial-gradient(75% 190% at 104% 0%, #8fc8ff, transparent 78%),
+    radial-gradient(60% 130% at 0% 125%, #bfe8cf, transparent 76%),
+    radial-gradient(60% 120% at 72% 130%, #d9caff, transparent 76%), #b9dbfb;
   --fm-art-sky: radial-gradient(60% 80% at 80% 15%, #9ed0ff, transparent 60%),
     radial-gradient(55% 70% at 10% 70%, #bfe8cf, transparent 62%),
     radial-gradient(60% 70% at 70% 100%, #e2d5ff, transparent 60%), #cfe2f4;
@@ -88,9 +99,7 @@
   --sl-focus: #f1f1f2;
   --sl-selection: rgba(255, 140, 90, 0.3);
 
-  --sl-ok: #a2dfba;
   --sl-bad: #ff6b72;
-  --sl-wait: #ffa67d;
   --sl-work: #b9a8ff;
 
   --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 22px 50px -22px rgba(0, 0, 0, 0.85);
@@ -108,6 +117,9 @@
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #ffa67d, transparent 60%),
     radial-gradient(55% 70% at 85% 25%, #a994ff, transparent 62%),
     radial-gradient(70% 80% at 60% 100%, #ffc852, transparent 60%), #eeb29c;
+  --fm-art-sky-wide: radial-gradient(75% 190% at 104% 0%, #7fc0ff, transparent 78%),
+    radial-gradient(60% 130% at 0% 125%, #a2dfba, transparent 76%),
+    radial-gradient(60% 120% at 72% 130%, #cfbcff, transparent 76%), #a5d0f7;
   --fm-art-sky: radial-gradient(60% 80% at 80% 15%, #7fc0ff, transparent 60%),
     radial-gradient(55% 70% at 10% 70%, #a2dfba, transparent 62%),
     radial-gradient(60% 70% at 70% 100%, #cfbcff, transparent 60%), #b2d0ea;
@@ -372,6 +384,7 @@
 .frame .fm-art {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
   border-radius: 24px;
@@ -403,6 +416,17 @@
   color: var(--sl-muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+/* Round a small preview rather than a wide picture, the frame sits closer */
+.frame .fm-art--close {
+  padding: clamp(14px, 3.4vw, 40px);
+}
+
+/* A page's own heading, straight on the paint (with .on-paint) */
+.frame .fm-art--words {
+  place-items: start;
+  padding: clamp(28px, 4.4vw, 56px);
 }
 
 /* Words straight on the paint, in both themes: ink, and see-through panels.
@@ -655,7 +679,7 @@
   gap: 7px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--sl-ok);
+  color: var(--sl-text);
 }
 
 .frame .fm-panel__ok::before {
@@ -663,8 +687,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+  background: var(--day-mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--day-mint) 30%, transparent);
 }
 
 .frame .fm-panel__url {
@@ -727,7 +751,7 @@
   overflow: hidden;
   border: 1px solid var(--sl-line);
   border-radius: 18px;
-  background: #0b0d14;
+  background: #0e0e10;
   box-shadow: var(--sl-panel-shadow);
 }
 

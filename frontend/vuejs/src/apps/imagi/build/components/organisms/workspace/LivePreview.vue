@@ -151,7 +151,7 @@
               <span
                 v-if="item.path === currentPagePath"
                 class="shrink-0 inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-sl-muted"
-              ><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--sl-ok)]" aria-hidden="true"></span>Viewing</span>
+              ><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--day-mint)]" aria-hidden="true"></span>Viewing</span>
             </li>
           </template>
         </ul>
@@ -180,7 +180,7 @@
           <span
             v-if="errorCount"
             data-testid="server-status-errors"
-            class="min-w-[0.9375rem] h-[0.9375rem] px-[0.1875rem] rounded-full bg-sl-bad text-white
+            class="min-w-[0.9375rem] h-[0.9375rem] px-[0.1875rem] rounded-full bg-sl-bad text-sl-bg
               text-[0.5625rem] font-semibold leading-[0.9375rem] tabular-nums text-center"
             :aria-label="`${errorCount} ${errorCount === 1 ? 'error' : 'errors'} in the logs`"
           >{{ errorCount > 99 ? '99+' : errorCount }}</span>
@@ -226,7 +226,7 @@
               <span class="flex-1">{{ drawerOpen ? 'Hide terminal' : 'Open terminal' }}</span>
               <span
                 v-if="errorCount"
-                class="min-w-[0.9375rem] h-[0.9375rem] px-[0.1875rem] rounded-full bg-sl-bad text-white
+                class="min-w-[0.9375rem] h-[0.9375rem] px-[0.1875rem] rounded-full bg-sl-bad text-sl-bg
                   text-[0.5625rem] font-semibold leading-[0.9375rem] tabular-nums text-center"
               >{{ errorCount > 99 ? '99+' : errorCount }}</span>
             </button>
@@ -322,7 +322,7 @@
       <div
         v-if="bannerVisible && latestError"
         class="absolute left-3 right-3 bottom-3 z-[6] flex items-center gap-2.5 py-2 pr-2.5 pl-3 rounded-2xl border border-sl-line-strong
-          bg-sl-surface dark:bg-sl-surface-2 [box-shadow:var(--sl-card-shadow),0_16px_36px_-16px_rgba(20,21,30,0.35)]"
+          bg-sl-surface dark:bg-sl-surface-2 [box-shadow:var(--sl-card-shadow),0_16px_36px_-16px_rgba(0,0,0,0.3)]"
         role="alert"
       >
         <span
@@ -348,7 +348,7 @@
       <!-- Notices: building, starting, failed, asleep. -->
       <!-- A new project's first build: the app opens here the moment its
            home page lands. The servers start underneath meanwhile. -->
-      <div v-if="buildVeil" :class="[VEIL, VEIL_LIT]" data-testid="building-veil">
+      <div v-if="buildVeil" :class="[VEIL, VEIL_ART]" data-testid="building-veil">
         <div :class="NOTICE">
           <h3 :class="NOTICE_TITLE">Building your home page</h3>
           <p :class="NOTICE_BODY">Your app opens here as soon as it's ready. The other pages keep building after that.</p>
@@ -373,7 +373,7 @@
       </div>
 
       <!-- Starting: the real stages, as they happen. -->
-      <div v-else-if="phase === 'starting' || (phase === 'ready' && !appReady && !iframeSrc)" :class="[VEIL, VEIL_LIT]">
+      <div v-else-if="phase === 'starting' || (phase === 'ready' && !appReady && !iframeSrc)" :class="[VEIL, VEIL_ART]">
         <div :class="NOTICE">
           <h3 :class="NOTICE_TITLE">Starting your app</h3>
           <ol :class="STAGES" aria-live="polite">
@@ -398,7 +398,7 @@
         </div>
       </div>
 
-      <div v-if="phase === 'error'" :class="[VEIL, 'bg-sl-bg']">
+      <div v-if="phase === 'error'" :class="[VEIL, VEIL_ART]">
         <div :class="NOTICE">
           <h3 :class="NOTICE_TITLE">Your app couldn't start</h3>
           <p :class="NOTICE_BODY">{{ failedStage ? `It stopped at "${failedStage.label}".` : 'The preview server reported a problem.' }}</p>
@@ -413,7 +413,7 @@
         </div>
       </div>
 
-      <div v-if="phase === 'stopped'" :class="[VEIL, VEIL_LIT]">
+      <div v-if="phase === 'stopped'" :class="[VEIL, VEIL_ART]">
         <div :class="NOTICE">
           <h3 :class="NOTICE_TITLE">Your preview went to sleep</h3>
           <p :class="NOTICE_BODY">It stops after a quiet spell to keep costs down. Everything you built is safe.</p>
@@ -493,7 +493,7 @@ const POP_ACTION =
 /** Status dots. The working one breathes (.lp-breathe, below). */
 const DOT = 'relative inline-block shrink-0 w-[0.4375rem] h-[0.4375rem] rounded-full'
 const DOT_TONE = {
-  ok: 'bg-sl-ok [box-shadow:0_0_0_3px_color-mix(in_srgb,var(--sl-ok)_20%,transparent)]',
+  ok: 'bg-[color:var(--day-mint)] [box-shadow:0_0_0_3px_color-mix(in_srgb,var(--day-mint)_30%,transparent)]',
   bad: 'bg-sl-bad [box-shadow:0_0_0_3px_color-mix(in_srgb,var(--sl-bad)_20%,transparent)]',
   work: 'bg-sl-work lp-breathe',
   idle: 'bg-sl-line-strong',
@@ -511,9 +511,11 @@ const FADE = {
 const ALERT_DETAIL =
   'truncate [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] text-sl-muted'
 
-/** Notices: building, starting, failed, asleep. */
+/** Notices: building, starting, failed, asleep. Until the app is on screen the
+ *  stage is painted in the homepage's daylight colours, with the notice as the
+ *  panel in the frame. */
 const VEIL = 'absolute inset-0 z-[4] flex items-center justify-center p-6'
-const VEIL_LIT = 'bg-sl-bg'
+const VEIL_ART = '[background:var(--fm-art-sky)]'
 const NOTICE = 'iw-card w-full max-w-sm p-6'
 const NOTICE_TITLE = 'text-[1.0625rem] font-semibold tracking-[-0.01em] text-sl-text'
 const NOTICE_BODY = 'mt-1.5 text-[0.8125rem] leading-[1.5] text-sl-muted'
@@ -536,7 +538,7 @@ function stageRowClass(state: string): string[] {
   ]
 }
 function stageMarkClass(state: string): string[] {
-  return ['grid place-items-center w-4 shrink-0 text-[0.6875rem]', state === 'done' ? 'text-sl-ok' : '']
+  return [state === 'done' ? 'day-mark' : 'grid place-items-center w-4 shrink-0 text-[0.6875rem]']
 }
 
 type Phase = 'idle' | 'starting' | 'ready' | 'stopped' | 'error'
@@ -1441,8 +1443,8 @@ defineExpose({ reload: () => reload(false) })
    utility can't reference them. */
 .lp-breathe { animation: lp-breathe 1.8s var(--lp-ease) infinite; }
 @keyframes lp-breathe {
-  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-work, #3a5fd0) 25%, transparent); }
-  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--sl-work, #3a5fd0) 8%, transparent); }
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-work) 25%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--sl-work) 8%, transparent); }
 }
 
 .lp-slide::after { animation: lp-slide 1.1s var(--lp-ease) infinite; }

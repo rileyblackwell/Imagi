@@ -67,7 +67,7 @@
     0 4px 12px -4px rgba(var(--iw-ink), 0.12);
   --iw-shadow-3:
     0 1px 2px rgba(0, 0, 0, 0.04),
-    0 24px 50px -22px rgba(30, 20, 10, 0.32);
+    0 24px 50px -22px rgba(0, 0, 0, 0.3);
 
   /* ── Material ─────────────────────────────────────────────────────────────
      Floating surfaces (pane mastheads, popovers) sit on a translucent,
@@ -78,12 +78,8 @@
 
   /* ── Daylight ─────────────────────────────────────────────────────────────
      The chat wears the homepage's painted frames (frame.css): the person's
-     bubble is the sky painting, its pools spread wide so a one-line message
-     stays smooth, the agent's a breath of the lilac one
-     over the panel colour. --iw-veil is how much panel covers it. */
-  --iw-bubble-you: radial-gradient(75% 190% at 104% 0%, #8fc8ff, transparent 78%),
-    radial-gradient(60% 130% at 0% 125%, #bfe8cf, transparent 76%),
-    radial-gradient(60% 120% at 72% 130%, #d9caff, transparent 76%), #b9dbfb;
+     bubble is --fm-art-sky-wide, the agent's a breath of the lilac one over
+     the panel colour. --iw-veil is how much panel covers it. */
   --iw-veil: rgba(255, 255, 255, 0.72);
 
   /* ── Focus ────────────────────────────────────────────────────────────────
@@ -111,9 +107,6 @@
 
   --iw-material-bg: rgba(14, 14, 16, 0.84);
 
-  --iw-bubble-you: radial-gradient(75% 190% at 104% 0%, #7fc0ff, transparent 78%),
-    radial-gradient(60% 130% at 0% 125%, #a2dfba, transparent 76%),
-    radial-gradient(60% 120% at 72% 130%, #cfbcff, transparent 76%), #a5d0f7;
   --iw-veil: rgba(27, 27, 31, 0.86);
 
   --iw-focus-ring:
@@ -237,7 +230,7 @@
   white-space: nowrap;
 }
 
-/* Status: a dot and the words, in the state's colour (--st) */
+/* Status: a daylight dot (--dot) and the words, in ink, or both in red */
 .iw-status {
   --st: var(--sl-muted);
   display: inline-flex;
@@ -256,11 +249,11 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+  background: var(--dot, currentColor);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot, currentColor) 26%, transparent);
 }
 
-.iw-status--ok { --st: var(--sl-ok); }
+.iw-status--ok { --st: var(--sl-text); --dot: var(--day-mint); }
 .iw-status--bad { --st: var(--sl-bad); }
 /* Not started yet: an outlined dot, the words muted */
 .iw-status--drawn { font-weight: 500; }
@@ -304,7 +297,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 9999px;
-  background: var(--sl-work, #7a66e8);
+  background: var(--sl-work);
 }
 
 .iw-live::after {
