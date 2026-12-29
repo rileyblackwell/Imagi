@@ -16,7 +16,7 @@
         class="relative flex items-center gap-1 max-[767px]:gap-0.5 w-full max-w-[44rem] p-1 rounded-full border border-[color:var(--sl-line)]
           bg-[color:var(--sl-surface)] [box-shadow:var(--sl-card-shadow)]"
       >
-        <div class="flex items-center gap-px shrink-0">
+        <div class="flex items-center gap-1 shrink-0">
           <button
             type="button"
             @click="goBack"

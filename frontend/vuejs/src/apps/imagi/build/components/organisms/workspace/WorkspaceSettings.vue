@@ -36,7 +36,7 @@
             </h2>
             <button
               type="button"
-              class="btn btn--icon btn--sm -mr-1.5"
+              class="btn btn--icon btn--sm"
               aria-label="Close settings"
               @click="closeSettings"
             >

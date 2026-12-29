@@ -96,11 +96,11 @@ carries the class `frame`, which is where the tokens and type come from.
 - **Main** (`btn`): black, white in dark. The one thing to do next.
 - **Second** (`btn btn--second`): clear with a thin edge. The other choice.
 - **Quiet** (`btn btn--quiet`): words only. Small actions, like Cancel.
-- **Delete** (`btn` with a bin icon first): black, never red, and only where
-  someone confirms deleting. `useConfirm` with `type: 'danger'` draws it.
-- **Icon** (`btn btn--icon`): a round tool with an `aria-label`.
-- **Switch** (`switch` round plain `<button>`s): the blended line sits under the
-  view you're on, read from `aria-pressed`, `aria-checked` or `aria-selected`.
+- **Delete** (`btn btn--delete` with a bin icon first): a thin edge and red words,
+  only where someone confirms deleting. `useConfirm` with `type: 'danger'` draws it.
+- **Icon** (`btn btn--icon`): a round tool in a thin circle, with an `aria-label`.
+- **Switch** (`switch` round plain `<button>`s): the view you're on is a
+  black pill, white in dark, read from `aria-pressed`, `aria-checked` or `aria-selected`.
 
 Big is for a page's main step; add `btn--sm` in toolbars, rows and cards. A page
 places a button (`w-full`, `mt-3`) and never changes its height, padding, colour

@@ -134,7 +134,7 @@
               v-if="accounts.length > 1"
               role="radiogroup"
               aria-label="AI account"
-              class="switch -my-1.5"
+              class="switch -my-0.5"
               data-testid="model-account-toggle"
               @keydown="onAccountKeydown"
             >
@@ -556,7 +556,7 @@
         type="button"
         title="Cancel queued message"
         aria-label="Cancel queued message"
-        class="btn btn--icon btn--sm -my-1 -mr-1"
+        class="btn btn--icon btn--sm -my-1"
         @click="cancelQueuedPrompt"
       >
         <i class="fas fa-times text-[10px]"></i>

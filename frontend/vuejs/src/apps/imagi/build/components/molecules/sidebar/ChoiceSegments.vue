@@ -1,5 +1,5 @@
 <!--
-  ChoiceSegments.vue — one radio choice in a row, the blended line under the chosen one.
+  ChoiceSegments.vue — one radio choice in a row, the chosen one a filled pill.
 
   The workspace settings' control for a short, ordered list: each option's
   name with an optional line under it (ModelChoice puts the tier there).
@@ -21,7 +21,7 @@
     >
       <span class="flex flex-col items-center gap-px py-1.5">
         <span class="choice-segments__name">{{ o.name }}</span>
-        <span v-if="o.sub" class="text-[11px] font-medium text-sl-muted">{{ o.sub }}</span>
+        <span v-if="o.sub" class="text-[11px] font-medium opacity-75">{{ o.sub }}</span>
       </span>
     </button>
   </div>

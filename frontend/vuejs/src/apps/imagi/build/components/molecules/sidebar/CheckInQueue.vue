@@ -75,7 +75,7 @@
             type="button"
             title="Open this thread"
             aria-label="Open this thread"
-            class="check-in__open btn btn--icon btn--sm -my-1.5 -mr-2"
+            class="check-in__open btn btn--icon btn--sm -my-1.5"
             @click="emit('view', current)"
           >
             <i class="fas fa-arrow-up-right-from-square"></i>

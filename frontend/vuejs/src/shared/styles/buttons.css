@@ -4,14 +4,14 @@
  *   .btn                 Main: black (white in dark). The one thing to do next.
  *   .btn.btn--second     Second: clear with a thin edge. The other choice.
  *   .btn.btn--quiet      Quiet: words only. Small actions, like Cancel.
- *   .btn + a bin icon    Delete: a main button that starts with
+ *   .btn.btn--delete     Delete: a thin edge and red words, starting with
  *                        <i class="fas fa-trash-can">. Only where someone
  *                        confirms deleting; what opens that box is quiet.
- *   .btn.btn--icon       Icon: a round tool, like Back or Close. Without
- *                        .btn--icon's grey it is Send: .btn--icon.btn--fill.
- *   .switch              Switch: one of a few views, with the blended line
- *                        under the one you're on. .switch--fill shares out
- *                        the width it is given.
+ *   .btn.btn--icon       Icon: a round tool in a thin circle, like Back or
+ *                        Close. Filled, it is Send: .btn--icon.btn--fill.
+ *   .switch              Switch: one of a few views, the one you're on a
+ *                        black pill (white in dark). .switch--fill shares
+ *                        out the width it is given.
  *
  * A side list (.side-list, the two Settings menus) is not a button, but below
  * 768px it becomes a row, and there it is drawn like a Switch.
@@ -94,6 +94,18 @@
   color: var(--sl-text);
 }
 
+.btn--delete {
+  --btn-hover: 1;
+  border-color: var(--sl-line-strong);
+  background: transparent;
+  color: var(--sl-bad);
+}
+
+.btn--delete:hover {
+  border-color: currentColor;
+  background: var(--sl-chip-bg);
+}
+
 .btn--icon {
   width: 44px;
   padding: 0;
@@ -102,6 +114,7 @@
 
 .btn--icon:not(.btn--fill) {
   --btn-hover: 1;
+  border-color: var(--sl-line-strong);
   background: transparent;
   color: var(--sl-muted);
 }
@@ -112,6 +125,11 @@
 .btn--icon:not(.btn--fill)[aria-pressed='true'] {
   background: var(--sl-chip-bg-hover);
   color: var(--sl-text);
+}
+
+.btn--icon:not(.btn--fill):hover,
+.btn--icon:not(.btn--fill)[aria-pressed='true'] {
+  border-color: var(--sl-text);
 }
 
 /* Google sets its own button's border, words and logo; ours is only the shape */
@@ -181,13 +199,14 @@
   cursor: not-allowed;
 }
 
-.btn--second:disabled {
+.btn--second:disabled,
+.btn--delete:disabled,
+.btn--icon:not(.btn--fill):disabled {
   border-color: var(--sl-line-strong);
   background: transparent;
 }
 
-.btn--quiet:disabled,
-.btn--icon:not(.btn--fill):disabled {
+.btn--quiet:disabled {
   background: transparent;
 }
 
@@ -211,15 +230,14 @@
 /* --- Switch --------------------------------------------------------------- */
 
 .switch {
-  --switch-pad: 12px;
+  --switch-pad: 13px;
   display: inline-flex;
-  gap: 4px;
+  gap: 2px;
 }
 
 .switch--fill {
   --switch-pad: 6px;
   display: flex;
-  gap: 0;
 }
 
 .switch--fill > button {
@@ -235,7 +253,7 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 var(--switch-pad);
-  border-radius: 8px;
+  border-radius: 999px;
   color: var(--sl-muted);
   font-family: var(--sl-font);
   font-size: 13px;
@@ -244,40 +262,28 @@
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s var(--app-ease);
+  transition:
+    background-color 0.2s var(--app-ease),
+    color 0.2s var(--app-ease);
 }
 
-.switch > button:hover,
-.switch > :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+.switch > button:hover {
   color: var(--sl-text);
 }
 
-.switch > :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])::after,
-.side-list :is([aria-current='page'], [aria-selected='true'])::after {
-  content: '';
-  position: absolute;
-  inset: auto var(--switch-line, var(--switch-pad)) 1px;
-  height: 2.5px;
-  border-radius: 9px;
-  background: linear-gradient(90deg, var(--day-peach), var(--day-lilac) 52%, var(--day-gold));
+.switch > button:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+  background: var(--sl-text);
+  color: var(--sl-bg);
 }
 
-/* However wide its share, the line stays about as long as a word */
-.switch--fill > button {
-  --switch-line: max(var(--switch-pad), calc(50% - 40px));
-}
+@media (max-width: 767.98px) {
+  .side-list :is(a, button) {
+    border-radius: 999px;
+  }
 
-.side-list {
-  --switch-pad: 12px;
-}
-
-.side-list :is(a, button) {
-  position: relative;
-}
-
-@media (min-width: 768px) {
-  .side-list :is(a, button)::after {
-    display: none;
+  .side-list :is([aria-current='page'], [aria-selected='true']) {
+    background: var(--sl-text);
+    color: var(--sl-bg);
   }
 }
 
