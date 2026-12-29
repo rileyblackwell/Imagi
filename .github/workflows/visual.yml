@@ -1,0 +1,53 @@
+name: Visual check (temporary)
+on:
+  push:
+    branches: [claude/visual-check-tmp]
+permissions:
+  contents: read
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, claude/three-color-looks]
+    env:
+      DJANGO_DEBUG: 'True'
+      PIPENV_VERBOSITY: -1
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: vis }
+      - uses: actions/checkout@v5
+        with: { ref: '${{ matrix.ref }}', path: app }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: npm ci --no-audit --no-fund
+        working-directory: app/frontend/vuejs
+      - run: pip install pipenv && pipenv install --deploy
+        working-directory: app/backend/django
+      - name: Seed and serve
+        working-directory: app/backend/django
+        run: |
+          pipenv run python manage.py migrate --noinput > /dev/null
+          pipenv run python manage.py seed_dev_user --print-token 2>/dev/null | tail -1 > /tmp/token.json
+          pipenv run python manage.py shell < $GITHUB_WORKSPACE/vis/.visual/seed.py
+          cat /tmp/slug
+          nohup pipenv run uvicorn imagi.asgi:application --port 8000 > /tmp/be.log 2>&1 &
+          cd $GITHUB_WORKSPACE/app/frontend/vuejs && nohup npm run dev > /tmp/fe.log 2>&1 &
+          sleep 15; curl -sI http://localhost:5173 | head -1
+      - name: Shoot
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i playwright --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit msedge
+          cp $GITHUB_WORKSPACE/vis/.visual/shoot.mjs . && OUT=/tmp/shots node shoot.mjs
+      - if: always()
+        run: tail -40 /tmp/be.log; tail -20 /tmp/fe.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.ref == 'main' && 'before' || 'after' }}
+          path: /tmp/shots
+          retention-days: 5
