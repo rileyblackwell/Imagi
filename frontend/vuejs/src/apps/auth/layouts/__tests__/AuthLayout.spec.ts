@@ -29,6 +29,12 @@ describe('AuthLayout (Frame)', () => {
     expect(w.find('.auth-panel .auth-sub').text()).toBe('Sign in to continue')
   })
 
+  it('lights the card itself and paints nothing behind it', () => {
+    const w = wrapper()
+    expect(w.find('.auth-panel').classes()).toContain('lit-box')
+    expect(w.find('.fm-art').exists()).toBe(false)
+  })
+
   it('draws no glow, dot grid or gradient edge', () => {
     const w = wrapper()
     expect(w.find('.sl-spot').exists()).toBe(false)
