@@ -77,9 +77,9 @@
   --iw-material-bg: rgba(255, 255, 255, 0.86);
 
   /* ── Daylight ─────────────────────────────────────────────────────────────
-     The chat wears the homepage's painted frames (frame.css): the person's
-     bubble is --fm-art-sky-wide, the agent's a breath of the lilac one over
-     the panel colour. --iw-veil is how much panel covers it. */
+     The chat wears the homepage's painted frames (frame.css): the agent's
+     bubble is --fm-art-sky-wide, the person's a pale breath of the lilac one.
+     --iw-veil is how much white covers it, the same in both themes. */
   --iw-veil: rgba(255, 255, 255, 0.72);
 
   /* ── Focus ────────────────────────────────────────────────────────────────
@@ -106,8 +106,6 @@
     0 26px 56px -22px rgba(0, 0, 0, 0.85);
 
   --iw-material-bg: rgba(14, 14, 16, 0.84);
-
-  --iw-veil: rgba(27, 27, 31, 0.86);
 
   --iw-focus-ring:
     0 0 0 2px rgb(var(--iw-surface)),

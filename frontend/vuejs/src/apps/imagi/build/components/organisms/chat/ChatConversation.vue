@@ -62,7 +62,7 @@
               class="msg-row group flex flex-col items-end [.session-break+&]:mt-5"
               :class="['[.msg-row+&]:mt-[26px]', { 'animate-message-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
-              <!-- The user's own words wear the dawn painting
+              <!-- The user's own words wear the pale painting
                    (MessageBubble.vue), so what you said stands apart from everything the agent
                    reports. Long unbroken strings
                    (paths, URLs) wrap instead of widening the chat. -->
@@ -128,10 +128,10 @@
                 class="agent-bubble"
               >
               <div
-                class="prose prose-gray dark:prose-invert max-w-none prose-p:my-2 prose-headings:mb-3 prose-headings:mt-4 prose-headings:font-semibold leading-[1.55] text-sl-text
-                  [--tw-prose-body:var(--sl-text)] [--tw-prose-invert-body:var(--sl-text)] [--tw-prose-bold:var(--sl-text)]
-                  [--tw-prose-invert-bold:var(--sl-text)] [--tw-prose-headings:var(--sl-text)] [--tw-prose-invert-headings:var(--sl-text)]
-                  [--tw-prose-links:var(--sl-text)] [--tw-prose-invert-links:var(--sl-text)]
+                class="prose prose-gray max-w-none prose-p:my-2 prose-headings:mb-3 prose-headings:mt-4 prose-headings:font-semibold leading-[1.55] text-sl-text
+                  [--tw-prose-body:var(--sl-text)] [--tw-prose-bold:var(--sl-text)]
+                  [--tw-prose-headings:var(--sl-text)]
+                  [--tw-prose-links:var(--sl-text)]
                   marker:text-sl-faint"
                 :class="[
                   message.question && isAnswerable(index) ? 'text-[15px] prose-p:my-1.5' : 'text-[14.5px]',
