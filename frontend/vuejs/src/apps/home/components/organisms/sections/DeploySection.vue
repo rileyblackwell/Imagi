@@ -3,16 +3,15 @@
   it running (the Frame look, shared/styles/frame.css). A painted frame shows the
   app and its database online and what costs what; the three points
   underneath name where it's hosted, how it's paid for, and importing a
-  project later. Prices live on the pricing page.
+  project later. Prices live on the pricing page. It is laid out like Build:
+  a centred head, a painted frame, then three columns.
 -->
 <template>
   <section id="deploy" class="fm-sec scroll-mt-14">
     <div class="sl-wrap">
-      <div class="fm-head">
-        <div>
-          <p class="fm-step"><b>02</b><span>Deploy</span></p>
-          <h2 class="sl-display sl-h2">Put it online, simply</h2>
-        </div>
+      <div class="fm-mid">
+        <p class="fm-step"><b>02</b><span>Deploy</span></p>
+        <h2 class="sl-display sl-h2">Put it online, simply</h2>
         <p class="sl-lede">
           When your app is ready, one click puts it online with its own link. Building is free,
           and a monthly plan keeps your apps running.
@@ -20,7 +19,7 @@
       </div>
 
       <ArtFrame tone="dawn">
-        <div class="fm-float fm-float--2">
+        <div class="fm-float">
           <ProductPanel kind="services" />
           <ProductPanel kind="costs" />
         </div>

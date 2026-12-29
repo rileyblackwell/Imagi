@@ -3,16 +3,15 @@
   shared/styles/frame.css).
   It opens on creating a project: one short summary and the create form in a
   painted frame. Then the workspace that keeps the app growing: its
-  screenshot and the three points in words.
+  screenshot and the three points in words. Deploy is laid out the same way:
+  a centred head, a painted frame, then three columns.
 -->
 <template>
   <section class="fm-sec">
     <div class="sl-wrap">
-      <div class="fm-head">
-        <div>
-          <p class="fm-step"><b>01</b><span>Build</span></p>
-          <h2 class="sl-display sl-h2">Build your app</h2>
-        </div>
+      <div class="fm-mid">
+        <p class="fm-step"><b>01</b><span>Build</span></p>
+        <h2 class="sl-display sl-h2">Build your app</h2>
         <p class="sl-lede">
           Describe your app in a few words and Imagi builds the first version. Then keep
           building by asking, with your own AI doing the work.
@@ -20,7 +19,7 @@
       </div>
 
       <!-- First, creating the app: one short summary, then the create form -->
-      <div class="fm-sub">
+      <div class="fm-mid fm-mid--sub">
         <h3 class="create-summary__title">Start with a short brief</h3>
         <p class="sl-lede">
           Name your app and say what it is and how it should work, in your own words. Pick a
@@ -38,7 +37,7 @@
       />
 
       <!-- Then the app keeps growing: the workspace, then the three points -->
-      <div class="fm-sub">
+      <div class="fm-mid fm-mid--sub">
         <h3>Keep building by asking</h3>
         <p class="sl-lede">
           Ask for changes in plain words. A coordinator plans the work, threads build it side
