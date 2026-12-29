@@ -349,7 +349,7 @@ describe('ChatConversation reply footer', () => {
 describe('ChatConversation rail', () => {
   beforeEach(() => setActivePinia(createPinia()))
 
-  it("shows the coordinator's replies as grey bubbles on the left, with no avatar or name", () => {
+  it("shows the coordinator's replies as bubbles on the left, with no avatar or name", () => {
     const wrapper = mount(ChatConversation, { props: { messages: [user('hi'), assistant('Hello.')] } })
     const reply = wrapper.find('.assistant-response')
     expect(reply.classes()).not.toContain('rail-entry')

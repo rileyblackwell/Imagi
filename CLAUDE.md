@@ -98,7 +98,7 @@ carries the class `frame`, which is where the tokens and type come from.
 2. **The daylight colours** (`--fm-art-dawn`, `-sky`, `-peach`, `-lilac` in
    `frame.css`): behind a picture or a live preview (`fm-art fm-art--sky lit-box`),
    behind a page's title on Docs, Settings and not found (`fm-art--words`), and on
-   your own messages and the Threads summary in the workspace. Never behind a
+   the chat's messages and the Threads summary in the workspace. Never behind a
    form, a list or a card: sign-in, pricing, projects and AI accounts sit on the
    plain page with a lit edge.
 3. **The blended line** (peach, lilac, gold): the nav bar's lower edge, the lit
