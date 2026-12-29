@@ -8,10 +8,9 @@
   the paid plans add deploying and a monthly compute allowance for running
   what you deploy. The paid cards' buttons stay disabled unless the backend
   says checkout is on (GET /v1/payments/plans/), in which case they open
-  Stripe Checkout for the plan's price. Then how building and deploying are
-  paid for, side by side. Sections open like the homepage's: a hairline, then
-  a centred head. Light and dark follow the site theme
-  through the --sl-* and --fm-* tokens.
+  Stripe Checkout for the plan's price. The table's section opens like the
+  homepage's: a hairline, then a centred head. Light and dark follow the site
+  theme through the --sl-* and --fm-* tokens.
 -->
 <template>
   <PaymentLayout>
@@ -74,43 +73,30 @@
       </div>
 
       <!-- Compare plans: one row per difference, on a product panel.
-           Scrolls sideways on phones rather than squeezing four columns
-           into a narrow screen. -->
+           On phones each row's label takes a line of its own, with the four
+           plans' values under it, so nothing scrolls sideways. The roles are
+           spelled out because that layout drops the table's own. -->
       <section class="fm-sec mt-[clamp(104px,14vw,208px)]">
         <div class="sl-wrap">
           <div class="fm-mid">
             <h2 class="sl-display sl-h2">Compare plans</h2>
           </div>
           <div class="compare lit-box">
-            <div class="overflow-x-auto rounded-[inherit]">
-              <table>
-                <caption class="sr-only">What each plan includes</caption>
-                <thead>
-                  <tr>
-                    <th scope="col"><span class="sr-only">Feature</span></th>
-                    <th v-for="plan in plans" :key="plan.id" scope="col">{{ plan.name }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in compareRows" :key="row.label">
-                    <th scope="row">{{ row.label }}</th>
-                    <td v-for="plan in plans" :key="plan.id" class="compare__cell">{{ row.cell(plan) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- How building and deploying are paid for: two centred heads, side by
-           side where there is room -->
-      <section class="fm-sec">
-        <div class="sl-wrap grid gap-[clamp(72px,8vw,104px)] min-[960px]:grid-cols-2">
-          <div v-for="(item, i) in howItWorks" :key="item.title" class="fm-mid !mb-0 content-start">
-            <p class="fm-step"><b>{{ String(i + 1).padStart(2, '0') }}</b><span>{{ item.eyebrow }}</span></p>
-            <h2 class="sl-display sl-h2">{{ item.title }}</h2>
-            <p class="sl-lede">{{ item.body }}</p>
+            <table role="table">
+              <caption class="sr-only">What each plan includes</caption>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader"><span class="sr-only">Feature</span></th>
+                  <th v-for="plan in plans" :key="plan.id" scope="col" role="columnheader">{{ plan.name }}</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                <tr v-for="row in compareRows" :key="row.label" role="row">
+                  <th scope="row" role="rowheader">{{ row.label }}</th>
+                  <td v-for="plan in plans" :key="plan.id" role="cell" class="compare__cell">{{ row.cell(plan) }}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -238,19 +224,6 @@ const compareRows: { label: string; cell: (plan: Plan) => string }[] = [
   { label: 'Build with your own AI account', cell: () => 'Yes' },
 ]
 
-const howItWorks = [
-  {
-    eyebrow: 'Building',
-    title: 'Building is free',
-    body: 'Imagi builds with the AI account you already pay for, like ChatGPT. You connect it once, and we never bill you for AI. The usage meter in the workspace shows how much you’ve used as you go.',
-  },
-  {
-    eyebrow: 'Deploying',
-    title: 'You pay to go live',
-    body: 'Paid plans cover putting your apps online, hosted on Railway. Each plan includes a monthly compute allowance: the servers and databases your deployed apps run on.',
-  },
-]
-
 const paymentService = new PaymentService()
 
 // Whether the backend will sell the paid plans here, and in which Stripe
@@ -359,7 +332,6 @@ async function choosePlan(plan: Plan) {
 
 .compare table {
   width: 100%;
-  min-width: 640px;
   border-collapse: collapse;
   text-align: left;
   font-size: 14px;
@@ -393,10 +365,57 @@ async function choosePlan(plan: Plan) {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 560px) {
+/* Phones: the plans' names head four even columns, and each row stacks its
+   label over the four values, so the whole table fits the screen. */
+@media (max-width: 720px) {
+  .compare table,
+  .compare thead,
+  .compare tbody {
+    display: block;
+  }
+
+  .compare tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .compare thead tr {
+    border-bottom: 1px solid var(--sl-line);
+  }
+
   .compare th,
-  .compare td {
-    padding-inline: 16px;
+  .compare td,
+  .compare thead th {
+    padding: 0;
+    border: 0;
+  }
+
+  /* The empty corner over the labels: read aloud, but it takes no column */
+  .compare thead th:first-child {
+    position: absolute;
+  }
+
+  .compare tbody th {
+    grid-column: 1 / -1;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  .compare__cell {
+    font-weight: 500;
+  }
+}
+
+@media (max-width: 360px) {
+  .compare tr {
+    column-gap: 6px;
+    padding-inline: 12px;
+  }
+
+  .compare__cell {
+    font-size: 12.5px;
   }
 }
 

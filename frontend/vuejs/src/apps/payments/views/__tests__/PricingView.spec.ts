@@ -85,6 +85,14 @@ describe('PricingView (free to build, pay to deploy)', () => {
     expect(row('Early access to new features')).toEqual(['—', '—', '—', 'Yes'])
   })
 
+  it('keeps the table roles, which its stacked phone layout would drop', () => {
+    const table = wrapper().find('.compare table')
+    expect(table.attributes('role')).toBe('table')
+    expect(table.findAll('[role="columnheader"]')).toHaveLength(5)
+    expect(table.findAll('tbody [role="row"] > [role="rowheader"]')).toHaveLength(6)
+    expect(table.findAll('tbody [role="cell"]')).toHaveLength(24)
+  })
+
   it('sends a signed-out visitor to sign up', async () => {
     const cta = wrapper().find('button#pricing-start-building')
     await cta.trigger('click')
@@ -93,7 +101,7 @@ describe('PricingView (free to build, pay to deploy)', () => {
 
   it('maintains an accessible h1 -> h2 -> h3 heading hierarchy', () => {
     const w = wrapper()
-    expect(w.findAll('h2').map((h) => h.text())).toEqual(['Plans', 'Compare plans', 'Building is free', 'You pay to go live'])
+    expect(w.findAll('h2').map((h) => h.text())).toEqual(['Plans', 'Compare plans'])
     expect(w.find('h3.tier__name').text()).toBe('Free')
   })
 
