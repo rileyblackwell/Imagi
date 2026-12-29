@@ -53,6 +53,9 @@
   --fm-shot-shadow: 0 40px 80px -30px rgba(40, 20, 10, 0.55);
   --fm-shine: #ffffff;
   --fm-drop: rgba(20, 20, 40, 0.26);
+  --fm-band: #f7f7f6;
+  --fm-seam: linear-gradient(90deg, transparent 4%, #ff9d73 24%, #a48fff 50%, #ffc247 76%, transparent 96%);
+
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #ffb48f, transparent 60%),
     radial-gradient(55% 70% at 85% 25%, #b9a8ff, transparent 62%),
     radial-gradient(70% 80% at 60% 100%, #ffd36e, transparent 60%), #f6c9b7;
@@ -101,6 +104,9 @@
   --fm-shot-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
   --fm-shine: rgba(255, 255, 255, 0.22);
   --fm-drop: rgba(0, 0, 0, 0.8);
+  --fm-band: #151518;
+  --fm-seam: linear-gradient(90deg, transparent 4%, #ffb48f 24%, #b9a8ff 50%, #ffd36e 76%, transparent 96%);
+
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #7a3a2c, transparent 60%),
     radial-gradient(55% 70% at 85% 25%, #3d3270, transparent 62%),
     radial-gradient(70% 80% at 60% 100%, #6e4a18, transparent 60%), #2a1d22;
@@ -287,6 +293,26 @@
   padding-top: clamp(88px, 11vw, 150px);
 }
 
+/* The homepage's sections: every other one stands on a soft band, and each
+   starts under a quiet copy of the nav bar's line. The hero and the closing
+   stay on the page's own ground. */
+.frame.home-page :is(.fm-sec, .fm-closing) {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+.frame.home-page .fm-sec:nth-child(even) {
+  background: var(--fm-band);
+}
+
+.frame.home-page :is(.fm-sec, .fm-closing)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  opacity: 0.5;
+  background: var(--fm-seam);
+}
+
 /* Section head: headline on the left, its lede on the right */
 .frame .fm-head {
   display: grid;
@@ -298,6 +324,10 @@
   display: grid;
   gap: 14px;
   margin: clamp(56px, 7vw, 88px) 0 28px;
+}
+
+.frame.home-page .fm-sub {
+  margin-top: clamp(72px, 8vw, 112px);
 }
 
 .frame .fm-head + .fm-sub {
@@ -660,9 +690,9 @@
 
 /* --- Spacing between pieces ---------------------------------------------- */
 
-/* The home hero ends on its prompt, so the next section's own top space is enough */
+/* The next section stands on its own band, so the hero keeps space below it */
 .frame.home-page .sl-opener {
-  padding-bottom: 0;
+  padding-bottom: clamp(72px, 9vw, 120px);
 }
 
 /* On a page whose opener runs straight into a section (About), the opener's

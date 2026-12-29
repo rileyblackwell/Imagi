@@ -1,25 +1,29 @@
 /*
- * Nav glass — the top bar's liquid glass ("Pane").
+ * Nav glass — the top bar's liquid glass ("Settle").
  *
- * The bar is one slab of clear glass across the top of the page. Its lower
- * edge is the thick part: it bends the page as it passes under
- * (shared/utils/liquidGlass.ts, in browsers that can), carries the wordmark
- * dot's dawn colours, and lights up under the link you are on or pointing at.
+ * At the top of a page there is no bar to see: the wordmark and links sit on
+ * the page itself, over one thin line in the wordmark dot's dawn colours. The
+ * bar is frosted glass in the page's own colour, so it only shows once
+ * something passes under it, and its rim and shadow gather over the first
+ * stretch of scrolling (--under, 0 to 1, set by BaseNavbar). A soft pool of
+ * light rests on the line under the link you are on or pointing at.
  *
- * On an ordinary page the slab has round lower corners, and is a little taller
- * at the top of the page than below it. On a phone it also stands a sliver in
- * from the sides, so the screen doesn't cut its corners off. In an app shell
- * (the build workspace, the docs) panels butt up against the bar, so it is
- * square, full width and one height: `.nav-slab--flush`.
+ * On an ordinary page the bar has round lower corners, and is a little taller
+ * at the top of the page than below it. The line fades out before it reaches
+ * them, so no screen cuts it off. In an app shell (the build workspace, the
+ * docs) panels butt up against the bar, so it is square, one height and always
+ * settled: `.nav-slab--flush`.
  *
- * Two themes, following the site's theme setting (`.dark` on <html>). Dark
- * glass holds more tint, so white labels stay readable over a white screenshot.
+ * The Product menu (.nav-glass-panel) is a clearer piece of glass that also
+ * bends the page behind its edges (shared/utils/liquidGlass.ts).
+ *
+ * Two themes, following the site's theme setting (`.dark` on <html>).
  */
 
 .nav-slab,
 .nav-glass-panel {
-  --glass-top: rgba(255, 255, 255, 0.72);
-  --glass-tint: rgba(255, 255, 255, 0.4);
+  --glass-top: rgba(255, 255, 255, 0.92);
+  --glass-tint: rgba(255, 255, 255, 0.74);
   --glass-solid: rgba(255, 255, 255, 0.8);
   --glass-shine: rgba(255, 255, 255, 1);
   --glass-rim: rgba(255, 255, 255, 0.35);
@@ -34,13 +38,13 @@
   --glass-label: #3c3c3e;
   /* The plain blur is for browsers without the bend; the bend needs less */
   --glass-blur: 14px;
-  --glass-blur-bent: 4px;
+  --glass-blur-bent: 11px;
   --glass-saturate: 1.7;
 }
 
 .dark :is(.nav-slab, .nav-glass-panel) {
-  --glass-top: rgba(18, 18, 22, 0.8);
-  --glass-tint: rgba(22, 22, 26, 0.62);
+  --glass-top: rgba(14, 14, 16, 0.92);
+  --glass-tint: rgba(14, 14, 16, 0.74);
   --glass-solid: rgba(26, 26, 30, 0.82);
   --glass-shine: rgba(255, 255, 255, 0.42);
   --glass-rim: rgba(255, 255, 255, 0.08);
@@ -58,9 +62,15 @@
 /* --- The slab ------------------------------------------------------------- */
 
 .nav-slab {
-  --nav-side: 0px;
+  --slab-rim: rgb(20 20 30 / calc(0.09 * var(--under, 0)));
+  --slab-drop: rgb(20 20 40 / calc(0.26 * var(--under, 0)));
   height: 64px;
   transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .nav-slab {
+  --slab-rim: rgb(255 255 255 / calc(0.1 * var(--under, 0)));
+  --slab-drop: rgb(0 0 0 / calc(0.8 * var(--under, 0)));
 }
 
 .nav-slab--thin,
@@ -68,106 +78,63 @@
   height: 56px;
 }
 
-@media (max-width: 767px) {
-  .nav-slab:not(.nav-slab--flush) {
-    --nav-side: 3px;
-  }
-}
-
-/* The glass runs 40px past the top of the screen, so only its sides and lower
-   edge ever show. It grows down over an open phone menu (--nav-menu-h). */
+/* The glass runs 40px past the top of the screen, so only its lower edge ever
+   shows. It grows down over an open phone menu (--nav-menu-h). */
 .nav-slab__glass {
   position: absolute;
-  inset: -40px var(--nav-side) calc(-1 * var(--nav-menu-h, 0px));
-  border-radius: 0 0 24px 24px;
+  inset: -40px 0 calc(-1 * var(--nav-menu-h, 0px));
+  border-radius: 0 0 20px 20px;
   background: linear-gradient(180deg, var(--glass-top) 40px, var(--glass-tint));
-  box-shadow:
-    inset 0 -10px 16px -10px var(--glass-shine),
-    0 1px 0 var(--glass-edge),
-    0 18px 36px -18px var(--glass-drop);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: 0 0 0 0.5px var(--slab-rim), 0 14px 30px -22px var(--slab-drop);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
   transition: bottom 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-slab--open .nav-slab__glass,
-.nav-glass-panel {
-  --glass-blur-bent: 11px;
+/* An open menu settles the bar wherever the page is */
+.nav-slab--open .nav-slab__glass {
+  --slab-rim: rgb(20 20 30 / 0.09);
+  --slab-drop: rgb(20 20 40 / 0.26);
+  background: var(--glass-top);
 }
 
-.nav-slab--open .nav-slab__glass {
-  background: linear-gradient(180deg, var(--glass-solid), var(--glass-solid));
+.dark .nav-slab--open .nav-slab__glass {
+  --slab-rim: rgb(255 255 255 / 0.1);
+  --slab-drop: rgb(0 0 0 / 0.8);
 }
 
 .nav-slab--flush .nav-slab__glass {
   border-radius: 0;
-  box-shadow: inset 0 -10px 16px -10px var(--glass-shine), 0 1px 0 var(--glass-edge);
+  box-shadow: 0 1px 0 var(--slab-rim);
 }
 
-/* The lit lower edge, in the wordmark dot's colours */
+/* The line, the one part that is always there */
 .nav-slab__lip {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 0 1.5px 2px;
+  inset: auto 0 0;
+  height: 2px;
+  opacity: 0.9;
   background: linear-gradient(
-    90deg, transparent, #ffb48f 12%, #ffffff 28%, #b9a8ff 50%, #ffffff 72%, #ffd36e 88%, transparent
+    90deg, transparent 3%, var(--glass-warm) 22%, var(--glass-cool) 50%, var(--glass-gold) 78%, transparent 97%
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-
-.dark .nav-slab__lip {
-  opacity: 0.75;
-}
-
-/* Standing in from the sides, the edge is drawn the whole way round */
-@media (max-width: 767px) {
-  .nav-slab:not(.nav-slab--flush) .nav-slab__glass {
-    box-shadow:
-      inset 0 -10px 16px -10px var(--glass-shine),
-      0 0 0 0.5px var(--glass-edge),
-      0 18px 36px -18px var(--glass-drop);
-  }
-
-  .nav-slab:not(.nav-slab--flush) .nav-slab__lip {
-    background: linear-gradient(90deg, #ffb48f 14%, #ffffff 30%, #b9a8ff 50%, #ffffff 70%, #ffd36e 86%);
-    -webkit-mask:
-      linear-gradient(transparent calc(100% - 50px), #000 calc(100% - 16px)) intersect,
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-    mask:
-      linear-gradient(transparent calc(100% - 50px), #000 calc(100% - 16px)) intersect,
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-  }
 }
 
 /* The light under a link. Its leading end moves faster than its trailing one,
    so it stretches on the way (BaseNavbar sets the two times). */
 .nav-slab__glow {
   position: absolute;
-  bottom: 0;
+  bottom: 2px;
   height: 34px;
   opacity: 0;
   pointer-events: none;
-  background: radial-gradient(50% 100% at 50% 100%, var(--glass-halo), var(--glass-halo-out) 55%, transparent);
+  background: radial-gradient(closest-side, var(--glass-halo), var(--glass-halo-out) 55%, transparent);
   transition:
     left var(--glow-left, 0.3s) cubic-bezier(0.22, 1, 0.36, 1),
     right var(--glow-right, 0.3s) cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.25s ease;
 }
 
-.nav-slab__glow::after {
-  content: '';
-  position: absolute;
-  inset: auto 14% 0;
-  height: 2.5px;
-  border-radius: 9px;
-  background: linear-gradient(90deg, transparent, var(--glass-warm) 22%, var(--glass-cool) 55%, var(--glass-gold) 80%, transparent);
-}
-
-/* --- The Product menu: a smaller piece of the same glass ------------------- */
+/* --- The Product menu ------------------------------------------------------ */
 
 .frame.nav-glass-panel {
   border-radius: 24px;
