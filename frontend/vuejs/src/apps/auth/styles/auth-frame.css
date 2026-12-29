@@ -1,10 +1,10 @@
 /*
  * Sign in and register in the Frame look (shared/styles/frame.css).
  *
- * The form reads like one of the homepage's product panels: a single flat
- * card with one hairline and a soft drop, quiet Instrument Sans, hairline
+ * The form is a single card on the plain page, with one hairline, a soft
+ * drop and the lit lower edge (shared/styles/lit-edge.css), quiet Instrument Sans, hairline
  * fields with an ink focus ring, and full-width buttons
- * (shared/styles/buttons.css). The card sits in the dawn painting.
+ * (shared/styles/buttons.css).
  *
  * The page root is `.frame.auth-frame`, so the --sl-* and
  * --fm-* tokens carry the light and dark values. The field and
@@ -24,10 +24,6 @@
   padding: calc(56px + clamp(48px, 10vh, 112px)) 16px clamp(72px, 12vh, 128px);
 }
 
-.auth-frame .auth-art {
-  width: min(1120px, 100%);
-}
-
 .auth-frame .auth-panel {
   width: 100%;
   max-width: 440px;
@@ -36,7 +32,7 @@
   border-radius: 20px;
   background: var(--sl-surface);
   color: var(--sl-text);
-  box-shadow: var(--sl-panel-shadow);
+  box-shadow: var(--sl-card-shadow);
   font-size: 14px;
   line-height: 1.4;
 }
