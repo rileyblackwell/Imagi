@@ -108,7 +108,8 @@ carries the class `frame`, which is where the tokens and type come from.
 A panel inside a painted frame has no lit edge of its own, because the frame has
 it. Small marks (finished, needs you, stopped) take one daylight colour each
 (`--day-*` and `.day-mark` in `tokens.css`) with their words in ink. The only
-other colour is red for a problem (`--sl-bad`), always beside a word or an icon.
+other colour is red (`--sl-bad`) for a problem, a delete or live recording, always
+in or beside a word or an icon.
 Never write a colour value in a component:
 `shared/styles/__tests__/threeLooks.spec.ts` fails if one appears. The colours of
 the apps people make, and Google's logo, are not Imagi's own.

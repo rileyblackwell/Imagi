@@ -11,7 +11,7 @@
  *      nav bar (nav-glass.css) and raised boxes (lit-edge.css) share, and the
  *      wordmark's dot. Meters and rings blend the same way (--day-meter).
  * Small marks take single daylight colours (--day-*, tokens.css). The one
- * exception is a problem, in red (--sl-bad), always beside a word or an icon.
+ * exception is red (--sl-bad), for a problem, a delete or live recording.
  * New colour values don't go in a component.
  *
  * A page puts `.frame` on its root. Everything outside the page root that
