@@ -189,9 +189,9 @@ export default defineComponent({
   },
   setup() {
     const principles = [
+      { title: 'For everyone', body: 'Whether you code or not. You ask in plain words, and every app is a real React and Django codebase.' },
       { title: 'Low cost to deploy', body: 'Building is free. Putting your app online takes one click, on a plan from $10 a month.' },
-      { title: 'Open source', body: 'Imagi’s code is public under the MIT license, so you’re never locked in.' },
-      { title: 'For everyone', body: 'Whether you code or not. You ask in plain words, and every app is a real React and Django codebase.' }
+      { title: 'Open source', body: 'Imagi’s code is public under the MIT license, so you’re never locked in.' }
     ]
 
     const firstBuild = [
