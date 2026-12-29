@@ -40,11 +40,19 @@ describe('About (Frame)', () => {
     expect(w.findAll('.shot-stub')[2].find('.fm-map').exists()).toBe(true)
   })
 
-  it('uses the homepage wording and no longer calls deploying or your own AI coming soon', () => {
+  it('covers deploying and your own AI, and no longer calls deploying or your own AI coming soon', () => {
     const text = wrapper().text()
     expect(text).toContain('When your app is ready, one click puts it online with its own link.')
     expect(text).toContain('You build with the AI subscription you already pay for')
     expect(text.toLowerCase()).not.toMatch(/coming soon|not live yet|aren’t available yet/)
+  })
+
+  it('keeps each section to three points, ending on what it costs', () => {
+    const w = wrapper()
+    const lists = w.findAll('.fm-cols')
+    expect(lists.map((list) => list.findAll('li').length)).toEqual([3, 3, 3, 3, 3])
+    expect(lists[0].findAll('h3').map((h) => h.text())).toEqual(['For everyone', 'Low cost to deploy', 'Open source'])
+    expect(lists[4].findAll('h3').map((h) => h.text())).toEqual(['Free', 'On your own plan', 'From $10 a month'])
   })
 
   it('closes on the idea prompt, pointing at the docs', () => {

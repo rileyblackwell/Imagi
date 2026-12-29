@@ -1,10 +1,11 @@
 <!--
   About page — in the Frame look (shared/styles/frame.css).
 
-  Deeper than the homepage, lighter than the docs. It tells the homepage's
-  story in the same order, words and layout (why Imagi, 01 Build, 02 Deploy):
-  centred heads, wide painted frames, short columns split by space. Then what
-  it costs. Light and dark follow the site theme.
+  Deeper than the homepage, lighter than the docs. It follows the homepage's
+  order and layout (why Imagi, 01 Build, 02 Deploy) in its own words, with more
+  detail, then what it costs. Every section is a centred head and three short
+  columns; Build and Deploy add wide painted frames. Light and dark follow the
+  site theme.
 -->
 <template>
   <div class="frame about-page">
@@ -135,30 +136,25 @@
         </div>
       </section>
 
-      <!-- What it costs -->
+      <!-- What it costs, laid out like the sections above -->
       <section class="fm-sec">
         <div class="sl-wrap">
           <div class="fm-mid">
-            <p class="fm-step"><span>Good to know</span></p>
-            <h2 class="sl-display sl-h2">What it costs</h2>
+            <p class="fm-step"><span>Pricing</span></p>
+            <h2 class="sl-display sl-h2">Pay only when you go live</h2>
             <p class="sl-lede">
-              Building on Imagi is free. You build with the AI subscription you already pay for,
-              so there&rsquo;s no extra AI bill. A monthly plan, from $10, keeps your apps online.
+              Take your time building, because it costs nothing. When you put an app online, a
+              monthly plan covers the servers it runs on.
             </p>
           </div>
 
-          <!-- Three facts, each led by one large word -->
-          <dl class="fm-cols text-center">
-            <div v-for="fact in facts" :key="fact.label">
-              <dt class="text-[14px] font-medium text-sl-muted">{{ fact.label }}</dt>
-              <!-- m and font-weight are important: .sl-display sets them -->
-              <dd
-                class="sl-display !mx-0 !mb-4 !mt-3 text-[length:clamp(44px,5.2vw,64px)] !font-medium leading-none
-                  tracking-[-0.04em]"
-              >{{ fact.value }}</dd>
-              <p class="!mx-auto max-w-[30ch]">{{ fact.caption }}</p>
-            </div>
-          </dl>
+          <ul class="fm-cols">
+            <li v-for="item in costs" :key="item.title">
+              <p class="fm-label">{{ item.when }}</p>
+              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <p>{{ item.body }}</p>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -213,13 +209,13 @@ export default defineComponent({
       { when: 'Later', title: 'Imports and mobile apps', body: 'You’ll be able to bring in an app you started with another tool, and build mobile apps the same way you build for the web.' }
     ]
 
-    const facts = [
-      { label: 'To build', value: 'Free', caption: 'No card needed, with as many projects as you need.' },
-      { label: 'AI', value: 'Yours', caption: 'Connect the AI subscription you already pay for, like ChatGPT.' },
-      { label: 'Source code', value: 'Open', caption: 'MIT licensed and public on GitHub.' }
+    const costs = [
+      { when: 'Building', title: 'Free', body: 'Make as many projects as you like. No card needed.' },
+      { when: 'AI', title: 'On your own plan', body: 'Connect your ChatGPT plan and Imagi builds with it. Imagi never bills you for AI.' },
+      { when: 'Deploying', title: 'From $10 a month', body: 'The Hobby plan puts up to 3 apps online and includes $10 of compute a month to run them.' }
     ]
 
-    return { principles, firstBuild, workspace, deploy, facts }
+    return { principles, firstBuild, workspace, deploy, costs }
   }
 })
 </script>
