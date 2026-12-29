@@ -9,6 +9,8 @@ import config from '@/shared/config'
 import { useAuthStore } from '@/shared/stores/auth'
 import { installSessionExpiryHandler } from '@/shared/services/sessionExpiry'
 
+// Every button's look. Before Tailwind, so a page can place one with utilities.
+import '@/shared/styles/buttons.css'
 // Import Tailwind styles
 import 'tailwindcss/tailwind.css'
 

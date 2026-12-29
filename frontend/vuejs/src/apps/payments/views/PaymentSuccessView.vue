@@ -31,13 +31,14 @@
             </div>
 
             <div :class="pay.actions">
-              <router-link to="/" class="btn-primary">
+              <router-link to="/" class="btn">
                 <span>Start building</span>
               </router-link>
               <button
                 type="button"
-                class="btn-outline"
+                class="btn btn--second"
                 :disabled="portalLoading"
+                :aria-busy="portalLoading || undefined"
                 @click="manageSubscription"
               >
                 <span>{{ portalLoading ? 'Loading…' : 'Manage subscription' }}</span>
@@ -53,7 +54,7 @@
             </div>
 
             <div :class="pay.actions">
-              <router-link to="/payments/pricing" class="btn-primary">
+              <router-link to="/payments/pricing" class="btn">
                 <span>Back to pricing</span>
               </router-link>
             </div>

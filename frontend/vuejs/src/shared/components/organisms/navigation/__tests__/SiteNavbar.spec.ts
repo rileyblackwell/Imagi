@@ -40,7 +40,7 @@ describe('SiteNavbar', () => {
     const w = mountBar()
     const bar = w.find('nav')
     expect(bar.text()).toBe('Sign in')
-    expect(w.find('a.site-nav-cta[href="/auth/signin"]').text()).toBe('Sign in')
+    expect(w.find('a#site-nav-signin.btn[href="/auth/signin"]').text()).toBe('Sign in')
     expect(w.find('a[href="/auth/register"]').exists()).toBe(false)
     expect(w.find('button[aria-haspopup="true"]').exists()).toBe(false)
     expect(w.find('button[aria-controls="site-nav-sheet"]').exists()).toBe(false)

@@ -90,7 +90,7 @@ describe('Projects (list)', () => {
     const create = link(wrapper, 'create-new-app')
     expect(create?.text()).toBe('Create new app')
     expect(create?.props('to')).toEqual({ name: 'project-create' })
-    expect(create?.classes()).toContain('pm-btn')
+    expect(create?.classes()).toContain('btn')
     expect(wrapper.find('form#create-project').exists()).toBe(false)
     expect(wrapper.find('#project-name').exists()).toBe(false)
   })

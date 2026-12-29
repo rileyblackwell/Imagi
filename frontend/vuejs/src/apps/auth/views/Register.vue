@@ -118,16 +118,15 @@
           </div>
         </transition>
 
-        <GradientButton
+        <button
           id="register-submit"
           type="submit"
           :disabled="authStore.loading || isSubmitting"
-          :loading="authStore.loading || isSubmitting"
-          loading-text="Creating account..."
-          class="w-full"
+          :aria-busy="authStore.loading || isSubmitting || undefined"
+          class="btn w-full"
         >
-          Create Account
-        </GradientButton>
+          {{ authStore.loading || isSubmitting ? 'Creating account...' : 'Create Account' }}
+        </button>
       </div>
     </Form>
 
@@ -152,7 +151,6 @@ import {
   FormInput,
   FormCheckbox,
   PasswordRequirements,
-  GradientButton,
 } from '@/apps/auth/components'
 
 const { authStore, serverError, isSubmitting, hasAcceptedTerms, onSubmit: handleSubmit } = useRegisterForm()

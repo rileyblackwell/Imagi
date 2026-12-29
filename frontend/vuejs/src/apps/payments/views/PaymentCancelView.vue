@@ -17,10 +17,10 @@
           </div>
 
           <div :class="pay.actions">
-            <router-link to="/payments/pricing" class="btn-primary">
+            <router-link to="/payments/pricing" class="btn">
               <span>Try again</span>
             </router-link>
-            <router-link to="/" class="btn-outline">
+            <router-link to="/" class="btn btn--second">
               <span>Back to home</span>
             </router-link>
           </div>

@@ -1,23 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { GradientButton, PasswordInput, RequirementItem } from '@/apps/auth/components'
+import { PasswordInput, RequirementItem } from '@/apps/auth/components'
 
 describe('auth controls in the Frame look', () => {
-  it('submits with a full-width ink pill and no decorative arrow', () => {
-    const w = mount(GradientButton, { props: { type: 'submit' }, slots: { default: 'Sign In' } })
-    const button = w.find('button')
-    expect(button.classes()).toEqual(expect.arrayContaining(['af-btn', 'af-btn--ink']))
-    expect(button.classes()).not.toContain('btn-primary')
-    expect(button.text()).toBe('Sign In')
-    expect(w.find('.fa-arrow-right').exists()).toBe(false)
-  })
-
-  it('keeps the loading words while busy', () => {
-    const w = mount(GradientButton, { props: { loading: true, loadingText: 'Signing in...' } })
-    expect(w.find('button').attributes('disabled')).toBeDefined()
-    expect(w.text()).toBe('Signing in...')
-  })
-
   it('draws the password field as a hairline field with a visible label and a show toggle', async () => {
     const w = mount(PasswordInput, { props: { id: 'pw', label: 'Password' } })
     const input = w.find('input')

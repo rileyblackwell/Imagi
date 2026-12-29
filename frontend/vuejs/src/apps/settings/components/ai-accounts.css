@@ -108,44 +108,6 @@
   color: var(--sl-text);
 }
 
-/* Buttons: an ink pill, or a quiet one on a hairline */
-.ai-accounts__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--sl-text);
-  border-radius: 999px;
-  background: var(--sl-text);
-  color: var(--sl-bg);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.ai-accounts__btn:hover:enabled {
-  opacity: 0.86;
-}
-
-.ai-accounts__btn--quiet {
-  border-color: var(--sl-line);
-  background: transparent;
-  color: var(--sl-text);
-}
-
-.ai-accounts__btn--quiet:hover:enabled {
-  opacity: 1;
-  border-color: var(--sl-line-strong);
-  background: var(--sl-chip-bg);
-}
-
-.ai-accounts__btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* Loading placeholders */
 .ai-accounts__ph {
   height: 12px;

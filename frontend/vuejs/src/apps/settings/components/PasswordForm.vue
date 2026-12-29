@@ -50,7 +50,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-4">
-      <button id="password-submit" type="submit" :class="outlineBtn" :disabled="saving">
+      <button id="password-submit" type="submit" class="btn btn--second" :disabled="saving" :aria-busy="saving || undefined">
         {{ saving ? 'Changing…' : 'Change password' }}
       </button>
       <p v-if="status" role="status" class="!m-0" :class="status.ok ? note : fieldError">{{ status.text }}</p>
@@ -62,7 +62,7 @@
 import { ref, reactive } from 'vue'
 import { PasswordInput, PasswordRequirements } from '@/apps/auth/components'
 import { SettingsAPI, errorMessage, fieldErrors } from '../services/api'
-import { card, label, fieldError, outlineBtn, note } from '../styles'
+import { card, label, fieldError, note } from '../styles'
 
 const current = ref('')
 const next = ref('')

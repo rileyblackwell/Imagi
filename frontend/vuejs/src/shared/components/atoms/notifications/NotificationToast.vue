@@ -27,7 +27,7 @@
           <p class="m-0 min-w-0 flex-1 text-[14px] font-medium leading-[1.5] text-sl-text">{{ notification.message }}</p>
           <button
             type="button"
-            class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sl-muted transition-colors duration-200 hover:bg-sl-chip-bg hover:text-sl-text"
+            class="btn btn--icon btn--sm"
             aria-label="Close notification"
             @click.stop="closeNotification(notification.id)"
           >

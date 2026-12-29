@@ -12,7 +12,7 @@
           Not set up yet. Use your username and password for now.
         </p>
       </div>
-      <button id="settings-google-link" type="button" :class="quietBtn" disabled aria-disabled="true">
+      <button id="settings-google-link" type="button" class="btn btn--quiet btn--sm" disabled aria-disabled="true">
         Not set up yet
       </button>
     </div>
@@ -22,5 +22,5 @@
 <script setup lang="ts">
 import SettingsSection from './SettingsSection.vue'
 import PasswordForm from './PasswordForm.vue'
-import { card, quietBtn, note } from '../styles'
+import { card, note } from '../styles'
 </script>

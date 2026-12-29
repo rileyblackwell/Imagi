@@ -47,9 +47,7 @@
          hover, so there it is always shown. -->
     <button
       type="button"
-      class="row__delete relative z-[1] inline-flex h-8 w-8 flex-none items-center justify-center rounded-full text-[color:var(--sl-muted)] opacity-0
-        [transition:opacity_0.18s_ease,color_0.18s_ease,background_0.18s_ease] hover:bg-[color:var(--sl-chip-bg)] hover:text-sl-bad group-hover:opacity-100
-        focus-visible:opacity-100 focus-visible:!outline-sl-focus focus-visible:!outline-offset-2 [@media(hover:none)]:opacity-100"
+      class="row__delete btn btn--icon btn--sm z-[1] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
       :aria-label="`Delete ${project.name}`"
       @click="confirmDelete"
     >

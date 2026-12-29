@@ -24,7 +24,7 @@
         type="button"
         @click="togglePassword"
         :aria-label="isVisible ? 'Hide password' : 'Show password'"
-        class="af-toggle"
+        class="btn btn--icon btn--sm absolute right-1.5 top-1/2 -translate-y-1/2"
       >
         <i :class="['fas', isVisible ? 'fa-eye-slash' : 'fa-eye']" aria-hidden="true"></i>
       </button>

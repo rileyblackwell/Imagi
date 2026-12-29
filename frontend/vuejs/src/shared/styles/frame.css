@@ -184,63 +184,6 @@
   font-weight: 500;
 }
 
-/* --- Buttons -------------------------------------------------------------- */
-/* Black pill in light, white pill in dark; the outline pill sits beside it */
-
-.frame .btn-primary,
-.frame .btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1.6rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 1rem;
-}
-
-.frame .btn-primary {
-  border: 0;
-  background: var(--sl-text);
-  color: var(--sl-bg);
-  font-weight: 650;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.frame .btn-primary:hover {
-  opacity: 0.88;
-  transform: translateY(-1px);
-}
-
-.frame .btn-primary:active:not(:disabled) {
-  transform: translateY(0) scale(0.99);
-}
-
-.frame .btn-outline {
-  border-color: var(--sl-line-strong);
-  background: var(--sl-chip-bg);
-  color: var(--sl-text);
-  font-weight: 500;
-  transition: border-color 0.18s ease, background 0.18s ease;
-}
-
-.frame .btn-outline:hover {
-  border-color: var(--sl-text);
-  background: var(--sl-chip-bg-hover);
-}
-
-.frame .btn-primary:disabled {
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .frame .btn-primary:hover,
-  .frame .btn-primary:active:not(:disabled) {
-    transform: none;
-  }
-}
-
 /* --- Page ----------------------------------------------------------------- */
 
 .frame .sl-wrap {
@@ -724,24 +667,6 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
 }
 
-.frame .fm-panel__btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--sl-text);
-  color: var(--sl-bg);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.frame .fm-panel__btn--quiet {
-  background: transparent;
-  color: var(--sl-text);
-  border: 1px solid var(--sl-line);
-}
-
 .frame .fm-panel__url {
   display: flex;
   align-items: center;
@@ -833,21 +758,4 @@
 /* The hero headline runs to two lines on a wide screen */
 .frame .sl-opener .sl-h1 {
   max-width: 22ch;
-}
-
-/* --- Footer --------------------------------------------------------------- */
-
-/* The footer's theme switch: smaller and squarer than the one in Settings,
-   so it sits quietly on the bottom line */
-.frame.sf-footer [role='group'] {
-  padding: 2px;
-  border-radius: 9px;
-  border-color: var(--sl-line);
-}
-
-.frame.sf-footer [role='group'] > button {
-  padding: 3px 10px;
-  border-radius: 7px;
-  font-size: 12.5px;
-  font-weight: 500;
 }

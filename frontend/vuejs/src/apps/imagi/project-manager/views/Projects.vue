@@ -53,7 +53,7 @@
                 <p class="pm-signin__text">
                   Your projects are tied to your account. Sign in to open them, or to start a new one.
                 </p>
-                <router-link to="/auth/signin" class="pm-btn group mt-5 focus-ring">
+                <router-link to="/auth/signin" class="btn group mt-5">
                   <span>Sign in</span>
                   <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
@@ -73,7 +73,7 @@
                 <router-link
                   id="projects-connect-ai"
                   :to="{ name: 'ai-setup' }"
-                  class="pm-btn pm-btn--sm focus-ring"
+                  class="btn btn--sm"
                 >Connect an account</router-link>
               </div>
             </div>
@@ -98,7 +98,7 @@
                     v-else
                     id="create-new-app"
                     :to="{ name: 'project-create' }"
-                    class="pm-btn group focus-ring"
+                    class="btn group"
                   >
                     <span>Create new app</span>
                     <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -167,7 +167,7 @@
                     <span class="flex-1">{{ deleteBanner.message }}</span>
                     <button
                       type="button"
-                      class="mt-[0.1rem] flex-none rounded-sm text-sl-muted [transition:color_0.18s_ease] hover:text-sl-text focus-ring"
+                      class="btn btn--icon btn--sm -my-1.5 -mr-2"
                       aria-label="Dismiss notification"
                       @click="dismissDeleteBanner"
                     >
@@ -187,7 +187,7 @@
                 <!-- Error -->
                 <div v-else-if="error" class="block" :class="STATE">
                   <p :class="STATE_MESSAGE">{{ error }}</p>
-                  <button type="button" class="pm-btn pm-btn--sm pm-btn--quiet mt-4 focus-ring" @click="retryFetch">Try again</button>
+                  <button type="button" class="btn btn--second btn--sm mt-4" @click="retryFetch">Try again</button>
                 </div>
 
                 <!-- No search results -->
@@ -208,7 +208,7 @@
                     v-if="!atProjectLimit"
                     id="create-first-app"
                     :to="{ name: 'project-create' }"
-                    class="pm-btn pm-btn--sm mt-4 focus-ring"
+                    class="btn btn--sm mt-4"
                   >Create new app</router-link>
                 </div>
 

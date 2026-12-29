@@ -118,9 +118,7 @@
       <!-- The quiet way to add words about the look -->
       <button
         type="button"
-        class="note-btn inline-flex h-8 items-center gap-[0.5rem] rounded-[999px] border border-sl-line-strong bg-transparent px-[14px] text-[13px] font-semibold text-sl-text
-          [transition:background_0.2s_ease,border-color_0.2s_ease] enabled:hover:border-sl-muted enabled:hover:bg-sl-chip-bg
-          disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:[transition:none] focus-ring"
+        class="note-btn btn btn--second btn--sm"
         :disabled="disabled"
         @click="openNotes"
       >

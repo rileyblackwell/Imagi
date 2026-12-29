@@ -28,56 +28,6 @@
   color: var(--sl-muted);
 }
 
-/* --- Buttons --------------------------------------------------------------- */
-
-/* The ink pill (black in light, white in dark), and a quiet one on a hairline */
-.projects-page .pm-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 20px;
-  border: 1px solid var(--sl-text);
-  border-radius: 999px;
-  background: var(--sl-text);
-  color: var(--sl-bg);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  text-decoration: none;
-  cursor: pointer;
-  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.projects-page .pm-btn:hover:not(:disabled) {
-  opacity: 0.88;
-}
-
-.projects-page .pm-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.projects-page .pm-btn--sm {
-  height: 32px;
-  padding: 0 14px;
-  font-size: 13px;
-}
-
-.projects-page .pm-btn--quiet {
-  border-color: var(--sl-line);
-  background: transparent;
-  color: var(--sl-text);
-}
-
-.projects-page .pm-btn--quiet:hover:not(:disabled) {
-  opacity: 1;
-  border-color: var(--sl-line-strong);
-  background: var(--sl-chip-bg);
-}
-
 /* --- Signed out ------------------------------------------------------------ */
 
 .projects-page .pm-signin {
@@ -185,7 +135,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .projects-page .pm-btn,
   .projects-page .pm-field {
     transition: none;
   }

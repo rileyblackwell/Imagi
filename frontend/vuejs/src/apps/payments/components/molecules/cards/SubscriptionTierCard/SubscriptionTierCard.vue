@@ -37,8 +37,8 @@
     <button
       :id="ctaId"
       type="button"
-      class="tier__cta"
-      :class="{ 'tier__cta--ink': isPopular }"
+      class="tier__cta btn mt-auto w-full"
+      :class="{ 'btn--second': !isPopular }"
       :disabled="disabled"
       @click="$emit('start')"
     >
@@ -205,64 +205,10 @@ defineEmits<{
   border-top: 0;
 }
 
-/* The panel's pill: quiet (hairline) by default, ink on the recommended plan */
-.tier__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 32px;
-  margin-top: auto;
-  padding: 0 14px;
-  border: 1px solid var(--sl-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--sl-text);
-  font-family: var(--sl-font);
-  font-size: 13px;
-  font-weight: 600;
-  transition: border-color 0.18s ease, opacity 0.18s ease;
-}
-
-.tier__cta:hover:not(:disabled) {
-  border-color: var(--sl-line-strong);
-}
-
-.tier__cta--ink {
-  border-color: var(--sl-text);
-  background: var(--sl-text);
-  color: var(--sl-bg);
-}
-
-.tier__cta--ink:hover:not(:disabled) {
-  border-color: var(--sl-text);
-  opacity: 0.88;
-}
-
-.tier__cta:focus-visible {
-  outline: 2px solid var(--sl-focus);
-  outline-offset: 2px;
-}
-
-.tier__cta:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-/* Phones: a little less padding, and a taller button for a thumb */
+/* Phones: a little less padding */
 @media (max-width: 560px) {
   .tier {
     padding: 16px;
-  }
-
-  .tier__cta {
-    min-height: 40px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tier__cta {
-    transition: none;
   }
 }
 </style>

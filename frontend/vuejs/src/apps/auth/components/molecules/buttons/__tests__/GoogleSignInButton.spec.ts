@@ -24,12 +24,11 @@ describe('GoogleSignInButton', () => {
     GoogleSignInAPI.signIn.mockReset()
   })
 
-  it('is an outline pill that says Continue with Google, with no message yet', () => {
+  it('is drawn as Google asks and says Continue with Google, with no message yet', () => {
     const w = mount(GoogleSignInButton)
     const button = w.find('button')
     expect(button.text()).toBe('Continue with Google')
-    expect(button.classes()).toContain('rounded-full')
-    expect(button.classes()).not.toContain('sl-btn-lit')
+    expect(button.classes()).toEqual(['btn', 'btn--google', 'w-full'])
     expect(w.find('svg').exists()).toBe(true)
     expect(w.find('[role="status"]').exists()).toBe(false)
   })

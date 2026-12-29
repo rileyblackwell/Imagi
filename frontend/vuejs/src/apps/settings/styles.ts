@@ -6,23 +6,6 @@
 /** A panel: the surface on a hairline. */
 export const card = 'lit-box rounded-[20px] border border-sl-line bg-sl-surface shadow-sl-card'
 
-/** Everything else that is a button: the outline pill. */
-export const outlineBtn =
-  'inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full border border-sl-line-strong bg-sl-chip-bg ' +
-  'text-sl-text text-[0.9375rem] font-semibold whitespace-nowrap [transition:background-color_0.2s_ease,border-color_0.2s_ease] ' +
-  'hover:enabled:bg-sl-chip-bg-hover hover:enabled:border-sl-text disabled:opacity-50 disabled:cursor-not-allowed focus-ring'
-
-/** A quiet action: no edge until hovered. */
-export const quietBtn =
-  'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full text-sl-muted text-[0.9375rem] font-medium whitespace-nowrap ' +
-  '[transition:color_0.2s_ease,background-color_0.2s_ease] hover:enabled:text-sl-text hover:enabled:bg-sl-chip-bg-hover ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed focus-ring'
-
-/** A quiet action that removes something. */
-export const quietDangerBtn =
-  'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full text-sl-bad text-[0.9375rem] font-medium whitespace-nowrap ' +
-  '[transition:background-color_0.2s_ease] hover:enabled:bg-sl-chip-bg-hover disabled:opacity-50 disabled:cursor-not-allowed focus-ring'
-
 /** Field label, visible above the field. */
 export const label = 'block mb-2 text-[0.875rem] font-semibold text-sl-text'
 
