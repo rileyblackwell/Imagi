@@ -673,11 +673,11 @@ async function openByConversation(conversationId: number) {
   to { transform: translateX(265%); }
 }
 
-/* The summary: the homepage's sky painting, written on in ink. The working
+/* The summary: the homepage's dawn painting, written on in ink. The working
    dot is ink too, so it holds on the paint. */
 .desk-summary {
   --sl-work: var(--day-ink);
-  background: var(--fm-art-sky);
+  background: var(--fm-art-dawn);
 }
 
 /* A waiting thread picked from the summary: its inbox card glows once in

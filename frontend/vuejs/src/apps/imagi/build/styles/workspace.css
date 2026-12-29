@@ -78,11 +78,12 @@
 
   /* ── Daylight ─────────────────────────────────────────────────────────────
      The chat wears the homepage's painted frames (frame.css): the person's
-     bubble is the dawn painting, its pools spread wide so a one-line message
+     bubble is the sky painting, its pools spread wide so a one-line message
      stays smooth, the agent's a breath of the lilac one
      over the panel colour. --iw-veil is how much panel covers it. */
-  --iw-bubble-you: radial-gradient(75% 190% at 104% 0%, #c0b0ff, transparent 78%),
-    radial-gradient(70% 130% at 62% 125%, #ffdc8f, transparent 76%), #ffc3a6;
+  --iw-bubble-you: radial-gradient(75% 190% at 104% 0%, #8fc8ff, transparent 78%),
+    radial-gradient(60% 130% at 0% 125%, #bfe8cf, transparent 76%),
+    radial-gradient(60% 120% at 72% 130%, #d9caff, transparent 76%), #b9dbfb;
   --iw-veil: rgba(255, 255, 255, 0.72);
 
   /* ── Focus ────────────────────────────────────────────────────────────────
@@ -110,8 +111,9 @@
 
   --iw-material-bg: rgba(14, 14, 16, 0.84);
 
-  --iw-bubble-you: radial-gradient(75% 190% at 104% 0%, #b3a0ff, transparent 78%),
-    radial-gradient(70% 130% at 62% 125%, #ffd27a, transparent 76%), #ffb291;
+  --iw-bubble-you: radial-gradient(75% 190% at 104% 0%, #7fc0ff, transparent 78%),
+    radial-gradient(60% 130% at 0% 125%, #a2dfba, transparent 76%),
+    radial-gradient(60% 120% at 72% 130%, #cfbcff, transparent 76%), #a5d0f7;
   --iw-veil: rgba(27, 27, 31, 0.86);
 
   --iw-focus-ring:

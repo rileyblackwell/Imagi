@@ -468,8 +468,8 @@
 .frame.on-paint {
   --sl-text: var(--day-ink);
   --sl-bg: #ffffff;
-  --sl-muted: rgba(20, 20, 20, 0.72);
-  --sl-faint: rgba(20, 20, 20, 0.62);
+  --sl-muted: rgba(20, 20, 20, 0.78);
+  --sl-faint: rgba(20, 20, 20, 0.74);
   --sl-line: rgba(20, 20, 20, 0.14);
   --sl-line-strong: rgba(20, 20, 20, 0.3);
   --sl-chip-bg: rgba(255, 255, 255, 0.45);
