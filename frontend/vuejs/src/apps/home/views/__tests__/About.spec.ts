@@ -5,7 +5,7 @@ import About from '../About.vue'
 const stubs = {
   DefaultLayout: { template: '<div class="layout"><slot /></div>' },
   ClosingSection: { props: ['title', 'secondaryButtonTo'], template: '<div class="closing-stub">{{ title }} {{ secondaryButtonTo }}</div>' },
-  ArtFrame: { props: ['src'], template: '<img class="shot-stub" :src="src" />' },
+  ArtFrame: { props: ['src'], template: '<div class="shot-stub" :data-src="src"><slot /></div>' },
 }
 const directives = { reveal: {} }
 
@@ -25,14 +25,19 @@ describe('About (Frame)', () => {
     expect(wrapper().find('.sl-grad-text').exists()).toBe(false)
   })
 
-  it('follows the homepage: 01 Build, then 02 Deploy, with one workspace shot', () => {
+  it('follows the homepage: 01 Build, then 02 Deploy, with its pictures', () => {
     const w = wrapper()
     const headings = w.findAll('h2, h3').map((h) => h.text())
     for (const heading of ['Build your app', 'Start with a short brief', 'Keep building by asking', 'Put it online, simply']) {
       expect(headings).toContain(heading)
     }
     expect(headings.indexOf('Build your app')).toBeLessThan(headings.indexOf('Put it online, simply'))
-    expect(w.findAll('.shot-stub').map((s) => s.attributes('src'))).toEqual(['/product/workspace-chat.webp'])
+    expect(w.findAll('.shot-stub').map((s) => s.attributes('data-src') || 'map')).toEqual([
+      '/product/create-an-app.webp',
+      '/product/workspace-chat.webp',
+      'map'
+    ])
+    expect(w.findAll('.shot-stub')[2].find('.fm-map').exists()).toBe(true)
   })
 
   it('uses the homepage wording and no longer calls deploying or your own AI coming soon', () => {

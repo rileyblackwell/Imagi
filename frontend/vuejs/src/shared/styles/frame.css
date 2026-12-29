@@ -256,7 +256,7 @@
   isolation: isolate;
   overflow: hidden;
   padding-top: calc(3.5rem + clamp(44px, 6.2vw, 84px));
-  padding-bottom: clamp(56px, 8vw, 100px);
+  padding-bottom: clamp(72px, 9vw, 120px);
 }
 
 .frame .sl-opener__inner {
@@ -278,26 +278,21 @@
   text-align: center;
 }
 
-/* The closing headline reads a step larger, as the page's last word. The
-   closing section sizes it with an ! utility, so this needs one too. */
+/* The closing headline reads a step larger, as the page's last word */
 .frame .fm-closing .sl-h2 {
-  font-size: clamp(34px, 4.6vw, 58px) !important;
+  font-size: clamp(34px, 4.6vw, 58px);
 }
 
 /* --- Layout --------------------------------------------------------------- */
 
-.frame .fm-sec {
+/* Sections share the page's one background. Each starts under a thin neutral
+   line as wide as the content, with plenty of room either side. */
+.frame :is(.fm-sec, .fm-closing) {
   position: relative;
-  padding-top: clamp(88px, 11vw, 150px);
-}
-
-/* The homepage's sections share the page's one background. Each starts under a
-   thin neutral line as wide as the content, with plenty of room either side. */
-.frame.home-page :is(.fm-sec, .fm-closing) {
   padding-block: clamp(104px, 14vw, 208px);
 }
 
-.frame.home-page :is(.fm-sec, .fm-closing)::before {
+.frame :is(.fm-sec, .fm-closing)::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -332,7 +327,8 @@
   margin-bottom: clamp(32px, 4vw, 56px);
 }
 
-.frame .fm-figure + .fm-mid--sub {
+/* What follows a frame or its columns starts well below them */
+.frame :is(.fm-figure, .fm-cols) + .fm-mid--sub {
   margin-top: clamp(96px, 12vw, 176px);
 }
 
@@ -342,41 +338,6 @@
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
-}
-
-/* Section head: headline on the left, its lede on the right */
-.frame .fm-head {
-  display: grid;
-  gap: 16px;
-  margin-bottom: clamp(32px, 4.5vw, 56px);
-}
-
-.frame .fm-sub {
-  display: grid;
-  gap: 14px;
-  margin: clamp(56px, 7vw, 88px) 0 28px;
-}
-
-.frame .fm-head + .fm-sub {
-  margin-top: 0;
-}
-
-.frame .fm-sub h3 {
-  margin: 0;
-  font-family: var(--sl-font);
-  font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-@media (min-width: 880px) {
-  .frame .fm-head,
-  .frame .fm-sub {
-    grid-template-columns: 1fr 1.4fr;
-    gap: 56px;
-    align-items: end;
-  }
 }
 
 /* 01 Build, 02 Deploy: the steps are a real sequence, so they keep numbers */
@@ -393,25 +354,37 @@
   color: var(--sl-text);
 }
 
-/* Text under a frame: three short columns */
+/* Text under a frame: three short columns, split by space */
 .frame .fm-cols {
   display: grid;
-  gap: 28px;
-  margin: 36px 0 0;
+  gap: clamp(36px, 5vw, 72px);
+  margin: clamp(48px, 6vw, 88px) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.frame .fm-mid + .fm-cols {
+  margin-top: 0;
 }
 
 @media (min-width: 880px) {
   .frame .fm-cols {
     grid-template-columns: repeat(3, 1fr);
-    gap: 36px;
   }
 }
 
-.frame.home-page .fm-cols {
-  margin-top: clamp(48px, 6vw, 88px);
-  gap: clamp(36px, 5vw, 72px);
+/* Four points: two by two, then four across */
+@media (min-width: 600px) {
+  .frame .fm-cols--4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .frame .fm-cols--4 {
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 48px;
+  }
 }
 
 .frame .fm-cols h3 {
@@ -444,9 +417,9 @@
   margin: 0;
 }
 
-/* Build and Deploy's frames run wider than the words around them */
+/* Frames run wider than the words around them */
 @media (min-width: 960px) {
-  .frame.home-page .fm-figure {
+  .frame .fm-figure {
     --wide: min(1360px, 100vw - 64px);
     width: var(--wide);
     margin-inline: calc(50% - var(--wide) / 2);
@@ -840,17 +813,6 @@
 }
 
 /* --- Spacing between pieces ---------------------------------------------- */
-
-/* The next section starts under its own line, so the hero keeps space below it */
-.frame.home-page .sl-opener {
-  padding-bottom: clamp(72px, 9vw, 120px);
-}
-
-/* On a page whose opener runs straight into a section (About), the opener's
-   bottom space and the section's top space add up to a gap; keep one of them */
-.frame:not(.home-page) .sl-opener + .fm-sec {
-  padding-top: clamp(24px, 3vw, 40px);
-}
 
 /* The hero headline runs to two lines on a wide screen */
 .frame .sl-opener .sl-h1 {

@@ -9,14 +9,14 @@
   <div class="frame settings-page">
   <DefaultLayout>
     <div class="relative min-h-screen">
-      <section class="sl-opener !pb-[clamp(20px,3vw,32px)]">
+      <section class="sl-opener !pb-[clamp(36px,5vw,64px)]">
         <div class="sl-wrap flex flex-col items-start gap-[14px]">
           <h1 class="sl-display rise-item m-0 text-[clamp(36px,5vw,56px)] leading-[1.04] tracking-[-0.035em]">Settings</h1>
         </div>
       </section>
 
-      <div class="sl-wrap pb-[clamp(72px,9vw,120px)]">
-        <div class="grid gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div class="sl-wrap pb-[clamp(104px,14vw,208px)]">
+        <div class="grid gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-16 lg:gap-24 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <nav aria-label="Settings" class="settings-nav min-w-0">
             <ul
               class="m-0 p-0 list-none flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none]
