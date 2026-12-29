@@ -3,7 +3,7 @@ on:
   push:
     branches: [claude/visual-check-tmp]
 permissions:
-  contents: read
+  contents: write # pushes the pictures to the throwaway branch claude/visual-check-shots
 jobs:
   shoot:
     runs-on: ubuntu-latest
@@ -42,12 +42,13 @@ jobs:
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i playwright --no-audit --no-fund
           npx playwright install --with-deps chromium webkit msedge
-          cp $GITHUB_WORKSPACE/vis/.visual/shoot.mjs . && OUT=/tmp/shots node shoot.mjs
+          cp $GITHUB_WORKSPACE/vis/.visual/shoot.mjs . && OUT=/tmp/shots BEFORE=${{ matrix.ref == 'main' && '1' || '' }} node shoot.mjs
       - if: always()
         run: tail -40 /tmp/be.log; tail -20 /tmp/fe.log
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shots-${{ matrix.ref == 'main' && 'before' || 'after' }}
-          path: /tmp/shots
-          retention-days: 5
+      - name: Put the pictures on a throwaway branch
+        working-directory: vis
+        run: |
+          N=${{ matrix.ref == 'main' && 'before' || 'after' }}
+          git checkout -q --orphan shots && git rm -rfq . && mkdir -p $N && cp /tmp/shots/* $N/
+          git add $N && git -c user.name=ci -c user.email=ci@example.invalid commit -qm "$N"
+          git push -f origin HEAD:refs/heads/claude/visual-check-shots-$N
