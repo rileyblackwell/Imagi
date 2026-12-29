@@ -26,7 +26,7 @@
       >
         <div
           class="h-full rounded-full"
-          :class="usage.weeklyPercent >= 90 ? 'bg-sl-wait' : 'bg-sl-text'"
+          :class="usage.weeklyPercent >= 90 ? 'bg-[color:var(--day-coral)]' : '[background:var(--day-meter)]'"
           :style="{ width: `${usage.weeklyPercent}%` }"
         ></div>
       </div>

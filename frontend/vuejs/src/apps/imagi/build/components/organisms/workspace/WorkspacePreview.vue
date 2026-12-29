@@ -190,7 +190,7 @@
         <div
           v-if="busy"
           class="pv-progress absolute left-5 right-5 -bottom-px h-0.5 overflow-hidden rounded-sm pointer-events-none
-            after:content-[''] after:absolute after:top-0 after:bottom-0 after:w-[34%] after:rounded-sm after:bg-sl-text"
+            after:content-[''] after:absolute after:top-0 after:bottom-0 after:w-[34%] after:rounded-sm after:[background:var(--day-meter)]"
           aria-hidden="true"
         ></div>
       </div>
@@ -1882,30 +1882,16 @@ defineExpose({ reload })
   to { opacity: 1; transform: none; }
 }
 
-/* A ring of ink drawn once around, with a heartbeat at the centre. */
+/* A ring of daylight turning, with a heartbeat at the centre. */
 .pv-orbit::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  background: conic-gradient(
-    from 0deg,
-    rgba(20, 20, 20, 0) 0deg,
-    rgba(20, 20, 20, 0.1) 150deg,
-    rgba(20, 20, 20, 0.85) 355deg
-  );
+  background: var(--day-ring);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
   animation: pv-rotate 1.1s linear infinite;
-}
-
-.dark .pv-orbit::before {
-  background: conic-gradient(
-    from 0deg,
-    rgba(241, 241, 242, 0) 0deg,
-    rgba(241, 241, 242, 0.12) 150deg,
-    rgba(241, 241, 242, 0.9) 355deg
-  );
 }
 
 /* No pv-breathe keyframes are defined, so this names an animation that never

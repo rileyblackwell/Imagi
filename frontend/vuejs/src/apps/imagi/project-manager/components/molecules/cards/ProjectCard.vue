@@ -18,7 +18,8 @@
   >
     <span
       v-if="index"
-      class="row__num w-7 flex-none text-[13px] tabular-nums text-[color:var(--sl-muted)] max-[640px]:hidden"
+      class="row__num grid h-9 w-9 flex-none place-items-center rounded-[10px] text-[13px] font-semibold tabular-nums text-[color:var(--day-ink)]"
+      :style="{ background: tile }"
       aria-hidden="true"
     >{{ String(index).padStart(2, '0') }}</span>
     <!-- Stretched over the whole row (::after), so the name, the description
@@ -77,6 +78,10 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'delete', project: Project): void;
 }>();
+
+/** Each row's number sits on one of the homepage's paintings, in turn. */
+const PAINTINGS = ['dawn', 'sky', 'peach', 'lilac']
+const tile = computed(() => `var(--fm-art-${PAINTINGS[((props.index ?? 1) - 1) % PAINTINGS.length]})`)
 
 const updated = computed(() => updatedLabel(props.project?.updated_at))
 

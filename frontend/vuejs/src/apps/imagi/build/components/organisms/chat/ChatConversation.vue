@@ -62,7 +62,7 @@
               class="msg-row group flex flex-col items-end [.session-break+&]:mt-5"
               :class="['[.msg-row+&]:mt-[26px]', { 'animate-message-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
-              <!-- The user's own words wear the dawn wash
+              <!-- The user's own words wear the dawn painting
                    (MessageBubble.vue), so what you said stands apart from everything the agent
                    reports. Long unbroken strings
                    (paths, URLs) wrap instead of widening the chat. -->
@@ -100,8 +100,8 @@
                 { 'animate-message-in': message.isNew, 'message-asking': message.question && isAnswerable(index) },
               ]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
-              <!-- A question still waiting on the user: the orange chip over
-                   the bubble, the one orange thing there. -->
+              <!-- A question still waiting on the user: the peach chip over
+                   the bubble. -->
               <p
                 v-if="message.question && isAnswerable(index)"
                 class="flex"

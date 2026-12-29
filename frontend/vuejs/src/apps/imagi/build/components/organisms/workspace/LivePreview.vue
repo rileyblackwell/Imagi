@@ -272,7 +272,7 @@
       <div
         v-if="loadingPage"
         class="lp-slide absolute left-0 right-0 -bottom-px h-0.5 overflow-hidden pointer-events-none
-          after:content-[''] after:absolute after:top-0 after:bottom-0 after:w-[30%] after:bg-sl-work"
+          after:content-[''] after:absolute after:top-0 after:bottom-0 after:w-[30%] after:[background:var(--day-meter)]"
         aria-hidden="true"
       ></div>
     </div>

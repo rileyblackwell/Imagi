@@ -2,7 +2,7 @@
      and a soft drop, rows on hairlines, and an ink pill button. The
      recommended plan is edged in ink and carries a small label. -->
 <template>
-  <div class="tier lit-box" :class="{ 'tier--featured': isPopular }">
+  <div class="tier lit-box" :class="[`tier--${name.toLowerCase()}`, { 'tier--featured': isPopular }]">
     <!-- Name, and the one mark that distinguishes the recommended plan. A
          plan that isn't featured can still carry a quiet status tag. -->
     <div class="tier__head">
@@ -18,7 +18,7 @@
     <p class="tier__price">${{ price }}<span class="tier__per">/month</span></p>
 
     <!-- The plan's headline allowance, when it has one: an inset field -->
-    <dl v-if="limit ?? weeklyLimit" class="tier__limits">
+    <dl v-if="limit ?? weeklyLimit" class="tier__limits on-paint">
       <div>
         <dt>{{ limitLabel ?? 'Per week' }}</dt>
         <dd>{{ limit ?? weeklyLimit }}</dd>
@@ -129,7 +129,8 @@ defineEmits<{
 }
 
 .tier__flag {
-  color: var(--sl-text);
+  background: var(--day-asks);
+  color: var(--day-ink);
 }
 
 .tier__badge {
@@ -162,13 +163,17 @@ defineEmits<{
   color: var(--sl-muted);
 }
 
-/* The allowance reads like the panel's inset web address */
+/* The allowance, on one of the painted frames' daylights: one per plan */
 .tier__limits {
   margin: 18px 0 0;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--sl-chip-bg);
+  border-radius: 12px;
+  background: var(--fm-art-sky);
 }
+
+.tier--hobby .tier__limits { background: var(--fm-art-peach); }
+.tier--pro .tier__limits { background: var(--fm-art-dawn); }
+.tier--max .tier__limits { background: var(--fm-art-lilac); }
 
 .tier__limits dt {
   font-size: 12.5px;

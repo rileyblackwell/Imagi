@@ -38,7 +38,7 @@
   --sl-ok: #0f8a46;
   --sl-bad: #d42c3c;
   --sl-wait: #d9480f;
-  --sl-work: #7a7a7a;
+  --sl-work: #7a66e8;
 
   /* Depth: a card on the page, a panel lifted off it, the prompt */
   --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 18px 44px -20px rgba(30, 20, 10, 0.22);
@@ -88,10 +88,10 @@
   --sl-focus: #f1f1f2;
   --sl-selection: rgba(255, 140, 90, 0.3);
 
-  --sl-ok: #4fd18b;
+  --sl-ok: #a2dfba;
   --sl-bad: #ff6b72;
-  --sl-wait: #ff8a5c;
-  --sl-work: #a6a6ad;
+  --sl-wait: #ffa67d;
+  --sl-work: #b9a8ff;
 
   --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 22px 50px -22px rgba(0, 0, 0, 0.85);
   --sl-card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.55), 0 26px 56px -22px rgba(0, 0, 0, 0.9);
@@ -462,6 +462,22 @@
   line-height: 1.5;
 }
 
+/* Words straight on the paint, in both themes: ink, and see-through panels.
+   Put it with a --fm-art-* background on a box that has no panel in it. */
+.frame .on-paint,
+.frame.on-paint {
+  --sl-text: var(--day-ink);
+  --sl-bg: #ffffff;
+  --sl-muted: rgba(20, 20, 20, 0.72);
+  --sl-faint: rgba(20, 20, 20, 0.62);
+  --sl-line: rgba(20, 20, 20, 0.14);
+  --sl-line-strong: rgba(20, 20, 20, 0.3);
+  --sl-chip-bg: rgba(255, 255, 255, 0.45);
+  --sl-chip-bg-hover: rgba(255, 255, 255, 0.65);
+  --sl-focus: var(--day-ink);
+  color: var(--day-ink);
+}
+
 /* A frame is large, so its lit edge is a little thicker */
 .frame .fm-art::after {
   padding: 0 2px 3px;
@@ -752,8 +768,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #f0702e;
-  color: #ffffff;
+  background: var(--day-asks);
+  color: var(--day-ink);
   font-size: 12px;
   font-weight: 700;
 }
@@ -762,8 +778,8 @@
   margin-left: auto;
   padding: 3px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sl-wait) 14%, transparent);
-  color: var(--sl-wait);
+  background: var(--day-asks);
+  color: var(--day-ink);
   font-size: 12px;
   font-weight: 600;
 }

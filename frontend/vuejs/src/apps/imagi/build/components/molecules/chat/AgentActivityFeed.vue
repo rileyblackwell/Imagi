@@ -66,8 +66,8 @@
           <!-- The step in progress wears the workspace's live dot
                (styles/workspace.css), sized to the check marks beside it. -->
           <span v-if="index === groups.length - 1" class="iw-live !h-[7px] !w-[7px]"></span>
-          <!-- Steps done take the rail's green, like the plan's ticks. -->
-          <i v-else class="fas fa-check text-[11px] text-sl-ok"></i>
+          <!-- Steps done take the mint disc, like the plan's ticks. -->
+          <i v-else class="fas fa-check day-mark"></i>
         </span>
         <span :class="['min-w-0', index === groups.length - 1 ? 'font-medium text-sl-text' : 'text-sl-muted']">{{ step.label }}</span>
       </li>
@@ -81,7 +81,7 @@
           class="flex items-start gap-[11px] min-w-0"
         >
           <span class="flex h-5 w-4 shrink-0 items-center justify-center">
-            <i class="fas fa-check text-[11px] text-sl-ok"></i>
+            <i class="fas fa-check day-mark"></i>
           </span>
           <span class="min-w-0 text-sl-muted">{{ step.label }}</span>
         </li>

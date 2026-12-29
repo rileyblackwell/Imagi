@@ -2,7 +2,7 @@
  * Nav glass — the top bar's liquid glass ("Settle").
  *
  * At the top of a page there is no bar to see: the wordmark and links sit on
- * the page itself, over one thin line in the wordmark dot's dawn colours. The
+ * the page itself, over one thin line in the site's daylight colours. The
  * bar is frosted glass in the page's own colour, so it only shows once
  * something passes under it, and its rim and shadow gather over the first
  * stretch of scrolling (--under, 0 to 1, set by BaseNavbar). A soft pool of
@@ -30,11 +30,11 @@
   --glass-edge: rgba(20, 20, 30, 0.12);
   --glass-drop: rgba(20, 20, 40, 0.26);
   --glass-hover: rgba(255, 255, 255, 0.7);
-  --glass-warm: #f47b52;
-  --glass-cool: #9b84ff;
-  --glass-gold: #f0aa2a;
-  --glass-halo: rgba(244, 123, 82, 0.42);
-  --glass-halo-out: rgba(155, 132, 255, 0.2);
+  --glass-warm: var(--day-peach);
+  --glass-cool: var(--day-lilac);
+  --glass-gold: var(--day-gold);
+  --glass-halo: rgba(255, 166, 125, 0.42);
+  --glass-halo-out: rgba(169, 148, 255, 0.2);
   --glass-label: #3c3c3e;
   /* The plain blur is for browsers without the bend; the bend needs less */
   --glass-blur: 14px;
@@ -51,11 +51,8 @@
   --glass-edge: rgba(0, 0, 0, 0.6);
   --glass-drop: rgba(0, 0, 0, 0.8);
   --glass-hover: rgba(255, 255, 255, 0.1);
-  --glass-warm: #ffb48f;
-  --glass-cool: #d9cfff;
-  --glass-gold: #ffd36e;
-  --glass-halo: rgba(255, 180, 143, 0.5);
-  --glass-halo-out: rgba(185, 168, 255, 0.2);
+  --glass-halo: rgba(255, 166, 125, 0.5);
+  --glass-halo-out: rgba(169, 148, 255, 0.2);
   --glass-label: #dedee2;
 }
 

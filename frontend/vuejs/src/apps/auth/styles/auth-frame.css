@@ -4,7 +4,7 @@
  * The form reads like one of the homepage's product panels: a single flat
  * card with one hairline and a soft drop, quiet Instrument Sans, hairline
  * fields with an ink focus ring, a full-width ink pill to submit and Google
- * as a quiet hairline pill. No coral, glow or gradient.
+ * as a quiet hairline pill. The card sits in the dawn painting.
  *
  * The page root is `.frame.auth-frame`, so the --sl-* and
  * --fm-* tokens carry the light and dark values. The field, button and
@@ -22,6 +22,10 @@
   align-items: center;
   justify-content: center;
   padding: calc(56px + clamp(48px, 10vh, 112px)) 16px clamp(72px, 12vh, 128px);
+}
+
+.auth-frame .auth-art {
+  width: min(1120px, 100%);
 }
 
 .auth-frame .auth-panel {
@@ -297,7 +301,7 @@
   transition: color 0.2s ease;
 }
 
-/* Unmet: a hollow ring. Met: the panels' green status dot. */
+/* Unmet: a hollow ring. Met: a mint dot. */
 .af-req__dot {
   flex: none;
   width: 8px;
@@ -312,9 +316,9 @@
 }
 
 .af-req--met .af-req__dot {
-  border-color: var(--sl-ok);
-  background: var(--sl-ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-ok) 22%, transparent);
+  border-color: var(--day-mint);
+  background: var(--day-mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--day-mint) 30%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

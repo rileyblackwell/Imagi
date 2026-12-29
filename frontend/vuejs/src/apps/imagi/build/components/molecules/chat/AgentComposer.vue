@@ -456,7 +456,7 @@
             class="relative mt-1.5 h-1 overflow-hidden rounded-full bg-sl-chip-bg"
           >
             <div
-              class="absolute inset-y-0 left-0 rounded-full bg-[color:var(--sl-text)] [transition:width_var(--iw-dur-4)_var(--iw-ease-out)]"
+              class="absolute inset-y-0 left-0 rounded-full [background:var(--day-meter)] [transition:width_var(--iw-dur-4)_var(--iw-ease-out)]"
               :style="{ width: `${meter.percent}%` }"
             ></div>
           </div>

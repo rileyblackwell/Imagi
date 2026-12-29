@@ -44,7 +44,7 @@
           <p class="text-[0.75rem] font-semibold text-sl-faint">The job</p>
           <p class="thread-job__brief mt-0.5 text-[0.8125rem] leading-[1.45] text-sl-text line-clamp-3">{{ openedBrief }}</p>
           <div v-if="opened.isProcessing" class="thread-job__bar mt-2 h-1 rounded-full bg-sl-chip-bg overflow-hidden" role="presentation">
-            <i class="block h-full rounded-full bg-[linear-gradient(90deg,#ffb48f,#b9a8ff_50%,#9ed0ff)]"></i>
+            <i class="block h-full rounded-full bg-[image:var(--day-meter)]"></i>
           </div>
         </div>
       </section>
@@ -152,7 +152,7 @@
              with the news. -->
         <section
           v-if="hasThreads"
-          class="desk-summary mb-4 px-4 py-3.5 rounded-[20px] text-sl-text"
+          class="desk-summary on-paint mb-4 px-4 py-4 rounded-[20px]"
           aria-label="Summary"
         >
           <div class="desk-summary__working flex items-center gap-2">
@@ -172,11 +172,11 @@
           <div class="desk-summary__waiting mt-1.5">
             <div class="flex items-center gap-2">
               <span
-                :class="['shrink-0 w-2 h-2 rounded-full', needsYou.length > 0 ? 'bg-sl-wait' : 'bg-[color:var(--sl-line-strong)]']"
+                :class="['shrink-0 w-2 h-2 rounded-full', needsYou.length > 0 ? 'bg-[color:var(--day-ink)]' : 'bg-[color:var(--sl-line-strong)]']"
                 aria-hidden="true"
               ></span>
               <p
-                :class="['text-[0.875rem] font-semibold leading-[1.4]', needsYou.length > 0 ? 'text-sl-wait' : 'text-sl-muted']"
+                :class="['text-[0.875rem] font-semibold leading-[1.4]', needsYou.length > 0 ? 'text-sl-text' : 'text-sl-muted']"
               >{{ waitingLine }}</p>
             </div>
             <ul v-if="needsYou.length > 0" class="mt-1.5 ml-4 flex flex-col gap-0.5">
@@ -205,7 +205,7 @@
                   class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-sl-chip-bg text-[0.75rem] font-medium hover:bg-[color:var(--sl-chip-bg-hover)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
                   @click="handleSelect(instance)"
                 >
-                  <i class="fas fa-check shrink-0 grid place-items-center w-4 h-4 rounded-full bg-[color:color-mix(in_srgb,var(--sl-ok)_16%,transparent)] text-[0.5rem] leading-4 text-center text-[color:var(--sl-ok)]" aria-hidden="true"></i>
+                  <i class="fas fa-check day-mark" aria-hidden="true"></i>
                   <span class="truncate">{{ instance.title || 'Untitled thread' }}</span>
                 </button>
               </li>
@@ -218,8 +218,8 @@
              (takes to pick from, a run that stopped) opens the thread. -->
         <template v-if="needsYou.length > 0">
           <div :class="HEAD">
-            <span :class="[HEAD_LABEL, '!text-[color:var(--sl-wait)]']">Needs you</span>
-            <span :class="HEAD_COUNT">{{ needsYou.length }}</span>
+            <span :class="[HEAD_LABEL, '!text-sl-text']">Needs you</span>
+            <span :class="[HEAD_COUNT, '![background:var(--day-asks)] !text-[color:var(--day-ink)]']">{{ needsYou.length }}</span>
             <span :class="HEAD_RULE"></span>
           </div>
           <TransitionGroup tag="div" class="relative flex flex-col gap-2 mb-3" appear v-bind="LIST_MOTION">
@@ -673,11 +673,11 @@ async function openByConversation(conversationId: number) {
   to { transform: translateX(265%); }
 }
 
-/* The summary: the thread card's own surface (ThreadCard.vue), so the
-   Threads tab reads like the chat. */
+/* The summary: the homepage's sky painting, written on in ink. The working
+   dot is ink too, so it holds on the paint. */
 .desk-summary {
-  border: 1px solid var(--sl-line);
-  background: var(--sl-surface);
+  --sl-work: var(--day-ink);
+  background: var(--fm-art-sky);
 }
 
 /* A waiting thread picked from the summary: its inbox card glows once in
@@ -687,9 +687,9 @@ async function openByConversation(conversationId: number) {
 }
 
 @keyframes desk-ask-flash {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sl-wait) 0%, transparent); }
-  25% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-wait) 45%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sl-wait) 0%, transparent); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--day-peach) 0%, transparent); }
+  25% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--day-peach) 70%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--day-peach) 0%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
