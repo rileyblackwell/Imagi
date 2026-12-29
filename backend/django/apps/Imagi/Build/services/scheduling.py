@@ -6,7 +6,8 @@ the placement follows from what the job needs from work already under way:
 
 - nothing: a new thread, running in parallel with everything else;
 - another thread's result: that same thread, after its current work
-  ('append' — a thread runs its tasks one at a time, so order is free);
+  ('append' — a thread runs its tasks one at a time, so order is free),
+  held first if it also needs another thread's result;
 - another thread's context but not its result: a fork of that thread, which
   starts from its conversation and runs in parallel ('fork');
 - the results of other threads (fan-in, or a chain across threads): a new
@@ -264,11 +265,51 @@ def cancel_thread_tasks(thread) -> None:
     )
 
 
-def thread_is_held(thread) -> bool:
-    """Whether a thread's only pending work is held on the schedule."""
+def unstarted_task(thread):
+    """The held task of a thread that has not begun any work, else None.
+
+    A thread that has worked before can also have a follow-up held on the
+    schedule, but it is free to do other work meanwhile.
+    """
     from ..models import ThreadTask
 
-    return ThreadTask.objects.filter(thread=thread, status__in=HELD_STATUSES).exists()
+    first = (
+        ThreadTask.objects.filter(thread=thread).exclude(status='cancelled')
+        .order_by('id').first()
+    )
+    return first if first is not None and first.status in HELD_STATUSES else None
+
+
+def waits_on(task, other) -> bool:
+    """Whether a task waits, directly or through others, for another one."""
+    seen, frontier = set(), [task]
+    while frontier:
+        current = frontier.pop()
+        if current.id == other.id:
+            return True
+        if current.id not in seen:
+            seen.add(current.id)
+            frontier.extend(current.depends_on.all())
+    return False
+
+
+def pending_briefs_at_fork(fork, seen: str) -> List[str]:
+    """Work a fork's source had been given but not started on when the fork
+    was made, which its conversation (``seen``) therefore doesn't show."""
+    from ..models import ThreadTask
+
+    own = ThreadTask.objects.filter(thread=fork).order_by('id').first()
+    if own is None or not fork.forked_from_id:
+        return []
+    given = ThreadTask.objects.filter(
+        thread_id=fork.forked_from_id, id__lt=own.id,
+    ).exclude(status='cancelled').exclude(
+        finished_at__lt=fork.created_at
+    ).order_by('id')
+    return [
+        t.brief.strip() for t in given
+        if t.brief.strip() and t.brief.strip() not in seen
+    ]
 
 
 def _thread_label(thread) -> Dict[str, Any]:

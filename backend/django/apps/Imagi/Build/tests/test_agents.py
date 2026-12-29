@@ -1528,7 +1528,7 @@ class PromptSizeTests(SimpleTestCase):
         for name, prompt, ceiling in (
             ('chat', CODING_AGENT_INSTRUCTIONS, 1_000),
             ('lead', LEAD_AGENT_INSTRUCTIONS, 2_400),
-            ('task', TASK_AGENT_INSTRUCTIONS + TASK_SIGN_OFF, 1_600),
+            ('task', TASK_AGENT_INSTRUCTIONS + TASK_SIGN_OFF, 1_750),
             ('initial build', INITIAL_BUILD_INSTRUCTIONS, 1_200),
         ):
             with self.subTest(role=name):

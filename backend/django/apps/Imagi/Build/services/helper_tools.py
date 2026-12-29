@@ -82,7 +82,10 @@ def _error(message: str) -> str:
     return json.dumps({'success': False, 'error': message})
 
 
-async def _meter(ctx: Any, input_tokens: int, output_tokens: int, cost_usd: Optional[float]) -> None:
+async def _meter(
+    ctx: Any, input_tokens: int, output_tokens: int, cost_usd: Optional[float],
+    model: str = HELPER_MODEL,
+) -> None:
     """Charge one helper call to the user, and to the run's cost ceiling."""
     if cost_usd is not None and hasattr(ctx, 'helper_cost_usd'):
         ctx.helper_cost_usd += cost_usd
@@ -98,7 +101,7 @@ async def _meter(ctx: Any, input_tokens: int, output_tokens: int, cost_usd: Opti
                 return
             record_usage(
                 user,
-                HELPER_MODEL,
+                model,
                 input_tokens,
                 output_tokens,
                 cost_usd=cost_usd,

@@ -71,6 +71,23 @@ describe('WorkspaceSettings', () => {
     expect(useWorkspaceSettings().open.value).toBe(false)
   })
 
+  it("keeps the project's own checks, which every thread reads", async () => {
+    useAgentStore().projectId = '7'
+    api.get.mockResolvedValue({ data: { check_instructions: 'Prices in dollars' } })
+    api.patch.mockResolvedValue({ data: { check_instructions: 'Prices in euros' } })
+    await open()
+    tab('Checks').click()
+    await flushPromises()
+    const box = document.body.querySelector<HTMLTextAreaElement>('#project-checks')!
+    expect(box.value).toBe('Prices in dollars')
+    box.value = 'Prices in euros '
+    box.dispatchEvent(new Event('input'))
+    document.body.querySelector('[data-testid="checks-form"]')!.dispatchEvent(new Event('submit'))
+    await flushPromises()
+    expect(api.patch).toHaveBeenCalledWith('/v1/project-manager/projects/7/', { check_instructions: 'Prices in euros' })
+    expect(document.body.textContent).toContain('Threads use these from their next message.')
+  })
+
   it('opens on Models: a coordinator and a threads default, Opus 5.6 on Medium', async () => {
     await open()
     expect(tab('Models').getAttribute('aria-selected')).toBe('true')
@@ -150,10 +167,10 @@ describe('WorkspaceSettings', () => {
     expect(saveButton().disabled).toBe(false)
   })
 
-  it('has AI accounts, Usage and Account tabs, with arrow keys between them', async () => {
+  it('has Checks, AI accounts, Usage and Account tabs, with arrow keys between them', async () => {
     await open()
     expect(Array.from(document.body.querySelectorAll('[role="tab"]')).map(t => t.textContent?.trim()))
-      .toEqual(['Models', 'AI accounts', 'Usage', 'Account'])
+      .toEqual(['Models', 'Checks', 'AI accounts', 'Usage', 'Account'])
     tab('Usage').click()
     await flushPromises()
     expect(document.body.querySelector('[data-testid="usage-summary"]')).not.toBeNull()

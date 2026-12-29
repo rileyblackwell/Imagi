@@ -96,6 +96,24 @@ describe('scheduled threads', () => {
     expect(held.schedule?.waits_on[0]?.title).toBe('Adding a menu')
   })
 
+  it('holds a follow-up that waits on another thread, on a thread that had finished', async () => {
+    const store = useAgentStore()
+    const runs = vi.fn()
+    store.setTaskRunner(runs)
+    store.instances = [thread({ conversationId: 13, reviewStatus: 'accepted' })]
+    agentService.getConversation.mockResolvedValue({ id: 13, schedule: schedule(), review_status: 'accepted' })
+
+    store.startDispatchedTasks([{
+      conversation_id: 13, title: 'Shop', brief: 'Link the menu', goal: 'Shop', overview: '',
+      variant_group: '', parent: 1, model_name: 'claude-opus-5-6',
+      follow_up: true, waiting: true, depends_on_threads: [11],
+    }])
+    await settle()
+
+    expect(runs).not.toHaveBeenCalled()
+    expect(isHeldThread(store.instances[0]!)).toBe(true)
+  })
+
   it('follows a held thread once the server releases it', async () => {
     const store = useAgentStore()
     const runs = vi.fn()

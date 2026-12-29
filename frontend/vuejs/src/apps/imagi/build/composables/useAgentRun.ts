@@ -24,8 +24,9 @@ export const FILE_EDIT_TOOLS = new Set([
 export function describeAgentTool(name: string): string {
   if (name === 'update_plan') return 'Planning the work…'
   if (name === 'web_search' || name === 'web_search_call') return 'Looking something up online…'
-  if (name === 'browser') return 'Trying out your app in the preview…'
+  if (name === 'browser' || name === 'check_preview') return 'Trying out your app in the preview…'
   if (name === 'check_backend') return "Checking your app's backend…"
+  if (name === 'server_logs') return 'Checking how your app is running…'
   if (['get_project_tree', 'list_project_files', 'glob_files', 'grep_files', 'read_file', 'explore_project'].includes(name)) {
     return 'Looking through your project…'
   }

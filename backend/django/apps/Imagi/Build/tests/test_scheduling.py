@@ -194,6 +194,30 @@ class ForkedThreadTests(_ScheduleTestCase):
         self.assertNotIn('Switched to green.', contents)
         self.assertEqual(contents[-1], 'Give the about page the same look')
 
+    def test_fork_is_told_to_leave_the_source_s_unfinished_work_alone(self):
+        # The source is mid-run on one request, with another lined up.
+        AgentMessage.objects.create(
+            conversation=self.source, role='user', content='Now add a gallery'
+        )
+        message_task_impl(self._ctx(), self.source.id, 'Then a newsletter box')
+        _, fork = self._dispatch('Give the about page the same look', fork_from=self.source.id)
+
+        contents = [m['content'] for m in self.service.build_conversation_history(fork)]
+        self.assertIn("don't do them", contents[-1])
+        self.assertIn('Then a newsletter box', contents[-1])
+        # Already shown in its conversation, so not repeated.
+        self.assertNotIn('Redesign the home page', contents[-1])
+
+    def test_fork_of_a_thread_that_has_not_started_still_gets_its_job(self):
+        _, menu = self._dispatch('Add a dark menu bar with a cart icon')
+        _, fork = self._dispatch('Match the footer to that bar', fork_from=menu.id)
+        # It starts before the fork reads anything; that must not leak across.
+        AgentMessage.objects.create(conversation=menu, role='assistant', content='Cart done.')
+
+        text = ' '.join(m['content'] for m in self.service.build_conversation_history(fork))
+        self.assertIn('Add a dark menu bar with a cart icon', text)
+        self.assertNotIn('Cart done.', text)
+
     def test_fork_keeps_the_source_model(self):
         self.source.model_name = 'claude-sonnet-5-6'
         self.source.reasoning_effort = 'high'
@@ -318,6 +342,41 @@ class WaitsForResultsTests(_ScheduleTestCase):
         self.assertEqual(waiting.queued_prompt, '')
         self.assertEqual(ThreadTask.objects.filter(thread=waiting).count(), 1)
         self.assertIn('Use the word Store', self._task(waiting).brief)
+
+    def test_a_follow_up_can_wait_for_another_thread(self, _allowed):
+        self._run(self.shop)
+        result = message_task_impl(
+            self._ctx(), self.shop.id, 'Link it from the menu', after=[self.menu.id])
+        self.assertTrue(result['dispatched_tasks'][0]['waiting'])
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.queued_prompt, '')
+        self.assertIn(f'waiting for thread {self.menu.id} to land', lead_task_roster(self.lead))
+
+        # Other work for the thread doesn't wait with it.
+        message_task_impl(self._ctx(), self.shop.id, 'Make the prices bold')
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.queued_prompt, 'Make the prices bold')
+        self._run(self.shop)
+
+        self._run(self.menu)
+        scheduling.release_waiting_tasks(self.user)
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.queued_prompt, 'Link it from the menu')
+        self.assertEqual(self.shop.review_status, 'active')
+
+    def test_threads_can_never_wait_for_each_other(self, _allowed):
+        _, first = self._dispatch('Link the shop', after=[self.menu.id])
+        _, second = self._dispatch('Announce the link', after=[first.id])
+        with self.assertRaises(ValueError):
+            message_task_impl(self._ctx(), first.id, 'After the news', after=[second.id])
+
+    def test_older_threads_stay_in_the_roster_with_what_they_did(self, _allowed):
+        self._run(self.menu, summary='A sticky menu with three links.')
+        for n in range(20):
+            self._dispatch(f'Build page number{n} about topic{n}', goal=f'Page {n}')
+        roster = lead_task_roster(self.lead)
+        self.assertIn(f'Thread {self.menu.id}: "Adding a menu"', roster)
+        self.assertIn('Last did: A sticky menu with three links.', roster)
 
     def test_unknown_threads_are_refused(self, _allowed):
         with self.assertRaises(ValueError):

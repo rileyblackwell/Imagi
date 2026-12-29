@@ -134,7 +134,7 @@ class CheckBackendToolTests(LiveApplyRepoMixin, TransactionTestCase):
 
         migration = 'backend/django/apps/shop/migrations/0001_initial.py'
 
-        def fake_check(root):
+        def fake_check(root, run_tests=False):
             self.assertEqual(root, self.worktree)
             self._write(root, migration, '# made by Django')
             return {'ok': True, 'steps': [], 'new_migrations': [migration], 'changed_migrations': []}

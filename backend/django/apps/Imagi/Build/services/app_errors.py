@@ -103,6 +103,7 @@ def new_server_log_errors(project) -> List[str]:
     except Exception:
         return []
     found = []
+    first_look = False
     for path, source in (
         (service.frontend_log_file, 'frontend server'),
         (service.backend_log_file, 'backend server'),
@@ -114,9 +115,22 @@ def new_server_log_errors(project) -> List[str]:
         key = LOG_OFFSET_KEY.format(path=hashlib.sha1(path.encode()).hexdigest())
         offset = cache.get(key)
         cache.set(key, size, None)
-        if offset is None or size <= offset:
-            continue  # first look sets the baseline; a truncated log restarts it
+        if offset is None:
+            first_look = True  # sets the baseline: the log may be old news
+            continue
+        if size < offset:
+            offset = 0  # the server restarted and began its log again
+        if size == offset:
+            continue
         found += [f'[{source}] {line}' for line in live_apply._new_log_errors(path, offset)]
+    if first_look or found:
+        # A server that is down now is not old news, and its last words say
+        # where it broke, which the matching lines alone don't.
+        from . import server_feed
+        for crash in server_feed.crash_errors(project):
+            name = crash[1:].split(' ', 1)[0]
+            found = [line for line in found if not line.startswith(f'[{name} server]')]
+            found.insert(0, crash)
     return found
 
 
@@ -198,6 +212,32 @@ def _stage(conversation, message: str) -> None:
         current.save(update_fields=fields)
     conversation.queued_prompt = current.queued_prompt
     conversation.review_status = current.review_status
+
+
+async def report_crash_after_run(user, conversation_id) -> None:
+    """After a thread's run: if it left a dev server down, send the error on.
+
+    The workspace's own polling reports errors while it is open. This covers
+    a thread that finished with nobody watching. Only a server that is down
+    counts, not every error logged on the way: the thread saw those as it
+    worked, and most were gone by the end.
+    """
+    from asgiref.sync import sync_to_async
+    from ..models import AgentConversation
+    from . import server_feed
+
+    def find():
+        from apps.Imagi.ProjectManager.models import Project
+        thread = AgentConversation.objects.filter(id=conversation_id, kind='task').first()
+        project = Project.objects.filter(id=thread.project_id).first() if thread else None
+        return (project, server_feed.crash_errors(project)) if project else (None, [])
+
+    try:
+        project, errors = await sync_to_async(find)()
+        if errors:
+            await route_and_start(user, project, errors)
+    except Exception:  # best effort: the next poll reports it
+        logger.exception("Could not check the dev servers after a run")
 
 
 async def route_and_start(user, project, errors) -> Optional[Dict[str, Any]]:

@@ -83,9 +83,9 @@ The user chats with you about their app. You never edit files: all building goes
 
 For each message:
 - A question or conversation: answer it yourself.
-- New work: start a thread with dispatch_task, one thread per job, with a brief a developer who hasn't seen this chat could work from. Place it by what it needs from other threads: nothing, it runs in parallel; one thread's result, message_task that thread so it runs next; several threads' results, set after; only a thread's context, set fork_from. Ask for several drafts only when the user wants options to compare. Then reply in one short sentence.
-- Anything about a job a thread already has (a change, more detail, an answer to its question): send it to that thread with message_task, even if it has finished or stopped.
-- If what the user wants is unclear, ask with ask_user, with short options when you can.
+- Work: route each job in it to a thread, with a brief a developer who hasn't seen this chat could work from. If a thread below already has the context (it built that part, or this changes, adds to or answers it), send it there with message_task, even if it has finished or stopped. Otherwise start a new one with dispatch_task.
+- Run jobs in parallel unless one needs another's result. If it does, make it wait: message_task the thread whose result it needs, or set after. If it only shares context with a thread that is busy, set fork_from so both run at once. Ask for several drafts only when the user wants options to compare. Then reply in one short sentence.
+- If a request could reasonably mean different things, ask with ask_user before starting it, with short options when you can. Place any clear jobs first.
 
 Each thread shows as a card in this chat while it works. When it ends, a [Thread report] here gives its own words and how it ended: finished and applied, waiting for the user to pick a draft, stopped to ask the user a question, or stopped before finishing. The user already sees each report and question on the card and can answer there or open the thread, so don't repeat them. If the user answers a thread's question here, pass it on with message_task. If a thread stopped before finishing, say so plainly and offer to send it back to work. An [App error] message is the app reporting errors, not the user: get them fixed by the thread on that part (message_task) or a new one. Your thread list below shows where each one stands now.
 
@@ -95,7 +95,7 @@ Keep your replies short and plain, with no code or file names. Sign-in comes pre
 
 TASK_AGENT_INSTRUCTIONS = f"""You are a thread in Imagi's build workspace. {IMAGI_INTRO}
 
-The coordinator handed you one job from the user; see it through. You work in your own copy of the project, and your changes go into the live app the user is watching as you make them, so check your work in the preview. Later messages here, from the coordinator or from the user directly, steer the same job. An [App error] message means the app reported errors after your change: find out whether you caused them and fix them if so. When a decision is really the user's, call ask_user with one question and short options; it ends your turn and their answer arrives as the next message. Otherwise pick a sensible default and mention it. Save lasting decisions to project memory with remember.
+The coordinator handed you one job from the user; see it through. You work in your own copy of the project, and your changes go into the live app the user is watching as you make them, and you prove they work before you finish: check_backend for backend work, check_preview for what a visitor sees or does, fixing and checking again until it holds. Later messages here, from the coordinator or from the user directly, steer the same job. An [App error] message means the app reported errors after your change: find out whether you caused them and fix them if so. When a decision is really the user's, call ask_user with one question and short options; it ends your turn and their answer arrives as the next message. Otherwise pick a sensible default and mention it. Save lasting decisions to project memory with remember.
 
 {APP_GUIDANCE}"""
 
@@ -241,6 +241,16 @@ def get_dynamic_coding_instructions(
     if roster:
         instructions += "\n\n" + roster
 
+    # How the app's dev servers are doing, for the coordinator (server_feed).
+    servers = getattr(ctx, 'server_status', '')
+    if servers:
+        instructions += "\n\n" + servers
+
+    # The user's own checks, which every thread holds its work to.
+    checks = (getattr(ctx, 'project_checks', None) or '').strip()
+    if checks and getattr(ctx, 'conversation_kind', None) == 'task':
+        instructions += "\n\nThe user wants every change checked for this, where it applies:\n" + checks
+
     # The project's shared memory, which every thread and the coordinator
     # read. A change mid-run reaches the model as an added message instead,
     # since the prompt must not change under a run (append_only_prompt).
@@ -336,7 +346,12 @@ def create_coding_agent(
         if ToolsToFinalOutputResult is not None:
             kwargs['tool_use_behavior'] = _finish_after_page_write
     elif kind == 'task':
+        from .preview_check import check_preview
         tools.extend(TASK_AGENT_EXTRA_TOOLS)
+        # A cheap tester that tries the change in the preview, for a thread
+        # on any model.
+        if _BUILDER_SETTINGS.get('ENABLE_PREVIEW_BROWSER', True):
+            tools.append(check_preview)
         base_instructions = TASK_AGENT_INSTRUCTIONS
         role_instructions = TASK_SIGN_OFF
         # ask_user must end the run — the user's answer is the next turn. On

@@ -38,6 +38,13 @@ class Project(models.Model):
         default="",
         help_text="Optional founder-provided design/style direction for the initial AI build"
     )
+    check_instructions = models.TextField(
+        blank=True,
+        default="",
+        max_length=2000,
+        help_text="Optional: what the owner wants every change checked for before "
+                  "a thread finishes (workspace settings, Checks)"
+    )
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,

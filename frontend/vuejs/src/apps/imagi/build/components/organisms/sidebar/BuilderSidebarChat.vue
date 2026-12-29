@@ -334,8 +334,8 @@ async function appendPromptText(text: string) {
 
 defineExpose({ setPromptText, appendPromptText })
 
-/** The coordinator's next message. Mid-run it is held (one per instance — a
- *  second submit replaces it) and sent when the run finishes. */
+/** The coordinator's next message. Mid-run it is held (a second submit
+ *  joins it) and sent when the run finishes. */
 async function submitToCoordinator(text: string) {
   const instance = activeInstance.value
   if (!instance) return

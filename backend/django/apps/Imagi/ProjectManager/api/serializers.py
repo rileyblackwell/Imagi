@@ -33,7 +33,7 @@ class ProjectSerializer(serializers.ModelSerializer):
     """
     class Meta:
         model = Project
-        fields = ['id', 'name', 'slug', 'description', 'app_details', 'design_preferences', 'created_at', 'updated_at', 'is_active']
+        fields = ['id', 'name', 'slug', 'description', 'app_details', 'design_preferences', 'check_instructions', 'created_at', 'updated_at', 'is_active']
         # is_active is read-only: flipping it off here would hide a project
         # without the delete endpoint's cleanup, and free a plan slot (the
         # project limit counts active rows) while its files stay on disk.
