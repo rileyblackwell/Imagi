@@ -567,6 +567,11 @@
     grid-template: auto / 1fr 1fr;
     min-height: 340px;
   }
+  /* A tile with no panel gives its words the full width */
+  .frame .fm-tiles > :not(:has(.fm-panel)) {
+    grid-template: auto / 1fr;
+    min-height: 260px;
+  }
 }
 
 /* --- Product panels ------------------------------------------------------- */
@@ -730,24 +735,6 @@
 .frame .fm-panel__link {
   height: 0;
   border-top: 2px dashed var(--sl-line);
-}
-
-.frame .fm-panel__files {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.frame .fm-panel__files li {
-  display: flex;
-  justify-content: space-between;
-  padding: 7px 0;
-  border-top: 1px solid var(--sl-line);
-  font-size: 13.5px;
-}
-
-.frame .fm-panel__files li:first-child {
-  border-top: 0;
 }
 
 /* Close-ups of the real workspace screenshot */

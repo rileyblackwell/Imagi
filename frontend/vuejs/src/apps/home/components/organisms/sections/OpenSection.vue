@@ -1,7 +1,8 @@
 <!--
   Why build with Imagi, straight after the hero: what Imagi is in one line,
   then the three reasons. Each is its own painted tile, with the words and a
-  piece of the real app together (the Frame look, shared/styles/frame.css).
+  piece of the real app together; the open source one is words alone (the Frame
+  look, shared/styles/frame.css).
 -->
 <template>
   <section class="fm-sec scroll-mt-14">
@@ -25,7 +26,7 @@
             <h3>{{ card.title }}</h3>
             <p>{{ card.description }}</p>
           </div>
-          <ProductPanel :kind="card.panel" />
+          <ProductPanel v-if="card.panel" :kind="card.panel" />
         </li>
       </ul>
     </div>
@@ -60,7 +61,6 @@ export default defineComponent({
           title: 'Open and transparent',
           description:
             'Imagi is open source, so nothing’s hidden, you’re never locked in, and you’re free to change Imagi itself to make it your own.',
-          panel: 'repo',
           tone: 'lilac'
         }
       ]
