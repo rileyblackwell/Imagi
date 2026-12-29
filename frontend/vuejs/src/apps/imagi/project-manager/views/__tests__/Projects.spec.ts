@@ -102,7 +102,7 @@ describe('Projects (list)', () => {
     expect(link(wrapper, 'create-first-app')?.props('to')).toEqual({ name: 'project-create' })
   })
 
-  it('numbers the projects, most recently updated first', async () => {
+  it('gives each project its own lit card, most recently updated first', async () => {
     store.projects = [
       { id: 1, name: 'Older', updated_at: '2026-10-01T00:00:00Z' },
       { id: 2, name: 'Newer', updated_at: '2026-10-07T00:00:00Z' },
@@ -111,7 +111,10 @@ describe('Projects (list)', () => {
     await flushPromises()
     const rows = wrapper.findAll('.project-list .row')
     expect(rows.map((r) => r.find('.row__name').text())).toEqual(['Newer', 'Older'])
-    expect(rows.map((r) => r.find('.row__num').text())).toEqual(['01', '02'])
+    // One lit edge per app, none around the whole list, and no numbers
+    expect(wrapper.findAll('.project-list > li.lit-box')).toHaveLength(2)
+    expect(wrapper.find('.project-list').classes()).not.toContain('lit-box')
+    expect(wrapper.find('.project-list').text()).not.toMatch(/0[12]/)
     expect(wrapper.find('h2').text()).toContain('Your apps')
   })
 

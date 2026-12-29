@@ -1,10 +1,9 @@
 <!--
   ProjectCard.vue — one project in the list.
 
-  A numbered row in the projects panel (Frame look, the page's
-  styles/frame-projects.css draws the hairlines between rows): the library
-  reads as one list of businesses, most recently worked on first. The row
-  takes the panel's tint on hover; no lit name or arrow.
+  The inside of one app's card on the projects page. The page draws the card
+  itself, with its lit lower edge (.pm-item in styles/frame-projects.css). The
+  row takes a quiet tint on hover; no number, lit name or arrow.
 
   The row is a wrapper rather than one big link, because it holds two actions.
   The link stretches over the whole row with a pseudo-element, and the delete
@@ -14,20 +13,14 @@
 <template>
   <div
     v-if="project"
-    class="row group relative flex items-center gap-4 px-4 py-[14px] [transition:background-color_0.18s_ease] hover:bg-[color:var(--sl-chip-bg)] max-[640px]:gap-3"
+    class="row group relative flex items-center gap-4 px-5 py-4 [transition:background-color_0.18s_ease] hover:bg-[color:var(--sl-chip-bg)] max-[640px]:gap-3"
   >
-    <span
-      v-if="index"
-      class="row__num grid h-9 w-9 flex-none place-items-center rounded-[10px] text-[13px] font-semibold tabular-nums text-[color:var(--day-ink)]"
-      :style="{ background: tile }"
-      aria-hidden="true"
-    >{{ String(index).padStart(2, '0') }}</span>
     <!-- Stretched over the whole row (::after), so the name, the description
          and the space between them all open the project. -->
     <router-link
       :to="{ name: 'builder-workspace', params: { projectName: projectSlug(project) }}"
       class="row__link block min-w-0 flex-1 after:absolute after:inset-0 after:content-['']
-        focus-visible:![outline:none] focus-visible:after:rounded-[0.25rem] focus-visible:after:outline-offset-[-2px] focus-visible:after:[outline:2px_solid_var(--sl-focus)]"
+        focus-visible:![outline:none] focus-visible:after:rounded-[19px] focus-visible:after:outline-offset-[-2px] focus-visible:after:[outline:2px_solid_var(--sl-focus)]"
       :title="`Open ${project.name}`"
     >
       <span
@@ -69,17 +62,11 @@ import { updatedLabel } from '../../../utils/updatedLabel'
 
 const props = defineProps<{
   project?: Project;
-  /** Position in the list, shown as 01, 02, … */
-  index?: number;
 }>();
 
 const emit = defineEmits<{
   (e: 'delete', project: Project): void;
 }>();
-
-/** Each row's number sits on one of the homepage's paintings, in turn. */
-const PAINTINGS = ['dawn', 'sky', 'peach', 'lilac']
-const tile = computed(() => `var(--fm-art-${PAINTINGS[((props.index ?? 1) - 1) % PAINTINGS.length]})`)
 
 const updated = computed(() => updatedLabel(props.project?.updated_at))
 
