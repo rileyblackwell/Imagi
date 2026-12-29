@@ -57,6 +57,21 @@ describe('BaseNavbar', () => {
     w.unmount()
   })
 
+  it('settles its glass over the first stretch of scrolling, and always in an app shell', () => {
+    const under = (props: object, y: number) => {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
+      const w = mount(BaseNavbar, { props, global: { stubs: { ImagiLogo: true } } })
+      const value = w.find('nav').element.style.getPropertyValue('--under')
+      w.unmount()
+      return Number(value)
+    }
+    expect(under({}, 0)).toBe(0)
+    expect(under({}, 48)).toBe(0.5)
+    expect(under({}, 900)).toBe(1)
+    expect(under({ flush: true }, 0)).toBe(1)
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+  })
+
   it('is square in an app shell', () => {
     expect(rootClasses({ flush: true })).toContain('nav-slab--flush')
     expect(rootClasses()).not.toContain('nav-slab--flush')
