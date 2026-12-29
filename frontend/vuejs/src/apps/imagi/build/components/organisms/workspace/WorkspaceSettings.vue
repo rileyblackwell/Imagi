@@ -7,8 +7,8 @@
   (plan, theme, and the way to the rest of Settings).
 
   Models, AI accounts and usage are the same pieces Settings shows, so the
-  two always agree. Tabs sit in a column on the left; below sm they become a
-  row that scrolls sideways.
+  two always agree. Tabs sit in a column on the left; below md they become a
+  row that scrolls sideways, drawn like a Switch.
 -->
 <template>
   <Teleport to="body">
@@ -44,12 +44,12 @@
             </button>
           </div>
 
-          <div class="sm:grid sm:grid-cols-[10.5rem_minmax(0,1fr)]">
-            <div class="border-b sm:border-b-0 sm:border-r border-[color:var(--sl-line)] px-3 py-2 sm:py-3">
+          <div class="md:grid md:grid-cols-[10.5rem_minmax(0,1fr)]">
+            <div class="border-b md:border-b-0 md:border-r border-[color:var(--sl-line)] px-2 py-1 md:px-3 md:py-3">
               <div
                 role="tablist"
                 aria-label="Settings sections"
-                class="flex gap-1 overflow-x-auto [scrollbar-width:none] sm:flex-col sm:overflow-visible"
+                class="side-list flex gap-1 overflow-x-auto [scrollbar-width:none] md:flex-col md:overflow-visible"
                 aria-orientation="vertical"
               >
                 <button
@@ -61,12 +61,12 @@
                   :aria-selected="current === tab.id"
                   :aria-controls="`settings-pane-${tab.id}`"
                   :tabindex="current === tab.id ? 0 : -1"
-                  class="settings-tab iw-press shrink-0 flex items-center whitespace-nowrap rounded-[10px] h-9 px-3 text-[13px] text-left
+                  class="settings-tab iw-press shrink-0 flex items-center whitespace-nowrap rounded-[10px] h-10 md:h-9 px-3 text-[13px] text-left
                     [transition:background-color_var(--iw-dur-2,0.2s)_ease,color_var(--iw-dur-2,0.2s)_ease]
                     focus-visible:[outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
                   :class="current === tab.id
-                    ? 'bg-sl-chip-bg text-sl-text font-semibold'
-                    : 'text-sl-muted font-medium hover:text-sl-text hover:bg-sl-chip-bg'"
+                    ? 'md:bg-sl-chip-bg text-sl-text font-semibold'
+                    : 'text-sl-muted font-medium hover:text-sl-text md:hover:bg-sl-chip-bg'"
                   @click="current = tab.id"
                   @keydown="onTabKey"
                 >
@@ -79,7 +79,7 @@
               :id="`settings-pane-${current}`"
               role="tabpanel"
               :aria-labelledby="`settings-tab-${current}`"
-              class="iw-scroll max-h-[min(36rem,calc(100dvh-11rem))] sm:h-[min(36rem,calc(100dvh-11rem))] overflow-y-auto px-5 py-4"
+              class="iw-scroll max-h-[min(36rem,calc(100dvh-11rem))] md:h-[min(36rem,calc(100dvh-11rem))] overflow-y-auto px-5 py-4"
             >
               <template v-if="current === 'models'">
                 <p class="m-0 mb-4 text-[12px] leading-[1.45] text-sl-muted">

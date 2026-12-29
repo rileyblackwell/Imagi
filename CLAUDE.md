@@ -105,7 +105,8 @@ carries the class `frame`, which is where the tokens and type come from.
 Big is for a page's main step; add `btn--sm` in toolbars, rows and cards. A page
 places a button (`w-full`, `mt-3`) and never changes its height, padding, colour
 or type: `shared/styles/__tests__/buttons.spec.ts` fails if one does. Menu rows,
-side lists and links in a sentence are not buttons.
+side lists and links in a sentence are not buttons, but a side list
+(`side-list`, the Settings menus) is drawn like a Switch where it becomes a row.
 
 **Before any visual change** (a new page or component, restyling, colors, type,
 spacing, copy tone), read the artifact's `project/README.md` with the Artifact
