@@ -28,7 +28,7 @@
         </div>
       </section>
 
-      <div class="sl-wrap pb-[clamp(72px,9vw,120px)]">
+      <div class="sl-wrap pb-[clamp(104px,14vw,208px)]">
         <div class="ai-setup__body rise-item" style="animation-delay: 160ms">
           <AiAccountList heading-tag="h3" return-to="/imagi/connect">
             <template #title>

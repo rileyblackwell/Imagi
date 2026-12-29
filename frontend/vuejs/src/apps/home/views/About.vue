@@ -2,11 +2,9 @@
   About page — in the Frame look (shared/styles/frame.css).
 
   Deeper than the homepage, lighter than the docs. It tells the homepage's
-  story in the same order and words (why Imagi, 01 Build, 02 Deploy), then
-  what it costs. It borrows the homepage's shapes: section heads with the
-  headline on the left and its lede on the right, rows on a hairline, the
-  workspace in a painted frame, and the fact row. Light and dark follow the
-  site theme.
+  story in the same order, words and layout (why Imagi, 01 Build, 02 Deploy):
+  centred heads, wide painted frames, short columns split by space. Then what
+  it costs. Light and dark follow the site theme.
 -->
 <template>
   <div class="frame about-page">
@@ -30,11 +28,9 @@
       <!-- Why Imagi exists -->
       <section class="fm-sec">
         <div class="sl-wrap">
-          <div v-reveal class="fm-head">
-            <div>
-              <p class="fm-step"><span>Why Imagi</span></p>
-              <h2 class="sl-display sl-h2">App builders should be open and affordable</h2>
-            </div>
+          <div class="fm-mid">
+            <p class="fm-step"><span>Why Imagi</span></p>
+            <h2 class="sl-display sl-h2">App builders should be open and affordable</h2>
             <p class="sl-lede">
               AI app builders have shown that anyone can make software by describing it. Most
               are closed, and charging for AI at API prices means your usage runs out fast.
@@ -42,10 +38,10 @@
             </p>
           </div>
 
-          <ul v-reveal="{ delay: 60 }" :class="[row, 'grid-cols-4 max-[900px]:gap-y-6']">
-            <li v-for="(item, i) in principles" :key="item.title" :class="rowItem(i, 4)">
-              <h3 :class="rowTitle">{{ item.title }}</h3>
-              <p :class="rowBody">{{ item.body }}</p>
+          <ul class="fm-cols fm-cols--4">
+            <li v-for="item in principles" :key="item.title">
+              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <p>{{ item.body }}</p>
             </li>
           </ul>
         </div>
@@ -54,18 +50,16 @@
       <!-- 01 Build: a short brief, then keep building by asking -->
       <section class="fm-sec">
         <div class="sl-wrap">
-          <div v-reveal class="fm-head">
-            <div>
-              <p class="fm-step"><b>01</b><span>Build</span></p>
-              <h2 class="sl-display sl-h2">Build your app</h2>
-            </div>
+          <div class="fm-mid">
+            <p class="fm-step"><b>01</b><span>Build</span></p>
+            <h2 class="sl-display sl-h2">Build your app</h2>
             <p class="sl-lede">
               Describe your app in a few words and Imagi builds the first version. Then keep
               building by asking, with your own AI doing the work.
             </p>
           </div>
 
-          <div v-reveal="{ delay: 60 }" class="fm-sub">
+          <div class="fm-mid fm-mid--sub">
             <h3>Start with a short brief</h3>
             <p class="sl-lede">
               Name your app and say what it is and how it should work, in your own words. Pick a
@@ -73,15 +67,24 @@
             </p>
           </div>
 
-          <ol v-reveal="{ delay: 60 }" :class="[row, 'grid-cols-4 max-[900px]:gap-y-6']">
-            <li v-for="(item, i) in firstBuild" :key="item.title" :class="rowItem(i, 4)">
-              <span :class="label">{{ item.when }}</span>
-              <h3 :class="rowTitle">{{ item.title }}</h3>
-              <p :class="rowBody">{{ item.body }}</p>
+          <ArtFrame
+            tone="peach"
+            narrow
+            src="/product/create-an-app.webp"
+            alt="The Imagi Create an app page for Ticker Insights: the app's name as the headline, its first three steps checked off, and a live preview of the app beside them with the Create app button."
+            :width="1160"
+            :height="748"
+          />
+
+          <ol class="fm-cols fm-cols--4">
+            <li v-for="item in firstBuild" :key="item.title">
+              <p class="fm-label">{{ item.when }}</p>
+              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <p>{{ item.body }}</p>
             </li>
           </ol>
 
-          <div v-reveal class="fm-sub">
+          <div class="fm-mid fm-mid--sub">
             <h3>Keep building by asking</h3>
             <p class="sl-lede">
               Ask for changes in plain words. A coordinator plans the work, threads build it side
@@ -89,17 +92,7 @@
             </p>
           </div>
 
-          <ul v-reveal="{ delay: 60 }" :class="[row, 'grid-cols-3 gap-y-0']">
-            <li v-for="(item, i) in workspace" :key="item.title" :class="rowItem(i, 3)">
-              <h3 :class="rowTitle">{{ item.title }}</h3>
-              <p :class="rowBody">{{ item.body }}</p>
-            </li>
-          </ul>
-
-          <!-- The workspace in a painted frame, as on Home -->
           <ArtFrame
-            v-reveal="{ delay: 120 }"
-            class="mt-[clamp(48px,6vw,72px)]"
             tone="lilac"
             narrow
             src="/product/workspace-chat.webp"
@@ -107,28 +100,37 @@
             :width="1389"
             :height="868"
           />
+
+          <ul class="fm-cols">
+            <li v-for="item in workspace" :key="item.title">
+              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <p>{{ item.body }}</p>
+            </li>
+          </ul>
         </div>
       </section>
 
       <!-- 02 Deploy -->
       <section class="fm-sec">
         <div class="sl-wrap">
-          <div v-reveal class="fm-head">
-            <div>
-              <p class="fm-step"><b>02</b><span>Deploy</span></p>
-              <h2 class="sl-display sl-h2">Put it online, simply</h2>
-            </div>
+          <div class="fm-mid">
+            <p class="fm-step"><b>02</b><span>Deploy</span></p>
+            <h2 class="sl-display sl-h2">Put it online, simply</h2>
             <p class="sl-lede">
               When your app is ready, one click puts it online with its own link. Building is free,
               and a monthly plan keeps your apps running.
             </p>
           </div>
 
-          <ul v-reveal="{ delay: 60 }" :class="[row, 'grid-cols-4 max-[900px]:gap-y-6']">
-            <li v-for="(item, i) in deploy" :key="item.title" :class="rowItem(i, 4)">
-              <span :class="label">{{ item.when }}</span>
-              <h3 :class="rowTitle">{{ item.title }}</h3>
-              <p :class="rowBody">{{ item.body }}</p>
+          <ArtFrame tone="dawn">
+            <DeployMap />
+          </ArtFrame>
+
+          <ul class="fm-cols fm-cols--4">
+            <li v-for="item in deploy" :key="item.title">
+              <p class="fm-label">{{ item.when }}</p>
+              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <p>{{ item.body }}</p>
             </li>
           </ul>
         </div>
@@ -137,38 +139,25 @@
       <!-- What it costs -->
       <section class="fm-sec">
         <div class="sl-wrap">
-          <div v-reveal class="fm-head">
-            <div>
-              <p class="fm-step"><span>Good to know</span></p>
-              <h2 class="sl-display sl-h2">What it costs</h2>
-            </div>
+          <div class="fm-mid">
+            <p class="fm-step"><span>Good to know</span></p>
+            <h2 class="sl-display sl-h2">What it costs</h2>
             <p class="sl-lede">
               Building on Imagi is free. You build with the AI subscription you already pay for,
               so there&rsquo;s no extra AI bill. A monthly plan, from $10, keeps your apps online.
             </p>
           </div>
 
-          <!-- The homepage's fact row: three centred cells between two hairlines -->
-          <dl
-            v-reveal="{ delay: 60 }"
-            class="m-0 grid grid-cols-3 border-y border-y-sl-line max-[900px]:grid-cols-1"
-          >
-            <div
-              v-for="(fact, i) in facts"
-              :key="fact.label"
-              class="flex min-w-0 flex-col items-center gap-3 px-[clamp(16px,2.4vw,32px)] py-[clamp(32px,4vw,44px)] text-center"
-              :class="{
-                'border-l border-l-sl-line max-[900px]:border-t max-[900px]:border-t-sl-line max-[900px]:[border-left:0]':
-                  i > 0
-              }"
-            >
-              <dt :class="label">{{ fact.label }}</dt>
+          <!-- Three facts, each led by one large word -->
+          <dl class="fm-cols text-center">
+            <div v-for="fact in facts" :key="fact.label">
+              <dt class="text-[14px] font-medium text-sl-muted">{{ fact.label }}</dt>
               <!-- m and font-weight are important: .sl-display sets them -->
               <dd
-                class="sl-display !m-0 text-[length:clamp(44px,5.2vw,64px)] !font-medium leading-none
-                  tracking-[-0.04em] tabular-nums"
+                class="sl-display !mx-0 !mb-4 !mt-3 text-[length:clamp(44px,5.2vw,64px)] !font-medium leading-none
+                  tracking-[-0.04em]"
               >{{ fact.value }}</dd>
-              <p class="m-0 max-w-[30ch] text-[15px] text-sl-muted text-pretty">{{ fact.caption }}</p>
+              <p class="!mx-auto max-w-[30ch]">{{ fact.caption }}</p>
             </div>
           </dl>
         </div>
@@ -190,16 +179,16 @@ import { defineComponent } from 'vue'
 import { DefaultLayout } from '@/shared/layouts'
 import { ClosingSection } from '@/apps/home/components/organisms/sections'
 import ArtFrame from '@/apps/home/components/atoms/media/ArtFrame.vue'
-import reveal from '@/apps/home/directives/reveal'
+import DeployMap from '@/apps/home/components/molecules/DeployMap.vue'
 
 export default defineComponent({
   name: 'About',
   components: {
     DefaultLayout,
     ClosingSection,
-    ArtFrame
+    ArtFrame,
+    DeployMap
   },
-  directives: { reveal },
   setup() {
     // The homepage's three reasons, plus who Imagi is for
     const principles = [
@@ -240,30 +229,7 @@ export default defineComponent({
       { label: 'Source code', value: 'Open', caption: 'MIT licensed and public on GitHub.' }
     ]
 
-    // The homepage's step row: items on one hairline, divided by vertical
-    // hairlines. Four or three across, two at 900px and below, one at 560px.
-    const row = 'm-0 grid list-none border-t border-t-sl-line p-0 max-[900px]:grid-cols-2 max-[560px]:grid-cols-1'
-    const label = 'text-[14px] font-medium text-sl-muted'
-    const rowTitle = 'about-row__title m-0 text-[18px] font-semibold tracking-[-0.01em] text-sl-text'
-    const rowBody = 'm-0 text-[15px] text-sl-muted text-pretty'
-
-    // An item that starts a row drops its left hairline and padding. Every
-    // wrapped row (at 3 cols, 2 cols <= 900px, or 1 col <= 560px) gets its
-    // own top hairline so the grid rhythm stays consistent at every width.
-    const rowItem = (i, across) => [
-      'flex min-w-0 flex-col gap-2 px-[clamp(16px,2vw,28px)] pt-6 max-[560px]:pl-0 max-[560px]:pr-0 max-[560px]:[border-left:0]',
-      across === 3 ? 'pb-7' : 'pb-6',
-      (across === 3 ? i % 3 === 0 : i === 0) ? 'pl-0 [border-left:0]' : 'border-l border-l-sl-line',
-      i % 2 === 0
-        ? 'max-[900px]:pl-0 max-[900px]:[border-left:0]'
-        : 'max-[900px]:pl-[clamp(16px,2vw,28px)] max-[900px]:[border-left:1px_solid_var(--sl-line)]',
-      across === 3 && i >= 3 && 'border-t border-t-sl-line',
-      across === 3 && i === 2 && 'max-[900px]:border-t max-[900px]:border-t-sl-line',
-      across === 4 && i >= 2 && 'max-[900px]:border-t max-[900px]:border-t-sl-line',
-      i === 1 && 'max-[560px]:border-t max-[560px]:border-t-sl-line'
-    ]
-
-    return { principles, firstBuild, workspace, deploy, facts, row, label, rowTitle, rowBody, rowItem }
+    return { principles, firstBuild, workspace, deploy, facts }
   }
 })
 </script>

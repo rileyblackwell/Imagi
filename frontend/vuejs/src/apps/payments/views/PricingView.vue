@@ -9,7 +9,8 @@
   what you deploy. The paid cards' buttons stay disabled unless the backend
   says checkout is on (GET /v1/payments/plans/), in which case they open
   Stripe Checkout for the plan's price. Then how building and deploying are
-  paid for, as homepage section heads. Light and dark follow the site theme
+  paid for, side by side. Sections open like the homepage's: a hairline, then
+  a centred head. Light and dark follow the site theme
   through the --sl-* and --fm-* tokens.
 -->
 <template>
@@ -17,7 +18,7 @@
     <div class="pricing-page relative min-h-screen">
 
       <!-- Opener -->
-      <section class="sl-opener !pb-[clamp(36px,5vw,56px)]">
+      <section class="sl-opener">
         <div class="sl-wrap sl-opener__inner">
           <p class="sl-eyebrow pricing-rise">Pricing</p>
           <!-- mt is important: .sl-display zeroes the margin -->
@@ -42,7 +43,7 @@
         <h2 class="sr-only">Plans</h2>
         <!-- Four plans: four across on wide screens, two on tablets, one on phones -->
         <div
-          class="tiers mx-auto mt-[clamp(8px,2vw,24px)] grid max-w-[76rem] grid-cols-4 items-stretch gap-5
+          class="tiers mx-auto grid max-w-[76rem] grid-cols-4 items-stretch gap-5
             max-[1100px]:max-w-[52rem] max-[1100px]:grid-cols-2 max-[640px]:max-w-[26rem] max-[640px]:grid-cols-1
             max-[640px]:gap-4"
         >
@@ -70,13 +71,17 @@
           class="mx-auto mb-0 mt-8 max-w-[640px] text-center text-[15px] text-sl-bad text-pretty"
           data-testid="pricing-checkout-error"
         >{{ checkoutError }}</p>
+      </div>
 
-        <!-- Compare plans: one row per difference, on a product panel.
-             Scrolls sideways on phones rather than squeezing four columns
-             into a narrow screen. -->
-        <div class="mx-auto mt-[clamp(72px,9vw,120px)] max-w-[76rem]">
-          <h2 class="sl-display sl-h2">Compare plans</h2>
-          <div class="compare lit-box mt-[clamp(24px,3vw,36px)]">
+      <!-- Compare plans: one row per difference, on a product panel.
+           Scrolls sideways on phones rather than squeezing four columns
+           into a narrow screen. -->
+      <section class="fm-sec mt-[clamp(104px,14vw,208px)]">
+        <div class="sl-wrap">
+          <div class="fm-mid">
+            <h2 class="sl-display sl-h2">Compare plans</h2>
+          </div>
+          <div class="compare lit-box">
             <div class="overflow-x-auto rounded-[inherit]">
               <table>
                 <caption class="sr-only">What each plan includes</caption>
@@ -96,17 +101,15 @@
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- How building and deploying are paid for: homepage section heads,
-           the headline on the left and its lede on the right -->
-      <section class="fm-sec pb-[clamp(72px,9vw,120px)]">
-        <div class="sl-wrap">
-          <div v-for="(item, i) in howItWorks" :key="item.title" class="fm-head">
-            <div>
-              <p class="fm-step"><b>{{ String(i + 1).padStart(2, '0') }}</b><span>{{ item.eyebrow }}</span></p>
-              <h2 class="sl-display sl-h2">{{ item.title }}</h2>
-            </div>
+      <!-- How building and deploying are paid for: two centred heads, side by
+           side where there is room -->
+      <section class="fm-sec">
+        <div class="sl-wrap grid gap-[clamp(72px,8vw,104px)] min-[960px]:grid-cols-2">
+          <div v-for="(item, i) in howItWorks" :key="item.title" class="fm-mid !mb-0 content-start">
+            <p class="fm-step"><b>{{ String(i + 1).padStart(2, '0') }}</b><span>{{ item.eyebrow }}</span></p>
+            <h2 class="sl-display sl-h2">{{ item.title }}</h2>
             <p class="sl-lede">{{ item.body }}</p>
           </div>
         </div>

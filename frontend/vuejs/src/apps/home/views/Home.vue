@@ -8,7 +8,7 @@
   Quiet and spacious: modest type in Instrument Sans, a rounded prompt box,
   and every picture set in a large painted frame with room around it. Small
   pieces of the real app stand in for icons. It follows the site theme — white
-  in light, near-black with dusk-coloured frames in dark.
+  in light, near-black in dark, with the frames in daylight colours in both.
 
   The look is shared/styles/frame.css, as on every page.
 -->
@@ -21,7 +21,6 @@
         <FeaturesSection />
         <DeploySection />
         <ClosingSection
-          class="fm-closing"
           eyebrow=""
           title="Build your app the open way"
           description="Describe your idea in a sentence, and Imagi starts building it."

@@ -3,9 +3,9 @@
  *
  * The docs are long-form reading, so the page is one quiet column: a reading
  * measure of about 70 characters, Instrument Sans headings at weight 500 with
- * tight tracking, sections split by hairlines, and cards drawn like the
- * homepage's product panels (flat surface, one hairline, a soft drop). No
- * coral, no glow, no uppercase labels.
+ * tight tracking, sections split by hairlines, and short points set in
+ * columns split by space, as under the homepage's frames. Only a card that is a
+ * link is drawn as a box. No coral, no glow, no uppercase labels.
  *
  * Everything here hangs off the layout's root, `.frame
  * .docs-frame`, so it reads the Frame tokens (--sl-*, --fm-*) and follows the
@@ -59,9 +59,9 @@
 
 /* Masthead: a quiet label, the page title, its lede, then a hairline */
 .docs-frame .docs-header {
-  padding-bottom: clamp(32px, 4vw, 44px);
-  margin-bottom: clamp(40px, 5vw, 56px);
-  border-bottom: 1px solid var(--sl-line);
+  padding-bottom: clamp(56px, 6vw, 80px);
+  margin-bottom: clamp(56px, 6vw, 80px);
+  border-bottom: 1px solid var(--sl-line-strong);
 }
 
 .docs-frame .docs-header .sl-eyebrow {
@@ -86,9 +86,9 @@
 
 /* Sections: each after the first opens on a hairline */
 .docs-frame .docs-section + .docs-section {
-  margin-top: clamp(48px, 6vw, 64px);
-  padding-top: clamp(40px, 5vw, 52px);
-  border-top: 1px solid var(--sl-line);
+  margin-top: clamp(56px, 6vw, 80px);
+  padding-top: clamp(56px, 6vw, 80px);
+  border-top: 1px solid var(--sl-line-strong);
 }
 
 .docs-frame .docs-h2 {
@@ -227,7 +227,12 @@
 .docs-frame .docs-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 36px 40px;
+}
+
+/* Links are boxes, so they sit closer */
+.docs-frame .docs-cards:has(.docs-card--link) {
+  gap: 16px;
 }
 
 @container (min-width: 520px) {
@@ -242,18 +247,13 @@
   }
 }
 
-/* The product panel's shape: flat surface, one hairline, a soft drop */
+/* A point in words: no box, only the space around it */
 .docs-frame .docs-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 18px 18px 20px;
-  border: 1px solid var(--sl-line);
-  border-radius: 18px;
-  background: var(--sl-surface);
-  box-shadow: var(--sl-card-shadow);
   color: var(--sl-muted);
-  font-size: 14.5px;
+  font-size: 15.5px;
   line-height: 1.55;
 }
 
@@ -262,12 +262,12 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .docs-frame .docs-card__title {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -310,8 +310,15 @@
   padding-bottom: 0;
 }
 
-/* A card that is a link: the hairline darkens and the drop deepens */
+/* A card that is a link is a panel: flat surface, one hairline, a soft drop.
+   On hover the hairline darkens and the drop deepens. */
 .docs-frame .docs-card--link {
+  padding: 22px 22px 26px;
+  border: 1px solid var(--sl-line);
+  border-radius: 20px;
+  background: var(--sl-surface);
+  box-shadow: var(--sl-card-shadow);
+  font-size: 15px;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 

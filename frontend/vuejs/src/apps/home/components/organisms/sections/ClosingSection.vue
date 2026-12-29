@@ -9,12 +9,12 @@
 -->
 <template>
   <section
-    class="relative isolate overflow-hidden pb-[clamp(90px,11vw,150px)] pt-[clamp(110px,14vw,190px)] text-center"
+    class="fm-closing isolate overflow-hidden text-center"
   >
     <div class="sl-wrap">
       <div v-reveal class="sl-head">
         <p v-if="eyebrow" class="sl-eyebrow">{{ eyebrow }}</p>
-        <h2 class="sl-display sl-h2 !text-[length:clamp(42px,6.4vw,88px)]">
+        <h2 class="sl-display sl-h2">
           {{ title }}
         </h2>
         <p class="sl-lede">{{ description }}</p>

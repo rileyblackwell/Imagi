@@ -63,7 +63,7 @@
             </section>
 
             <!-- The steps on the left, the app pinned on the right -->
-            <section class="relative pb-[clamp(72px,9vw,112px)]">
+            <section class="relative pb-[clamp(104px,14vw,208px)]">
               <!-- The four steps on the left; on the right, the app as it is being
                    described, pinned under the navbar while the steps scroll,
                    with the button that creates it. One column below 960px,
@@ -349,7 +349,7 @@ const atProjectLimit = computed(() =>
 )
 
 // Shared class lists. The opener is left-aligned: the way back, then the title.
-const OPENER = 'sl-opener !pb-[clamp(36px,5vw,56px)]'
+const OPENER = 'sl-opener !pb-[clamp(48px,6vw,80px)]'
 const FIELD_ERROR = 'text-[13px] leading-[1.5] text-sl-bad'
 const CREATE_FOOT = 'pm-studio__foot flex flex-wrap items-center gap-x-[1.25rem] gap-y-[0.75rem]'
 

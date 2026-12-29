@@ -38,7 +38,7 @@
     <div class="fixed inset-0 pointer-events-none z-0 bg-sl-bg" aria-hidden="true"></div>
 
     <div class="min-h-screen relative">
-      <div class="docs-content relative z-10 px-6 pt-10 pb-20 md:px-8 md:pt-12 lg:px-12 lg:pt-16 lg:pb-28">
+      <div class="docs-content relative z-10 px-6 pt-12 pb-24 md:px-8 md:pt-16 lg:px-12 lg:pt-20 lg:pb-36">
         <slot></slot>
       </div>
     </div>

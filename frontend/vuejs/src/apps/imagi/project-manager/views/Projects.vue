@@ -32,7 +32,7 @@
 
           <!-- Signed out: the page's own opening statement -->
           <section v-if="showAuthError" :class="OPENER">
-            <div class="sl-wrap flex flex-col items-start gap-[14px]">
+            <div class="sl-wrap sl-opener__inner">
               <p class="rise-item sl-eyebrow">Your apps</p>
               <h1 class="rise-item sl-display sl-h1" style="animation-delay: 60ms">
                 Projects
@@ -47,7 +47,7 @@
           <!-- Signed out -->
           <section v-if="showAuthError" class="relative pb-20 md:pb-28">
             <div class="sl-wrap">
-              <div class="rise-item pm-panel pm-signin lit-box" style="animation-delay: 90ms">
+              <div class="rise-item pm-panel pm-signin lit-box mx-auto" style="animation-delay: 90ms">
                 <p class="pm-panel__title">Signed out</p>
                 <h2 class="pm-signin__title">Sign in to see your projects</h2>
                 <p class="pm-signin__text">
@@ -80,14 +80,14 @@
 
             <!-- The page's opening: its name, and the way to start a new app -->
             <section :class="OPENER">
-              <div class="sl-wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-                <div class="flex flex-col items-start gap-[14px]">
+              <div class="sl-wrap sl-opener__inner !gap-8">
+                <div class="flex flex-col items-center gap-5">
                   <h1 class="rise-item sl-display sl-h1">Projects</h1>
                   <p class="rise-item sl-lede" style="animation-delay: 60ms">
                     Open an app to keep building it, or start a new one.
                   </p>
                 </div>
-                <div class="rise-item flex flex-col items-start gap-2" style="animation-delay: 120ms">
+                <div class="rise-item flex flex-col items-center gap-2" style="animation-delay: 120ms">
                   <p
                     v-if="atProjectLimit"
                     class="create-note--limit max-w-[34ch] text-[14px] leading-[1.5] text-sl-muted"
@@ -110,7 +110,7 @@
             </section>
 
             <!-- Your projects -->
-            <section class="relative pb-[clamp(80px,10vw,128px)]">
+            <section class="relative pb-[clamp(104px,14vw,208px)]">
               <div class="sl-wrap">
                 <div
                   class="rise-item flex flex-wrap items-center justify-between gap-x-8 gap-y-[1.1rem] pb-5"
@@ -270,7 +270,7 @@ const atProjectLimit = computed(() =>
 )
 
 // Shared class lists.
-const OPENER = 'sl-opener !pb-[clamp(36px,5vw,56px)]'
+const OPENER = 'sl-opener !pb-[clamp(48px,6vw,80px)]'
 const STATE = 'pm-panel pm-state items-center gap-[0.7rem] text-[14px] text-sl-muted'
 const STATE_MESSAGE = 'm-0 text-pretty text-[14px] leading-[1.6] text-[color:var(--sl-muted)]'
 

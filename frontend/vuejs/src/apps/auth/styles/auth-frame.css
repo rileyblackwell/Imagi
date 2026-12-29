@@ -21,13 +21,13 @@
   min-height: 100svh;
   align-items: center;
   justify-content: center;
-  padding: calc(56px + clamp(28px, 7vh, 80px)) 16px clamp(48px, 8vh, 96px);
+  padding: calc(56px + clamp(48px, 10vh, 112px)) 16px clamp(72px, 12vh, 128px);
 }
 
 .auth-frame .auth-panel {
   width: 100%;
-  max-width: 420px;
-  padding: 28px;
+  max-width: 440px;
+  padding: 36px;
   border: 1px solid var(--sl-line);
   border-radius: 20px;
   background: var(--sl-surface);
@@ -45,7 +45,7 @@
 }
 
 .auth-frame .auth-head {
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 .auth-frame .auth-title {
