@@ -27,7 +27,12 @@ describe('SubscriptionTierCard', () => {
     expect(wrapper.find('.tier__limits dd').text()).toBe('Up to $10 a month')
   })
 
-  it('leaves the allowance box out when a plan has none', () => {
+  it('sets the allowance straight on the card, not on a painting', () => {
+    const limits = mount(SubscriptionTierCard, { props: free }).find('.tier__limits')
+    expect(limits.classes()).not.toContain('on-paint')
+  })
+
+  it('leaves the allowance out when a plan has none', () => {
     const wrapper = mount(SubscriptionTierCard, { props: { name: 'Pro', price: 25, features: ['Details coming soon'] } })
     expect(wrapper.find('.tier__limits').exists()).toBe(false)
   })
