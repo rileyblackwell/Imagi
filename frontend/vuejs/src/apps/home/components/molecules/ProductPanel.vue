@@ -23,12 +23,6 @@
     </svg>
   </div>
 
-  <div v-else-if="kind === 'services'" class="fm-panel fm-panel--services" aria-hidden="true">
-    <div class="fm-panel__service"><b>ticker-insights</b><span class="fm-panel__ok">Online</span></div>
-    <i class="fm-panel__link"></i>
-    <div class="fm-panel__service"><b>Postgres</b><span class="fm-panel__ok">Online</span></div>
-  </div>
-
   <div v-else class="fm-panel" :class="`fm-panel--${kind}`" aria-hidden="true">
     <template v-if="kind === 'ai'">
       <p class="fm-panel__title">Your AI accounts</p>
@@ -50,19 +44,13 @@
         <span class="fm-panel__btn">Yes</span><span class="fm-panel__btn fm-panel__btn--quiet">Change it</span>
       </div>
     </template>
-
-    <template v-else-if="kind === 'costs'">
-      <div class="fm-panel__row"><span class="fm-panel__muted">Building</span><b>Free</b></div>
-      <div class="fm-panel__row"><span class="fm-panel__muted">Connecting your AI</span><b>Free</b></div>
-      <div class="fm-panel__row"><span class="fm-panel__muted">Your app online</span><b>Monthly plan</b></div>
-    </template>
   </div>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
 
-export const PANEL_KINDS = ['ai', 'deploy', 'ask', 'threads', 'browser', 'services', 'costs']
+export const PANEL_KINDS = ['ai', 'deploy', 'ask', 'threads', 'browser']
 
 export default defineComponent({
   name: 'ProductPanel',

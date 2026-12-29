@@ -1,7 +1,7 @@
 <!--
   Step 02 — Deploy: one click puts your app online, and a monthly plan keeps
   it running (the Frame look, shared/styles/frame.css). A painted frame shows the
-  app and its database online and what costs what; the three points
+  app online as a diagram, a frontend, a backend and Postgres; the three points
   underneath name where it's hosted, how it's paid for, and importing a
   project later. Prices live on the pricing page. It is laid out like Build:
   a centred head, a painted frame, then three columns.
@@ -19,10 +19,7 @@
       </div>
 
       <ArtFrame tone="dawn">
-        <div class="fm-float">
-          <ProductPanel kind="services" />
-          <ProductPanel kind="costs" />
-        </div>
+        <DeployMap />
       </ArtFrame>
 
       <ul class="fm-cols">
@@ -39,11 +36,11 @@
 <script>
 import { defineComponent } from 'vue'
 import ArtFrame from '@/apps/home/components/atoms/media/ArtFrame.vue'
-import ProductPanel from '@/apps/home/components/molecules/ProductPanel.vue'
+import DeployMap from '@/apps/home/components/molecules/DeployMap.vue'
 
 export default defineComponent({
   name: 'DeploySection',
-  components: { ArtFrame, ProductPanel },
+  components: { ArtFrame, DeployMap },
   props: {
     plans: {
       type: Array,

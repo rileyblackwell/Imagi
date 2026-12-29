@@ -51,6 +51,7 @@
 
   /* The painted frames: soft pools of colour, one palette per frame */
   --fm-shot-shadow: 0 40px 80px -30px rgba(40, 20, 10, 0.55);
+  --fm-ink: #141414; /* words and lines straight on the paint, in both themes */
   --fm-shine: #ffffff;
   --fm-drop: rgba(20, 20, 40, 0.26);
 
@@ -98,23 +99,24 @@
   --sl-prompt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 48px -16px rgba(0, 0, 0, 0.8);
   --sl-prompt-shadow-focus: 0 0 0 4px rgba(255, 255, 255, 0.08), 0 16px 48px -16px rgba(0, 0, 0, 0.85);
 
-  /* The same frames at dusk */
+  /* The same daylight colours, a little richer so they hold against black */
   --fm-shot-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
+  --fm-ink: #141414;
   --fm-shine: rgba(255, 255, 255, 0.22);
   --fm-drop: rgba(0, 0, 0, 0.8);
 
-  --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #7a3a2c, transparent 60%),
-    radial-gradient(55% 70% at 85% 25%, #3d3270, transparent 62%),
-    radial-gradient(70% 80% at 60% 100%, #6e4a18, transparent 60%), #2a1d22;
-  --fm-art-sky: radial-gradient(60% 80% at 80% 15%, #1f4a74, transparent 60%),
-    radial-gradient(55% 70% at 10% 70%, #1e4d3a, transparent 62%),
-    radial-gradient(60% 70% at 70% 100%, #3b3266, transparent 60%), #151d2a;
-  --fm-art-peach: radial-gradient(60% 80% at 20% 10%, #6e4a22, transparent 60%),
-    radial-gradient(55% 70% at 90% 60%, #7a3326, transparent 62%),
-    radial-gradient(60% 70% at 30% 100%, #6a2e4a, transparent 60%), #261a1c;
-  --fm-art-lilac: radial-gradient(60% 80% at 85% 10%, #40357a, transparent 60%),
-    radial-gradient(55% 70% at 10% 40%, #1f4670, transparent 62%),
-    radial-gradient(60% 70% at 60% 100%, #1f5240, transparent 60%), #1a1b2c;
+  --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #ffa67d, transparent 60%),
+    radial-gradient(55% 70% at 85% 25%, #a994ff, transparent 62%),
+    radial-gradient(70% 80% at 60% 100%, #ffc852, transparent 60%), #eeb29c;
+  --fm-art-sky: radial-gradient(60% 80% at 80% 15%, #7fc0ff, transparent 60%),
+    radial-gradient(55% 70% at 10% 70%, #a2dfba, transparent 62%),
+    radial-gradient(60% 70% at 70% 100%, #cfbcff, transparent 60%), #b2d0ea;
+  --fm-art-peach: radial-gradient(60% 80% at 20% 10%, #ffcb8c, transparent 60%),
+    radial-gradient(55% 70% at 90% 60%, #ff8a6d, transparent 62%),
+    radial-gradient(60% 70% at 30% 100%, #f29dc0, transparent 60%), #f0b59f;
+  --fm-art-lilac: radial-gradient(60% 80% at 85% 10%, #b09eff, transparent 60%),
+    radial-gradient(55% 70% at 10% 40%, #8bcaff, transparent 62%),
+    radial-gradient(60% 70% at 60% 100%, #aee6c4, transparent 60%), #bec3ee;
 
   color-scheme: dark;
 }
@@ -492,25 +494,118 @@
   padding: 0 2px 3px;
 }
 
-/* Two product panels side by side in one frame as tall as a screenshot's */
-.frame .fm-float {
+/* The Deploy diagram: three cards joined by lines, with a pulse running along
+   each line. The cards step down and up across a wide screen, and stack on a
+   phone. */
+.frame .fm-map {
   display: grid;
-  gap: 20px;
   justify-items: center;
   width: 100%;
+  padding-block: 12px;
+}
+
+.frame .fm-map__node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.frame .fm-map__node b,
+.frame .fm-map__node .fm-panel__muted {
+  display: block;
+}
+
+.frame .fm-map__node b {
+  font-size: 15px;
+}
+
+.frame .fm-map__node .fm-panel__ok {
+  margin-left: auto;
+}
+
+.frame .fm-map__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--sl-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.frame .fm-map__link {
+  width: 20px;
+  height: 44px;
+  overflow: visible;
+}
+
+.frame .fm-map__link path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.frame .fm-map__wire {
+  stroke: color-mix(in srgb, var(--fm-ink) 34%, transparent);
+}
+
+.frame .fm-map__flow {
+  stroke: var(--fm-ink);
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 14;
+  animation: fm-flow 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.frame .fm-map__link:nth-child(4) .fm-map__flow {
+  animation-delay: 0.5s;
+}
+
+.frame .fm-map__wire--across {
+  display: none;
+}
+
+@keyframes fm-flow {
+  60%,
+  100% {
+    stroke-dashoffset: -101;
+  }
 }
 
 @media (min-width: 960px) {
-  .frame .fm-float {
-    grid-template-columns: auto auto;
+  .frame .fm-map {
+    --step: 56px;
+    grid-template-columns: minmax(0, 270px) minmax(48px, 120px) minmax(0, 270px) minmax(48px, 120px) minmax(0, 270px);
     align-items: center;
     justify-content: center;
-    gap: 72px;
     min-height: 470px;
   }
-  .frame .fm-float .fm-panel {
-    width: 340px;
-    zoom: 1.25;
+  .frame .fm-map__node {
+    padding: 22px 20px;
+    translate: 0 calc(-1 * var(--step));
+  }
+  .frame .fm-map__node:nth-child(3) {
+    translate: 0 var(--step);
+  }
+  .frame .fm-map__link {
+    width: 100%;
+    height: calc(2 * var(--step));
+  }
+  .frame .fm-map__link:nth-child(4) {
+    scale: 1 -1;
+  }
+  .frame .fm-map__wire--across {
+    display: inline;
+  }
+  .frame .fm-map__wire--down {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame .fm-map__flow {
+    display: none;
   }
 }
 
@@ -532,6 +627,7 @@
 
 .frame .fm-tile__words {
   justify-self: start;
+  color: var(--fm-ink);
 }
 
 .frame .fm-tile__words h3 {
@@ -546,7 +642,7 @@
 .frame .fm-tile__words p {
   margin: 10px 0 0;
   max-width: 44ch;
-  color: color-mix(in srgb, var(--sl-text) 82%, transparent);
+  color: color-mix(in srgb, var(--fm-ink) 84%, transparent);
   font-size: 17px;
   line-height: 1.55;
   text-wrap: pretty;
@@ -707,34 +803,6 @@
 .frame .fm-panel__buttons {
   display: flex;
   gap: 8px;
-}
-
-.frame .fm-panel--services {
-  display: grid;
-  grid-template-columns: 1fr 28px 1fr;
-  align-items: center;
-  max-width: 360px;
-}
-
-.frame .fm-panel__service {
-  padding: 12px;
-  border: 1px solid var(--sl-line);
-  border-radius: 12px;
-  background: var(--sl-chip-bg);
-}
-
-.frame .fm-panel__service b {
-  display: block;
-  margin-bottom: 8px;
-  overflow: hidden;
-  font-size: 13.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.frame .fm-panel__link {
-  height: 0;
-  border-top: 2px dashed var(--sl-line);
 }
 
 /* Close-ups of the real workspace screenshot */
