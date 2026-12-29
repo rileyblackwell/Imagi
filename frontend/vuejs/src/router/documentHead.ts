@@ -1,4 +1,4 @@
-const DEFAULT_TITLE = 'Imagi — The Open Source AI App Builder'
+const DEFAULT_TITLE = 'Imagi — The Easiest Way to Build and Deploy Apps'
 const DEFAULT_DESCRIPTION =
   'Imagi is the easiest way to build and deploy apps. Describe a website or web app, build it free with the AI you already use, and put it online in one click.'
 

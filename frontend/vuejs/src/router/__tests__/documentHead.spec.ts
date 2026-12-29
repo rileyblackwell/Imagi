@@ -18,10 +18,10 @@ describe('applyRouteHead', () => {
       { title: 'Home', description: 'Home page summary.' },
       'home',
     )
-    expect(document.title).toBe('Imagi — The Open Source AI App Builder')
+    expect(document.title).toBe('Imagi — The Easiest Way to Build and Deploy Apps')
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Home page summary.')
     expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
-      'Imagi — The Open Source AI App Builder',
+      'Imagi — The Easiest Way to Build and Deploy Apps',
     )
     expect(document.querySelector('meta[name="twitter:description"]')?.getAttribute('content')).toBe(
       'Home page summary.',
