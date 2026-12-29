@@ -2,7 +2,7 @@
      ../layouts/payStage.ts). -->
 <template>
   <PaymentLayout>
-    <div class="editorial payment-success-view">
+    <div class="payment-success-view">
       <section :class="pay.stage">
         <div :class="pay.inner">
           <div v-if="isLoading" class="pay-rise">

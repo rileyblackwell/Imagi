@@ -6,11 +6,10 @@
   and an unknown section goes back to Profile.
 -->
 <template>
-  <div class="spotlight frame-page settings-page">
+  <div class="frame settings-page">
   <DefaultLayout>
-    <div class="editorial relative min-h-screen">
+    <div class="relative min-h-screen">
       <section class="sl-opener !pb-[clamp(20px,3vw,32px)]">
-        <div class="sl-spot" aria-hidden="true"></div>
         <div class="sl-wrap flex flex-col items-start gap-[14px]">
           <h1 class="sl-display rise-item m-0 text-[clamp(36px,5vw,56px)] leading-[1.04] tracking-[-0.035em]">Settings</h1>
         </div>

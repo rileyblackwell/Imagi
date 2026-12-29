@@ -21,9 +21,9 @@ describe('NotFound', () => {
     setActivePinia(createPinia())
   })
 
-  it('says the page is not here, under the Spotlight opener', () => {
+  it('says the page is not here, under the page opener', () => {
     const w = mountPage()
-    expect(w.element.classList.contains('spotlight')).toBe(true)
+    expect(w.element.classList.contains('frame')).toBe(true)
     expect(w.find('.sl-opener h1').text()).toBe("This page isn't here")
     expect(w.find('.sl-eyebrow').text()).toBe('404')
   })

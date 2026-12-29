@@ -56,7 +56,7 @@
       <!-- It finished while you were looking elsewhere -->
       <span
         v-if="unread"
-        class="thread-card__unread shrink-0 w-[7px] h-[7px] mt-[7px] rounded-full bg-[color:var(--fm-ink)]"
+        class="thread-card__unread shrink-0 w-[7px] h-[7px] mt-[7px] rounded-full bg-[color:var(--sl-text)]"
         title="Finished while you were away"
       ></span>
 
@@ -92,13 +92,13 @@
     <div v-if="waitsOnYou || action" class="thread-card__row2 flex items-center gap-2 min-h-[26px] pl-7">
       <span
         v-if="waitsOnYou"
-        class="thread-card__waits inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-[color:var(--fm-ask)]"
+        class="thread-card__waits inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-[color:var(--sl-wait)]"
       ><span class="thread-card__waits-dot shrink-0" aria-hidden="true"></span><span class="truncate">{{ waitsOnYou }}</span></span>
       <button
         v-if="action"
         type="button"
         class="thread-card__action iw-press ml-auto inline-flex items-center rounded-full px-3 py-[5px] text-[12.5px] font-semibold leading-none
-          bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] [border:none] cursor-pointer
+          bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] [border:none] cursor-pointer
           [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out)] hover:opacity-[0.86]
           focus-visible:![outline:none] focus-visible:shadow-iw-focus"
         @click.stop="emit('retry')"
@@ -114,7 +114,7 @@
       <div
         v-if="expanded && hasDetails"
         :id="detailsId"
-        class="thread-card__details mt-1 ml-7 border-t border-t-[color:var(--fm-panel-line)] pt-2"
+        class="thread-card__details mt-1 ml-7 border-t border-t-[color:var(--sl-line)] pt-2"
         @click.stop
       >
         <p
@@ -273,8 +273,8 @@ function onCardClick() {
 }
 
 .thread-card--active {
-  border-color: var(--fm-ink);
-  box-shadow: inset 0 0 0 1px var(--fm-ink);
+  border-color: var(--sl-text);
+  box-shadow: inset 0 0 0 1px var(--sl-text);
 }
 
 .dark .thread-card {
@@ -288,8 +288,8 @@ function onCardClick() {
 }
 
 .dark .thread-card--active {
-  border-color: var(--fm-ink);
-  box-shadow: inset 0 0 0 1px var(--fm-ink);
+  border-color: var(--sl-text);
+  box-shadow: inset 0 0 0 1px var(--sl-text);
 }
 
 .thread-card--working { --tc-hue: #2f7bd6; }

@@ -12,7 +12,7 @@
     :style="{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }"
   >
     <!-- The chosen option is lifted onto a white chip. (Teleported with the
-         settings panel to <body>, outside .spotlight.) -->
+         settings panel to <body>, outside .frame.) -->
     <button
       v-for="o in options"
       :key="o.id"
@@ -24,7 +24,7 @@
         [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]
         focus-visible:[outline:none] focus-visible:shadow-iw-focus"
       :class="o.id === modelValue
-        ? 'bg-[color:var(--fm-panel)] text-sl-text shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_var(--fm-panel-line)] dark:bg-white/[0.12] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]'
+        ? 'bg-[color:var(--sl-surface)] text-sl-text shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_var(--sl-line)] dark:bg-white/[0.12] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]'
         : 'text-sl-muted hover:text-sl-text'"
       @click="o.id !== modelValue && emit('update:modelValue', o.id)"
     >

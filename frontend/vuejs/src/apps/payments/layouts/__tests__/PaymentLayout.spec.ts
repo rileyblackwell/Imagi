@@ -8,7 +8,7 @@ describe('PaymentLayout', () => {
       slots: { default: '<p class="inside">Plans</p>' },
       global: { stubs: { DefaultLayout: { template: '<div class="default"><slot /></div>' } } },
     })
-    expect(w.classes()).toEqual(expect.arrayContaining(['spotlight', 'frame-page', 'payment-root']))
+    expect(w.classes()).toEqual(expect.arrayContaining(['frame', 'payment-root']))
     expect(w.find('.inside').text()).toBe('Plans')
   })
 })

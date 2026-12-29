@@ -1,5 +1,5 @@
 <template>
-  <!-- Colours come from the --sl-* tokens; motion uses the one Spotlight curve
+  <!-- Colours come from the --sl-* tokens; motion uses the one site curve
        (--lp-ease). The toolbar fits the pane, not the screen, so it is sized
        by a container query: beside the chat on a tablet the pane is
        phone-narrow even though the screen isn't. -->
@@ -32,7 +32,7 @@
         <i class="fas fa-comments"></i>
         <span
           v-if="returnCount"
-          class="min-w-[1rem] px-1 rounded-full bg-sl-grad text-sl-on-accent text-[0.625rem] font-semibold"
+          class="min-w-[1rem] px-1 rounded-full bg-sl-text text-sl-bg text-[0.625rem] font-semibold"
         >{{ returnCount }}</span>
       </button>
 
@@ -78,8 +78,8 @@
           has-[.lp-address-input:focus-visible]:outline has-[.lp-address-input:focus-visible]:outline-2
           has-[.lp-address-input:focus-visible]:outline-sl-focus has-[.lp-address-input:focus-visible]:outline-offset-2"
         :class="addressFocused
-          ? 'border-sl-line-strong bg-[color:var(--fm-panel)]'
-          : 'border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] hover:border-sl-line-strong'"
+          ? 'border-sl-line-strong bg-[color:var(--sl-surface)]'
+          : 'border-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] hover:border-sl-line-strong'"
       >
         <span
           v-if="pageLocation.section && !addressFocused"
@@ -151,7 +151,7 @@
               <span
                 v-if="item.path === currentPagePath"
                 class="shrink-0 inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-sl-muted"
-              ><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--fm-ok)]" aria-hidden="true"></span>Viewing</span>
+              ><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--sl-ok)]" aria-hidden="true"></span>Viewing</span>
             </li>
           </template>
         </ul>
@@ -481,7 +481,7 @@ const emit = defineEmits<{
 
 // ---------------------------------------------------------------------------
 // Class lists shared by several elements. Focus rings come from the
-// Spotlight default (`.spotlight :focus-visible`: 2px --sl-focus, 3px out).
+// site default (`.frame :focus-visible`: 2px --sl-focus, 3px out).
 // ---------------------------------------------------------------------------
 
 /** A toolbar button; `on` while its tool (picker, drawer) is engaged. */
@@ -494,7 +494,7 @@ function btnClass(on = false): string[] {
 
 /** The suggestions list and the servers popover. */
 const POPOVER =
-  'absolute z-20 rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] [box-shadow:var(--iw-card-shadow)]'
+  'absolute z-20 rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] [box-shadow:var(--sl-card-shadow)]'
 const POP_ACTION =
   'h-[1.875rem] px-3 rounded-full text-left text-[0.8125rem] transition-[background-color] duration-200 ease-[var(--lp-ease)] motion-reduce:[transition:none] enabled:hover:bg-sl-chip-bg-hover disabled:opacity-50 disabled:cursor-not-allowed'
 

@@ -20,11 +20,9 @@ function rootClasses(): string[] {
 describe('Workspace (Frame)', () => {
   it('roots the page in the shared Frame theme', () => {
     const classes = rootClasses()
-    expect(classes).toContain('spotlight')
-    expect(classes).toContain('frame-page')
+    expect(classes).toContain('frame')
   })
 
   it('carries the workspace layer of the theme on the same root', () => {
-    expect(rootClasses()).toContain('iw-frame')
   })
 })

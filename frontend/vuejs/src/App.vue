@@ -1,5 +1,5 @@
 <template>
-  <div class="relative min-h-screen bg-light-50 dark:bg-dark-950 text-gray-900 dark:text-white flex flex-col transition-colors duration-300">
+  <div class="relative min-h-screen bg-canvas text-[#141414] dark:text-[#f1f1f2] flex flex-col transition-colors duration-300">
     <!-- No mode="out-in" here: with vue-router 5 + Vue 3.5 the out-in resume
          callback never fires, so <router-view> latches on an empty placeholder
          and every in-app navigation renders a blank page until a full reload. -->

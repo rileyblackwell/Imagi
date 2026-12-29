@@ -6,11 +6,10 @@
   2. Chatting with the Imagi agent, which edits project files directly
 -->
 <template>
-  <!-- .spotlight.frame-page puts the workspace in the site's Frame look (the
-       tokens, type and ink buttons of shared/styles/frame.css); .iw-frame is
-       the workspace's own layer on top (styles/workspace.css), which turns
-       Spotlight's coral, glows and working blue into ink, green and grey. -->
-  <div class="spotlight frame-page iw-frame workspace-root relative">
+  <!-- .frame puts the workspace in the site's Frame look (the
+       tokens, type and ink buttons of shared/styles/frame.css). The motion,
+       radii and small pieces only it needs are in styles/workspace.css. -->
+  <div class="frame workspace-root relative">
     <!-- Single confirm host for the whole workspace (useConfirm state is
          global): manager deletes and checkpoint restores both open this modal. -->
     <ConfirmModal
@@ -45,7 +44,7 @@
                pane's own controls (settings, and on Threads the project
                memory) sit at its right end, on the same row as the switcher,
                rather than on a second plate underneath it. -->
-          <div class="ws-views-strip md:hidden flex-none flex items-center gap-1.5 px-3 py-2 border-b border-[color:var(--fm-panel-line)]">
+          <div class="ws-views-strip md:hidden flex-none flex items-center gap-1.5 px-3 py-2 border-b border-[color:var(--sl-line)]">
             <WorkspaceViewSwitcher
               stretch
               snug
@@ -67,7 +66,7 @@
                 <i class="fas fa-book-open text-[0.6875rem] opacity-70"></i>
                 <span
                   v-if="store.memoryFresh"
-                  class="absolute -top-0.5 -right-[3px] w-1.5 h-1.5 rounded-full bg-sl-cool [box-shadow:0_0_0_2px_rgba(var(--iw-surface),0.9)]"
+                  class="absolute -top-0.5 -right-[3px] w-1.5 h-1.5 rounded-full bg-sl-text [box-shadow:0_0_0_2px_rgba(var(--iw-surface),0.9)]"
                   aria-hidden="true"
                 ></span>
               </span>
@@ -149,7 +148,7 @@
                  desktop the panes are beside the preview. -->
             <div
               v-if="isSidebarCollapsed"
-              class="ws-views-strip md:hidden flex-none px-3 py-2 border-b border-[color:var(--fm-panel-line)]"
+              class="ws-views-strip md:hidden flex-none px-3 py-2 border-b border-[color:var(--sl-line)]"
             >
               <WorkspaceViewSwitcher
                 stretch
@@ -245,8 +244,8 @@ const managerRef = ref<InstanceType<typeof AgentManagerPanel> | null>(null)
    up with the switcher's 38px pill. */
 const STRIP_ACTION = [
   'iw-press shrink-0 inline-flex items-center justify-center w-[2.375rem] h-[2.375rem] rounded-full border cursor-pointer',
-  'border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-muted',
-  'hover:border-[color:var(--sl-line-strong)] hover:bg-[color:var(--fm-panel-tint)] hover:text-sl-text',
+  'border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-sl-muted',
+  'hover:border-[color:var(--sl-line-strong)] hover:bg-[color:var(--sl-chip-bg)] hover:text-sl-text',
   '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]',
   'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
 ]

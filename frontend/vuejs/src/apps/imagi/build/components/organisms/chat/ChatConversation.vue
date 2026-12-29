@@ -40,7 +40,7 @@
             <div v-if="isBrief(message, index)"
               :class="['msg-row brief-row flex flex-col items-center', ROW, { 'animate-fade-in': message.isNew }]">
               <p class="brief-label text-[12px] font-medium text-sl-faint">From the coordinator</p>
-              <p class="brief-text mt-1 max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] bg-[color:var(--fm-panel-tint)] px-3 py-2 text-[13px] leading-[1.55] text-sl-muted">{{ message.content }}</p>
+              <p class="brief-text mt-1 max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] bg-[color:var(--sl-chip-bg)] px-3 py-2 text-[13px] leading-[1.55] text-sl-muted">{{ message.content }}</p>
             </div>
 
             <!-- Errors the running app reported, which the server handed to
@@ -699,7 +699,7 @@ const formatMessage = (message: AIMessage, index: number): string => {
    hairline, 10px corners) and scrolls within its own box; inline code is a
    quiet grey chip in the text colour. */
 .prose :deep(pre) {
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
   border: 1px solid var(--sl-line);
   border-radius: 10px;
   padding: 0.75rem 0.875rem;

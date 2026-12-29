@@ -1,15 +1,10 @@
 /**
  * Class strings for the settings page and the AI accounts screen. Every
- * colour is a Spotlight token (`sl-*`), so these only draw inside a
- * `.spotlight` root. Written out in full so Tailwind's scanner keeps them.
+ * colour is a Frame token (`sl-*`), so these only draw inside a
+ * `.frame` root. Written out in full so Tailwind's scanner keeps them.
  */
 /** A panel: the surface on a hairline. */
 export const card = 'lit-box rounded-[20px] border border-sl-line bg-sl-surface shadow-sl-card'
-
-/** The one lit button a screen may have. */
-export const litBtn =
-  'inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full sl-btn-lit text-[0.9375rem] whitespace-nowrap ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed focus-ring'
 
 /** Everything else that is a button: the outline pill. */
 export const outlineBtn =

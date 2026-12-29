@@ -2,11 +2,10 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import DeploySection from '../DeploySection.vue'
 
-const stubs = { StatusBadge: { props: ['label'], template: '<span class="badge-stub">{{ label }}</span>' } }
 const directives = { reveal: {} }
 
 describe('DeploySection (step 02)', () => {
-  const wrapper = () => mount(DeploySection, { global: { stubs, directives } })
+  const wrapper = () => mount(DeploySection, { global: { directives } })
 
   it('is step 02, with no coming soon label', () => {
     const w = wrapper()

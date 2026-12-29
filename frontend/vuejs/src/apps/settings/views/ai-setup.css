@@ -1,6 +1,6 @@
 /*
  * Connect your AI (AiSetup.vue) in the Frame look. The page root is
- * `.spotlight.frame-page`, so the opener's type and every token come from
+ * `.frame`, so the opener's type and every token come from
  * shared/styles/frame.css; the accounts panel is ai-accounts.css. This file
  * only places the pieces and draws the two buttons under the panel.
  */
@@ -36,10 +36,10 @@
   justify-content: center;
   height: 40px;
   padding: 0 20px;
-  border: 1px solid var(--fm-ink);
+  border: 1px solid var(--sl-text);
   border-radius: 999px;
-  background: var(--fm-ink);
-  color: var(--fm-on-ink);
+  background: var(--sl-text);
+  color: var(--sl-bg);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;

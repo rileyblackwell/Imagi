@@ -1,5 +1,5 @@
 <!-- The site's main top bar. Used by every page that is not sign-in or checkout
-     — home, docs, pricing, the project hub, and the three tool workspaces — via
+     — home, docs, pricing, projects and settings — via
      DefaultLayout.
 
      Visitors get the wordmark and one ink Sign in pill, at every width.
@@ -9,11 +9,9 @@
      bar's lower edge lit under it. Below md the signed-in links fold into a
      menu the bar grows down to hold.
 
-     The bar sits outside every page's .spotlight root, so the link groups and
-     the menu carry their own `.spotlight` for the --sl-* tokens, as the
-     Product menu's panel does. `.site-frame` (shared/styles/site-frame.css)
-     sets those tokens to the homepage's Frame look on every page: Instrument
-     Sans, ink and grey, no coral. -->
+     The bar sits outside every page's .frame root, so the link groups and
+     the menu carry their own `.frame` for the --sl-* tokens, as the Product
+     menu's panel does. -->
 <template>
   <BaseNavbar fluid :flush="flush" v-bind="$attrs">
     <!-- Passed through for layouts that pin a control before the wordmark
@@ -23,15 +21,15 @@
     </template>
 
     <!-- Product and Pricing are for the signed-in, centred in the bar.
-         !bg-transparent outranks `.spotlight`'s own page background: these
+         bg-transparent takes the place of `.frame`'s own page background: these
          groups only borrow the tokens. -->
     <template #center>
-      <div v-if="isAuthenticated" class="spotlight site-frame !bg-transparent hidden md:flex items-center gap-1">
+      <div v-if="isAuthenticated" class="frame bg-transparent hidden md:flex items-center gap-1">
         <SiteNavbarDropdown v-model="isProductsMenuOpen" :active="isActive('/imagi')">
           Product
 
           <template #menu>
-            <!-- Product menu rows. They render inside the dropdown's .spotlight
+            <!-- Product menu rows. They render inside the dropdown's .frame
                  panel, so every colour is a --sl-* token. -->
             <router-link
               id="site-nav-product-imagi"
@@ -42,7 +40,7 @@
               @click="isProductsMenuOpen = false"
             >
               <span class="min-w-0 flex-1">
-                <span class="block font-sl-display text-[15px] font-semibold tracking-[-0.01em] text-sl-text">Imagi</span>
+                <span class="block font-sl text-[15px] font-semibold tracking-[-0.01em] text-sl-text">Imagi</span>
                 <span class="block mt-px text-[13px] text-[color:var(--glass-label)]">Your projects and workspace</span>
               </span>
               <i
@@ -67,7 +65,7 @@
     </template>
 
     <template #right>
-      <div class="spotlight site-frame !bg-transparent flex items-center gap-3">
+      <div class="frame bg-transparent flex items-center gap-3">
         <template v-if="isAuthenticated">
           <div class="hidden md:flex items-center gap-1">
             <router-link
@@ -102,7 +100,7 @@
       <div
         v-if="isAuthenticated && isMobileMenuOpen"
         id="site-nav-sheet"
-        class="spotlight site-frame !bg-transparent md:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto grid gap-0
+        class="frame bg-transparent md:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto grid gap-0
                pb-[1.4rem] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pl-[max(1.25rem,env(safe-area-inset-left,0px))] sm:px-8"
       >
         <div class="grid gap-[2px] pt-3 pb-[0.85rem] border-b border-b-sl-line">

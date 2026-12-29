@@ -169,7 +169,7 @@
 
 /* --- The Product menu: a smaller piece of the same glass ------------------- */
 
-.spotlight.nav-glass-panel {
+.frame.nav-glass-panel {
   border-radius: 24px;
   background: var(--glass-solid);
   box-shadow:

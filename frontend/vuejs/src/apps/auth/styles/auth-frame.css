@@ -6,7 +6,7 @@
  * fields with an ink focus ring, a full-width ink pill to submit and Google
  * as a quiet hairline pill. No coral, glow or gradient.
  *
- * The page root is `.spotlight.frame-page.auth-frame`, so the --sl-* and
+ * The page root is `.frame.auth-frame`, so the --sl-* and
  * --fm-* tokens carry the light and dark values. The field, button and
  * requirement pieces (`.af-*`) are also used by Settings' change-password
  * form, which has only the --sl-* tokens, so each --fm-* token they read
@@ -28,11 +28,11 @@
   width: 100%;
   max-width: 420px;
   padding: 28px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 20px;
-  background: var(--fm-panel);
-  color: var(--fm-panel-text);
-  box-shadow: var(--fm-panel-shadow);
+  background: var(--sl-surface);
+  color: var(--sl-text);
+  box-shadow: var(--sl-panel-shadow);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -50,7 +50,7 @@
 
 .auth-frame .auth-title {
   margin: 18px 0 0;
-  font-family: var(--sl-font-display);
+  font-family: var(--sl-font);
   font-size: 28px;
   font-weight: 500;
   line-height: 1.1;
@@ -84,13 +84,13 @@
 .auth-frame .auth-tile {
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
 }
 
 /* The way to the other form, on its own hairline row at the card's foot */
 .auth-frame .auth-foot {
   padding-top: 18px;
-  border-top: 1px solid var(--fm-panel-line);
+  border-top: 1px solid var(--sl-line);
 }
 
 /* The card rises in once */
@@ -135,7 +135,7 @@
   border-radius: 12px;
   background: transparent;
   color: var(--sl-text);
-  font-family: var(--sl-font-body);
+  font-family: var(--sl-font);
   font-size: 15px;
   line-height: 1.2;
   appearance: none;
@@ -147,7 +147,7 @@
 }
 
 .af-input::placeholder {
-  color: var(--sl-placeholder, var(--sl-faint));
+  color: var(--sl-placeholder);
   opacity: 1;
 }
 
@@ -202,7 +202,7 @@
 
 .af-toggle:hover {
   color: var(--sl-text);
-  background: var(--fm-panel-tint, var(--sl-chip-bg));
+  background: var(--sl-chip-bg);
 }
 
 .af-toggle:focus-visible {
@@ -243,7 +243,7 @@
   padding: 0 20px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-family: var(--sl-font-body);
+  font-family: var(--sl-font);
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1;
@@ -257,8 +257,8 @@
 
 /* The one primary: an ink pill, black in light and white in dark */
 .af-btn--ink {
-  background: var(--fm-ink, var(--sl-text));
-  color: var(--fm-on-ink, var(--sl-bg));
+  background: var(--sl-text);
+  color: var(--sl-bg);
 }
 
 .af-btn--ink:hover:not(:disabled) {
@@ -278,7 +278,7 @@
 
 .af-btn--quiet:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--sl-text) 32%, transparent);
-  background: var(--fm-panel-tint, var(--sl-chip-bg));
+  background: var(--sl-chip-bg);
 }
 
 .af-btn--quiet:disabled {
@@ -291,7 +291,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: var(--fm-panel-muted, var(--sl-muted));
+  color: var(--sl-muted);
   font-size: 13px;
   line-height: 1.4;
   transition: color 0.2s ease;
@@ -312,9 +312,9 @@
 }
 
 .af-req--met .af-req__dot {
-  border-color: var(--fm-ok, var(--sl-ok));
-  background: var(--fm-ok, var(--sl-ok));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fm-ok, var(--sl-ok)) 22%, transparent);
+  border-color: var(--sl-ok);
+  background: var(--sl-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-ok) 22%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

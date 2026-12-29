@@ -17,8 +17,7 @@
 <template>
   <form
     ref="form"
-    class="lit-box isolate grid gap-[14px] overflow-hidden rounded-[24px] border border-transparent p-[18px]
-      [background:linear-gradient(var(--sl-surface),var(--sl-surface))_padding-box,var(--sl-prompt-edge)_border-box]
+    class="lit-box isolate grid gap-[14px] overflow-hidden rounded-[24px] border border-sl-line bg-sl-surface p-[18px]
       [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] max-[560px]:p-[14px]"
     :class="focused ? 'shadow-sl-prompt-focus' : 'shadow-sl-prompt'"
     @submit.prevent="submit"
@@ -27,15 +26,12 @@
     @pointerleave="light()"
     @focusout="light()"
   >
-    <!-- The hairline edge is a second background clipped to the border box, so
-         the panel keeps one element and one radius. The fill is a gradient of
-         one colour because only a background's last layer can be a plain one. -->
     <label :for="inputId" class="sr-only">Describe what you want to build</label>
     <textarea
       :id="inputId"
       ref="input"
       v-model="text"
-      class="block max-h-[14rem] w-full resize-none [border:0] bg-transparent px-1 pb-0 pt-1 font-sl-body
+      class="block max-h-[14rem] w-full resize-none [border:0] bg-transparent px-1 pb-0 pt-1 font-sl
         leading-[1.5] text-sl-text [outline:none]"
       :class="size === 'md'
         ? 'min-h-[56px] text-[17px] placeholder:text-sl-faint'
@@ -66,20 +62,19 @@
             focus-visible:outline focus-visible:outline-2 focus-visible:!outline-sl-focus focus-visible:!outline-offset-2"
           @click="useSuggestion(s.text)"
         >
-          <span class="text-sl-faint transition-colors duration-150 group-hover/chip:text-sl-coral" aria-hidden="true">+</span>
+          <span class="text-sl-faint transition-colors duration-150 group-hover/chip:text-sl-text" aria-hidden="true">+</span>
           <span>{{ s.label }}</span>
         </button>
       </div>
 
-      <!-- .btn-primary (spotlight.css, and editorial.css on the legal pages)
-           supplies the lit pill and its hover lift; the ! utilities are the
-           properties this button sets differently from it. -->
+      <!-- .btn-primary (frame.css) supplies the ink pill and its hover; the !
+           utilities are the properties this button sets differently. -->
       <div class="ml-auto flex items-center gap-3 max-[560px]:w-full">
         <span
           v-if="size === 'lg' && focused && text.trim().length > 0"
           class="hidden sm:inline-flex items-center gap-1 text-[12px] text-sl-faint select-none whitespace-nowrap"
         >
-          <kbd class="rounded border border-sl-line px-1.5 py-0.5 font-sl-body text-[11px] font-medium text-sl-muted">Enter ↵</kbd>
+          <kbd class="rounded border border-sl-line px-1.5 py-0.5 font-sl text-[11px] font-medium text-sl-muted">Enter ↵</kbd>
           <span>to start</span>
         </span>
         <button

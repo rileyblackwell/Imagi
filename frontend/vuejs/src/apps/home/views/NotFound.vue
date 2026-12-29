@@ -1,23 +1,18 @@
 <!--
   Not found: any address no route matches.
 
-  The same lit opener as pricing and the legal pages, saying plainly that the
-  page isn't here and offering the two ways on: home (the lit button) and the
+  The same opener as pricing and the legal pages, saying plainly that the
+  page isn't here and offering the two ways on: home (the ink button) and the
   docs (outline). Signed-in visitors get their projects instead of home, since
   that is where they were most likely headed.
 -->
 <template>
-  <div class="spotlight frame-page not-found-page">
+  <div class="frame not-found-page">
   <DefaultLayout>
-    <div class="editorial relative">
+    <div class="relative">
       <section class="sl-opener min-h-[70vh] !pb-[clamp(72px,9vw,120px)]">
-        <div class="sl-spot" aria-hidden="true"></div>
-        <div class="sl-dots" aria-hidden="true"></div>
         <div class="sl-wrap sl-opener__inner">
-          <p class="sl-eyebrow sl-pill nf-rise">
-            <span class="sl-pip" aria-hidden="true"></span>
-            <span>404</span>
-          </p>
+          <p class="sl-eyebrow nf-rise m-0">404</p>
           <h1 class="sl-display sl-h1 nf-rise !text-[clamp(44px,7.4vw,96px)]">
             This page isn't here
           </h1>

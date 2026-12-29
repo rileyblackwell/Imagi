@@ -7,7 +7,7 @@
   the app pinned while it is described, with the ink Create app button under
   it. Create app has the AI build the app and opens its workspace.
 
-  Design: "Studio" in the Frame look (.frame-page, shared/styles/frame.css,
+  Design: "Studio" in the Frame look (shared/styles/frame.css,
   with the shared pieces in styles/frame-projects.css). How does it look is
   the starter design (components/molecules/brief/StarterDesign.vue): a Style
   and a Colours dropdown, drawn in the pinned preview.
@@ -17,14 +17,14 @@
   points back to step 1. It never blocks the page.
 -->
 <template>
-  <div class="spotlight frame-page projects-page create-page">
+  <div class="frame projects-page create-page">
     <DefaultLayout>
-      <div class="editorial relative min-h-screen">
+      <div class="relative min-h-screen">
         <div class="relative">
           <!-- Step 1 still open: a quiet way back to Connect your AI -->
           <div v-if="noAiAccount" class="sl-wrap pt-6">
             <div class="ai-nudge pm-panel pm-nudge" role="note">
-              <p class="m-0 text-[14px] leading-[1.5] text-[color:var(--fm-panel-text)]">
+              <p class="m-0 text-[14px] leading-[1.5] text-[color:var(--sl-text)]">
                 Connect ChatGPT so Imagi can build with your own plan.
               </p>
               <router-link
@@ -53,7 +53,7 @@
                     <li aria-current="page" class="text-sl-text">New app</li>
                   </ol>
                 </nav>
-                <h1 class="rise-item m-0 font-sl-display text-[clamp(32px,4.2vw,48px)] font-medium leading-[1.08] tracking-[-0.03em] text-sl-text" style="animation-delay: 60ms">
+                <h1 class="rise-item m-0 font-sl text-[clamp(32px,4.2vw,48px)] font-medium leading-[1.08] tracking-[-0.03em] text-sl-text" style="animation-delay: 60ms">
                   Create an app
                 </h1>
                 <p class="rise-item m-0 text-[15px] text-sl-muted" style="animation-delay: 90ms">
@@ -134,7 +134,7 @@
                       <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
                         <span
                           class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
-                          :class="descriptionDone ? 'bg-[color:var(--fm-ok)]' : 'bg-sl-text'"
+                          :class="descriptionDone ? 'bg-[color:var(--sl-ok)]' : 'bg-sl-text'"
                           :style="{ transform: `scaleX(${descriptionProgress})` }"
                         ></span>
                       </span>
@@ -178,7 +178,7 @@
                       <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
                         <span
                           class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
-                          :class="detailsDone ? 'bg-[color:var(--fm-ok)]' : 'bg-sl-text'"
+                          :class="detailsDone ? 'bg-[color:var(--sl-ok)]' : 'bg-sl-text'"
                           :style="{ transform: `scaleX(${detailsProgress})` }"
                         ></span>
                       </span>
@@ -199,7 +199,7 @@
                     </span>
                     <p :class="STEP_TITLE">
                       How does it look?
-                      <span class="font-sl-body text-[13px] font-normal tracking-[0] text-sl-faint">Optional</span>
+                      <span class="font-sl text-[13px] font-normal tracking-[0] text-sl-faint">Optional</span>
                     </p>
                     <!-- "let Imagi choose" clears the look, so the build picks one itself. -->
                     <p :class="STEP_HINT">
@@ -229,7 +229,7 @@
                   <figure class="studio__preview m-0 grid gap-[10px]">
                     <figcaption class="pm-studio__caption">
                       Your app, as you answer
-                      <span v-if="!designDone" class="font-normal text-[color:var(--fm-panel-muted)] opacity-80">Imagi picks the look if you skip it</span>
+                      <span v-if="!designDone" class="font-normal text-[color:var(--sl-muted)] opacity-80">Imagi picks the look if you skip it</span>
                     </figcaption>
                     <StarterPreview
                       :style-id="newProjectDesign.style"
@@ -243,7 +243,7 @@
                   <div v-if="atProjectLimit" :class="CREATE_FOOT">
                     <!-- The limit note is something to read, not a footnote: `faint`
                          misses 4.5:1, so it takes `muted`. -->
-                    <p class="create-note--limit max-w-[40ch] text-[13px] leading-[1.5] text-[color:var(--fm-panel-muted)]">
+                    <p class="create-note--limit max-w-[40ch] text-[13px] leading-[1.5] text-[color:var(--sl-muted)]">
                       You're at your plan's project limit. Delete a project to make room for a new one.
                     </p>
                   </div>
@@ -266,7 +266,7 @@
                     </button>
                     <!-- Why the app can't be created yet: beside each field, and listed
                          here. `bad`, not the light, so a problem never reads as a button. -->
-                    <div v-if="errorFields.length" class="create-errors w-full border-l-2 border-l-sl-bad pl-[0.85rem] text-[13px] leading-[1.5] text-[color:var(--fm-panel-text)]" role="alert">
+                    <div v-if="errorFields.length" class="create-errors w-full border-l-2 border-l-sl-bad pl-[0.85rem] text-[13px] leading-[1.5] text-[color:var(--sl-text)]" role="alert">
                       <p>Your app can&rsquo;t be created yet. Check:</p>
                       <ul class="mt-[0.3rem]">
                         <li v-for="field in errorFields" :key="field">
@@ -274,7 +274,7 @@
                         </li>
                       </ul>
                     </div>
-                    <p class="text-[13px] text-[color:var(--fm-panel-muted)]">You can change everything later in the workspace.</p>
+                    <p class="text-[13px] text-[color:var(--sl-muted)]">You can change everything later in the workspace.</p>
                   </div>
                 </aside>
               </div>
@@ -432,22 +432,22 @@ const stepClass = (step: Step) => ({
 // The rail: a hairline under each step's node (::before), green once done.
 const stepRail = (step: Step) => [
   "relative pl-[3.25rem] before:absolute before:bottom-[0.5rem] before:left-[15.5px] before:top-[2.5rem] before:w-px before:content-[''] before:[transition:background_0.3s_ease] motion-reduce:before:[transition:none]",
-  stepDone[step].value ? 'before:bg-[color:var(--fm-ok)]' : 'before:bg-sl-line-strong',
+  stepDone[step].value ? 'before:bg-[color:var(--sl-ok)]' : 'before:bg-sl-line-strong',
 ]
 // The node: the ok green with a tick once done, ringed in ink while current.
 const stepNode = (step: Step) => [
   'absolute left-0 top-0 grid h-8 w-8 place-items-center rounded-[999px] border text-[13px] font-medium tabular-nums [&_svg]:h-[15px] [&_svg]:w-[15px] [transition:background_0.25s_ease,border-color_0.25s_ease,color_0.25s_ease,box-shadow_0.25s_ease] motion-reduce:[transition:none]',
   stepDone[step].value
-    ? 'border-transparent bg-[color:var(--fm-ok)] text-[color:var(--fm-on-ink)]'
+    ? 'border-transparent bg-[color:var(--sl-ok)] text-[color:var(--sl-bg)]'
     : currentStep.value === step ? 'border-sl-text bg-sl-bg text-sl-text' : 'border-sl-line-strong bg-sl-bg text-sl-faint',
   currentStep.value === step && !stepDone[step].value && 'shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-text)_7%,transparent)]',
 ]
-const STEP_TITLE = 'flex items-baseline gap-3 pt-[3px] font-sl-display text-[19px] font-semibold leading-[1.3] tracking-[-0.01em] text-sl-text'
+const STEP_TITLE = 'flex items-baseline gap-3 pt-[3px] font-sl text-[19px] font-semibold leading-[1.3] tracking-[-0.01em] text-sl-text'
 const STEP_HINT = 'mx-0 mb-[14px] mt-[4px] text-[14px] leading-[1.55] text-sl-muted'
 // The answers are written in hairline fields on the panel surface; the one
 // being typed in takes an ink edge, and a problem turns the edge `bad`.
 const litField = (invalid?: string) => [
-  'rounded-[12px] border bg-[color:var(--fm-panel)] [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] motion-reduce:[transition:none]',
+  'rounded-[12px] border bg-[color:var(--sl-surface)] [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] motion-reduce:[transition:none]',
   invalid
     ? 'border-sl-bad focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-bad)_12%,transparent)]'
     : 'border-sl-line-strong hover:border-sl-muted focus-within:!border-sl-text focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-text)_7%,transparent)]',
@@ -458,7 +458,7 @@ const LIT_INPUT = 'block min-h-[7.5rem] w-full rounded-[12px] bg-transparent px-
 // How close an answer is to enough to build from.
 const meterLabelClass = (done: boolean) => [
   'inline-flex items-center gap-[0.35rem] whitespace-nowrap text-[13px]',
-  done ? 'font-semibold text-[color:var(--fm-ok)]' : 'text-sl-muted',
+  done ? 'font-semibold text-[color:var(--sl-ok)]' : 'text-sl-muted',
 ]
 const descriptionProgress = computed(() =>
   Math.min(1, descriptionLength.value / MIN_DESCRIPTION_LENGTH)

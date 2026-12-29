@@ -16,13 +16,12 @@ const stubs = {
   ClosingSection: true
 }
 
-describe('Home (Spotlight)', () => {
-  it('renders the page, navbar and footer included, on the Spotlight stage, following the site theme', () => {
-    // The light and dark palettes both live in spotlight.css, keyed off the
+describe('Home', () => {
+  it('renders the page, navbar and footer included, in the Frame look, following the site theme', () => {
+    // The light and dark palettes both live in frame.css, keyed off the
     // `.dark` class the theme store puts on <html>, so the page never forces dark.
     const root = mount(Home, { global: { stubs } }).element as HTMLElement
-    expect(root.classList.contains('spotlight')).toBe(true)
-    expect(root.classList.contains('frame-home')).toBe(true)
+    expect(root.classList.contains('frame')).toBe(true)
     expect(root.classList.contains('dark')).toBe(false)
     expect(root.querySelector('.layout')).not.toBeNull()
   })
@@ -38,7 +37,7 @@ describe('Home (Spotlight)', () => {
     expect(html.split('<open-section-stub').length - 1).toBe(1)
   })
 
-  it('keeps the sections in order and closes on the Spotlight closing section', () => {
+  it('keeps the sections in order and closes on the closing section', () => {
     const html = mount(Home, { global: { stubs } }).html()
     const order = ['hero-section', 'open-section', 'features-section', 'deploy-section', 'closing-section']
       .map((tag) => html.indexOf(`<${tag}-stub`))

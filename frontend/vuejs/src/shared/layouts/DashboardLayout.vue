@@ -12,7 +12,7 @@
     <a
       v-if="!appShell"
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-paper-raised focus:text-ink dark:focus:text-bone focus:shadow-lg focus:text-sm focus:font-semibold"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-sl-surface focus:text-sl-text focus:shadow-lg focus:text-sm focus:font-semibold"
     >Skip to main content</a>
     <!-- App-shell views (the builder workspace) fill the shell exactly and clip
          overflow, so nothing below can push the page taller than the viewport.
@@ -30,7 +30,7 @@
            on the same curve (the home page's reveal easing), so nothing tears
            or lags. -->
       <aside
-        class="[transition:transform_0.32s_var(--app-ease)] will-change-transform motion-reduce:[transition:none] fixed bottom-0 left-0 z-30 flex flex-col top-nav border-r border-ink/[0.08] dark:border-white/[0.08] bg-canvas/80 backdrop-blur-xl max-md:shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] dark:max-md:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]"
+        class="[transition:transform_0.32s_var(--app-ease)] will-change-transform motion-reduce:[transition:none] fixed bottom-0 left-0 z-30 flex flex-col top-nav border-r border-sl-line bg-canvas/80 backdrop-blur-xl max-md:shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] dark:max-md:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]"
         :class="[
           asideWidthClass,
           // An app shell's panel fills a phone's screen, so there is nothing
@@ -47,7 +47,7 @@
              builder put their own header inside #sidebar-content instead. -->
         <div
           v-if="$slots['sidebar-header']"
-          class="flex-shrink-0 h-14 flex items-center gap-2 px-3 border-b border-ink/[0.08] dark:border-white/[0.08]"
+          class="flex-shrink-0 h-14 flex items-center gap-2 px-3 border-b border-sl-line"
         >
           <div class="flex-1 min-w-0">
             <slot name="sidebar-header"></slot>
@@ -151,7 +151,7 @@
       >
         <div
           v-if="!isSidebarCollapsed"
-          class="md:hidden fixed top-nav left-0 right-0 bottom-0 z-20 bg-ink/25 dark:bg-black/45 backdrop-blur-[1px]"
+          class="md:hidden fixed top-nav left-0 right-0 bottom-0 z-20 bg-black/25 dark:bg-black/45 backdrop-blur-[1px]"
           aria-hidden="true"
           @click="setSidebarCollapsed(true)"
         ></div>

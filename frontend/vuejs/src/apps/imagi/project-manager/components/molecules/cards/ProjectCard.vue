@@ -14,11 +14,11 @@
 <template>
   <div
     v-if="project"
-    class="row group relative flex items-center gap-4 px-4 py-[14px] [transition:background-color_0.18s_ease] hover:bg-[color:var(--fm-panel-tint)] max-[640px]:gap-3"
+    class="row group relative flex items-center gap-4 px-4 py-[14px] [transition:background-color_0.18s_ease] hover:bg-[color:var(--sl-chip-bg)] max-[640px]:gap-3"
   >
     <span
       v-if="index"
-      class="row__num w-7 flex-none text-[13px] tabular-nums text-[color:var(--fm-panel-muted)] max-[640px]:hidden"
+      class="row__num w-7 flex-none text-[13px] tabular-nums text-[color:var(--sl-muted)] max-[640px]:hidden"
       aria-hidden="true"
     >{{ String(index).padStart(2, '0') }}</span>
     <!-- Stretched over the whole row (::after), so the name, the description
@@ -30,24 +30,24 @@
       :title="`Open ${project.name}`"
     >
       <span
-        class="row__name block overflow-hidden text-ellipsis whitespace-nowrap text-[15px] font-semibold leading-[1.35] tracking-[-0.005em] text-[color:var(--fm-panel-text)]"
+        class="row__name block overflow-hidden text-ellipsis whitespace-nowrap text-[15px] font-semibold leading-[1.35] tracking-[-0.005em] text-[color:var(--sl-text)]"
       >{{ project.name }}</span>
       <span
         v-if="project.description"
-        class="row__desc mt-[2px] block overflow-hidden text-ellipsis whitespace-nowrap text-[13px] leading-[1.5] text-[color:var(--fm-panel-muted)]"
+        class="row__desc mt-[2px] block overflow-hidden text-ellipsis whitespace-nowrap text-[13px] leading-[1.5] text-[color:var(--sl-muted)]"
       >{{ project.description }}</span>
     </router-link>
     <span
       v-if="updated"
-      class="row__when min-w-[7rem] flex-none whitespace-nowrap text-right text-[13px] text-[color:var(--fm-panel-muted)] max-[640px]:hidden"
+      class="row__when min-w-[7rem] flex-none whitespace-nowrap text-right text-[13px] text-[color:var(--sl-muted)] max-[640px]:hidden"
     >{{ updated }}</span>
     <!-- Quiet until the row is pointed at or tabbed to — deleting a business
          should never be the loudest thing in a list of them. Touch users never
          hover, so there it is always shown. -->
     <button
       type="button"
-      class="row__delete relative z-[1] inline-flex h-8 w-8 flex-none items-center justify-center rounded-full text-[color:var(--fm-panel-muted)] opacity-0
-        [transition:opacity_0.18s_ease,color_0.18s_ease,background_0.18s_ease] hover:bg-[color:var(--fm-panel-tint)] hover:text-sl-bad group-hover:opacity-100
+      class="row__delete relative z-[1] inline-flex h-8 w-8 flex-none items-center justify-center rounded-full text-[color:var(--sl-muted)] opacity-0
+        [transition:opacity_0.18s_ease,color_0.18s_ease,background_0.18s_ease] hover:bg-[color:var(--sl-chip-bg)] hover:text-sl-bad group-hover:opacity-100
         focus-visible:opacity-100 focus-visible:!outline-sl-focus focus-visible:!outline-offset-2 [@media(hover:none)]:opacity-100"
       :aria-label="`Delete ${project.name}`"
       @click="confirmDelete"

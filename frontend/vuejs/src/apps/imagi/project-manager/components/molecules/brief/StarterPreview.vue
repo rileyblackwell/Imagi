@@ -5,22 +5,22 @@
   It is laid out at a fixed 760 × 480 and scaled to its box, so the same
   drawing serves as a style tile's thumbnail and as the large preview pinned
   beside the create page's steps. The colours are the founder's app colours, not Imagi's, which is why
-  they are inline values rather than Spotlight tokens.
+  they are inline values rather than Frame tokens.
 -->
 <template>
   <div
     class="w-full overflow-hidden bg-sl-surface"
     :class="tile
       ? 'rounded-[8px] [border:0] shadow-[0_0_0_1px_var(--sl-line)]'
-      : 'rounded-[12px] border border-[color:var(--fm-panel-line)]'"
+      : 'rounded-[12px] border border-[color:var(--sl-line)]'"
     role="img"
     :aria-label="label"
   >
     <!-- A tile is a thumbnail: no browser bar, a hairline ring for an edge. -->
-    <div v-if="!tile" class="flex h-[26px] items-center gap-[6px] border-b border-b-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] px-[12px]" aria-hidden="true">
-      <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-chrome-dot"></i>
-      <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-chrome-dot"></i>
-      <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-chrome-dot"></i>
+    <div v-if="!tile" class="flex h-[26px] items-center gap-[6px] border-b border-b-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] px-[12px]" aria-hidden="true">
+      <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-line-strong"></i>
+      <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-line-strong"></i>
+      <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-line-strong"></i>
       <span class="ml-[10px] text-[11px] text-sl-faint">/</span>
     </div>
     <div ref="holder" class="relative aspect-[760/480] w-full overflow-hidden">

@@ -22,7 +22,7 @@
         v-for="group in GROUPS"
         :key="group.role"
         :aria-labelledby="`default-models-${group.role}`"
-        class="default-models__group py-3.5 first:pt-0 border-t border-t-[color:var(--fm-panel-line,var(--sl-line))] first:border-t-0"
+        class="default-models__group py-3.5 first:pt-0 border-t border-t-[color:var(--sl-line)] first:border-t-0"
         :data-role="group.role"
       >
         <h3 :id="`default-models-${group.role}`" class="m-0 text-[13px] font-semibold text-sl-text">{{ group.title }}</h3>
@@ -74,7 +74,7 @@
         </div>
       </section>
 
-      <div class="pt-3.5 border-t border-t-[color:var(--fm-panel-line,var(--sl-line))]">
+      <div class="pt-3.5 border-t border-t-[color:var(--sl-line)]">
         <p class="m-0 text-[12px] leading-[1.45] text-sl-muted">
           New defaults are used by coordinators and threads that start after you set them. Ones already running keep their own.
         </p>

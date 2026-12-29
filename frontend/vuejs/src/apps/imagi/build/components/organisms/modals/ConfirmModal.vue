@@ -19,7 +19,7 @@
 
         <!-- Modal Panel -->
         <div 
-          class="iw-frame lit-box relative w-full max-w-md rounded-[20px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text overflow-hidden transform transition-all
+          class="frame lit-box relative w-full max-w-md rounded-[20px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-sl-text overflow-hidden transform transition-all
             [box-shadow:0_1px_2px_rgba(0,0,0,0.06),0_30px_70px_-24px_rgba(0,0,0,0.45)]"
         >
           <!-- Header -->
@@ -83,7 +83,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ConfirmOptions } from '../../../types/composables'
-// The Frame panel and pill (.iw-frame, .iw-btn). Teleported out of the
+// The Frame panel and pill (.frame, .iw-btn). Teleported out of the
 // workspace root, and also opened from the projects page, so it brings them.
 import '../../../styles/workspace.css'
 

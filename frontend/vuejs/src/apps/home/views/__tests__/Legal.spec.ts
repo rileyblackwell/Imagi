@@ -16,8 +16,7 @@ describe.each([
 
   it('is a Frame page and follows the site theme', () => {
     const root = wrapper().element as HTMLElement
-    expect(root.classList.contains('spotlight')).toBe(true)
-    expect(root.classList.contains('frame-page')).toBe(true)
+    expect(root.classList.contains('frame')).toBe(true)
     expect(root.classList.contains('dark')).toBe(false)
   })
 
@@ -36,7 +35,7 @@ describe.each([
     expect(w.find('.legal-prose .sec-num').text()).toBe('Section 01')
   })
 
-  it('closes on the Spotlight prompt, linking to the other policy', () => {
+  it('closes on the idea prompt, linking to the other policy', () => {
     expect(wrapper().find('.closing-stub').text()).toBe(`Ready to start? ${sibling}`)
   })
 

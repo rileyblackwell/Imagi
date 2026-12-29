@@ -110,7 +110,7 @@ describe('CreateProject (Brief)', () => {
   it('is a Frame page: an ink Create app pill in the studio panel, and no lit rail', async () => {
     const wrapper = mountPage()
     await flushPromises()
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['spotlight', 'frame-page', 'projects-page']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['frame', 'projects-page']))
     expect(wrapper.find('.studio__side').classes()).toContain('pm-panel')
     expect(wrapper.find('.create-submit').classes()).toContain('pm-btn')
     expect(wrapper.find('.create-submit').classes()).not.toContain('btn-primary')

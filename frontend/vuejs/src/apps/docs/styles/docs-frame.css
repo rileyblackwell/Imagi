@@ -1,5 +1,5 @@
 /*
- * Docs in the Frame look (shared/styles/frame.css, .frame-page).
+ * Docs in the Frame look (shared/styles/frame.css).
  *
  * The docs are long-form reading, so the page is one quiet column: a reading
  * measure of about 70 characters, Instrument Sans headings at weight 500 with
@@ -7,7 +7,7 @@
  * homepage's product panels (flat surface, one hairline, a soft drop). No
  * coral, no glow, no uppercase labels.
  *
- * Everything here hangs off the layout's root, `.spotlight.frame-page
+ * Everything here hangs off the layout's root, `.frame
  * .docs-frame`, so it reads the Frame tokens (--sl-*, --fm-*) and follows the
  * site theme (`.dark` on <html>) without dark rules of its own, except where
  * a value is not a token.
@@ -70,7 +70,7 @@
 
 .docs-frame .docs-title {
   margin: 12px 0 0;
-  font-family: var(--sl-font-display);
+  font-family: var(--sl-font);
   font-size: clamp(36px, 4.6vw, 54px);
   font-weight: 500;
   line-height: 1.04;
@@ -93,7 +93,7 @@
 
 .docs-frame .docs-h2 {
   margin: 0 0 18px;
-  font-family: var(--sl-font-display);
+  font-family: var(--sl-font);
   font-size: clamp(26px, 2.6vw, 32px);
   font-weight: 500;
   line-height: 1.12;
@@ -183,7 +183,7 @@
   margin: 28px 0 0;
   padding: 18px 20px;
   border-radius: 14px;
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
 }
 
 .docs-frame .docs-note__title {
@@ -209,8 +209,8 @@
   min-height: 40px;
   padding: 0 18px;
   border-radius: 999px;
-  background: var(--fm-ink);
-  color: var(--fm-on-ink);
+  background: var(--sl-text);
+  color: var(--sl-bg);
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
@@ -248,11 +248,11 @@
   flex-direction: column;
   min-width: 0;
   padding: 18px 18px 20px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 18px;
-  background: var(--fm-panel);
+  background: var(--sl-surface);
   box-shadow: var(--sl-card-shadow);
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
   font-size: 14.5px;
   line-height: 1.55;
 }
@@ -271,7 +271,7 @@
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
 }
 
 /* A status beside the title, muted like a panel's "Coming soon" */
@@ -279,7 +279,7 @@
   flex: none;
   font-size: 13px;
   font-weight: 500;
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
   white-space: nowrap;
 }
 
@@ -300,10 +300,10 @@
 
 .docs-frame .docs-card__rows > li {
   padding: 9px 0;
-  border-top: 1px solid var(--fm-panel-line);
+  border-top: 1px solid var(--sl-line);
   font-size: 14px;
   line-height: 1.45;
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
 }
 
 .docs-frame .docs-card__rows > li:last-child {
