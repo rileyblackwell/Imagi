@@ -18,6 +18,7 @@ from .views import (
     PreviewPrewarmView,
     PreviewSessionView,
     preview_action,
+    preview_errors,
     preview_logs,
     preview_status,
     ProjectPagesView,
@@ -75,6 +76,8 @@ builder_patterns = [
     path('<int:project_id>/preview/status/', preview_status, name='api-preview-status'),
     path('<int:project_id>/preview/logs/', preview_logs, name='api-preview-logs'),
     path('<int:project_id>/preview/action/', preview_action, name='api-preview-action'),
+    # Fix or dismiss the errors the app reported (either preview).
+    path('<int:project_id>/preview/errors/', preview_errors, name='api-preview-errors'),
 
     # File management endpoints
     path('<int:project_id>/files/create/', CreateFileView.as_view(), name='api-create-file'),

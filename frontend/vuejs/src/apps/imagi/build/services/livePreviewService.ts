@@ -1,4 +1,5 @@
 import api from '@/shared/services/api'
+import type { AppErrorDto } from './appErrorService'
 
 /**
  * Client for the live preview (backend: live_preview_service.py).
@@ -50,7 +51,8 @@ export interface LiveStatus {
   started_at?: number
   /** Console errors the server accepted from this poll. */
   console_errors?: ConsoleEntry[]
-  error_routing?: { to: 'thread' | 'coordinator'; conversation_id: number; new?: boolean } | null
+  /** The errors this poll reported or asked about, and where each stands. */
+  app_errors?: AppErrorDto[]
   /** The latest action an agent took in its own browser on this app, while
    *  recent: the page it is on, the toolset member, and who it is. */
   agent?: AgentActivity | null
@@ -286,11 +288,20 @@ export const LivePreviewService = {
     }
   },
 
-  /** Health poll (and viewer heartbeat), carrying new console errors. */
-  async status(projectId: string, consoleErrors: ConsoleEntry[], visible: boolean): Promise<LiveStatus> {
+  /** Health poll (and viewer heartbeat), carrying new console errors.
+   *  `opened`: the app was just opened, so errors still there from before are
+   *  reported too. `showing`: errors on screen whose state it wants. */
+  async status(
+    projectId: string,
+    consoleErrors: ConsoleEntry[],
+    visible: boolean,
+    opts: { opened?: boolean; showing?: number[] } = {}
+  ): Promise<LiveStatus> {
     const response = await api.post(`/v1/builder/${projectId}/preview/status/`, {
       console_errors: consoleErrors,
       visible,
+      ...(opts.opened ? { opened: true } : {}),
+      ...(opts.showing?.length ? { app_errors: opts.showing } : {}),
     })
     return response.data
   },

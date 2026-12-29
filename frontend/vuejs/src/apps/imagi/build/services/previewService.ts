@@ -1,4 +1,5 @@
 import api from '@/shared/services/api'
+import type { AppErrorDto } from './appErrorService'
 
 /**
  * Client for the browser-based project preview.
@@ -85,10 +86,9 @@ export interface PreviewFrame {
    *  last ~5, deduped by text, a full replacement list on every payload
    *  (empty array means none), cleared on hard navigation. */
   console_errors?: PreviewConsoleError[]
-  /** Where the server sent the app's current errors to be fixed: the thread
-   *  whose recent edit likely caused them, or the coordinator. Absent when
-   *  nothing was routed (no errors, or the coordinator was busy). */
-  error_routing?: { to: 'thread' | 'coordinator'; conversation_id: number; new?: boolean } | null
+  /** The errors above and any the servers logged, and where each stands:
+   *  waiting for the user, being fixed, or dismissed. */
+  app_errors?: AppErrorDto[]
   /** Scroll position the frame shows; null when the page couldn't report it. */
   scroll?: PreviewScroll | null
 }
@@ -161,11 +161,13 @@ export const PreviewService = {
   /** Poll the latest frame; pass the previous etag to skip unchanged frames.
    *  `probe` asks whether a session is up: nothing running answers with
    *  `running: false` instead of a 409. */
-  async frame(projectId: string, etag?: string, opts: { probe?: boolean } = {}): Promise<PreviewFrame> {
+  async frame(projectId: string, etag?: string, opts: { probe?: boolean; showing?: number[] } = {}): Promise<PreviewFrame> {
     try {
       const params: Record<string, string> = {}
       if (etag) params.etag = etag
       if (opts.probe) params.probe = '1'
+      // App errors on screen whose state it wants.
+      if (opts.showing?.length) params.app_errors = opts.showing.join(',')
       const response = await api.get(`/v1/builder/${projectId}/preview/frame/`, {
         params: Object.keys(params).length ? params : undefined,
       })

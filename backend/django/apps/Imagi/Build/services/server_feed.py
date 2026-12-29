@@ -8,7 +8,7 @@ and the end of those logs, at the moments someone needs it.
 
 - summary(): one line for the coordinator's prompt, read as its turn starts.
 - report(): the server_logs tool, for the state plus the latest output.
-- crash_errors(): why a server is down, for app_errors to route.
+- crash_errors(): why a server is down, for app_errors to report.
 """
 
 import logging

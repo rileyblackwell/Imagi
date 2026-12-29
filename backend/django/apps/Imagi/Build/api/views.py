@@ -450,22 +450,38 @@ async def _run_preview_call(request, project_id, call, after=None, not_running_s
     return JsonResponse(payload)
 
 
-async def _route_app_errors(user, project, payload):
-    """New errors the app reported go to a thread that can fix them
-    (app_errors); the frame says which, so the banner can too."""
+def _watch_app_errors(opened=False, showing=(), repeats=False):
+    """The follow-up to a preview poll: the errors the app reported, each with
+    where it stands (app_errors), for the workspace to show and ask about.
+
+    ``opened`` marks the first poll of a workspace that was just opened;
+    ``showing`` are the errors it has on screen, whose state it wants;
+    ``repeats`` says the payload lists the page's errors on every poll.
+    """
     from apps.Imagi.Build.services import app_errors
 
-    errors = list(payload.get('console_errors') or [])
-    errors += await sync_to_async(app_errors.new_server_log_errors, thread_sensitive=False)(project)
-    if not errors:
-        return
-    routed = await app_errors.route_and_start(user, project, errors)
-    if routed:
-        payload['error_routing'] = {
-            'to': routed['to'], 'conversation_id': routed['conversation_id'],
-            # Whether this poll is the one that sent it.
-            'new': not routed.get('already'),
-        }
+    async def follow_up(user, project, payload):
+        errors = list(payload.get('console_errors') or [])
+        errors += await sync_to_async(
+            app_errors.new_server_log_errors, thread_sensitive=False
+        )(project, opened)
+        found = await app_errors.observe_and_start(
+            user, project, errors, repeats=repeats,
+        ) if errors else []
+        rest = set(showing) - {error['id'] for error in found}
+        if rest:
+            found += await sync_to_async(app_errors.states)(user, project, rest)
+        if found:
+            payload['app_errors'] = found
+
+    return follow_up
+
+
+def _app_error_ids(value):
+    """Ids of app errors from a request body, or none if it holds anything else."""
+    if not isinstance(value, list):
+        return []
+    return [i for i in value[:50] if isinstance(i, int) and not isinstance(i, bool)]
 
 
 @csrf_exempt
@@ -479,9 +495,10 @@ async def preview_frame(request, project_id):
     if request.method != 'GET':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     etag = request.GET.get('etag')
+    showing = [int(i) for i in request.GET.get('app_errors', '').split(',')[:50] if i.isdecimal()]
     return await _run_preview_call(
         request, project_id, lambda service: service.frame(etag=etag),
-        after=_route_app_errors,
+        after=_watch_app_errors(opened=not etag, showing=showing, repeats=True),
         not_running_status=200 if request.GET.get('probe') == '1' else 409,
     )
 
@@ -601,8 +618,9 @@ async def preview_status(request, project_id):
     """The status pill's poll, which doubles as the viewer heartbeat.
 
     The body carries console errors the page reported since the last poll;
-    they are kept for the agent's live edits to read back, and routed to a
-    thread that can fix them, along with new dev-server log errors.
+    they are kept for the agent's live edits to read back, and answered in
+    `app_errors`, along with new dev-server log errors: each waits for the
+    user to press Fix it (preview_errors).
     """
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
@@ -616,7 +634,47 @@ async def preview_status(request, project_id):
         payload['console_errors'] = service.record_console(entries)
         return payload
 
-    return await _run_live_call(request, project_id, call, after=_route_app_errors)
+    return await _run_live_call(
+        request, project_id, call,
+        after=_watch_app_errors(
+            opened=data.get('opened') is True, showing=_app_error_ids(data.get('app_errors')),
+        ),
+    )
+
+
+@csrf_exempt
+@never_cache
+async def preview_errors(request, project_id):
+    """What the user decided about errors the app reported.
+
+    {action: 'fix', ids} starts an agent on them, and is the only way one
+    starts on an error nobody's work caused; {action: 'dismiss', ids} closes
+    them for good. Serves both previews.
+    """
+    from apps.Imagi.Build.services import app_errors
+
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    data = _preview_json_body(request)
+    if data is None:
+        return JsonResponse({'error': 'Invalid JSON body'}, status=400)
+    user = await _authenticate_stream_request(request)
+    if user is None:
+        return JsonResponse({'error': 'Authentication required'}, status=401)
+    project = await sync_to_async(_preview_project)(user, project_id)
+    if project is None:
+        return JsonResponse({'detail': 'Project not found'}, status=404)
+    ids = _app_error_ids(data.get('ids'))
+    action = data.get('action')
+    if not ids or action not in ('fix', 'dismiss'):
+        return JsonResponse({'error': 'Say which errors, and fix or dismiss.'}, status=400)
+    if action == 'dismiss':
+        await sync_to_async(app_errors.dismiss)(project, ids)
+        return JsonResponse({'app_errors': []})
+    try:
+        return JsonResponse({'app_errors': await app_errors.fix_and_start(user, project, ids)})
+    except app_errors.FixRefused as e:
+        return JsonResponse(e.payload, status=e.status)
 
 
 @csrf_exempt

@@ -10,7 +10,7 @@ is open. Browsers only watch (detached_runs.watch_conversation).
 It is called whenever a slot may have freed or new work may be waiting: the
 coordinator dispatching, any run ending, a message arriving for a thread,
 and a watcher waiting on a thread that has not started. The coordinator is
-started here too, when the app reported errors for it (app_errors).
+started here too, when it was sent errors the app reported (app_errors).
 
 Every start is claimed with one conditional UPDATE on the run marker, so
 two server processes (or two calls racing in one) can never start the same

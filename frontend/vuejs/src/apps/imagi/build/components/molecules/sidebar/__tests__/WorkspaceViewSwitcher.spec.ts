@@ -27,6 +27,11 @@ describe('WorkspaceViewSwitcher', () => {
     expect(wrapper.findAll('.ws-view-count').map(c => c.text())).toEqual(['2', '3'])
   })
 
+  it('says when the app has something to ask, for a phone showing the chat', () => {
+    const wrapper = mount(WorkspaceViewSwitcher, { props: { current: 'coordinator', previewCount: 1 } })
+    expect(wrapper.findAll('button')[2].find('.ws-view-count').text()).toBe('1')
+  })
+
   it('is the shared switch, and fills its strip when stretched', () => {
     const classes = (stretch: boolean) =>
       mount(WorkspaceViewSwitcher, { props: { current: 'preview', stretch } }).classes()

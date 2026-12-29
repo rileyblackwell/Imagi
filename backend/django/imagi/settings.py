@@ -392,6 +392,12 @@ IMAGI_BUILDER = {
     # model, a view, a route, a frontend page and a check that it all still
     # builds, which routinely outruns a chat reply's budget.
     'TASK_MAX_TURNS': 150,
+    # An error the app reports waits for the user to press Fix it, so nothing
+    # is spent by opening an app or leaving it open (Riley, 2026-12-29). The
+    # one exception is a new error caused by work the user has going (a
+    # thread still on it, or the first build): it is fixed once, as part of
+    # that work. False makes every error ask.
+    'AUTO_FIX_ERRORS_FROM_RUNNING_WORK': True,
     # A task that still hits that cap continues itself rather than stopping:
     # it re-runs from where it left off, in the same worktree and the same
     # thread, this many times. Only a task still unfinished after all of them

@@ -54,7 +54,11 @@ API (all under `/api/v1/builder/`, owner only):
 - `preview/config/` → `{mode: 'live' | 'stream'}`
 - `<id>/preview/` POST starts (idempotent), DELETE stops
 - `<id>/preview/status/` POST: server health and start progress; also the
-  viewer heartbeat, and carries console errors the page reported
+  viewer heartbeat, and carries console errors the page reported. The answer's
+  `app_errors` says where each one stands (`waiting`, `fixing`, `dismissed`)
+- `<id>/preview/errors/` POST `{action: 'fix' | 'dismiss', ids}`: what the user
+  decided. An error waits for `fix` before any AI starts on it, unless work they
+  have going just caused it (`services/app_errors.py`)
 - `<id>/preview/logs/?backend=<offset>&frontend=<offset>`: new log lines
 - `<id>/preview/action/` POST `{action}`: `restart_backend`,
   `restart_frontend`, `restart`, `migrate`, `reset_database`
