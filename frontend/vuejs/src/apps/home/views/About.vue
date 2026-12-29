@@ -125,7 +125,7 @@
             <DeployMap />
           </ArtFrame>
 
-          <ul class="fm-cols fm-cols--4">
+          <ul class="fm-cols">
             <li v-for="item in deploy" :key="item.title">
               <p class="fm-label">{{ item.when }}</p>
               <h3 class="sl-card__title">{{ item.title }}</h3>
@@ -207,12 +207,10 @@ export default defineComponent({
       { title: 'Imagi checks its own work', body: 'Threads open your app in a browser and click through it to test what they built. If your app shows an error, Imagi sends it back to be fixed.' }
     ]
 
-    // The homepage's Deploy row, plus mobile apps as a later step
     const deploy = [
       { when: 'Hosting', title: 'Runs on Railway', body: 'Your site or app goes live on Railway, with the servers and database set up for you.' },
       { when: 'Pricing', title: 'Free to build, pay to deploy', body: 'Building and connecting your AI accounts cost nothing. You only pay once your app is online.' },
-      { when: 'Later', title: 'Bring a project in', body: 'Started an app with another tool? Import it and keep building it here.' },
-      { when: 'Later', title: 'Mobile apps', body: 'Build mobile apps the same way you build sites and web apps.' }
+      { when: 'Later', title: 'Imports and mobile apps', body: 'You’ll be able to bring in an app you started with another tool, and build mobile apps the same way you build for the web.' }
     ]
 
     const facts = [
