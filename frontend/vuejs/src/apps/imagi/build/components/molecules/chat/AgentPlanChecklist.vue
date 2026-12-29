@@ -24,12 +24,12 @@
           leave-active-class="[transition:opacity_var(--iw-dur-1)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]"
           leave-to-class="scale-[0.6] opacity-0"
         >
-          <!-- The live steps' marks: a green tick, the working dot, an empty
+          <!-- The live steps' marks: a tick on mint, the working dot, an empty
                ring. -->
           <i
             v-if="step.status === 'completed'"
             key="done"
-            class="fas fa-check text-[11px] text-sl-ok"
+            class="fas fa-check day-mark"
           ></i>
           <span
             v-else-if="step.status === 'in_progress'"

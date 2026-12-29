@@ -14,6 +14,27 @@
   --app-ink: 20, 20, 20;
   --app-focus-tint: rgba(var(--app-ink), 0.35);
 
+  /* Daylight: the colours of the homepage's painted frames, as single values.
+     Every bit of colour in Imagi comes from these: the nav bar's line, a box's
+     lit edge, status marks, chips and meters. They are the same in both themes,
+     and anything written on them is written in --day-ink. */
+  --day-peach: #ffa67d;
+  --day-coral: #ff8a6d;
+  --day-gold: #ffc852;
+  --day-lilac: #a994ff;
+  --day-sky: #7fc0ff;
+  --day-mint: #a2dfba;
+  --day-ink: #141414;
+
+  /* Something under way or used up: a meter's fill, a ring turning */
+  --day-meter: linear-gradient(90deg, var(--day-peach), var(--day-lilac) 55%, var(--day-sky));
+  --day-ring: conic-gradient(from 200deg, var(--day-peach), var(--day-lilac), var(--day-sky), transparent);
+
+  /* How work stands, as a small painted disc or chip */
+  --day-done: radial-gradient(90% 90% at 20% 10%, #c9f0d8, transparent 70%), var(--day-mint);
+  --day-asks: radial-gradient(90% 90% at 20% 10%, #ffd98a, transparent 70%), var(--day-peach);
+  --day-stopped: radial-gradient(90% 90% at 20% 10%, #f7b6d0, transparent 70%), var(--day-coral);
+
   /* One curve for the whole site: leaves immediately, spends its time
      settling. */
   --app-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -44,6 +65,25 @@
   outline: 2px solid var(--app-focus-tint);
   outline-offset: 2px;
 }
+
+/* --- Daylight marks --------------------------------------------------------
+   A small painted disc with an ink glyph: done, needs you, stopped. */
+
+.day-mark {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--day-done);
+  color: var(--day-ink);
+  font-size: 8px;
+  line-height: 1;
+}
+
+.day-mark--asks { background: var(--day-asks); }
+.day-mark--stopped { background: var(--day-stopped); }
 
 /* --- Scrollbar ------------------------------------------------------------ */
 

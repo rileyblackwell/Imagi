@@ -23,7 +23,7 @@
       :title="pillTitle"
       @click="toggle"
     >
-      <span v-if="state === 'live'" class="inline-block w-[0.4375rem] h-[0.4375rem] rounded-full bg-sl-ok" aria-hidden="true"></span>
+      <span v-if="state === 'live'" class="inline-block w-[0.4375rem] h-[0.4375rem] rounded-full bg-[color:var(--day-mint)]" aria-hidden="true"></span>
       <span v-else-if="state === 'deploying'" class="inline-block w-[0.4375rem] h-[0.4375rem] rounded-full bg-sl-work animate-pulse" aria-hidden="true"></span>
       <span>{{ pillLabel }}</span>
     </button>

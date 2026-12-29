@@ -76,13 +76,14 @@
   --iw-material-filter: saturate(180%) blur(20px);
   --iw-material-bg: rgba(255, 255, 255, 0.86);
 
-  /* ── Dawn ─────────────────────────────────────────────────────────────────
-     The chat's look: the person's bubble wears the nav bar's dawn colours as
-     a soft wash, the agent's a quiet grey, and a working thread's ring
-     carries the lit edge's peach, lilac and gold. */
-  --iw-bubble-you: linear-gradient(112deg, #ffdccb 0%, #f4e1ea 42%, #e4deff 80%, #ece2f6 100%);
-  --iw-bubble-agent: #f5f5f4;
-  --iw-ring: conic-gradient(from 200deg, #f47b52, #9b84ff, #f0aa2a, rgba(240, 170, 42, 0));
+  /* ── Daylight ─────────────────────────────────────────────────────────────
+     The chat wears the homepage's painted frames (frame.css): the person's
+     bubble is the dawn painting, its pools spread wide so a one-line message
+     stays smooth, the agent's a breath of the lilac one
+     over the panel colour. --iw-veil is how much panel covers it. */
+  --iw-bubble-you: radial-gradient(75% 190% at 104% 0%, #c0b0ff, transparent 78%),
+    radial-gradient(70% 130% at 62% 125%, #ffdc8f, transparent 76%), #ffc3a6;
+  --iw-veil: rgba(255, 255, 255, 0.72);
 
   /* ── Focus ────────────────────────────────────────────────────────────────
      One ring everywhere: a halo the width of the surface behind it, then ink. */
@@ -109,10 +110,9 @@
 
   --iw-material-bg: rgba(14, 14, 16, 0.84);
 
-  /* Dawn at dusk */
-  --iw-bubble-you: linear-gradient(112deg, #6b3728 0%, #56324a 42%, #41377a 80%, #4a3568 100%);
-  --iw-bubble-agent: #1c1c20;
-  --iw-ring: conic-gradient(from 200deg, #ffb48f, #b9a8ff, #ffd36e, rgba(255, 211, 110, 0));
+  --iw-bubble-you: radial-gradient(75% 190% at 104% 0%, #b3a0ff, transparent 78%),
+    radial-gradient(70% 130% at 62% 125%, #ffd27a, transparent 76%), #ffb291;
+  --iw-veil: rgba(27, 27, 31, 0.86);
 
   --iw-focus-ring:
     0 0 0 2px rgb(var(--iw-surface)),
@@ -208,7 +208,7 @@
 /* ── Panel pieces ─────────────────────────────────────────────────────────────
    The home page's product panels (frame.css .fm-panel*), as the workspace's
    own classes so the teleported panels can wear them too. The reference
-   is the "ask" panel: a 22px avatar, the name in semibold, an orange "Needs
+   is the "ask" panel: a 22px avatar, the name in semibold, a peach "Needs
    your answer" chip, the question at 15px, an ink pill and a hairline pill. */
 
 /* A card: flat panel surface, one hairline, a soft drop */
@@ -220,15 +220,15 @@
   box-shadow: var(--sl-card-shadow);
 }
 
-/* The one orange thing: an item that needs the user */
+/* An item that needs the user: a chip in daylight peach, written in ink */
 .iw-ask {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
   padding: 3px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sl-wait) 14%, transparent);
-  color: var(--sl-wait);
+  background: var(--day-asks);
+  color: var(--day-ink);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
@@ -266,7 +266,7 @@
   background: transparent;
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
-/* Working: the grey dot breathes */
+/* Working: the lilac dot breathes */
 .iw-status--work { --st: var(--sl-muted); font-weight: 500; }
 .iw-status--work::before {
   background: var(--sl-work);
@@ -340,7 +340,7 @@
 }
 
 /*
-  "Working", said once for the whole workspace: a steady grey dot with a halo
+  "Working", said once for the whole workspace: a steady lilac dot with a halo
   breathing out from under it. The dot holds still, because a marker that
   flickers reads as a rendering fault, and the halo travels, so it reads as a
   signal. The chat's status row, a working thread, the pane masthead and the
@@ -355,7 +355,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 9999px;
-  background: var(--sl-work, #7a7a7a);
+  background: var(--sl-work, #7a66e8);
 }
 
 .iw-live::after {

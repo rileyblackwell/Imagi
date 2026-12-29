@@ -1,12 +1,13 @@
 <!-- Auth layout in the Frame look (shared/styles/frame.css):
-     the form in one flat card, like the homepage's product panels, on a
-     plain white or near-black page. The card's own rules live in
+     the form in one flat card, set in the homepage's dawn painting like a
+     product panel. The card's own rules live in
      apps/auth/styles/auth-frame.css. -->
 <template>
   <div class="frame auth-frame auth-root">
   <DefaultLayout minimal-nav>
     <div class="auth-stage">
-      <div class="auth-panel lit-box auth-rise">
+      <div class="auth-art fm-art fm-art--dawn lit-box">
+      <div class="auth-panel auth-rise">
         <div class="auth-head">
           <!-- ImagiLogo's root is a block, so it needs an inline-flex wrapper -->
           <span class="inline-flex"><ImagiLogo size="md" to="/" /></span>
@@ -30,6 +31,7 @@
             <component :is="Component" />
           </transition>
         </router-view>
+      </div>
       </div>
     </div>
   </DefaultLayout>

@@ -78,13 +78,13 @@
   color: var(--sl-muted);
 }
 
-/* Connected: the green dot and green text */
+/* Connected: a mint dot */
 .ai-account__status.is-ok {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-weight: 600;
-  color: var(--sl-ok);
+  color: var(--sl-text);
 }
 
 .ai-account__status.is-ok::before {
@@ -92,8 +92,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+  background: var(--day-mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--day-mint) 30%, transparent);
 }
 
 /* What happened after a sign-in, across the whole row on a tinted inset */

@@ -4,8 +4,8 @@
  * of a page (sign in, plans, projects, settings, dialogs).
  *
  * Put `.lit-box` on a rounded box that casts a shadow. It draws a thin line
- * along the box's lower edge and up round its corners, in the wordmark dot's
- * dawn colours. Flat rows, notes, small tiles and panels inside a lit frame
+ * along the box's lower edge and up round its corners, in the site's
+ * daylight colours. Flat rows, notes, small tiles and panels inside a lit frame
  * stay plain, and so does a box that scrolls, since the line would scroll with
  * it: light its wrapper instead.
  *
@@ -22,24 +22,21 @@
 
 .lit-box::after,
 .lit-glow {
-  --lit-warm: #f47b52;
-  --lit-cool: #9b84ff;
-  --lit-gold: #f0aa2a;
+  --lit-warm: var(--day-peach);
+  --lit-cool: var(--day-lilac);
+  --lit-gold: var(--day-gold);
   --lit-gap: rgba(255, 255, 255, 0.9);
-  --lit-halo: rgba(244, 123, 82, 0.3);
-  --lit-halo-out: rgba(155, 132, 255, 0.16);
+  --lit-halo: rgba(255, 166, 125, 0.3);
+  --lit-halo-out: rgba(169, 148, 255, 0.16);
   position: absolute;
   pointer-events: none;
 }
 
 .dark .lit-box::after,
 .dark .lit-glow {
-  --lit-warm: #ffb48f;
-  --lit-cool: #b9a8ff;
-  --lit-gold: #ffd36e;
   --lit-gap: rgba(255, 255, 255, 0.55);
-  --lit-halo: rgba(255, 180, 143, 0.34);
-  --lit-halo-out: rgba(185, 168, 255, 0.16);
+  --lit-halo: rgba(255, 166, 125, 0.34);
+  --lit-halo-out: rgba(169, 148, 255, 0.16);
 }
 
 /* The masks cut the box down to its rim, then fade the line out as it climbs

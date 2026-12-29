@@ -4,9 +4,9 @@
 
   Slim, and only three things: the title (what the thread is doing), a
   dropdown with the fuller description, and where it stands. A thread is
-  Working (a ring painted in the site's dawn colours, turning), Failed (a red
-  X, and Retry) or Finished (a green check that draws itself in). A thread
-  paused on the user swaps the ring for an orange "!". The mark at the card's
+  Working (a ring painted in the site's daylight colours, turning), Failed (an X
+  on coral, and Retry) or Finished (a check on mint that draws itself in). A
+  thread paused on the user swaps the ring for a "!" on peach. The mark at the card's
   left is the whole status: there is no state word on the card and no tint
   behind it, so the card stays a plain, flat Frame panel (screen readers
   still hear the state).
@@ -56,8 +56,8 @@
         <div v-if="waitsOnYou || action" class="thread-card__row2 flex min-w-0 max-w-full items-center gap-2.5">
           <span
             v-if="waitsOnYou"
-            class="thread-card__waits min-w-0 truncate text-[13px] font-semibold text-[color:var(--sl-wait)]"
-          >{{ waitsOnYou }}</span>
+            class="thread-card__waits iw-ask min-w-0"
+          ><span class="truncate">{{ waitsOnYou }}</span></span>
           <span
             v-if="meta"
             class="thread-card__meta shrink-0 text-[12.5px] tabular-nums text-sl-muted"
@@ -252,7 +252,7 @@ function onCardClick() {
 
 <style scoped>
 /* The card: a flat Frame panel with a hairline, as round as the chat's
-   bubbles. --tc-hue, the colour of the state's mark, is set per state below. */
+   bubbles. */
 .thread-card {
   padding: 10px 10px 10px 16px;
   border: 1px solid var(--sl-line);
@@ -274,14 +274,8 @@ function onCardClick() {
   box-shadow: inset 0 0 0 1px var(--sl-text);
 }
 
-.thread-card--failed { --tc-hue: #d42c3c; }
-.thread-card--finished { --tc-hue: #0f8a46; }
-
-.dark .thread-card--failed { --tc-hue: #ff6b80; }
-.dark .thread-card--finished { --tc-hue: #4fd18b; }
-
-/* The state's mark at the left, always the same size: a pale disc in the
-   state's colour with its glyph, or the painted ring while it works. */
+/* The state's mark at the left, always the same size: a disc of
+   daylight with an ink glyph, or the painted ring while it works. */
 .thread-card__mark {
   flex-shrink: 0;
   display: grid;
@@ -289,16 +283,14 @@ function onCardClick() {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  color: var(--tc-hue);
-  background: color-mix(in srgb, var(--tc-hue) 14%, transparent);
+  color: var(--day-ink);
+  background: var(--day-done);
 }
 
+.thread-card__mark--failed { background: var(--day-stopped); }
 .thread-card__mark--working { background: none; }
 
-.thread-card__mark--asks {
-  --tc-hue: var(--sl-wait);
-  background: color-mix(in srgb, var(--tc-hue) 14%, transparent);
-}
+.thread-card__mark--asks { background: var(--day-asks); }
 
 .thread-card__mark svg {
   fill: none;
@@ -318,13 +310,13 @@ function onCardClick() {
   animation: tc-draw 420ms 160ms var(--iw-ease-out, ease-out) forwards;
 }
 
-/* Working: a ring cut from the dawn gradient (--iw-ring), fading out at its
+/* Working: a ring cut from the daylight colours (--day-ring), fading out at its
    tail so the turn reads even at this size. */
 .thread-card__spinner {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background: var(--iw-ring);
+  background: var(--day-ring);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   animation: tc-spin 1.4s linear infinite;

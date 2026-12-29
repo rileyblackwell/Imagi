@@ -134,7 +134,7 @@
                       <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
                         <span
                           class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
-                          :class="descriptionDone ? 'bg-[color:var(--sl-ok)]' : 'bg-sl-text'"
+                          :class="descriptionDone ? '[background:var(--day-meter)]' : 'bg-sl-text'"
                           :style="{ transform: `scaleX(${descriptionProgress})` }"
                         ></span>
                       </span>
@@ -178,7 +178,7 @@
                       <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
                         <span
                           class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
-                          :class="detailsDone ? 'bg-[color:var(--sl-ok)]' : 'bg-sl-text'"
+                          :class="detailsDone ? '[background:var(--day-meter)]' : 'bg-sl-text'"
                           :style="{ transform: `scaleX(${detailsProgress})` }"
                         ></span>
                       </span>
@@ -429,16 +429,16 @@ const stepClass = (step: Step) => ({
   'is-done': stepDone[step].value,
   'is-current': currentStep.value === step,
 })
-// The rail: a hairline under each step's node (::before), green once done.
+// The rail: a hairline under each step's node (::before), mint once done.
 const stepRail = (step: Step) => [
   "relative pl-[3.25rem] before:absolute before:bottom-[0.5rem] before:left-[15.5px] before:top-[2.5rem] before:w-px before:content-[''] before:[transition:background_0.3s_ease] motion-reduce:before:[transition:none]",
-  stepDone[step].value ? 'before:bg-[color:var(--sl-ok)]' : 'before:bg-sl-line-strong',
+  stepDone[step].value ? 'before:bg-[color:var(--day-mint)]' : 'before:bg-sl-line-strong',
 ]
-// The node: the ok green with a tick once done, ringed in ink while current.
+// The node: daylight mint with a tick once done, ringed in ink while current.
 const stepNode = (step: Step) => [
   'absolute left-0 top-0 grid h-8 w-8 place-items-center rounded-[999px] border text-[13px] font-medium tabular-nums [&_svg]:h-[15px] [&_svg]:w-[15px] [transition:background_0.25s_ease,border-color_0.25s_ease,color_0.25s_ease,box-shadow_0.25s_ease] motion-reduce:[transition:none]',
   stepDone[step].value
-    ? 'border-transparent bg-[color:var(--sl-ok)] text-[color:var(--sl-bg)]'
+    ? 'border-transparent [background:var(--day-done)] text-[color:var(--day-ink)]'
     : currentStep.value === step ? 'border-sl-text bg-sl-bg text-sl-text' : 'border-sl-line-strong bg-sl-bg text-sl-faint',
   currentStep.value === step && !stepDone[step].value && 'shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-text)_7%,transparent)]',
 ]
@@ -458,7 +458,7 @@ const LIT_INPUT = 'block min-h-[7.5rem] w-full rounded-[12px] bg-transparent px-
 // How close an answer is to enough to build from.
 const meterLabelClass = (done: boolean) => [
   'inline-flex items-center gap-[0.35rem] whitespace-nowrap text-[13px]',
-  done ? 'font-semibold text-[color:var(--sl-ok)]' : 'text-sl-muted',
+  done ? 'font-semibold text-sl-text' : 'text-sl-muted',
 ]
 const descriptionProgress = computed(() =>
   Math.min(1, descriptionLength.value / MIN_DESCRIPTION_LENGTH)
