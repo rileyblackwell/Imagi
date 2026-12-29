@@ -101,6 +101,7 @@
 
   /* The same daylight colours, a little richer so they hold against black */
   --fm-shot-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
+  --fm-ink: #141414;
   --fm-shine: rgba(255, 255, 255, 0.22);
   --fm-drop: rgba(0, 0, 0, 0.8);
 
