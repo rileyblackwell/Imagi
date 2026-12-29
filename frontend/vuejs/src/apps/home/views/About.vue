@@ -52,16 +52,16 @@
             <p class="fm-step"><b>01</b><span>Build</span></p>
             <h2 class="sl-display sl-h2">Build your app</h2>
             <p class="sl-lede">
-              Describe your app in a few words and Imagi builds the first version. Then keep
-              building by asking, with your own AI doing the work.
+              You describe your app, Imagi builds a first version in a few minutes, and you shape
+              it from there in conversation.
             </p>
           </div>
 
           <div class="fm-mid fm-mid--sub">
             <h3>Start with a short brief</h3>
             <p class="sl-lede">
-              Name your app and say what it is and how it should work, in your own words. Pick a
-              look if you like, then choose Create app and the first version starts building.
+              Say what your app is and how it should work. Imagi turns your answer into a plan and
+              starts building.
             </p>
           </div>
 
@@ -74,7 +74,7 @@
             :height="748"
           />
 
-          <ol class="fm-cols fm-cols--4">
+          <ol class="fm-cols">
             <li v-for="item in firstBuild" :key="item.title">
               <p class="fm-label">{{ item.when }}</p>
               <h3 class="sl-card__title">{{ item.title }}</h3>
@@ -85,8 +85,9 @@
           <div class="fm-mid fm-mid--sub">
             <h3>Keep building by asking</h3>
             <p class="sl-lede">
-              Ask for changes in plain words. A coordinator plans the work, threads build it side
-              by side, and your app runs live beside the chat so you and Imagi can test it.
+              The coordinator is who you talk to. It hands each job to a thread, and threads build
+              side by side. Your app runs live beside the chat, so you see changes as they&rsquo;re
+              made.
             </p>
           </div>
 
@@ -195,20 +196,15 @@ export default defineComponent({
     ]
 
     const firstBuild = [
-      { when: 'Right away', title: 'The home page', body: 'Your app opens in the workspace with its home page on screen, and a fuller version replaces it moments later.' },
-      { when: 'Side by side', title: 'The rest of the plan', body: 'Imagi works out the other pages your app needs and builds them at the same time.' },
-      { when: 'Built in', title: 'Secure sign-in', body: 'Sign-in and register pages come ready and tested, then get restyled to match your home page.' },
-      { when: 'Then', title: 'A first version', body: 'Pages appear in your app as they finish. From there you keep shaping it by asking.' }
+      { when: 'Right away', title: 'The home page', body: 'Your app opens with its home page on screen in about five seconds, and a fuller version follows moments later.' },
+      { when: 'Side by side', title: 'The rest of the pages', body: 'Imagi works out which other pages your app needs and builds them at the same time. Each one joins your app as it finishes.' },
+      { when: 'Built in', title: 'Secure sign-in', body: 'Sign-in and register pages come ready and tested, then get restyled to match your home page.' }
     ]
 
-    // The homepage's three workspace cards first, then three more details
     const workspace = [
-      { title: 'You stay in charge', body: 'When something is yours to decide, the coordinator asks, and you answer in a tap.' },
-      { title: 'Work keeps going', body: 'Threads keep building if you close the tab. Open one to follow or steer it.' },
-      { title: 'Imagi tests like a person', body: 'It clicks and types through your app in its own browser to check its work.' },
-      { title: 'A live preview', body: 'Your app runs beside the chat and changes as Imagi writes it.' },
-      { title: 'Errors get fixed', body: 'If your app shows an error, it goes back to the thread that caused it, or to a new thread that fixes it.' },
-      { title: 'Your choice of model', body: 'Pick which model does the work and how hard it thinks.' }
+      { title: 'You stay in charge', body: 'The coordinator asks when something is yours to decide. You also choose which model does the work and how hard it thinks.' },
+      { title: 'Work keeps going', body: 'Threads run on Imagi’s servers, so they keep building after you close the tab. Open any thread to see what it’s doing or change its direction.' },
+      { title: 'Imagi checks its own work', body: 'Threads open your app in a browser and click through it to test what they built. If your app shows an error, Imagi sends it back to be fixed.' }
     ]
 
     // The homepage's Deploy row, plus mobile apps as a later step
