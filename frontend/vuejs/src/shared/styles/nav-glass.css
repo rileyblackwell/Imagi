@@ -136,7 +136,7 @@
 
 /* --- The Product menu ------------------------------------------------------ */
 
-.spotlight.nav-glass-panel {
+.frame.nav-glass-panel {
   border-radius: 24px;
   background: var(--glass-solid);
   box-shadow:

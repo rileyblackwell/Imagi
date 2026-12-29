@@ -14,8 +14,7 @@ describe('About (Frame)', () => {
 
   it('is a Frame page and follows the site theme', () => {
     const root = wrapper().element as HTMLElement
-    expect(root.classList.contains('spotlight')).toBe(true)
-    expect(root.classList.contains('frame-page')).toBe(true)
+    expect(root.classList.contains('frame')).toBe(true)
     expect(root.classList.contains('dark')).toBe(false)
   })
 
@@ -43,7 +42,7 @@ describe('About (Frame)', () => {
     expect(text.toLowerCase()).not.toMatch(/coming soon|not live yet|aren’t available yet/)
   })
 
-  it('closes on the Spotlight prompt, pointing at the docs', () => {
+  it('closes on the idea prompt, pointing at the docs', () => {
     expect(wrapper().find('.closing-stub').text()).toBe('Try it on your idea /docs')
   })
 })

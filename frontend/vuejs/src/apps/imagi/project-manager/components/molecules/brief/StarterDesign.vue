@@ -206,11 +206,10 @@ const openNotes = async () => {
   notesField.value?.focus()
 }
 
-// The styles' own fonts, loaded only on the page that shows them. Imagi's
-// faces (Hanken, Instrument, Bricolage, Fraunces) are already on every page.
+// The styles' own fonts, loaded only on the page that shows them.
 const FONTS_ID = 'starter-design-fonts'
 const FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=Fredoka:wght@500..700&family=DM+Serif+Display&family=Space+Mono:wght@400;700&family=Sora:wght@400..700&family=JetBrains+Mono:wght@500&display=swap'
+  'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400..700&family=Nunito:wght@500..900&family=Fredoka:wght@500..700&family=DM+Serif+Display&family=Space+Mono:wght@400;700&family=Sora:wght@400..700&family=JetBrains+Mono:wght@500&display=swap'
 onMounted(() => {
   if (typeof document === 'undefined' || document.getElementById(FONTS_ID)) return
   const link = document.createElement('link')

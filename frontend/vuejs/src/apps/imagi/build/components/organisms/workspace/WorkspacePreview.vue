@@ -13,8 +13,8 @@
          Phones: the preview already fills a phone, so the band tightens. -->
     <div class="relative z-[3] flex shrink-0 justify-center pt-3 px-4 pb-2.5 max-[767px]:p-2">
       <div
-        class="relative flex items-center gap-1 max-[767px]:gap-0.5 w-full max-w-[44rem] p-1 rounded-full border border-[color:var(--fm-panel-line)]
-          bg-[color:var(--fm-panel)] [box-shadow:var(--iw-card-shadow)]"
+        class="relative flex items-center gap-1 max-[767px]:gap-0.5 w-full max-w-[44rem] p-1 rounded-full border border-[color:var(--sl-line)]
+          bg-[color:var(--sl-surface)] [box-shadow:var(--sl-card-shadow)]"
       >
         <div class="flex items-center gap-px shrink-0">
           <button
@@ -102,7 +102,7 @@
           <div
             v-if="menuOpen && apps.length > 0"
             class="pv-menu absolute z-20 left-1/2 -translate-x-1/2 origin-top mt-2.5 w-80 max-w-[calc(100vw-1.5rem)] max-h-[60vh] overflow-y-auto p-1.5
-              rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] [box-shadow:var(--iw-card-shadow)]"
+              rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] [box-shadow:var(--sl-card-shadow)]"
           >
             <p
               class="flex items-center justify-between pt-1.5 px-2.5 pb-2 mb-1 border-b border-b-sl-line
@@ -176,7 +176,7 @@
           <span>Coordinator</span>
           <span
             v-if="returnCount"
-            class="inline-flex items-center justify-center min-w-[1.0625rem] h-[1.0625rem] px-1 rounded-full bg-sl-grad text-sl-on-accent
+            class="inline-flex items-center justify-center min-w-[1.0625rem] h-[1.0625rem] px-1 rounded-full bg-sl-text text-sl-bg
               text-[0.625rem] font-semibold tabular-nums leading-none"
           >{{ returnCount }}</span>
         </button>
@@ -190,7 +190,7 @@
         <div
           v-if="busy"
           class="pv-progress absolute left-5 right-5 -bottom-px h-0.5 overflow-hidden rounded-sm pointer-events-none
-            after:content-[''] after:absolute after:top-0 after:bottom-0 after:w-[34%] after:rounded-sm after:bg-sl-grad"
+            after:content-[''] after:absolute after:top-0 after:bottom-0 after:w-[34%] after:rounded-sm after:bg-sl-text"
           aria-hidden="true"
         ></div>
       </div>
@@ -202,7 +202,7 @@
          margins and no card, just a hairline on top. -->
     <div class="relative flex flex-1 min-h-0 justify-center px-4 pb-4 max-[767px]:p-0">
       <div
-        class="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl border border-[color:var(--sl-line)] shadow-sl-win
+        class="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl border border-[color:var(--sl-line)] shadow-sl-card
           max-[767px]:rounded-none max-[767px]:shadow-none
           max-[767px]:[border-width:1px_0_0] max-[767px]:[border-style:solid_none_none] max-[767px]:[border-color:var(--sl-line)_currentcolor_currentcolor]"
       >
@@ -326,7 +326,7 @@
           <div
             v-if="consoleBannerVisible && latestConsoleError"
             class="pv-alert absolute z-10 left-3 right-3 bottom-3 flex items-center gap-2.5 overflow-hidden py-2 pr-2.5 pl-3.5 rounded-[0.875rem]
-              border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] [box-shadow:var(--iw-card-shadow)]"
+              border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] [box-shadow:var(--sl-card-shadow)]"
             @pointerdown.stop
             @pointermove.stop
             @pointerup.stop
@@ -363,7 +363,7 @@
             <div :class="['pv-notice', NOTICE]">
               <!-- A ring of ink drawn once around, with a heartbeat at the centre. -->
               <div class="pv-orbit relative grid place-items-center w-[3.25rem] h-[3.25rem] mb-1.5" aria-hidden="true">
-                <span class="pv-orbit-core w-2 h-2 rounded-full bg-[color:var(--fm-ink)]"></span>
+                <span class="pv-orbit-core w-2 h-2 rounded-full bg-[color:var(--sl-text)]"></span>
               </div>
               <h3 :class="NOTICE_TITLE">Bringing your app to life</h3>
               <p :class="NOTICE_BODY" aria-live="polite">{{ startingStage }}</p>
@@ -382,7 +382,7 @@
               <!-- Raw server text stays raw — mono, boxed, and scrollable
                    rather than dressed up as prose. -->
               <pre
-                class="w-full max-h-28 overflow-auto mt-1.5 mb-1 py-2 px-2.5 rounded-[0.625rem] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)]
+                class="w-full max-h-28 overflow-auto mt-1.5 mb-1 py-2 px-2.5 rounded-[0.625rem] border border-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)]
                   [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] leading-[1.5] text-left
                   whitespace-pre-wrap [word-break:break-word] text-sl-muted"
               >{{ error }}</pre>
@@ -464,7 +464,7 @@ const VEIL_GLASS =
   'bg-[color:color-mix(in_srgb,var(--sl-bg-deep)_86%,transparent)] dark:bg-[color:color-mix(in_srgb,var(--sl-bg-deep)_88%,transparent)]'
 /** A notice: the home page's flat panel — a hairline and a soft drop. */
 const NOTICE =
-  'lit-box flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[20px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-center [box-shadow:var(--iw-card-shadow)]'
+  'lit-box flex flex-col items-center gap-2 w-full max-w-[23rem] pt-7 px-6 pb-6 rounded-[20px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-center [box-shadow:var(--sl-card-shadow)]'
 const NOTICE_TITLE = 'text-[1.0625rem] font-semibold tracking-[-0.01em] text-sl-text'
 const NOTICE_BODY = 'max-w-[19rem] text-[0.8125rem] leading-[1.5] text-sl-muted'
 /** The notices' one button: the ink pill. */

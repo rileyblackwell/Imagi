@@ -1,13 +1,12 @@
 <!--
   Terms of service.
 
-  Long-form legal text in the Frame look (shared/styles/frame.css,
-  .frame-page, plus ../styles/legal-frame.css): a left-aligned opener, an
+  Long-form legal text in the Frame look (shared/styles/frame.css, plus ../styles/legal-frame.css): a left-aligned opener, an
   "On this page" panel, then the text at a reading measure with a hairline
   before each section.
 -->
 <template>
-  <div class="spotlight frame-page legal-page">
+  <div class="frame legal-page">
   <DefaultLayout>
     <div class="relative min-h-screen">
       <!-- Opener -->

@@ -1,5 +1,5 @@
 <!--
-  Hero — prompt first, under the spotlight.
+  Hero — prompt first, on a plain page.
 
   The call to action is the product's own first step: a box to describe the
   app or site, lit from above like a command bar on a stage. While the visitor

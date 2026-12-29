@@ -1,7 +1,7 @@
 <template>
   <div class="h-full flex flex-col relative z-10 transition-colors duration-300">
     <!-- Messages Container -->
-    <div ref="messagesContainer" class="iw-scroll iw-surface flex-grow overflow-y-auto overflow-x-hidden px-4 py-6">
+    <div ref="messagesContainer" class="iw-scroll iw-surface flex-grow overflow-y-auto overflow-x-hidden px-5 pt-6 pb-8">
       <!-- Empty state: one quiet line, nothing to dismiss or click -->
       <div v-if="!processedMessages.length" class="h-full flex items-center justify-center px-6 py-4 text-center min-h-0">
         <p class="text-[13px] text-sl-muted max-w-[240px] leading-relaxed">
@@ -17,18 +17,14 @@
         <div ref="messagesContent" class="relative mx-auto max-w-3xl">
           <template v-for="(message, index) in processedMessages" :key="`msg-${message.id || index}`">
             <!-- When a sitting started: before the first message, and again
-                 whenever the user comes back after a break. Centred between
-                 two hairlines, on the canvas over the rail, so the rail breaks
-                 where the user stepped away; a new sitting gets more room than
-                 a new turn. The time is in `faint`, the token kept for
-                 timestamps. -->
+                 whenever the user comes back after a break. Just the time,
+                 centred; a new sitting gets more room than a new turn. -->
             <div
               v-if="sessionStarts.has(index)"
-              class="session-break relative z-[1] flex items-center gap-3 py-1.5 [.msg-row+&]:mt-7
-                before:h-px before:flex-1 before:bg-sl-line before:content-[''] after:h-px after:flex-1 after:bg-sl-line after:content-['']"
+              class="session-break flex justify-center [.msg-row+&]:mt-10"
               role="separator"
             >
-              <span class="shrink-0 text-[12px] font-medium tabular-nums text-sl-faint">
+              <span class="text-[12.5px] leading-[1.4] tabular-nums text-sl-muted">
                 <time :datetime="sessionIso(message.timestamp)">{{ formatSessionStart(message.timestamp) }}</time>
               </span>
             </div>
@@ -36,11 +32,16 @@
             <!-- A thread opens on the coordinator's hand-off, not on something
                  the user typed, so it is not a bubble on the person's side.
                  It sits centred above the conversation, as a messages app
-                 shows a note that is not from either person. -->
+                 shows a note that is not from either person. A long hand-off
+                 reads from the left instead: centred paragraphs are hard to
+                 follow. -->
             <div v-if="isBrief(message, index)"
               :class="['msg-row brief-row flex flex-col items-center', ROW, { 'animate-fade-in': message.isNew }]">
-              <p class="brief-label text-[12px] font-medium text-sl-faint">From the coordinator</p>
-              <p class="brief-text mt-1 max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] bg-[color:var(--fm-panel-tint)] px-3 py-2 text-[13px] leading-[1.55] text-sl-muted">{{ message.content }}</p>
+              <p class="brief-label text-[13px] font-semibold text-sl-muted">From the coordinator</p>
+              <p
+                class="brief-text mt-1.5 whitespace-pre-wrap break-words px-3.5 text-[14px] leading-[1.6] text-sl-muted"
+                :class="message.content.length <= SHORT_BRIEF ? 'text-center [text-wrap:pretty]' : 'w-full'"
+              >{{ message.content }}</p>
             </div>
 
             <!-- Errors the running app reported, which the server handed to
@@ -51,23 +52,22 @@
             <div v-else-if="message.role === 'user' && message.appError"
               data-testid="app-error-message"
               :class="['msg-row app-note flex flex-col items-center text-center', ROW, { 'animate-fade-in': message.isNew }]">
-              <p class="text-[12px] font-medium text-sl-bad">Your app reported an error</p>
-              <p class="app-note-text mt-1 max-w-[85%] whitespace-pre-wrap break-words text-[12px] leading-[1.5] text-sl-muted">{{ appErrorText(message.content) }}</p>
+              <p class="text-[14px] font-semibold leading-[1.45] text-sl-bad">Your app reported an error</p>
+              <p class="app-note-text mt-0.5 max-w-[90%] whitespace-pre-wrap break-words text-[14px] leading-[1.5] text-sl-muted">{{ appErrorText(message.content) }}</p>
             </div>
 
             <!-- User Message: a single compact bubble that opens the turn, with
                  extra breathing room above it. -->
             <div v-else-if="message.role === 'user'"
-              class="msg-row group flex flex-col items-end [.session-break+&]:mt-3"
-              :class="['[.msg-row+&]:mt-4', { 'animate-message-in': message.isNew }]"
+              class="msg-row group flex flex-col items-end [.session-break+&]:mt-5"
+              :class="['[.msg-row+&]:mt-[26px]', { 'animate-message-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
-              <!-- The one element that gets a bubble. Desk: the user's own
-                   words wear a soft sky blue (MessageBubble.vue),
-                   so what you said stands apart from everything the agent
+              <!-- The user's own words wear the dawn wash
+                   (MessageBubble.vue), so what you said stands apart from everything the agent
                    reports. Long unbroken strings
                    (paths, URLs) wrap instead of widening the chat. -->
               <MessageBubble from="me" class="user-bubble">
-                <p class="whitespace-pre-wrap break-words text-[14px] leading-[1.5]">{{ message.content }}</p>
+                <p class="whitespace-pre-wrap break-words text-[14.5px] leading-[1.5]">{{ message.content }}</p>
               </MessageBubble>
               <!-- Checkpoint: rewind files + conversation to just before this
                    message. Revealed on hover/focus so the transcript stays
@@ -94,9 +94,9 @@
                  bubble; anything it started (a thread's card) and what it
                  changed hang under the bubble at full width. -->
             <div v-else-if="message.role === 'assistant'"
-              class="msg-row assistant-response min-w-0 text-[14px] leading-[1.6] [overflow-wrap:anywhere] [.session-break+&]:mt-3"
+              class="msg-row assistant-response min-w-0 text-[14.5px] leading-[1.55] [overflow-wrap:anywhere] [.session-break+&]:mt-5"
               :class="[
-                'flex flex-col items-start [.msg-row+&]:mt-4',
+                'flex flex-col items-start gap-3 [.msg-row+&]:mt-[26px]',
                 { 'animate-message-in': message.isNew, 'message-asking': message.question && isAnswerable(index) },
               ]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
@@ -104,22 +104,22 @@
                    the bubble, the one orange thing there. -->
               <p
                 v-if="message.question && isAnswerable(index)"
-                class="mb-1.5 flex"
+                class="flex"
               ><span class="rail-tag iw-ask">Needs your answer</span></p>
               <!-- Hand-offs and questions are left out: each already has
-                   its own card in the chat. -->
+                   its own card in the chat. While the run is going the steps
+                   lead; once it is over they fold to one line that closes
+                   the reply. -->
               <AgentActivityFeed
                 v-if="activityVisible && message.activity?.length"
                 :steps="message.activity"
                 :omit="HANDOFF_TOOLS"
                 :streaming="isStreamingMessage(index)"
-                class="mb-2.5 w-full"
+                :class="isStreamingMessage(index) ? 'w-full' : 'order-last'"
               />
-              <AgentPlanChecklist
-                v-if="message.plan?.length"
-                :steps="message.plan"
-                class="mb-2.5 w-full"
-              />
+              <MessageBubble v-if="message.plan?.length" class="agent-plan w-full !max-w-none">
+                <AgentPlanChecklist :steps="message.plan" />
+              </MessageBubble>
               <!-- The reply in the text colour, with faint list markers
                    instead of the typography plugin's gray. A question waiting
                    on the user reads a step larger (15px), as the ask panel's
@@ -130,13 +130,13 @@
                 class="agent-bubble"
               >
               <div
-                class="prose prose-gray dark:prose-invert max-w-none prose-p:my-2 prose-headings:mb-3 prose-headings:mt-4 prose-headings:font-semibold leading-[1.6] text-sl-text
+                class="prose prose-gray dark:prose-invert max-w-none prose-p:my-2 prose-headings:mb-3 prose-headings:mt-4 prose-headings:font-semibold leading-[1.55] text-sl-text
                   [--tw-prose-body:var(--sl-text)] [--tw-prose-invert-body:var(--sl-text)] [--tw-prose-bold:var(--sl-text)]
                   [--tw-prose-invert-bold:var(--sl-text)] [--tw-prose-headings:var(--sl-text)] [--tw-prose-invert-headings:var(--sl-text)]
                   [--tw-prose-links:var(--sl-text)] [--tw-prose-invert-links:var(--sl-text)]
                   marker:text-sl-faint"
                 :class="[
-                  message.question && isAnswerable(index) ? 'text-[15px] prose-p:my-1.5' : 'text-[14px]',
+                  message.question && isAnswerable(index) ? 'text-[15px] prose-p:my-1.5' : 'text-[14.5px]',
                   // The bubble's own padding is the margin.
                   '[&>:first-child]:mt-0 [&>:last-child]:mb-0',
                 ]"
@@ -147,6 +147,7 @@
                    one can still be answered; older ones show what was picked. -->
               <QuestionChoices
                 v-if="message.question"
+                class="w-full"
                 :options="message.question.options || []"
                 :visual="message.question.visual || ''"
                 :disabled="!isAnswerable(index)"
@@ -159,7 +160,7 @@
                    the work stands, and opens that subagent's thread. When one
                    finishes it says so here, in place — nothing arrives
                    underneath as a second telling. -->
-              <div v-if="message.dispatchedTasks?.length" class="dispatch-list mt-3 flex w-full flex-col gap-3">
+              <div v-if="message.dispatchedTasks?.length" class="dispatch-list flex w-full flex-col gap-2">
                 <DispatchCard
                   v-for="task in message.dispatchedTasks"
                   :key="task.conversationId"
@@ -190,7 +191,7 @@
                 leave-active-class="[transition:opacity_var(--iw-dur-3)_var(--iw-ease-out),transform_var(--iw-dur-3)_var(--iw-ease-out)] motion-reduce:[transition:none]"
                 leave-to-class="-translate-y-0.5 opacity-0"
               >
-                <p v-if="index === handbackIndex" class="handback mt-2 text-[12px] leading-[1.5] text-sl-faint">
+                <p v-if="index === handbackIndex" class="handback text-[13px] leading-[1.5] text-sl-muted">
                   Running in the background — go ahead and send your next message.
                 </p>
               </Transition>
@@ -209,7 +210,7 @@
             <div v-else
               :class="['msg-row system-note text-center', ROW, { 'animate-fade-in': message.isNew }]"
               :style="message.isNew ? { 'animation-delay': `${message.enterDelay}ms` } : {}">
-              <p class="mx-auto max-w-[85%] text-[12px] leading-[1.45] text-sl-muted">{{ message.content }}</p>
+              <p class="mx-auto max-w-[85%] text-[13px] leading-[1.5] text-sl-muted">{{ message.content }}</p>
             </div>
           </template>
 
@@ -226,8 +227,8 @@
             <!-- What the agent is doing is the "typing" bubble on its side:
                  the working dot and the plain-words reading. -->
             <div v-if="showActivityIndicator" :class="['msg-row flex flex-col items-start', ROW]">
-              <MessageBubble class="agent-status agent-typing flex items-center gap-2.5 !py-2">
-                <span class="iw-live !h-1.5 !w-1.5 shrink-0" aria-hidden="true"></span>
+              <MessageBubble class="agent-status agent-typing flex items-center gap-3">
+                <span class="iw-live !h-[7px] !w-[7px] shrink-0" aria-hidden="true"></span>
                 <Transition
                   mode="out-in"
                   type="transition"
@@ -236,7 +237,7 @@
                   leave-active-class="[transition:opacity_var(--iw-dur-1)_var(--iw-ease-out),transform_var(--iw-dur-1)_var(--iw-ease-out)]"
                   leave-to-class="-translate-y-[3px] opacity-0"
                 >
-                  <span :key="statusLabel" class="text-[13px] font-medium text-sl-muted">{{ statusLabel }}</span>
+                  <span :key="statusLabel" class="text-[14px] font-medium leading-[1.5] text-sl-muted">{{ statusLabel }}</span>
                 </Transition>
               </MessageBubble>
             </div>
@@ -302,7 +303,10 @@ const props = withDefaults(defineProps<{
 
 /* Messages within a turn sit a little apart, and the first message of a
    sitting sits just under its time. */
-const ROW = 'relative [.msg-row+&]:mt-5 [.session-break+&]:mt-3'
+const ROW = 'relative [.msg-row+&]:mt-[26px] [.session-break+&]:mt-5'
+
+/** The longest hand-off, in characters, that still reads well centred. */
+const SHORT_BRIEF = 180
 
 /** A thread's transcript opens on the brief the coordinator handed it. */
 function isBrief(message: AIMessage, index: number): boolean {
@@ -699,7 +703,7 @@ const formatMessage = (message: AIMessage, index: number): string => {
    hairline, 10px corners) and scrolls within its own box; inline code is a
    quiet grey chip in the text colour. */
 .prose :deep(pre) {
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
   border: 1px solid var(--sl-line);
   border-radius: 10px;
   padding: 0.75rem 0.875rem;

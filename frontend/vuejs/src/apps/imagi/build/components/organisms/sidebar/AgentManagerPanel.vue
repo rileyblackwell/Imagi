@@ -39,7 +39,7 @@
       <!-- The job this thread is doing: the brief in plain words, and the
            painted bar while it runs. Steps stay in the
            transcript below; this panel is the one line you came to read. -->
-      <section class="thread-job mx-3 mt-2.5 mb-1 flex items-start gap-3 p-3 rounded-[16px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)]">
+      <section class="thread-job mx-3 mt-2.5 mb-1 flex items-start gap-3 px-4 py-3.5 rounded-[20px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)]">
         <div class="flex-1 min-w-0">
           <p class="text-[0.75rem] font-semibold text-sl-faint">The job</p>
           <p class="thread-job__brief mt-0.5 text-[0.8125rem] leading-[1.45] text-sl-text line-clamp-3">{{ openedBrief }}</p>
@@ -124,7 +124,7 @@
     />
 
     <!-- Team view -->
-    <div ref="listRoot" class="iw-scroll flex-1 min-h-0 overflow-y-auto px-2 py-2">
+    <div ref="listRoot" class="iw-scroll flex-1 min-h-0 overflow-y-auto px-3.5 py-3.5">
       <!-- Loading: the shape of the list, before the list -->
       <div v-if="store.instancesLoading && store.instances.length === 0" class="space-y-1.5 pt-1">
         <!-- The list's own silhouette — a mark on the left, two lines of text —
@@ -132,7 +132,7 @@
         <div
           v-for="n in 3"
           :key="n"
-          class="skeleton-card relative flex items-start gap-3 p-3 border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] rounded-[18px] overflow-hidden opacity-0"
+          class="skeleton-card relative flex items-start gap-3 p-3 border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] rounded-[20px] overflow-hidden opacity-0"
           :style="{ '--stagger': `${n * 90}ms` }"
         >
           <span class="shrink-0 w-[2.125rem] h-[2.125rem] rounded-[10px] bg-sl-chip-bg"></span>
@@ -152,7 +152,7 @@
              with the news. -->
         <section
           v-if="hasThreads"
-          class="desk-summary mb-3 px-3.5 py-3 rounded-[16px] text-sl-text"
+          class="desk-summary mb-4 px-4 py-3.5 rounded-[20px] text-sl-text"
           aria-label="Summary"
         >
           <div class="desk-summary__working flex items-center gap-2">
@@ -194,7 +194,7 @@
             </ul>
           </div>
 
-          <div v-if="awayThreads.length > 0" class="desk-summary__away mt-2.5 pt-2.5 border-t border-[color:var(--fm-panel-line)]">
+          <div v-if="awayThreads.length > 0" class="desk-summary__away mt-2.5 pt-2.5 border-t border-[color:var(--sl-line)]">
             <p class="text-[0.75rem] font-semibold text-sl-muted">
               {{ awayThreads.length === 1 ? '1 thread finished while you were away' : `${awayThreads.length} threads finished while you were away` }}
             </p>
@@ -205,7 +205,7 @@
                   class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-sl-chip-bg text-[0.75rem] font-medium hover:bg-[color:var(--sl-chip-bg-hover)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
                   @click="handleSelect(instance)"
                 >
-                  <i class="fas fa-check shrink-0 grid place-items-center w-4 h-4 rounded-full bg-[color:var(--fm-ok)] text-[0.5rem] leading-4 text-center text-white" aria-hidden="true"></i>
+                  <i class="fas fa-check shrink-0 grid place-items-center w-4 h-4 rounded-full bg-[color:color-mix(in_srgb,var(--sl-ok)_16%,transparent)] text-[0.5rem] leading-4 text-center text-[color:var(--sl-ok)]" aria-hidden="true"></i>
                   <span class="truncate">{{ instance.title || 'Untitled thread' }}</span>
                 </button>
               </li>
@@ -218,7 +218,7 @@
              (takes to pick from, a run that stopped) opens the thread. -->
         <template v-if="needsYou.length > 0">
           <div :class="HEAD">
-            <span :class="[HEAD_LABEL, '!text-[color:var(--fm-ask)]']">Needs you</span>
+            <span :class="[HEAD_LABEL, '!text-[color:var(--sl-wait)]']">Needs you</span>
             <span :class="HEAD_COUNT">{{ needsYou.length }}</span>
             <span :class="HEAD_RULE"></span>
           </div>
@@ -241,7 +241,7 @@
                    answered right here. -->
               <p
                 v-if="item.checkIn"
-                class="desk-ask__body mb-2 text-[0.8125rem] leading-[1.45] text-sl-text [overflow-wrap:anywhere]"
+                class="desk-ask__body mb-3 text-[14px] leading-[1.5] text-sl-text [overflow-wrap:anywhere]"
               >{{ item.checkIn.body }}</p>
               <QuestionChoices
                 v-if="item.checkIn && item.checkIn.options && item.checkIn.options.length > 0"
@@ -673,21 +673,11 @@ async function openByConversation(conversationId: number) {
   to { transform: translateX(265%); }
 }
 
-/* While you were away: the thread card's own surface (ThreadCard.vue), so
-   the Threads tab reads like the chat. */
+/* The summary: the thread card's own surface (ThreadCard.vue), so the
+   Threads tab reads like the chat. */
 .desk-summary {
-  border: 1px solid rgba(20, 20, 30, 0.075);
-  background: linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 1px rgba(20, 20, 40, 0.03),
-    0 6px 18px -12px rgba(20, 20, 40, 0.22);
-}
-
-.dark .desk-summary {
-  border-color: rgba(255, 255, 255, 0.07);
-  background: linear-gradient(180deg, #202026 0%, #1b1b1f 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px -14px rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--sl-line);
+  background: var(--sl-surface);
 }
 
 /* A waiting thread picked from the summary: its inbox card glows once in

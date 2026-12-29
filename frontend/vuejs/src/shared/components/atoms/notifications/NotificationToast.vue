@@ -15,50 +15,30 @@
       class="relative group overflow-hidden pointer-events-auto"
       @click="closeNotification(notification.id)"
     >
-      <!-- Main notification container - Light theme matching Projects page -->
+      <!-- A Frame panel, following the theme: the tone lives in the icon and
+           the bar, never in the surface -->
       <div
-        class="relative min-w-[320px] max-w-md rounded-2xl border shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
-        :class="getNotificationClasses(notification.type)"
+        class="frame relative min-w-[320px] max-w-md overflow-hidden rounded-[18px] border border-sl-line bg-sl-surface shadow-sl-card cursor-pointer
+               transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:transform-none"
+        :class="TONES[notification.type] ?? 'text-sl-muted'"
       >
-        <!-- Content area -->
-        <div class="p-4 flex items-center gap-3">
-          <!-- Icon container -->
-          <div 
-            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-            :class="getIconContainerClasses(notification.type)"
-          >
-            <i 
-              class="text-base" 
-              :class="[getNotificationIcon(notification.type), getIconClasses(notification.type)]"
-            ></i>
-          </div>
-          
-          <!-- Message content -->
-          <div class="flex-1 min-w-0">
-            <p 
-              class="text-sm font-medium leading-relaxed"
-              :class="getTextClasses(notification.type)"
-            >
-              {{ notification.message }}
-            </p>
-          </div>
-          
-          <!-- Close button -->
+        <div class="flex items-center gap-3 py-3.5 pl-4 pr-3">
+          <i class="shrink-0 text-base" :class="getNotificationIcon(notification.type)" aria-hidden="true"></i>
+          <p class="m-0 min-w-0 flex-1 text-[14px] font-medium leading-[1.5] text-sl-text">{{ notification.message }}</p>
           <button
-            @click.stop="closeNotification(notification.id)"
-            class="w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200 flex-shrink-0"
-            :class="getCloseButtonClasses(notification.type)"
+            type="button"
+            class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sl-muted transition-colors duration-200 hover:bg-sl-chip-bg hover:text-sl-text"
             aria-label="Close notification"
+            @click.stop="closeNotification(notification.id)"
           >
-            <i class="fas fa-times text-xs"></i>
+            <i class="fas fa-times text-xs" aria-hidden="true"></i>
           </button>
         </div>
-        
-        <!-- Animated progress bar -->
-        <div class="absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl overflow-hidden bg-gray-100">
-          <div 
-            class="h-full rounded-b-2xl animate-progress-bar"
-            :class="getProgressClasses(notification.type)"
+
+        <!-- How long it stays -->
+        <div class="absolute inset-x-0 bottom-0 h-0.5">
+          <div
+            class="animate-progress-bar h-full bg-current"
             :style="{ animationDuration: `${notification.duration}ms` }"
           ></div>
         </div>
@@ -74,86 +54,12 @@ import { useNotificationStore } from '@/shared/stores/notificationStore';
 const store = useNotificationStore();
 const notifications = computed(() => store.notifications);
 
-// Light theme styling to match Projects page design
-const getNotificationClasses = (type) => {
-  const baseClasses = 'bg-white';
-  
-  switch (type) {
-    case 'success':
-      return `${baseClasses} border-green-200`;
-    case 'error':
-      return `${baseClasses} border-red-200`;
-    case 'delete':
-      return `${baseClasses} border-red-200`;
-    case 'warning':
-      return `${baseClasses} border-amber-200`;
-    default:
-      return `${baseClasses} border-gray-200`;
-  }
-};
-
-const getIconContainerClasses = (type) => {
-  switch (type) {
-    case 'success':
-      return 'bg-green-50 border border-green-200';
-    case 'error':
-      return 'bg-red-50 border border-red-200';
-    case 'delete':
-      return 'bg-red-50 border border-red-200';
-    case 'warning':
-      return 'bg-amber-50 border border-amber-200';
-    default:
-      return 'bg-gray-50 border border-gray-200';
-  }
-};
-
-const getIconClasses = (type) => {
-  switch (type) {
-    case 'success':
-      return 'text-green-600';
-    case 'error':
-      return 'text-red-600';
-    case 'delete':
-      return 'text-red-600';
-    case 'warning':
-      return 'text-amber-600';
-    default:
-      return 'text-gray-600';
-  }
-};
-
-const getTextClasses = (type) => {
-  return 'text-gray-900';
-};
-
-const getCloseButtonClasses = (type) => {
-  switch (type) {
-    case 'success':
-      return 'text-green-400 hover:text-green-600 hover:bg-green-50';
-    case 'error':
-      return 'text-red-400 hover:text-red-600 hover:bg-red-50';
-    case 'delete':
-      return 'text-red-400 hover:text-red-600 hover:bg-red-50';
-    case 'warning':
-      return 'text-amber-400 hover:text-amber-600 hover:bg-amber-50';
-    default:
-      return 'text-gray-400 hover:text-gray-600 hover:bg-gray-50';
-  }
-};
-
-const getProgressClasses = (type) => {
-  switch (type) {
-    case 'success':
-      return 'bg-green-500';
-    case 'error':
-      return 'bg-red-500';
-    case 'delete':
-      return 'bg-red-500';
-    case 'warning':
-      return 'bg-amber-500';
-    default:
-      return 'bg-gray-500';
-  }
+/** The tone, as the text colour the icon and the bar take. */
+const TONES = {
+  success: 'text-sl-ok',
+  error: 'text-sl-bad',
+  delete: 'text-sl-bad',
+  warning: 'text-sl-wait',
 };
 
 const getNotificationIcon = (type) => {

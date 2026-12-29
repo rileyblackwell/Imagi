@@ -81,7 +81,7 @@
                 v-for="(o, i) in effortOptions"
                 :key="o.id"
                 class="block w-[4px] rounded-[1px]"
-                :class="i <= effortIndex ? 'bg-[color:var(--fm-ink)]' : '[box-shadow:inset_0_0_0_1px_var(--sl-line-strong)]'"
+                :class="i <= effortIndex ? 'bg-[color:var(--sl-text)]' : '[box-shadow:inset_0_0_0_1px_var(--sl-line-strong)]'"
                 :style="{ height: `${32 + (i / Math.max(effortOptions.length - 1, 1)) * 68}%` }"
               ></span>
             </span>
@@ -109,14 +109,14 @@
       <template v-else>
         <!-- The page's header: Back, its name, and on the model page the
              switch between connected AI accounts. -->
-        <div class="flex items-center gap-1.5 border-b border-b-iw-hairline py-1.5 pl-1.5 pr-3">
+        <div class="flex items-center gap-1.5 border-b border-b-sl-line py-1.5 pl-1.5 pr-3">
           <button
             ref="tuneBackButton"
             type="button"
             aria-label="Back"
             data-testid="tune-back"
             class="tune-back inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-sl-muted [border:0] ![outline:none]
-              [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out)] hover:bg-[color:var(--fm-panel-tint)] hover:text-sl-text focus-visible:shadow-iw-focus"
+              [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out)] hover:bg-[color:var(--sl-chip-bg)] hover:text-sl-text focus-visible:shadow-iw-focus"
             @click="tuneBack"
           >
             <i class="fas fa-chevron-left text-[0.6875rem]" aria-hidden="true"></i>
@@ -152,7 +152,7 @@
                   '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
                   'hover:text-sl-text focus-visible:shadow-iw-focus',
                   f.id === account
-                    ? 'bg-[color:var(--fm-panel)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.08)] dark:bg-white/[0.12] dark:[box-shadow:none]'
+                    ? 'bg-[color:var(--sl-surface)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.08)] dark:bg-white/[0.12] dark:[box-shadow:none]'
                     : 'bg-transparent text-sl-muted',
                 ]"
                 :data-testid="`model-account-${f.id}`"
@@ -348,7 +348,7 @@
     ref="usagePanel"
     :class="['absolute bottom-full left-2 right-2 mb-1.5 z-50 overflow-hidden', POPOVER]"
   >
-    <div class="flex items-center justify-between gap-2 border-b border-b-iw-hairline px-3 py-2">
+    <div class="flex items-center justify-between gap-2 border-b border-b-sl-line px-3 py-2">
       <span class="text-[12px] font-semibold text-sl-muted">
         Usage
       </span>
@@ -379,7 +379,7 @@
             :key="sub.account"
             :class="[
               'rounded-[10px] border px-2.5 py-2',
-              sub.limitReachedAt ? 'border-sl-wait' : 'border-iw-hairline',
+              sub.limitReachedAt ? 'border-sl-wait' : 'border-sl-line',
             ]"
             data-testid="usage-subscription"
           >
@@ -402,7 +402,7 @@
                 {{ subscriptionStatus(sub) }}
               </span>
             </div>
-            <div class="mt-1.5 grid grid-cols-2 divide-x divide-iw-hairline">
+            <div class="mt-1.5 grid grid-cols-2 divide-x divide-sl-line">
               <div class="pr-2">
                 <p class="text-[10px] text-sl-muted">Last 5 hours</p>
                 <p class="text-[13px] font-semibold tabular-nums text-sl-text" data-testid="usage-session">
@@ -428,7 +428,7 @@
               :href="PLAN_USAGE_LINKS[sub.account]!.href"
               target="_blank"
               rel="noopener noreferrer"
-              class="mt-1.5 inline-block text-[11px] font-medium text-sl-muted underline decoration-iw-hairline underline-offset-2 hover:text-sl-text"
+              class="mt-1.5 inline-block text-[11px] font-medium text-sl-muted underline decoration-sl-line underline-offset-2 hover:text-sl-text"
             >
               {{ PLAN_USAGE_LINKS[sub.account]!.label }}
             </a>
@@ -439,7 +439,7 @@
         </div>
       </div>
       <!-- Imagi's own weekly allowance, below the subscriptions. -->
-      <div class="border-t border-t-iw-hairline px-3 py-2.5 space-y-3">
+      <div class="border-t border-t-sl-line px-3 py-2.5 space-y-3">
         <div v-for="meter in usageMeters" :key="meter.key">
           <div class="flex items-baseline justify-between gap-2">
             <span class="text-[12px] font-medium text-sl-muted">
@@ -456,7 +456,7 @@
             class="relative mt-1.5 h-1 overflow-hidden rounded-full bg-sl-chip-bg"
           >
             <div
-              class="absolute inset-y-0 left-0 rounded-full bg-[color:var(--fm-ink)] [transition:width_var(--iw-dur-4)_var(--iw-ease-out)]"
+              class="absolute inset-y-0 left-0 rounded-full bg-[color:var(--sl-text)] [transition:width_var(--iw-dur-4)_var(--iw-ease-out)]"
               :style="{ width: `${meter.percent}%` }"
             ></div>
           </div>
@@ -482,7 +482,7 @@
     ref="micPanel"
     :class="['mic-panel absolute bottom-full left-2 right-2 mb-1.5 z-50 overflow-hidden', POPOVER]"
   >
-    <div class="flex items-center justify-between gap-2 border-b border-b-iw-hairline px-3 py-2">
+    <div class="flex items-center justify-between gap-2 border-b border-b-sl-line px-3 py-2">
       <span class="text-[12px] font-semibold text-sl-muted">
         Microphone
       </span>
@@ -553,7 +553,7 @@
     >
     <div
       v-if="instance?.queuedPrompt"
-      class="flex items-center gap-2 rounded-xl border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] px-2.5 py-1.5 mb-1.5"
+      class="flex items-center gap-2 rounded-xl border border-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] px-2.5 py-1.5 mb-1.5"
     >
             <div class="flex-1 min-w-0">
         <p class="text-[12px] font-medium text-sl-text truncate" :title="instance.queuedPrompt">
@@ -581,7 +581,7 @@
          thickening the border, so the field never changes size as you click
          into it. -->
     <div
-      class="composer-shell lit-box rounded-[18px] border border-[color:var(--sl-line)] bg-[color:var(--sl-prompt-bg)] [box-shadow:var(--iw-card-shadow)]
+      class="composer-shell lit-box rounded-[18px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] [box-shadow:var(--sl-card-shadow)]
         [transition:border-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]
         focus-within:border-[color:var(--sl-line-strong)] focus-within:[box-shadow:var(--sl-prompt-shadow-focus)]"
     >
@@ -752,7 +752,7 @@ const instance = toRef(props, 'instance')
    panel of the home page — a hairline, a soft drop, rows split by
    hairlines. */
 const POPOVER =
-  'rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text [box-shadow:var(--iw-card-shadow)]'
+  'rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-sl-text [box-shadow:var(--sl-card-shadow)]'
 
 /** Control chip: the compact model / reasoning / usage buttons. Ghost until
  *  hovered or open, so the input shell stays the focal point. */
@@ -771,8 +771,8 @@ const MENU_ROW =
   'flex w-full cursor-pointer items-center gap-3 rounded-iw-sm px-2.5 py-2 text-left [border:0] ![outline:none] ' +
   '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none] ' +
   'focus-visible:shadow-iw-focus disabled:cursor-not-allowed disabled:opacity-50 ' +
-  'enabled:hover:bg-[color:var(--fm-panel-tint)]'
-const MENU_ROW_ON = 'model-row--on bg-[color:var(--fm-panel-tint)]'
+  'enabled:hover:bg-[color:var(--sl-chip-bg)]'
+const MENU_ROW_ON = 'model-row--on bg-[color:var(--sl-chip-bg)]'
 const ROW_NAME = 'flex items-baseline gap-[0.4rem] text-[0.8125rem] font-semibold leading-5 text-sl-text'
 const ROW_TIER = 'text-[0.75rem] font-medium text-sl-faint'
 const ROW_BLURB = 'block text-[0.75rem] leading-4 text-sl-muted'
@@ -792,10 +792,10 @@ function effortFillClass(i: number): string {
     '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]'
   const preview = effortPreview.value
   if (preview !== null && i <= preview && i > effortIndex.value) {
-    return `${base} bg-[color:color-mix(in_srgb,var(--fm-ink)_35%,transparent)] [box-shadow:none]`
+    return `${base} bg-[color:color-mix(in_srgb,var(--sl-text)_35%,transparent)] [box-shadow:none]`
   }
   if (i <= (preview ?? effortIndex.value)) {
-    return `${base} bg-[color:var(--fm-ink)] [box-shadow:none]`
+    return `${base} bg-[color:var(--sl-text)] [box-shadow:none]`
   }
   return `${base} [box-shadow:inset_0_0_0_1px_var(--sl-line-strong)]`
 }
@@ -1551,8 +1551,8 @@ const SEND_IDLE = `btn-send--idle ${SEND_TRANSITION} border-[color:var(--sl-line
 
 /** A click stops the run (or sends, where the browser cannot record): ink,
  *  the site's primary button. */
-const SEND_INK = `border-transparent bg-[color:var(--fm-ink)] text-[color:var(--fm-on-ink)] focus-visible:shadow-iw-focus
-  enabled:hover:bg-[color:color-mix(in_srgb,var(--fm-ink)_86%,var(--fm-panel))]`
+const SEND_INK = `border-transparent bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] focus-visible:shadow-iw-focus
+  enabled:hover:bg-[color:color-mix(in_srgb,var(--sl-text)_86%,var(--sl-surface))]`
 const SEND_ACTIVE = `btn-send--active ${SEND_TRANSITION} ${SEND_INK}`
 
 /** Live: red, with a ring whose width is the voice level (set inline as

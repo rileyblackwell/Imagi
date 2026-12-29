@@ -11,7 +11,7 @@ const stubs = {
 /**
  * The footer is short: the logo and three groups on top, and a bottom line with
  * what Imagi is, the licence and the theme switch. It sits outside every
- * page's .spotlight root, so it carries its own.
+ * page's .frame root, so it carries its own.
  */
 describe('BaseFooter', () => {
   const mountFooter = () => {
@@ -19,10 +19,9 @@ describe('BaseFooter', () => {
     return mount(BaseFooter, { global: { stubs } })
   }
 
-  it('is its own Spotlight surface, in the Frame look', () => {
+  it('is its own Frame surface', () => {
     const classes = mountFooter().find('footer').classes()
-    expect(classes).toContain('spotlight')
-    expect(classes).toContain('site-frame')
+    expect(classes).toContain('frame')
   })
 
   it('labels its columns in sentence case, with no coral on hover', () => {

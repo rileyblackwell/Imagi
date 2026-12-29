@@ -1,63 +1,61 @@
 /*
- * Frame — the site's look.
+ * Frame — Imagi's look, on every page.
  *
- * Quiet type in Instrument Sans, a rounded prompt box, and every picture set
- * in a large painted frame with room around it. Small product panels drawn
- * from the real app (white cards, hairline rows, ink pill buttons) stand in
- * for icons, and set the look for cards everywhere else. The prompt and
- * the frames carry the nav bar's lit lower edge (lit-edge.css).
+ * White or near-black pages, Instrument Sans throughout, ink pill buttons,
+ * hairlines, and flat white panels. Colour appears in two places only: the
+ * painted frames that pictures sit in, and the lit lower edge that the nav bar
+ * (nav-glass.css) and raised boxes (lit-edge.css) share.
  *
- * It builds on Spotlight: the home page's root is `.spotlight.frame-home` and
- * every other Frame page's is `.spotlight.frame-page`, so shared pieces (the
- * prompt, the closing section, cards) keep reading the --sl-* tokens and this
- * file only changes their values. The last part of the file restyles
- * Spotlight's own pieces (eyebrows, cards, dividers) on .frame-page.
+ * A page puts `.frame` on its root. Everything outside the page root that
+ * needs the tokens (the nav's menus, the footer, dialogs teleported to <body>)
+ * puts `.frame` on itself. Two themes, following the site's theme setting
+ * (`.dark` on <html>).
  *
- * Two themes, following the site's theme setting (`.dark` on <html>).
+ * --sl-* are the tokens every page and component reads. --fm-* belong to the
+ * painted frames and the panels in them.
  */
 
-.spotlight:is(.frame-home, .frame-page) {
-  --app-canvas: 255 255 255;
-  --app-paper: 255 255 255;
-  --app-paper-raised: 255 255 255;
-
+.frame {
+  /* Page and surfaces */
   --sl-bg: #ffffff;
   --sl-bg-deep: #f6f6f5;
   --sl-surface: #ffffff;
+  --sl-surface-2: #ffffff;
   --sl-line: rgba(20, 20, 20, 0.09);
   --sl-line-strong: rgba(20, 20, 20, 0.16);
+  --sl-chip-bg: #f3f3f3;
+  --sl-chip-bg-hover: #e9e9e9;
+
+  /* Ink. Buttons are filled with --sl-text and labelled in --sl-bg. */
   --sl-text: #141414;
   --sl-muted: #5c5c5c;
   --sl-faint: #858585;
+  --sl-placeholder: #6b6b6b;
   --sl-focus: #141414;
   --sl-selection: rgba(255, 150, 110, 0.28);
-  --sl-chip-bg: #f3f3f3;
-  --sl-chip-bg-hover: #e9e9e9;
-  --sl-placeholder: #6b6b6b;
-  --sl-prompt-bg: #ffffff;
-  --sl-prompt-edge: linear-gradient(rgba(20, 20, 20, 0.1), rgba(20, 20, 20, 0.1));
+
+  /* How work went: finished, stopped, needs you, still working */
+  --sl-ok: #0f8a46;
+  --sl-bad: #d42c3c;
+  --sl-wait: #d9480f;
+  --sl-work: #7a7a7a;
+
+  /* Depth: a card on the page, a panel lifted off it, the prompt */
+  --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 18px 44px -20px rgba(30, 20, 10, 0.22);
+  --sl-card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.05), 0 22px 50px -20px rgba(30, 20, 10, 0.28);
+  --sl-panel-shadow: 0 30px 60px -24px rgba(30, 20, 10, 0.35);
   --sl-prompt-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 40px -14px rgba(0, 0, 0, 0.16);
   --sl-prompt-shadow-focus: 0 0 0 4px rgba(20, 20, 20, 0.07), 0 12px 40px -14px rgba(0, 0, 0, 0.2);
-  --sl-font-display: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --sl-font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --fm-ink: #141414;
-  --fm-on-ink: #ffffff;
-  --fm-panel: #ffffff;
-  --fm-panel-text: #141414;
-  --fm-panel-muted: #6a6a6a;
-  --fm-panel-line: #ececec;
-  --fm-panel-tint: rgba(20, 20, 20, 0.04);
-  --fm-panel-shadow: 0 30px 60px -24px rgba(30, 20, 10, 0.35);
-  --fm-ok: #0f8a46;
-  --fm-ask: #d9480f;
+  --sl-font: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* The painted frames: soft pools of colour, one palette per frame */
   --fm-shot-shadow: 0 40px 80px -30px rgba(40, 20, 10, 0.55);
   --fm-shine: #ffffff;
   --fm-drop: rgba(20, 20, 40, 0.26);
   --fm-band: #f7f7f6;
   --fm-seam: linear-gradient(90deg, transparent 4%, #ff9d73 24%, #a48fff 50%, #ffc247 76%, transparent 96%);
 
-  /* The painted frames: soft pools of colour, one palette per frame */
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #ffb48f, transparent 60%),
     radial-gradient(55% 70% at 85% 25%, #b9a8ff, transparent 62%),
     radial-gradient(70% 80% at 60% 100%, #ffd36e, transparent 60%), #f6c9b7;
@@ -71,50 +69,44 @@
     radial-gradient(55% 70% at 10% 40%, #a9d8ff, transparent 62%),
     radial-gradient(60% 70% at 60% 100%, #c9f0d8, transparent 60%), #d6d9f6;
 
-  background: var(--sl-bg);
-  color: var(--sl-text);
-  font-family: var(--sl-font-body);
+  color-scheme: light;
 }
 
-.dark .spotlight:is(.frame-home, .frame-page) {
-  --app-canvas: 14 14 16;
-  --app-paper: 14 14 16;
-  --app-paper-raised: 26 26 30;
-
+.dark .frame {
   --sl-bg: #0e0e10;
   --sl-bg-deep: #0a0a0c;
-  --sl-surface: #18181b;
+  --sl-surface: #1b1b1f;
+  --sl-surface-2: #26262b;
   --sl-line: rgba(255, 255, 255, 0.09);
   --sl-line-strong: rgba(255, 255, 255, 0.16);
+  --sl-chip-bg: rgba(255, 255, 255, 0.06);
+  --sl-chip-bg-hover: rgba(255, 255, 255, 0.1);
+
   --sl-text: #f1f1f2;
   --sl-muted: #a6a6ad;
   --sl-faint: #75757d;
-  --sl-focus: #f1f1f2;
-  --sl-chip-bg: rgba(255, 255, 255, 0.06);
-  --sl-chip-bg-hover: rgba(255, 255, 255, 0.1);
   --sl-placeholder: #a6a6ad;
-  --sl-prompt-bg: #18181b;
-  --sl-prompt-edge: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
+  --sl-focus: #f1f1f2;
+  --sl-selection: rgba(255, 140, 90, 0.3);
+
+  --sl-ok: #4fd18b;
+  --sl-bad: #ff6b72;
+  --sl-wait: #ff8a5c;
+  --sl-work: #a6a6ad;
+
+  --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 22px 50px -22px rgba(0, 0, 0, 0.85);
+  --sl-card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.55), 0 26px 56px -22px rgba(0, 0, 0, 0.9);
+  --sl-panel-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.8);
   --sl-prompt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 48px -16px rgba(0, 0, 0, 0.8);
   --sl-prompt-shadow-focus: 0 0 0 4px rgba(255, 255, 255, 0.08), 0 16px 48px -16px rgba(0, 0, 0, 0.85);
 
-  --fm-ink: #f1f1f2;
-  --fm-on-ink: #0e0e10;
-  --fm-panel: #1b1b1f;
-  --fm-panel-text: #f1f1f2;
-  --fm-panel-muted: #9d9da6;
-  --fm-panel-line: #2c2c32;
-  --fm-panel-tint: rgba(255, 255, 255, 0.05);
-  --fm-panel-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.8);
-  --fm-ok: #4fd18b;
-  --fm-ask: #ff8a5c;
+  /* The same frames at dusk */
   --fm-shot-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
   --fm-shine: rgba(255, 255, 255, 0.22);
   --fm-drop: rgba(0, 0, 0, 0.8);
   --fm-band: #151518;
   --fm-seam: linear-gradient(90deg, transparent 4%, #ffb48f 24%, #b9a8ff 50%, #ffd36e 76%, transparent 96%);
 
-  /* The same frames at dusk */
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #7a3a2c, transparent 60%),
     radial-gradient(55% 70% at 85% 25%, #3d3270, transparent 62%),
     radial-gradient(70% 80% at 60% 100%, #6e4a18, transparent 60%), #2a1d22;
@@ -127,60 +119,176 @@
   --fm-art-lilac: radial-gradient(60% 80% at 85% 10%, #40357a, transparent 60%),
     radial-gradient(55% 70% at 10% 40%, #1f4670, transparent 62%),
     radial-gradient(60% 70% at 60% 100%, #1f5240, transparent 60%), #1a1b2c;
+
+  color-scheme: dark;
+}
+
+/* No specificity, so a menu or dialog wearing `.frame` keeps its own fill */
+:where(.frame) {
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font-family: var(--sl-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.frame ::selection {
+  background: var(--sl-selection);
+  color: var(--sl-text);
+}
+
+.frame :focus-visible {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 3px;
 }
 
 /* --- Type ----------------------------------------------------------------- */
 
-.spotlight:is(.frame-home, .frame-page) .sl-display {
+.frame .sl-display {
+  margin: 0;
+  font-family: var(--sl-font);
   font-weight: 500;
-  font-variation-settings: normal;
+  text-wrap: balance;
 }
 
-.spotlight:is(.frame-home, .frame-page) .sl-h1 {
+.frame .sl-h1 {
   font-size: clamp(38px, 5.6vw, 68px);
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
 
-.spotlight:is(.frame-home, .frame-page) .sl-h2 {
+.frame .sl-h2 {
   font-size: clamp(30px, 3.6vw, 46px);
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
 
-/* The closing headline reads a step larger, as the page's last word. The
-   closing section sizes it with an ! utility, so this needs one too. */
-.spotlight:is(.frame-home, .frame-page) .fm-closing .sl-h2 {
-  font-size: clamp(34px, 4.6vw, 58px) !important;
-}
-
-.spotlight:is(.frame-home, .frame-page) .sl-lede {
+.frame .sl-lede {
+  margin: 0;
+  color: var(--sl-muted);
   font-size: clamp(17px, 1.4vw, 19px);
   line-height: 1.6;
+  max-width: 58ch;
+  text-wrap: pretty;
 }
 
-/* Black pill in light, white pill in dark: no coral light on this page */
-.spotlight:is(.frame-home, .frame-page) .btn-primary,
-.spotlight:is(.frame-home, .frame-page) .btn-primary:hover {
-  background: var(--fm-ink);
-  color: var(--fm-on-ink);
-  box-shadow: none;
-  filter: none;
+/* A quiet sentence-case label above a headline */
+.frame .sl-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sl-muted);
 }
 
-.spotlight:is(.frame-home, .frame-page) .btn-primary:hover {
+.frame .sl-eyebrow b {
+  font-weight: 500;
+}
+
+/* --- Buttons -------------------------------------------------------------- */
+/* Black pill in light, white pill in dark; the outline pill sits beside it */
+
+.frame .btn-primary,
+.frame .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 1rem;
+}
+
+.frame .btn-primary {
+  border: 0;
+  background: var(--sl-text);
+  color: var(--sl-bg);
+  font-weight: 650;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.frame .btn-primary:hover {
   opacity: 0.88;
+  transform: translateY(-1px);
 }
 
-/* The Spotlight light and dot grid stay off on this page */
-.spotlight:is(.frame-home, .frame-page) .sl-spot,
-.spotlight:is(.frame-home, .frame-page) .sl-dots {
-  display: none;
+.frame .btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.frame .btn-outline {
+  border-color: var(--sl-line-strong);
+  background: var(--sl-chip-bg);
+  color: var(--sl-text);
+  font-weight: 500;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.frame .btn-outline:hover {
+  border-color: var(--sl-text);
+  background: var(--sl-chip-bg-hover);
+}
+
+.frame .btn-primary:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame .btn-primary:hover,
+  .frame .btn-primary:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* --- Page ----------------------------------------------------------------- */
+
+.frame .sl-wrap {
+  width: 100%;
+  max-width: calc(1160px + 2 * clamp(16px, 4vw, 40px));
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 40px);
+}
+
+/* The first section of a page: its content starts below the fixed nav bar */
+.frame .sl-opener {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: calc(3.5rem + clamp(44px, 6.2vw, 84px));
+  padding-bottom: clamp(56px, 8vw, 100px);
+}
+
+.frame .sl-opener__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+/* Centred section head: headline and lede */
+.frame .sl-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 760px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* The closing headline reads a step larger, as the page's last word. The
+   closing section sizes it with an ! utility, so this needs one too. */
+.frame .fm-closing .sl-h2 {
+  font-size: clamp(34px, 4.6vw, 58px) !important;
 }
 
 /* --- Layout --------------------------------------------------------------- */
 
-.spotlight:is(.frame-home, .frame-page) .fm-sec {
+.frame .fm-sec {
   position: relative;
   padding-top: clamp(88px, 11vw, 150px);
 }
@@ -188,15 +296,15 @@
 /* The homepage's sections: every other one stands on a soft band, and each
    starts under a quiet copy of the nav bar's line. The hero and the closing
    stay on the page's own ground. */
-.spotlight.frame-home :is(.fm-sec, .fm-closing) {
+.frame.home-page :is(.fm-sec, .fm-closing) {
   padding-block: clamp(72px, 9vw, 128px);
 }
 
-.spotlight.frame-home .fm-sec:nth-child(even) {
+.frame.home-page .fm-sec:nth-child(even) {
   background: var(--fm-band);
 }
 
-.spotlight.frame-home :is(.fm-sec, .fm-closing)::before {
+.frame.home-page :is(.fm-sec, .fm-closing)::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -206,29 +314,29 @@
 }
 
 /* Section head: headline on the left, its lede on the right */
-.spotlight:is(.frame-home, .frame-page) .fm-head {
+.frame .fm-head {
   display: grid;
   gap: 16px;
   margin-bottom: clamp(32px, 4.5vw, 56px);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-sub {
+.frame .fm-sub {
   display: grid;
   gap: 14px;
   margin: clamp(56px, 7vw, 88px) 0 28px;
 }
 
-.spotlight.frame-home .fm-sub {
+.frame.home-page .fm-sub {
   margin-top: clamp(72px, 8vw, 112px);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-head + .fm-sub {
+.frame .fm-head + .fm-sub {
   margin-top: 0;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-sub h3 {
+.frame .fm-sub h3 {
   margin: 0;
-  font-family: var(--sl-font-display);
+  font-family: var(--sl-font);
   font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 500;
   line-height: 1.15;
@@ -236,8 +344,8 @@
 }
 
 @media (min-width: 880px) {
-  .spotlight:is(.frame-home, .frame-page) .fm-head,
-  .spotlight:is(.frame-home, .frame-page) .fm-sub {
+  .frame .fm-head,
+  .frame .fm-sub {
     grid-template-columns: 1fr 1.4fr;
     gap: 56px;
     align-items: end;
@@ -245,7 +353,7 @@
 }
 
 /* 01 Build, 02 Deploy: the steps are a real sequence, so they keep numbers */
-.spotlight:is(.frame-home, .frame-page) .fm-step {
+.frame .fm-step {
   display: flex;
   gap: 10px;
   margin: 0 0 14px;
@@ -253,13 +361,13 @@
   color: var(--sl-muted);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-step b {
+.frame .fm-step b {
   font-weight: 500;
   color: var(--sl-text);
 }
 
 /* Text under a frame: three short columns */
-.spotlight:is(.frame-home, .frame-page) .fm-cols {
+.frame .fm-cols {
   display: grid;
   gap: 28px;
   margin: 36px 0 0;
@@ -268,20 +376,24 @@
 }
 
 @media (min-width: 880px) {
-  .spotlight:is(.frame-home, .frame-page) .fm-cols {
+  .frame .fm-cols {
     grid-template-columns: repeat(3, 1fr);
     gap: 36px;
   }
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-cols h3 {
+.frame .fm-cols h3 {
   margin: 0;
   font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-cols p {
+.frame .fm-cols .sl-card__title {
+  line-height: 1.2;
+}
+
+.frame .fm-cols p {
   margin: 6px 0 0;
   color: var(--sl-muted);
   font-size: 16px;
@@ -289,18 +401,18 @@
   text-wrap: pretty;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-cols .fm-label {
+.frame .fm-cols .fm-label {
   margin: 0 0 2px;
   font-size: 14px;
 }
 
 /* --- Painted frames --------------------------------------------------------- */
 
-.spotlight:is(.frame-home, .frame-page) .fm-figure {
+.frame .fm-figure {
   margin: 0;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-art {
+.frame .fm-art {
   position: relative;
   display: grid;
   place-items: center;
@@ -310,12 +422,12 @@
   padding: clamp(20px, 6vw, 88px) clamp(14px, 5vw, 72px);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-art--dawn { background: var(--fm-art-dawn); }
-.spotlight:is(.frame-home, .frame-page) .fm-art--sky { background: var(--fm-art-sky); }
-.spotlight:is(.frame-home, .frame-page) .fm-art--peach { background: var(--fm-art-peach); }
-.spotlight:is(.frame-home, .frame-page) .fm-art--lilac { background: var(--fm-art-lilac); }
+.frame .fm-art--dawn { background: var(--fm-art-dawn); }
+.frame .fm-art--sky { background: var(--fm-art-sky); }
+.frame .fm-art--peach { background: var(--fm-art-peach); }
+.frame .fm-art--lilac { background: var(--fm-art-lilac); }
 
-.spotlight:is(.frame-home, .frame-page) .fm-art > img {
+.frame .fm-art > img {
   display: block;
   width: 100%;
   height: auto;
@@ -323,11 +435,11 @@
   box-shadow: var(--fm-shot-shadow);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-art--narrow > img {
+.frame .fm-art--narrow > img {
   max-width: 1000px;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-caption {
+.frame .fm-caption {
   margin: 14px auto 0;
   max-width: 64ch;
   text-align: center;
@@ -337,12 +449,12 @@
 }
 
 /* A frame is large, so its lit edge is a little thicker */
-.spotlight:is(.frame-home, .frame-page) .fm-art::after {
+.frame .fm-art::after {
   padding: 0 2px 3px;
 }
 
 /* Several product panels floating in one frame */
-.spotlight:is(.frame-home, .frame-page) .fm-float {
+.frame .fm-float {
   display: grid;
   gap: 18px;
   justify-items: center;
@@ -350,13 +462,13 @@
 }
 
 @media (min-width: 880px) {
-  .spotlight:is(.frame-home, .frame-page) .fm-float {
+  .frame .fm-float {
     grid-template-columns: repeat(3, 1fr);
     align-items: center;
   }
-  .spotlight:is(.frame-home, .frame-page) .fm-float--3 > :nth-child(2) { translate: 0 -28px; }
-  .spotlight:is(.frame-home, .frame-page) .fm-float--3 > :nth-child(3) { translate: 0 18px; }
-  .spotlight:is(.frame-home, .frame-page) .fm-float--2 {
+  .frame .fm-float--3 > :nth-child(2) { translate: 0 -28px; }
+  .frame .fm-float--3 > :nth-child(3) { translate: 0 18px; }
+  .frame .fm-float--2 {
     grid-template-columns: 1.2fr 1fr;
   }
 }
@@ -364,60 +476,60 @@
 /* --- Product panels ------------------------------------------------------- */
 /* Small pieces of the real app, drawn in HTML so they follow the theme. */
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel {
+.frame .fm-panel {
   width: 100%;
   max-width: 320px;
   padding: 16px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 20px;
-  background: var(--fm-panel);
-  color: var(--fm-panel-text);
-  box-shadow: var(--fm-panel-shadow);
+  background: var(--sl-surface);
+  color: var(--sl-text);
+  box-shadow: var(--sl-panel-shadow);
   font-size: 14px;
   line-height: 1.4;
   text-align: left;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel b {
+.frame .fm-panel b {
   font-weight: 600;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__title {
+.frame .fm-panel__title {
   margin: 0 0 6px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__row {
+.frame .fm-panel__row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   padding: 10px 0;
-  border-top: 1px solid var(--fm-panel-line);
+  border-top: 1px solid var(--sl-line);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__title + .fm-panel__row,
-.spotlight:is(.frame-home, .frame-page) .fm-panel__row:first-child {
+.frame .fm-panel__title + .fm-panel__row,
+.frame .fm-panel__row:first-child {
   border-top: 0;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__muted {
-  color: var(--fm-panel-muted);
+.frame .fm-panel__muted {
+  color: var(--sl-muted);
   font-size: 13px;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__ok {
+.frame .fm-panel__ok {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--fm-ok);
+  color: var(--sl-ok);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__ok::before {
+.frame .fm-panel__ok::before {
   content: '';
   width: 7px;
   height: 7px;
@@ -426,25 +538,25 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__btn {
+.frame .fm-panel__btn {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
   padding: 0 14px;
   border-radius: 999px;
-  background: var(--fm-ink);
-  color: var(--fm-on-ink);
+  background: var(--sl-text);
+  color: var(--sl-bg);
   font-size: 13px;
   font-weight: 600;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__btn--quiet {
+.frame .fm-panel__btn--quiet {
   background: transparent;
-  color: var(--fm-panel-text);
-  border: 1px solid var(--fm-panel-line);
+  color: var(--sl-text);
+  border: 1px solid var(--sl-line);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__url {
+.frame .fm-panel__url {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -452,19 +564,19 @@
   padding: 10px 12px;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
   font-size: 13px;
   white-space: nowrap;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__who {
+.frame .fm-panel__who {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__avatar {
+.frame .fm-panel__avatar {
   display: grid;
   place-items: center;
   width: 22px;
@@ -476,41 +588,41 @@
   font-weight: 700;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__ask {
+.frame .fm-panel__ask {
   margin-left: auto;
   padding: 3px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--fm-ask) 14%, transparent);
-  color: var(--fm-ask);
+  background: color-mix(in srgb, var(--sl-wait) 14%, transparent);
+  color: var(--sl-wait);
   font-size: 12px;
   font-weight: 600;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__question {
+.frame .fm-panel__question {
   margin: 12px 0 14px;
   font-size: 15px;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__buttons {
+.frame .fm-panel__buttons {
   display: flex;
   gap: 8px;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel--services {
+.frame .fm-panel--services {
   display: grid;
   grid-template-columns: 1fr 28px 1fr;
   align-items: center;
   max-width: 360px;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__service {
+.frame .fm-panel__service {
   padding: 12px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 12px;
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__service b {
+.frame .fm-panel__service b {
   display: block;
   margin-bottom: 8px;
   overflow: hidden;
@@ -519,56 +631,56 @@
   white-space: nowrap;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__link {
+.frame .fm-panel__link {
   height: 0;
-  border-top: 2px dashed var(--fm-panel-line);
+  border-top: 2px dashed var(--sl-line);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__files {
+.frame .fm-panel__files {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__files li {
+.frame .fm-panel__files li {
   display: flex;
   justify-content: space-between;
   padding: 7px 0;
-  border-top: 1px solid var(--fm-panel-line);
+  border-top: 1px solid var(--sl-line);
   font-size: 13.5px;
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-panel__files li:first-child {
+.frame .fm-panel__files li:first-child {
   border-top: 0;
 }
 
 /* Close-ups of the real workspace screenshot */
-.spotlight:is(.frame-home, .frame-page) .fm-crop {
+.frame .fm-crop {
   position: relative;
   width: 100%;
   max-width: 320px;
   overflow: hidden;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 18px;
   background: #0b0d14;
-  box-shadow: var(--fm-panel-shadow);
+  box-shadow: var(--sl-panel-shadow);
 }
 
-.spotlight:is(.frame-home, .frame-page) .fm-crop img {
+.frame .fm-crop img {
   position: absolute;
   max-width: none;
   height: auto;
 }
 
 /* The coordinator's message and its two thread cards */
-.spotlight:is(.frame-home, .frame-page) .fm-crop--threads { aspect-ratio: 600 / 747; }
-.spotlight:is(.frame-home, .frame-page) .fm-crop--threads img { width: 400%; left: -13.33%; top: -37.48%; }
+.frame .fm-crop--threads { aspect-ratio: 600 / 747; }
+.frame .fm-crop--threads img { width: 400%; left: -13.33%; top: -37.48%; }
 
 /* The live app in Imagi's own browser, with a pointer on its main button */
-.spotlight:is(.frame-home, .frame-page) .fm-crop--browser { aspect-ratio: 1613 / 1200; }
-.spotlight:is(.frame-home, .frame-page) .fm-crop--browser img { width: 148.79%; left: -47.12%; top: -11.08%; }
+.frame .fm-crop--browser { aspect-ratio: 1613 / 1200; }
+.frame .fm-crop--browser img { width: 148.79%; left: -47.12%; top: -11.08%; }
 
-.spotlight:is(.frame-home, .frame-page) .fm-crop__pointer {
+.frame .fm-crop__pointer {
   position: absolute;
   left: 19%;
   top: 83%;
@@ -579,82 +691,34 @@
 /* --- Spacing between pieces ---------------------------------------------- */
 
 /* The next section stands on its own band, so the hero keeps space below it */
-.spotlight.frame-home .sl-opener {
+.frame.home-page .sl-opener {
   padding-bottom: clamp(72px, 9vw, 120px);
 }
 
-/* The hero headline runs to two lines on a wide screen in this face */
 /* On a page whose opener runs straight into a section (About), the opener's
    bottom space and the section's top space add up to a gap; keep one of them */
-.spotlight.frame-page .sl-opener + .fm-sec {
+.frame:not(.home-page) .sl-opener + .fm-sec {
   padding-top: clamp(24px, 3vw, 40px);
 }
 
-.spotlight:is(.frame-home, .frame-page) .sl-opener .sl-h1 {
+/* The hero headline runs to two lines on a wide screen */
+.frame .sl-opener .sl-h1 {
   max-width: 22ch;
 }
 
-/* --- Other Frame pages ----------------------------------------------------- */
-/* Pages built on Spotlight's pieces before Frame (About, Pricing, docs, legal)
-   keep their markup; these rules give those pieces the Frame look. */
+/* --- Footer --------------------------------------------------------------- */
 
-.spotlight.frame-page {
-  --sl-section-glow: transparent;
-  --sl-glow-soft: transparent;
-  --sl-card-bg: var(--fm-panel);
-  --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 18px 44px -20px rgba(30, 20, 10, 0.22);
-  --sl-card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.05), 0 22px 50px -20px rgba(30, 20, 10, 0.28);
+/* The footer's theme switch: smaller and squarer than the one in Settings,
+   so it sits quietly on the bottom line */
+.frame.sf-footer [role='group'] {
+  padding: 2px;
+  border-radius: 9px;
+  border-color: var(--sl-line);
 }
 
-.dark .spotlight.frame-page {
-  --sl-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 22px 50px -22px rgba(0, 0, 0, 0.85);
-  --sl-card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.55), 0 26px 56px -22px rgba(0, 0, 0, 0.9);
-}
-
-/* Labels read as quiet sentence-case words, like the home page's step line */
-.spotlight.frame-page .sl-eyebrow {
-  gap: 10px;
-  font-size: 15px;
+.frame.sf-footer [role='group'] > button {
+  padding: 3px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
   font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--sl-muted);
-}
-
-.spotlight.frame-page .sl-eyebrow b,
-.spotlight.frame-page .sl-eyebrow .sl-grad-text {
-  font-weight: 500;
-}
-
-/* The marquee eyebrow loses its lit rules */
-.spotlight.frame-page .sl-pill {
-  gap: 0;
-  font-size: 15px;
-  letter-spacing: 0;
-  color: var(--sl-muted);
-}
-
-.spotlight.frame-page .sl-pip,
-.spotlight.frame-page .sl-pill::after {
-  display: none;
-}
-
-/* No coral: accents and highlighted words read in the text colour */
-.spotlight.frame-page .sl-grad-text,
-.spotlight.frame-page .sl-run {
-  color: var(--sl-text);
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-
-/* Dividers are plain hairlines */
-.spotlight.frame-page .sl-divider {
-  background: var(--sl-line);
-}
-
-/* Cards take the product panel's shape: flat white, one hairline, a soft drop */
-.spotlight.frame-page .sl-card {
-  border-color: var(--fm-panel-line);
-  border-radius: 18px;
-  background: var(--fm-panel);
 }

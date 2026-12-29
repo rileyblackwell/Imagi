@@ -4,7 +4,7 @@
      field they belong to. -->
 <template>
   <form :class="[card, 'p-6 grid gap-5']" novalidate @submit.prevent="submit">
-    <h3 class="m-0 font-sl-display text-[1.125rem] font-bold tracking-[-0.01em] text-sl-text">Change password</h3>
+    <h3 class="m-0 font-sl text-[1.125rem] font-bold tracking-[-0.01em] text-sl-text">Change password</h3>
 
     <div>
       <label for="password-current" :class="label">Current password</label>

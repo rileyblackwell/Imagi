@@ -12,28 +12,13 @@ import { installSessionExpiryHandler } from '@/shared/services/sessionExpiry'
 // Import Tailwind styles
 import 'tailwindcss/tailwind.css'
 
-// Material and motion the whole site shares: the crisp-card shadow ladder, the
-// film grain, the page-load rise, and the surface variable focus rings offset
-// against. Unscoped on purpose — a card in the project hub and a card on the
-// pricing page are meant to cast the same shadow.
+// What every page shares: canvas, motion, focus outline, entrances
 import '@/shared/styles/tokens.css'
-
-// Design system for the public pages (home, about, pricing, docs, legal,
-// auth). Scoped to `.editorial`, so the signed-in app is unaffected.
-import '@/shared/styles/editorial.css'
-
-// The Spotlight design system — the home and About pages so far, with more
-// public pages moving onto it. Scoped to `.spotlight`, light and dark.
-import '@/shared/styles/spotlight.css'
-import '@/shared/styles/site-frame.css'
-
-// The top bar's liquid glass
-import '@/shared/styles/nav-glass.css'
-// The same lit lower edge, for boxes on the page
-import '@/shared/styles/lit-edge.css'
-// Frame, the site's look: the home page (.frame-home) and every other page
-// moved onto it (.frame-page).
+// Frame, Imagi's look: every token, the type and the shared page pieces
 import '@/shared/styles/frame.css'
+// The top bar's liquid glass, and the same lit lower edge for boxes on a page
+import '@/shared/styles/nav-glass.css'
+import '@/shared/styles/lit-edge.css'
 
 // Note: icons are rendered as <i class="fas fa-…"> against the Font Awesome
 // stylesheet loaded in index.html. The Vue component packages were registered

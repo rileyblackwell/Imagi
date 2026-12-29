@@ -4,7 +4,7 @@
   The router guard sends a signed-in person here on the way into the product
   whenever they have no AI account connected (utils/aiSetup.ts). Once one is
   connected they never see it, and accounts are managed in Settings > AI
-  accounts, which shows the same panel. In the Frame look (.frame-page): a
+  accounts, which shows the same panel. In the Frame look: a
   quiet opener says why (Imagi builds with your own ChatGPT plan, so you
   don't pay twice), then the Your AI accounts panel, then the way on: an ink
   Continue to Imagi and a quiet Skip for now, which let them into their
@@ -12,9 +12,9 @@
   sign-in page and comes back to their projects.
 -->
 <template>
-  <div class="spotlight frame-page ai-setup-page">
+  <div class="frame ai-setup-page">
   <DefaultLayout>
-    <div class="editorial relative">
+    <div class="relative">
       <section class="sl-opener ai-setup__opener">
         <div class="sl-wrap sl-opener__inner">
           <p class="sl-eyebrow rise-item">Before you build</p>

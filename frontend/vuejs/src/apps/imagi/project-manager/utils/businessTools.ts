@@ -8,14 +8,9 @@
  * To add or change a workspace tool, edit the `businessTools` array below. The
  * hub cards, the coming-soon template pages, and routing all read from here.
  *
- * This file is domain configuration — names, taglines, icons, routes. The class
- * strings that dress a tool's accent live in `@/shared/styles/accents`, where
- * each workspace reads the same definition its hub card does.
+ * This file is domain configuration: names, taglines, icons, routes.
  */
 
-import { type ToolAccent } from '@/shared/styles'
-
-export type { ToolAccent }
 export type ToolStatus = 'available' | 'coming-soon'
 
 /** A single capability listed on a tool category's page. */
@@ -43,12 +38,6 @@ export interface BusinessTool {
   description: string
   /** Font Awesome icon class, e.g. "fa-wand-magic-sparkles". */
   icon: string
-  /**
-   * The thin-stroke mark the hub draws, keyed to shared LineIcon's set, so the
-   * hub and the home page describe a module with the same mark.
-   */
-  lineIcon: string
-  accent: ToolAccent
   status: ToolStatus
   /** Works today but still in development; shown as a Beta pill. */
   beta?: boolean
@@ -73,8 +62,6 @@ export const businessTools: BusinessTool[] = [
     description:
       'Design and build your web application with AI agents. Describe what you want in plain language and Imagi generates the pages, styling, and logic for your app.',
     icon: 'fa-wand-magic-sparkles',
-    lineIcon: 'design',
-    accent: 'blue',
     status: 'available',
     routeName: 'builder-workspace',
     features: [

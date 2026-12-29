@@ -46,24 +46,21 @@
         queue.length > 2 ? 'after:opacity-100 after:[transform:none]' : 'after:opacity-0 after:[transform:translateY(-0.25rem)]'
       ]"
     >
-      <!-- The home page's "ask" panel, for real: the thread's mark and job,
-           the orange "Needs your answer" chip, the question at 15px, and the
+      <!-- The home page's "ask" panel, for real: the thread's job,
+           the orange "Needs your answer" chip, the question at 16px, and the
            answer as an ink pill beside a hairline one. -->
       <article
         :key="current.id"
-        class="check-in iw-card iw-surface relative z-[2] p-4"
+        class="check-in iw-card lit-box iw-surface relative z-[2] !rounded-[20px] p-[18px]"
       >
-        <!-- Who is asking: the thread's mark, its job, and the chip -->
+        <!-- Who is asking: the thread's job, and the chip -->
         <div class="flex items-start gap-2">
-          <!-- The thread's painted colour, the same one it wears in the
-               Threads tab and on its card in the chat. -->
-          <ThreadSwatch :seed="current.task.id" class="check-in__mark h-[22px] w-[22px] rounded-[7px]" />
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
             <!-- The job keeps the byline it has on its card in the chat. It
                  wraps rather than clipping: a name cut off mid-word in a
                  sidebar is how two threads end up looking like the same one. -->
             <h3
-              class="check-in__title min-w-0 text-[14px] font-semibold leading-[22px] text-sl-text [overflow-wrap:anywhere]"
+              class="check-in__title min-w-0 text-[13px] font-medium leading-[22px] text-sl-muted [overflow-wrap:anywhere]"
             >{{ jobName }}</h3>
             <!-- One of several parallel takes on the same brief: say so, or
                  accepting the first one looks like the only option. -->
@@ -96,20 +93,19 @@
         <p
           v-if="current.body"
           class="check-in__text mt-3 break-words"
-          :class="current.kind === 'question' ? 'text-[15px] leading-[1.5] text-sl-text' : 'text-[13.5px] leading-[1.55] text-sl-muted'"
+          :class="current.kind === 'question' ? 'text-[16px] font-medium leading-[1.45] tracking-[-0.01em] text-sl-text [text-wrap:pretty]' : 'text-[14px] leading-[1.55] text-sl-muted'"
         >
           {{ current.body }}
         </p>
 
         <!-- A question is answered in place: the answer restarts the thread
              in the background, so the user never leaves this thread. -->
-        <div v-if="current.kind === 'question'" class="mt-1">
+        <div v-if="current.kind === 'question'" class="mt-3.5">
           <!-- One-tap answers and a sketch, when the thread offered them -->
           <QuestionChoices
             v-if="current.options?.length || current.visual"
             :options="current.options || []"
             :visual="current.visual || ''"
-            class="mb-3"
             @pick="emit('answer', current, $event)"
           />
           <!-- An inset field: the panel tint and a hairline that deepens as
@@ -119,12 +115,12 @@
             v-model="answer"
             rows="2"
             :placeholder="current.options?.length ? 'Or type your own answer…' : 'Answer to send back…'"
-            class="mt-2 w-full resize-none rounded-[10px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel-tint)] px-3 py-2 text-[13px] max-md:text-base leading-[1.5] text-sl-text placeholder:text-sl-faint
+            class="mt-3 block w-full resize-none rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] px-3.5 py-2.5 text-[14px] max-md:text-base leading-[1.5] text-sl-text placeholder:text-sl-faint
               [outline:none] [transition:border-color_var(--iw-dur-2)_var(--iw-ease-out)]
               focus:border-sl-line-strong"
             @keydown.enter.exact.prevent="sendAnswer"
           ></textarea>
-          <div class="mt-2.5 flex items-center gap-2">
+          <div class="mt-3 flex items-center gap-2">
             <button
               type="button"
               :disabled="!answer.trim()"
@@ -176,7 +172,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import QuestionChoices from '../chat/QuestionChoices.vue'
-import ThreadSwatch from './ThreadSwatch.vue'
 import type { CheckInDto } from '../../../types/services'
 
 const props = defineProps<{
@@ -200,11 +195,11 @@ const emit = defineEmits<{
    panel's surface and hairline, peeking out below the card. */
 const LAYER_BEFORE =
   "before:content-[''] before:absolute before:left-2 before:right-2 before:bottom-[0.0625rem] before:z-[1] before:h-2.5 " +
-  'before:border before:border-[color:var(--fm-panel-line)] before:[border-top:none] before:rounded-b-[14px] before:bg-[color:var(--fm-panel)] ' +
+  'before:border before:border-[color:var(--sl-line)] before:[border-top:none] before:rounded-b-[14px] before:bg-[color:var(--sl-surface)] ' +
   'before:[transition:opacity_var(--iw-dur-3)_var(--iw-ease-out),transform_var(--iw-dur-3)_var(--iw-ease-out)]'
 const LAYER_AFTER =
   "after:content-[''] after:absolute after:left-4 after:right-4 after:-bottom-0.5 after:z-0 after:h-2.5 " +
-  'after:border after:border-[color:var(--fm-panel-line)] after:[border-top:none] after:rounded-b-[14px] after:bg-[color:var(--fm-panel)] ' +
+  'after:border after:border-[color:var(--sl-line)] after:[border-top:none] after:rounded-b-[14px] after:bg-[color:var(--sl-surface)] ' +
   'after:[transition:opacity_var(--iw-dur-3)_var(--iw-ease-out),transform_var(--iw-dur-3)_var(--iw-ease-out)]'
 
 const answer = ref('')

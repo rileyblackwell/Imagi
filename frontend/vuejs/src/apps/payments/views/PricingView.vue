@@ -1,5 +1,5 @@
 <!--
-  Pricing — in the Frame look (shared/styles/frame.css, .frame-page, set on
+  Pricing — in the Frame look (shared/styles/frame.css, set on
   PaymentLayout's root).
 
   A quiet opener, then four plans as product panels: Free for building, and
@@ -14,7 +14,7 @@
 -->
 <template>
   <PaymentLayout>
-    <div class="editorial pricing-page relative min-h-screen">
+    <div class="pricing-page relative min-h-screen">
 
       <!-- Opener -->
       <section class="sl-opener !pb-[clamp(36px,5vw,56px)]">
@@ -336,9 +336,9 @@ async function choosePlan(plan: Plan) {
   display: inline-flex;
   margin: 4px 0 0;
   padding: 4px 11px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 999px;
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
   color: var(--sl-muted);
   font-size: 13px;
   font-weight: 600;
@@ -347,11 +347,11 @@ async function choosePlan(plan: Plan) {
 /* The comparison table, on the product panel's surface: rows on hairlines,
    each row's label muted on the left, the plans' values beside it. */
 .compare {
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 20px;
-  background: var(--fm-panel);
-  color: var(--fm-panel-text);
-  box-shadow: var(--fm-panel-shadow);
+  background: var(--sl-surface);
+  color: var(--sl-text);
+  box-shadow: var(--sl-panel-shadow);
 }
 
 .compare table {
@@ -371,19 +371,19 @@ async function choosePlan(plan: Plan) {
 .compare thead th {
   padding-top: 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--fm-panel-line);
+  border-bottom: 1px solid var(--sl-line);
   font-size: 14px;
   font-weight: 600;
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
 }
 
 .compare tbody tr + tr {
-  border-top: 1px solid var(--fm-panel-line);
+  border-top: 1px solid var(--sl-line);
 }
 
 .compare tbody th {
   font-weight: 400;
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
 }
 
 .compare__cell {

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import CheckInQueue from '../CheckInQueue.vue'
-import { threadArt } from '@/apps/imagi/build/utils/threadArt'
 import type { CheckInDto } from '@/apps/imagi/build/types/services'
 
 function makeCheckIn(overrides: Partial<CheckInDto> = {}): CheckInDto {
@@ -51,10 +50,10 @@ describe('CheckInQueue questions', () => {
     expect(wrapper.emitted('view')?.[0]).toEqual([checkIn])
   })
 
-  it('wears the painted colour of the thread that asks', () => {
+  it('names the job that asks, on a raised card with the lit edge', () => {
     const wrapper = mount(CheckInQueue, { props: { queue: [question()] } })
-    // Keyed by the thread's conversation id, as its tile and card are.
-    expect(wrapper.find('.check-in__mark').attributes('data-art')).toBe(threadArt(3))
+    expect(wrapper.text()).toContain('Adding a contact page')
+    expect(wrapper.get('.check-in').classes()).toContain('lit-box')
   })
 
   it('sends a typed answer back', async () => {

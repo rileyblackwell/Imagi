@@ -1,5 +1,5 @@
 <!--
-  About page — in the Frame look (shared/styles/frame.css, .frame-page).
+  About page — in the Frame look (shared/styles/frame.css).
 
   Deeper than the homepage, lighter than the docs. It tells the homepage's
   story in the same order and words (why Imagi, 01 Build, 02 Deploy), then
@@ -9,7 +9,7 @@
   site theme.
 -->
 <template>
-  <div class="spotlight frame-page about-page">
+  <div class="frame about-page">
     <DefaultLayout>
       <!-- Opening statement -->
       <section class="sl-opener">

@@ -15,8 +15,7 @@
           :disabled="disabled"
           class="w-4 h-4 m-0 rounded cursor-pointer
                  accent-[color:var(--sl-text)]
-                 disabled:opacity-50 disabled:cursor-not-allowed"
-          :class="controlFocus"
+                 disabled:opacity-50 disabled:cursor-not-allowed focus-ring"
         >
       </Field>
     </div>
@@ -30,7 +29,6 @@
 
 <script setup>
 import { Field } from 'vee-validate'
-import { controlFocus } from '@/shared/styles/forms'
 
 defineProps({
   name: {

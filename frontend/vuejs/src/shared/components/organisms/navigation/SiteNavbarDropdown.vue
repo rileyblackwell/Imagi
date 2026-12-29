@@ -42,10 +42,10 @@
     >
       <div v-show="isOpen" class="absolute left-1/2 -translate-x-1/2 pt-3 w-max origin-top z-50">
         <!-- A smaller piece of the bar's glass (shared/styles/nav-glass.css).
-             `.spotlight.site-frame` brings the Frame look's --sl-* tokens,
-             since the navbar sits outside every page's .spotlight root. The
+             `.frame` brings the Frame look's --sl-* tokens,
+             since the navbar sits outside every page's .frame root. The
              panel never fades: a see-through parent switches its blur off. -->
-        <div ref="panel" class="spotlight site-frame nav-menu nav-glass-panel relative min-w-[300px] p-[6px] overflow-hidden isolate">
+        <div ref="panel" class="frame nav-menu nav-glass-panel relative min-w-[300px] p-[6px] overflow-hidden isolate">
           <slot name="menu"></slot>
         </div>
       </div>

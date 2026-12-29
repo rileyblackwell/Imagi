@@ -17,8 +17,7 @@ describe('AuthLayout (Frame)', () => {
 
   it('sits on the Frame page theme and follows the site theme', () => {
     const root = wrapper().element as HTMLElement
-    expect(root.classList.contains('spotlight')).toBe(true)
-    expect(root.classList.contains('frame-page')).toBe(true)
+    expect(root.classList.contains('frame')).toBe(true)
     expect(root.classList.contains('auth-frame')).toBe(true)
     expect(root.classList.contains('dark')).toBe(false)
   })
@@ -30,7 +29,7 @@ describe('AuthLayout (Frame)', () => {
     expect(w.find('.auth-panel .auth-sub').text()).toBe('Sign in to continue')
   })
 
-  it('draws no Spotlight light, dot grid or gradient edge', () => {
+  it('draws no glow, dot grid or gradient edge', () => {
     const w = wrapper()
     expect(w.find('.sl-spot').exists()).toBe(false)
     expect(w.find('.sl-dots').exists()).toBe(false)

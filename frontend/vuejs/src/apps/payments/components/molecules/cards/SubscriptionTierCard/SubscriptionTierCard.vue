@@ -79,18 +79,18 @@ defineEmits<{
 
 <style scoped>
 /* The product panel's shape (shared/styles/frame.css, .fm-panel): the --fm-*
-   tokens come from the page's .spotlight.frame-page root and follow the
+   tokens come from the page's .frame root and follow the
    site theme, so light and dark need no rules of their own. */
 .tier {
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding: 20px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 20px;
-  background: var(--fm-panel);
-  color: var(--fm-panel-text);
-  box-shadow: var(--fm-panel-shadow);
+  background: var(--sl-surface);
+  color: var(--sl-text);
+  box-shadow: var(--sl-panel-shadow);
   font-size: 14px;
   line-height: 1.4;
   text-align: left;
@@ -98,7 +98,7 @@ defineEmits<{
 
 /* The recommended plan: a quiet ink edge, no light */
 .tier--featured {
-  border-color: var(--fm-ink);
+  border-color: var(--sl-text);
 }
 
 .tier__head {
@@ -111,55 +111,55 @@ defineEmits<{
 
 .tier__name {
   margin: 0;
-  font-family: var(--sl-font-body);
+  font-family: var(--sl-font);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.005em;
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
 }
 
 .tier__flag,
 .tier__badge {
   padding: 3px 9px;
   border-radius: 999px;
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .tier__flag {
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
 }
 
 .tier__badge {
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
 }
 
 .tier__tagline {
   margin: 2px 0 0;
   font-size: 13px;
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
 }
 
 .tier__price {
   margin: 18px 0 0;
-  font-family: var(--sl-font-display);
+  font-family: var(--sl-font);
   font-size: clamp(36px, 3.4vw, 44px);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
 }
 
 .tier__per {
   margin-left: 4px;
-  font-family: var(--sl-font-body);
+  font-family: var(--sl-font);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
 }
 
 /* The allowance reads like the panel's inset web address */
@@ -167,19 +167,19 @@ defineEmits<{
   margin: 18px 0 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--fm-panel-tint);
+  background: var(--sl-chip-bg);
 }
 
 .tier__limits dt {
   font-size: 12.5px;
-  color: var(--fm-panel-muted);
+  color: var(--sl-muted);
 }
 
 .tier__limits dd {
   margin: 2px 0 0;
   font-size: 14px;
   font-weight: 600;
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
 }
 
 .tier__features {
@@ -190,9 +190,9 @@ defineEmits<{
 
 .tier__features li {
   padding: 9px 0;
-  border-top: 1px solid var(--fm-panel-line);
+  border-top: 1px solid var(--sl-line);
   font-size: 13.5px;
-  color: var(--fm-panel-text);
+  color: var(--sl-text);
   text-wrap: pretty;
 }
 
@@ -209,11 +209,11 @@ defineEmits<{
   min-height: 32px;
   margin-top: auto;
   padding: 0 14px;
-  border: 1px solid var(--fm-panel-line);
+  border: 1px solid var(--sl-line);
   border-radius: 999px;
   background: transparent;
-  color: var(--fm-panel-text);
-  font-family: var(--sl-font-body);
+  color: var(--sl-text);
+  font-family: var(--sl-font);
   font-size: 13px;
   font-weight: 600;
   transition: border-color 0.18s ease, opacity 0.18s ease;
@@ -224,13 +224,13 @@ defineEmits<{
 }
 
 .tier__cta--ink {
-  border-color: var(--fm-ink);
-  background: var(--fm-ink);
-  color: var(--fm-on-ink);
+  border-color: var(--sl-text);
+  background: var(--sl-text);
+  color: var(--sl-bg);
 }
 
 .tier__cta--ink:hover:not(:disabled) {
-  border-color: var(--fm-ink);
+  border-color: var(--sl-text);
   opacity: 0.88;
 }
 

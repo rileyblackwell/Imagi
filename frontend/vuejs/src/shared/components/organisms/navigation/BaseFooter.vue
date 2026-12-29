@@ -3,12 +3,10 @@
      grey right under it. A thin bottom line carries what Imagi is on the left,
      and the copyright and a small theme switch on the right.
 
-     It renders outside every page's .spotlight root, so it is its own: that
-     brings the --sl-* tokens and the page floor (--sl-bg) in both themes.
-     `.site-frame` (shared/styles/site-frame.css) sets them to the homepage's
-     Frame look on every page. -->
+     It renders outside every page's .frame root, so it is its own: that
+     brings the --sl-* tokens and the page floor (--sl-bg) in both themes. -->
 <template>
-  <footer class="spotlight site-frame sf-footer border-t border-t-sl-line">
+  <footer class="frame sf-footer border-t border-t-sl-line">
     <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
       <!-- Top: the same logo as the nav bar on its own, and the three groups,
            each name in ink with its links in grey right under it -->

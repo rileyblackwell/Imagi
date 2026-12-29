@@ -32,7 +32,7 @@ describe('DocsLayout (Frame)', () => {
 
   it('is a Frame page and follows the site theme', async () => {
     const root = (await mountAt('/docs')).element as HTMLElement
-    for (const cls of ['spotlight', 'frame-page', 'docs-frame']) {
+    for (const cls of ['frame', 'docs-frame']) {
       expect(root.classList.contains(cls)).toBe(true)
     }
     expect(root.classList.contains('dark')).toBe(false)

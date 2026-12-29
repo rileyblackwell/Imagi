@@ -23,7 +23,7 @@
 <template>
   <span
     class="wordmark font-['Instrument_Sans',ui-sans-serif,system-ui,sans-serif] font-semibold tracking-[-0.04em] whitespace-nowrap
-           leading-none text-ink dark:text-white transition-colors duration-300"
+           leading-none text-[#141414] dark:text-[#f1f1f2] transition-colors duration-300"
     :class="[
       size === 'inherit' ? 'text-[1em]' :
       size === 'sm' ? 'text-lg' :

@@ -109,7 +109,7 @@ describe('SiteNavbar', () => {
     expect(item.text().replace(/\s+/g, ' ')).toContain('Your projects and workspace')
     expect(item.find('em').exists()).toBe(false)
     expect(w.html()).not.toContain('coral')
-    expect(w.findAll('.spotlight').every((el) => el.classes().includes('site-frame'))).toBe(true)
+    expect(w.findAll('.frame').length).toBeGreaterThan(0)
   })
 
   it('opens and closes the phone menu, and closes it on navigation', async () => {

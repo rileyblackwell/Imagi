@@ -10,12 +10,10 @@
   pieces of the real app stand in for icons. It follows the site theme — white
   in light, near-black with dusk-coloured frames in dark.
 
-  The page sits on the Spotlight base (shared/styles/spotlight.css, scoped to
-  .spotlight) and shared/styles/frame.css restyles it for this page only, so About,
-  Terms and Privacy keep their look.
+  The look is shared/styles/frame.css, as on every page.
 -->
 <template>
-  <div class="spotlight frame-home home-page">
+  <div class="frame home-page">
     <DefaultLayout>
       <div class="relative">
         <HeroSection />

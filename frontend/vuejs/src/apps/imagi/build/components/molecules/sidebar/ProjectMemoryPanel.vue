@@ -71,7 +71,7 @@
         </form>
         <p
           v-else-if="memory.summary"
-          class="py-2 px-3 rounded-xl bg-sl-card-bg border border-sl-line text-[0.78125rem] leading-[1.5] text-sl-text whitespace-pre-line [overflow-wrap:anywhere]"
+          class="py-2 px-3 rounded-xl bg-sl-surface border border-sl-line text-[0.78125rem] leading-[1.5] text-sl-text whitespace-pre-line [overflow-wrap:anywhere]"
           data-test="summary"
         >{{ memory.summary }}</p>
         <p v-else class="pt-0.5 px-1.5 pb-1 text-[0.6875rem] text-sl-faint">
@@ -173,7 +173,7 @@
                 :class="[
                   ROW,
                   fresh.has(entry.path)
-                    ? 'bg-[color:color-mix(in_srgb,var(--sl-cool)_9%,transparent)] before:bg-sl-cool'
+                    ? 'bg-[color:color-mix(in_srgb,var(--sl-text)_9%,transparent)] before:bg-sl-text'
                     : 'before:bg-sl-line-strong hover:bg-sl-chip-bg',
                 ]"
                 :aria-expanded="opened === entry.id"
@@ -281,7 +281,7 @@
           <li
             v-for="change in memory.changes"
             :key="change.id"
-            :class="[CHANGE, 'bg-sl-card-bg', change.undone && 'opacity-60']"
+            :class="[CHANGE, 'bg-sl-surface', change.undone && 'opacity-60']"
             data-test="change"
           >
             <div class="flex items-center gap-2">
@@ -310,7 +310,7 @@
               :class="[DIFF, line.gone ? 'text-sl-muted' : 'text-sl-text']"
             >
               <span
-                :class="[DIFF_MARK, line.mark === '+' ? 'text-sl-ok' : line.mark === '~' ? 'text-sl-cool' : 'text-sl-muted']"
+                :class="[DIFF_MARK, line.mark === '+' ? 'text-sl-ok' : line.mark === '~' ? 'text-sl-text' : 'text-sl-muted']"
                 aria-hidden="true"
               >{{ line.mark }}</span>
               <span
@@ -334,7 +334,7 @@ import { changeByline, describeLine, freshPaths, memoryCount, timeAgo } from '..
 
 const store = useAgentStore()
 
-/* Spotlight's own ring, stated at the call site. */
+/* The site's own ring, stated at the call site. */
 const FOCUS = 'focus-visible:[outline:2px_solid_var(--sl-focus)] focus-visible:[outline-offset:3px]'
 
 const QUIET_BTN = [
@@ -347,7 +347,7 @@ const QUIET_BTN = [
 const SMALL_BTN = [...QUIET_BTN, '!py-[0.1875rem] !px-2.5 !text-[0.6875rem]']
 /* The view's one lit button: only one form is open at a time. */
 const LIT_BTN = [
-  'iw-press py-[0.3125rem] px-3.5 rounded-full bg-sl-grad text-sl-on-accent text-[0.75rem] font-semibold [box-shadow:var(--sl-btn-shadow)] disabled:opacity-50 disabled:cursor-not-allowed',
+  'iw-press py-[0.3125rem] px-3.5 rounded-full bg-sl-text text-sl-bg text-[0.75rem] font-semibold disabled:opacity-50 disabled:cursor-not-allowed',
   FOCUS,
 ]
 const FORM_BUTTONS = 'flex items-center justify-end gap-2'
@@ -370,7 +370,7 @@ const ROW = [
 /* One border that deepens on hover and focus, never a ring — a text field
    takes no focus ring, whatever the page's :focus-visible says. */
 const FIELD = [
-  'w-full py-2 px-3 border border-sl-line rounded-[0.625rem] bg-sl-card-bg text-sl-text text-[0.78125rem] max-md:text-base leading-[1.5]',
+  'w-full py-2 px-3 border border-sl-line rounded-[0.625rem] bg-sl-surface text-sl-text text-[0.78125rem] max-md:text-base leading-[1.5]',
   '![outline:none] [transition:border-color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
   'hover:border-sl-line-strong focus:border-[color:color-mix(in_srgb,var(--sl-text)_45%,transparent)]',
 ]

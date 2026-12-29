@@ -28,9 +28,9 @@
           aria-modal="true"
           aria-labelledby="workspace-settings-title"
           tabindex="-1"
-          class="settings-panel iw-frame lit-box relative w-full max-w-2xl rounded-[20px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.06),0_30px_70px_-24px_rgba(0,0,0,0.45)] overflow-hidden focus:[outline:none]"
+          class="settings-panel frame lit-box relative w-full max-w-2xl rounded-[20px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-sl-text [box-shadow:0_1px_2px_rgba(0,0,0,0.06),0_30px_70px_-24px_rgba(0,0,0,0.45)] overflow-hidden focus:[outline:none]"
         >
-          <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-[color:var(--fm-panel-line)]">
+          <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-[color:var(--sl-line)]">
             <h2 id="workspace-settings-title" class="text-[1rem] font-semibold text-sl-text">
               Workspace settings
             </h2>
@@ -45,7 +45,7 @@
           </div>
 
           <div class="sm:grid sm:grid-cols-[10.5rem_minmax(0,1fr)]">
-            <div class="border-b sm:border-b-0 sm:border-r border-[color:var(--fm-panel-line)] px-3 py-2 sm:py-3">
+            <div class="border-b sm:border-b-0 sm:border-r border-[color:var(--sl-line)] px-3 py-2 sm:py-3">
               <div
                 role="tablist"
                 aria-label="Settings sections"
@@ -113,7 +113,7 @@
                   <p v-if="auth.user.email" class="m-0 text-[12px] text-sl-muted truncate">{{ auth.user.email }}</p>
                 </div>
 
-                <div class="flex items-center justify-between gap-3 pt-4 border-t border-t-[color:var(--fm-panel-line)]">
+                <div class="flex items-center justify-between gap-3 pt-4 border-t border-t-[color:var(--sl-line)]">
                   <div class="min-w-0">
                     <p class="m-0 text-[12px] text-sl-muted">Plan</p>
                     <p class="m-0 mt-0.5 text-[14px] font-semibold text-sl-text">{{ usage.plan ? usage.plan.name : '—' }}</p>
@@ -123,7 +123,7 @@
                   </router-link>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-t-[color:var(--fm-panel-line)]">
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-t-[color:var(--sl-line)]">
                   <div class="min-w-0">
                     <p class="m-0 text-[13px] font-semibold text-sl-text">Theme</p>
                     <p class="m-0 mt-0.5 text-[12px] text-sl-muted">System follows your device.</p>
@@ -131,7 +131,7 @@
                   <ThemeToggle id-prefix="workspace-theme" label="Theme" />
                 </div>
 
-                <div class="pt-4 border-t border-t-[color:var(--fm-panel-line)]">
+                <div class="pt-4 border-t border-t-[color:var(--sl-line)]">
                   <p class="m-0 text-[12px] text-sl-muted">More in Settings</p>
                   <ul class="m-0 mt-2 p-0 list-none flex flex-wrap gap-2">
                     <li v-for="link in MORE" :key="link.section">
@@ -164,7 +164,7 @@ import AiAccountList from '@/apps/settings/components/AiAccountList.vue'
 import UsageSummary from '@/apps/settings/components/UsageSummary.vue'
 import ChecksForm from './ChecksForm.vue'
 import DefaultModelsForm from './DefaultModelsForm.vue'
-// The Frame panel and pill (.iw-frame, .iw-btn): teleported out of the
+// The Frame panel and pill (.frame, .iw-btn): teleported out of the
 // workspace root, so it brings them.
 import '../../../styles/workspace.css'
 

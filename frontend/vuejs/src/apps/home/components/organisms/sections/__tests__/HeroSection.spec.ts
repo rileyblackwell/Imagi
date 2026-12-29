@@ -6,8 +6,6 @@ vi.mock('@/shared/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated:
 
 import HeroSection, { EXAMPLES } from '../HeroSection.vue'
 
-const stubs = { LineIcon: true }
-
 function mockReducedMotion(reduce: boolean) {
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: reduce && q.includes('reduce'), addEventListener() {}, removeEventListener() {} }))
 }
@@ -21,7 +19,7 @@ describe('HeroSection', () => {
 
   it('opens on the headline, with no badge above it', () => {
     mockReducedMotion(true)
-    const wrapper = mount(HeroSection, { global: { stubs } })
+    const wrapper = mount(HeroSection)
     expect(wrapper.find('.sl-pill').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Open source AI app builder')
     expect(wrapper.find('h1').exists()).toBe(true)
@@ -29,7 +27,7 @@ describe('HeroSection', () => {
 
   it('describes what Imagi does in plain words under the headline', () => {
     mockReducedMotion(true)
-    const lede = mount(HeroSection, { global: { stubs } }).find('.hero-lede')
+    const lede = mount(HeroSection).find('.hero-lede')
     expect(lede.text().replace(/\s+/g, ' ')).toBe(
       'Describe a website or web app and build it with Imagi. Connect your own AI accounts to power it, then deploy your app when it’s ready.',
     )
@@ -37,47 +35,47 @@ describe('HeroSection', () => {
 
   it('offers website, web app and mobile app as starting points', () => {
     mockReducedMotion(true)
-    const text = mount(HeroSection, { global: { stubs } }).text()
+    const text = mount(HeroSection).text()
     for (const label of ['Website', 'Web app', 'Mobile app']) expect(text).toContain(label)
     expect(text).not.toContain('Online store')
   })
 
   it('says under the prompt that building is free and paying starts at going live', () => {
     mockReducedMotion(true)
-    expect(mount(HeroSection, { global: { stubs } }).text()).toContain(
+    expect(mount(HeroSection).text()).toContain(
       'Build free with your own AI subscription. Pay only when you’re ready to go live.',
     )
   })
 
   it('has no "See how it works" link', () => {
     mockReducedMotion(true)
-    const wrapper = mount(HeroSection, { global: { stubs } })
+    const wrapper = mount(HeroSection)
     expect(wrapper.find('#hero-see-how-it-works').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('See how it works')
   })
 
   it('has nothing below the prompt but its own meta line', () => {
     mockReducedMotion(true)
-    expect(mount(HeroSection, { global: { stubs } }).find('.outputs').exists()).toBe(false)
+    expect(mount(HeroSection).find('.outputs').exists()).toBe(false)
   })
 
   it('shows no screenshot below the prompt', () => {
     mockReducedMotion(true)
-    const w = mount(HeroSection, { global: { stubs } })
+    const w = mount(HeroSection)
     expect(w.findAll('img')).toHaveLength(0)
     expect(w.find('.fm-art').exists()).toBe(false)
   })
 
   it('keeps every word of the headline plain, with none highlighted', () => {
     mockReducedMotion(true)
-    const h1 = mount(HeroSection, { global: { stubs } }).find('h1')
+    const h1 = mount(HeroSection).find('h1')
     expect(h1.text()).toBe('The easiest way to build and deploy apps')
     expect(h1.find('em').exists()).toBe(false)
   })
 
   it('keeps a plain instruction in the box when motion is reduced', async () => {
     mockReducedMotion(true)
-    const wrapper = mount(HeroSection, { global: { stubs } })
+    const wrapper = mount(HeroSection)
     vi.advanceTimersByTime(20000)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('textarea').attributes('placeholder')).toBe('Describe what you want to build…')
@@ -85,7 +83,7 @@ describe('HeroSection', () => {
 
   it('types the example into the placeholder, and stops as soon as the visitor engages', async () => {
     mockReducedMotion(false)
-    const wrapper = mount(HeroSection, { global: { stubs } })
+    const wrapper = mount(HeroSection)
     vi.advanceTimersByTime(1500)
     await wrapper.vm.$nextTick()
     const partial = wrapper.find('textarea').attributes('placeholder')!

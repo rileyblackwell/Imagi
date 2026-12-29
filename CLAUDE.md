@@ -87,8 +87,9 @@ https://claude.ai/artifact/YQXZdAbFDZNJHnDjFwHBzw
 
 It holds the color tokens (light and dark), type styles, spacing, radii,
 shadows, component guidelines and the brand book. The code that defines them is
-`frontend/vuejs/src/shared/styles/` (`spotlight.css` first, then `tokens.css`,
-`editorial.css`, `ui.ts`, `forms.ts`) and `ImagiLogo.vue`.
+`frontend/vuejs/src/shared/styles/` (`frame.css` first, then `tokens.css`,
+`nav-glass.css` and `lit-edge.css`) and `ImagiWordmark.vue`. Every page root
+carries the class `frame`, which is where the tokens and type come from.
 
 **Before any visual change** (a new page or component, restyling, colors, type,
 spacing, copy tone), read the artifact's `project/README.md` with the Artifact

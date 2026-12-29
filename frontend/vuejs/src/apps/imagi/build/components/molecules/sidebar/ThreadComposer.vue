@@ -16,7 +16,7 @@
   <!-- A discarded or archived thread has no copy of the project left to
        work in, so there is nothing to steer. -->
   <div v-if="!canSteer" class="px-2 pt-1 pb-3">
-    <div class="rounded-[14px] border border-[color:var(--fm-panel-line)] bg-[color:var(--fm-panel)] px-3.5 py-3">
+    <div class="rounded-[14px] border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] px-3.5 py-3">
       <p class="text-[13px] leading-snug text-sl-muted">
         {{ lockedNote }}
       </p>

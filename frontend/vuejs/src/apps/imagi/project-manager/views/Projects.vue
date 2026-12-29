@@ -7,7 +7,7 @@
   3. Deleting existing projects
   4. Sending people to the create-an-app page (CreateProject.vue)
 
-  Design: the Frame look (.frame-page, shared/styles/frame.css, with this
+  Design: the Frame look (shared/styles/frame.css, with this
   page's pieces in styles/frame-projects.css). The page's headline, a line
   under it and the ink Create new app button open the page; the projects
   follow as numbered rows in one panel. Creating an app has its own page.
@@ -17,7 +17,7 @@
   to step 1. It never blocks the page.
 -->
 <template>
-  <div class="spotlight frame-page projects-page">
+  <div class="frame projects-page">
     <!-- Confirm Modal (uses Teleport to body) -->
     <ConfirmModal
       :is-open="confirmModal.isModalOpen.value"
@@ -27,7 +27,7 @@
     />
 
     <DefaultLayout>
-      <div class="editorial relative min-h-screen">
+      <div class="relative min-h-screen">
         <div class="relative">
 
           <!-- Signed out: the page's own opening statement -->
@@ -67,7 +67,7 @@
             <!-- Step 1 still open: a quiet way back to Connect your AI -->
             <div v-if="noAiAccount" class="sl-wrap pt-6">
               <div class="ai-nudge pm-panel pm-nudge" role="note">
-                <p class="m-0 text-[14px] leading-[1.5] text-[color:var(--fm-panel-text)]">
+                <p class="m-0 text-[14px] leading-[1.5] text-[color:var(--sl-text)]">
                   Connect ChatGPT so Imagi can build with your own plan.
                 </p>
                 <router-link
@@ -116,9 +116,9 @@
                   class="rise-item flex flex-wrap items-center justify-between gap-x-8 gap-y-[1.1rem] pb-5"
                   style="animation-delay: 160ms"
                 >
-                  <h2 class="m-0 whitespace-nowrap font-sl-display text-[19px] font-semibold tracking-[-0.01em] text-sl-text">
+                  <h2 class="m-0 whitespace-nowrap font-sl text-[19px] font-semibold tracking-[-0.01em] text-sl-text">
                     Your apps<template v-if="!isLoading && !error && displayedProjects.length > 0">
-                      <span class="ml-2 font-sl-body text-[15px] font-normal tracking-[0] text-sl-muted">{{ searchQuery ? `${displayedProjects.length} found` : `${projects?.length || 0}` }}</span>
+                      <span class="ml-2 font-sl text-[15px] font-normal tracking-[0] text-sl-muted">{{ searchQuery ? `${displayedProjects.length} found` : `${projects?.length || 0}` }}</span>
                     </template>
                   </h2>
 
@@ -135,7 +135,7 @@
                       id="project-search"
                       v-model="searchQuery"
                       type="search"
-                      class="h-9 w-full appearance-none rounded-[999px] border border-sl-line-strong bg-[color:var(--fm-panel)] pl-[2.3rem] pr-4 text-[14px] text-sl-text
+                      class="h-9 w-full appearance-none rounded-[999px] border border-sl-line-strong bg-[color:var(--sl-surface)] pl-[2.3rem] pr-4 text-[14px] text-sl-text
                         [transition:border-color_0.18s_ease,box-shadow_0.18s_ease] placeholder:text-sl-placeholder hover:border-sl-muted
                         focus:border-sl-text focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sl-text)_7%,transparent)] focus:![outline:none] [&::-webkit-search-cancel-button]:appearance-none"
                       placeholder="Search projects"
@@ -162,7 +162,7 @@
                     role="status"
                     aria-live="polite"
                     class="mb-4 flex items-start gap-3 rounded-[10px] px-4 py-3 text-[14px] leading-[1.5] text-sl-text"
-                    :class="deleteBanner.type === 'error' ? 'bg-[color:color-mix(in_srgb,var(--sl-bad)_11%,transparent)]' : 'bg-[color:var(--fm-panel-tint)]'"
+                    :class="deleteBanner.type === 'error' ? 'bg-[color:color-mix(in_srgb,var(--sl-bad)_11%,transparent)]' : 'bg-[color:var(--sl-chip-bg)]'"
                   >
                     <span class="flex-1">{{ deleteBanner.message }}</span>
                     <button
@@ -272,7 +272,7 @@ const atProjectLimit = computed(() =>
 // Shared class lists.
 const OPENER = 'sl-opener !pb-[clamp(36px,5vw,56px)]'
 const STATE = 'pm-panel pm-state items-center gap-[0.7rem] text-[14px] text-sl-muted'
-const STATE_MESSAGE = 'm-0 text-pretty text-[14px] leading-[1.6] text-[color:var(--fm-panel-muted)]'
+const STATE_MESSAGE = 'm-0 text-pretty text-[14px] leading-[1.6] text-[color:var(--sl-muted)]'
 
 const isInitializing = ref(true)
 
