@@ -52,6 +52,10 @@ describe('ProjectCard', () => {
     expect(wrapper.find('.row__delete').attributes('aria-label')).toBe('Delete Ticker Insights')
   })
 
+  it('draws the bin as a red Delete icon', () => {
+    expect(mountWith().find('.row__delete').classes()).toEqual(expect.arrayContaining(['btn', 'btn--icon', 'btn--delete']))
+  })
+
   it('says when the project was last worked on, and nothing when it cannot tell', () => {
     const recent = new Date(Date.now() - 5 * 60_000).toISOString()
     expect(mountWith({ project: { ...project, updated_at: recent } }).find('.row__when').text()).toBe('5 minutes ago')

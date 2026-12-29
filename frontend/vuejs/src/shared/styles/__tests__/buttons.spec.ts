@@ -43,6 +43,7 @@ describe('One set of buttons', () => {
     const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split('}')[0]
     expect(rule('.btn--delete')).toContain('color: var(--sl-bad)')
     expect(rule('.btn--icon:not(.btn--fill)')).toContain('border-color: var(--sl-line-strong)')
+    expect(rule('.btn--icon.btn--delete:not(.btn--fill):hover')).toContain('color: var(--sl-bad)')
     expect(rule(".switch > button:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])")).toContain(
       'background: var(--sl-text)'
     )
