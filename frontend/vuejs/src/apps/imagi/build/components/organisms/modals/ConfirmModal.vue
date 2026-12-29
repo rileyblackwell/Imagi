@@ -125,7 +125,7 @@ const defaultTitle = computed(() => {
 // destructive action stays red, so it never reads as the safe choice.
 const confirmButtonClasses = computed(() => {
   return props.options.type === 'danger'
-    ? '!bg-[color:var(--sl-bad)] !text-white'
+    ? '!bg-[color:var(--sl-bad)] !text-[color:var(--sl-bg)]'
     : ''
 })
 
