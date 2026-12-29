@@ -10,7 +10,8 @@
   Design: the Frame look (shared/styles/frame.css, with this
   page's pieces in styles/frame-projects.css). The page's headline, a line
   under it and the ink Create new app button open the page; the projects
-  follow as numbered rows in one panel. Creating an app has its own page.
+  follow as a stack of cards, each with its own lit lower edge. Creating an
+  app has its own page.
 
   This is step 2 of 3 (Connect your AI, Projects, Workspace). While the
   server says no AI account is connected, a quiet note at the top points back
@@ -213,11 +214,10 @@
                 </div>
 
                 <!-- The list -->
-                <!-- One panel of numbered rows split by hairlines (ProjectCard), most
-                     recently updated first. -->
-                <ol v-else class="project-list pm-panel pm-list lit-box m-0 list-none">
-                  <li v-for="(project, i) in displayedProjects" :key="project.id">
-                    <ProjectCard :project="project" :index="i + 1" @delete="confirmDelete" />
+                <!-- One lit card per app (ProjectCard), most recently updated first. -->
+                <ol v-else class="project-list m-0 grid list-none gap-3 p-0">
+                  <li v-for="project in displayedProjects" :key="project.id" class="pm-panel pm-item lit-box">
+                    <ProjectCard :project="project" @delete="confirmDelete" />
                   </li>
                 </ol>
               </div>

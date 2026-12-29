@@ -4,7 +4,7 @@
  * The page root is `.frame`, so the type, the ink and every
  * --sl-* and --fm-* token come from shared/styles/frame.css. This file adds
  * the page's own pieces in the shape of Riley's product panels: flat panels
- * on one hairline with a soft deep drop, rows split by hairlines, ink pill
+ * on one hairline with a soft deep drop, one card per app, ink pill
  * buttons, and hairline fields. Every colour is a token, so light and dark
  * follow the site theme with no rules of their own.
  */
@@ -96,13 +96,11 @@
   box-shadow: none;
 }
 
-.projects-page .pm-list {
-  padding: 0;
+/* One app: its own card, so each carries its own lit edge */
+.projects-page .pm-item {
+  min-width: 0;
   overflow: hidden;
-}
-
-.projects-page .pm-list > li + li {
-  border-top: 1px solid var(--sl-line);
+  box-shadow: var(--sl-card-shadow);
 }
 
 /* --- Fields in the starter design ------------------------------------------ */
