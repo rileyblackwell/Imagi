@@ -47,7 +47,6 @@
           <div class="ws-views-strip md:hidden flex-none flex items-center gap-1.5 px-3 py-2 border-b border-[color:var(--sl-line)]">
             <WorkspaceViewSwitcher
               stretch
-              snug
               class="flex-1 min-w-0"
               :current="mobileView(isSidebarCollapsed)"
               :coordinator-count="store.waitingCheckIns.length"
@@ -57,13 +56,13 @@
             <button
               v-if="sidebarView === 'manager'"
               type="button"
-              :class="['ws-strip-action', STRIP_ACTION]"
+              class="ws-strip-action btn btn--icon btn--sm"
               aria-label="Project memory"
               title="Project memory"
               @click="managerRef?.openMemory()"
             >
               <span class="relative inline-flex items-center">
-                <i class="fas fa-book-open text-[0.6875rem] opacity-70"></i>
+                <i class="fas fa-book-open"></i>
                 <span
                   v-if="store.memoryFresh"
                   class="absolute -top-0.5 -right-[3px] w-1.5 h-1.5 rounded-full bg-sl-text [box-shadow:0_0_0_2px_rgba(var(--iw-surface),0.9)]"
@@ -73,12 +72,12 @@
             </button>
             <button
               type="button"
-              :class="['ws-strip-action', STRIP_ACTION]"
+              class="ws-strip-action btn btn--icon btn--sm"
               aria-label="Workspace settings"
               title="Workspace settings"
               @click="openSettings"
             >
-              <i class="fas fa-gear text-[0.6875rem] opacity-70"></i>
+              <i class="fas fa-gear"></i>
             </button>
           </div>
           <div class="flex-1 min-h-0 overflow-hidden">
@@ -239,16 +238,6 @@ const { closeSettings, openSettings } = useWorkspaceSettings()
 // The Threads pane; exposes openMemory for the phone strip's memory button.
 const managerRef = ref<InstanceType<typeof AgentManagerPanel> | null>(null)
 
-/* A control on the phone's view strip: the pane header's round icon button
-   (WorkspacePaneHeader's SWITCH + SWITCH_ICON), a shade larger so it lines
-   up with the switcher's 38px pill. */
-const STRIP_ACTION = [
-  'iw-press shrink-0 inline-flex items-center justify-center w-[2.375rem] h-[2.375rem] rounded-full border cursor-pointer',
-  'border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-sl-muted',
-  'hover:border-[color:var(--sl-line-strong)] hover:bg-[color:var(--sl-chip-bg)] hover:text-sl-text',
-  '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]',
-  'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
-]
 const projectStore = useProjectStore()
 const projectId = ref<string>('')
 // Hosts the one ConfirmModal instance the whole workspace shares.

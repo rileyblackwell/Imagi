@@ -17,7 +17,7 @@
       placeholder="Prices show in dollars. The menu works on a phone. Orders can't be placed on Sundays."
       spellcheck="true"
     ></textarea>
-    <button type="submit" class="iw-btn iw-press w-full" :disabled="!loaded || saving || draft === saved">
+    <button type="submit" class="btn w-full" :disabled="!loaded || saving || draft === saved" :aria-busy="saving || undefined">
       {{ saving ? 'Saving…' : 'Save checks' }}
     </button>
     <p v-if="error" class="m-0 text-[12px] leading-[1.45] text-sl-bad" role="alert">{{ error }}</p>

@@ -16,7 +16,7 @@
           <button
             v-if="row.diff"
             type="button"
-            class="changed-files__toggle grid h-7 w-7 shrink-0 place-items-center rounded-full text-sl-muted hover:bg-sl-chip-bg hover:text-sl-text focus-visible:shadow-iw-focus focus-visible:![outline:none]"
+            class="changed-files__toggle btn btn--icon btn--sm"
             :title="open.has(row.key) ? 'Hide code' : 'Show code'"
             :aria-expanded="open.has(row.key)"
             @click="toggle(row.key)"

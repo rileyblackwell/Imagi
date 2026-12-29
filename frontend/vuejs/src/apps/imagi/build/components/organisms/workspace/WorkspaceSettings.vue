@@ -36,11 +36,11 @@
             </h2>
             <button
               type="button"
-              class="iw-press w-8 h-8 inline-flex items-center justify-center rounded-full text-sl-faint hover:text-sl-text hover:bg-sl-chip-bg focus-visible:[outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]"
+              class="btn btn--icon btn--sm -mr-1.5"
               aria-label="Close settings"
               @click="closeSettings"
             >
-              <i class="fas fa-times text-sm"></i>
+              <i class="fas fa-times"></i>
             </button>
           </div>
 
@@ -118,7 +118,7 @@
                     <p class="m-0 text-[12px] text-sl-muted">Plan</p>
                     <p class="m-0 mt-0.5 text-[14px] font-semibold text-sl-text">{{ usage.plan ? usage.plan.name : '—' }}</p>
                   </div>
-                  <router-link to="/payments/pricing" class="iw-btn iw-btn--quiet iw-press shrink-0" @click="closeSettings">
+                  <router-link to="/payments/pricing" class="btn btn--second btn--sm" @click="closeSettings">
                     See plans
                   </router-link>
                 </div>
@@ -137,7 +137,7 @@
                     <li v-for="link in MORE" :key="link.section">
                       <router-link
                         :to="{ name: 'settings', params: { section: link.section } }"
-                        class="iw-btn iw-btn--quiet iw-press"
+                        class="btn btn--second btn--sm"
                         @click="closeSettings"
                       >
                         {{ link.label }}
@@ -164,7 +164,7 @@ import AiAccountList from '@/apps/settings/components/AiAccountList.vue'
 import UsageSummary from '@/apps/settings/components/UsageSummary.vue'
 import ChecksForm from './ChecksForm.vue'
 import DefaultModelsForm from './DefaultModelsForm.vue'
-// The Frame panel and pill (.frame, .iw-btn): teleported out of the
+// The Frame panel (.frame): teleported out of the
 // workspace root, so it brings them.
 import '../../../styles/workspace.css'
 

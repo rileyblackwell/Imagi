@@ -202,7 +202,7 @@
           v-for="s in switches"
           :key="s.id"
           type="button"
-          :class="['iw-press group group/switch', switchClass(s)]"
+          :class="['group group/switch', switchClass(s)]"
           :aria-label="s.iconOnly ? s.label : `Switch to ${s.label}`"
           :title="s.iconOnly ? s.label : undefined"
           @click="emit('switch', s.id)"
@@ -319,35 +319,21 @@ type PaneSwitch = NonNullable<typeof props.switches>[number]
 const CLUSTER = 'pane-switches flex items-center justify-self-end gap-[0.3125rem] [@container(max-width:28rem)]:gap-1'
 
 /*
-  Switch: names its destination instead of hiding behind a tooltip. A
-  hairline pill on the panel's white, at the height of the preview's nav
-  buttons, so the two panes' chrome uses one elevation model. It still gives
-  under the press (.iw-press; its transition is overridden here, so `!`).
+  Switch: names its destination instead of hiding behind a tooltip. A small
+  second button; one that is a control rather than a destination (settings) is
+  an icon button.
 
-  On a narrow pane everything tightens by a couple of pixels to buy the title
-  back some room (28rem); below 20rem the chevrons go — the icon and the word
-  already say where the button leads; below 15rem the words go too and the
-  switches stand as icons, still the full 26px target and still named by
-  their aria-label. A pane that narrow shouldn't happen; the plate holds
-  together if it does.
+  Below 20rem the chevrons go: the icon and the word already say where the
+  button leads. Below 15rem the words go too and the switches stand as icons,
+  still named by their aria-label. A pane that narrow shouldn't happen; the
+  plate holds together if it does.
 */
-const SWITCH = [
-  'pane-switch inline-flex items-center gap-[0.3125rem] shrink-0 h-7 rounded-full border cursor-pointer text-[0.75rem] font-medium',
-  '[@container(max-width:28rem)]:h-[1.625rem] [@container(max-width:28rem)]:gap-1',
-  '[transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_var(--iw-dur-2)_var(--iw-ease-out)]',
-  'border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] text-sl-muted',
-  'hover:border-[color:var(--sl-line-strong)] hover:bg-[color:var(--sl-chip-bg)] hover:text-sl-text',
-  'focus-visible:![outline:none] focus-visible:[box-shadow:var(--iw-focus-ring)]',
-]
-/* A destination: the pill. */
-const SWITCH_PILL = 'px-[0.5625rem] [@container(max-width:28rem)]:px-2 [@container(max-width:15rem)]:!px-[0.4375rem]'
-/* A control rather than a destination: a round button around its icon. */
-const SWITCH_ICON = 'justify-center w-7 p-0 [@container(max-width:28rem)]:w-[1.625rem]'
+const SWITCH = 'pane-switch btn btn--sm'
 
 function switchClass(s: PaneSwitch) {
   return [
     SWITCH,
-    s.iconOnly ? SWITCH_ICON : SWITCH_PILL,
+    s.iconOnly ? 'btn--icon' : 'btn--second',
     // A destination that is already on screen on desktop (the preview, which
     // sits beside the panes there) — offered only where it replaces this pane.
     s.mobileOnly && 'pane-switch--mobile md:hidden',

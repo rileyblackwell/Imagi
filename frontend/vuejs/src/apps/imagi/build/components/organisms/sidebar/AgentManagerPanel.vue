@@ -202,7 +202,7 @@
               <li v-for="instance in awayThreads.slice(0, 4)" :key="instance.id">
                 <button
                   type="button"
-                  class="iw-press inline-flex items-center gap-1.5 max-w-[14rem] py-1 pl-1 pr-2.5 rounded-full bg-sl-chip-bg text-[0.75rem] font-medium hover:bg-[color:var(--sl-chip-bg-hover)] focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+                  class="btn btn--second btn--sm max-w-[14rem]"
                   @click="handleSelect(instance)"
                 >
                   <i class="fas fa-check day-mark" aria-hidden="true"></i>
@@ -312,10 +312,7 @@
             <button
               v-if="finishedHidden > 0"
               type="button"
-              class="desk-finished__more iw-press block mx-auto mt-2 mb-0 py-1 px-3 rounded-full text-[0.75rem] font-semibold text-sl-muted
-                [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
-                hover:bg-sl-chip-bg hover:text-sl-text
-                focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+              class="desk-finished__more btn btn--quiet btn--sm flex mx-auto mt-2 w-fit"
               @click="finishedLimit += FINISHED_PAGE"
             >
               Load more

@@ -36,11 +36,11 @@
           <button
             v-if="form?.kind !== 'summary'"
             type="button"
-            :class="SMALL_BTN"
+            class="btn btn--quiet btn--sm -my-1"
             aria-label="Edit the summary"
             @click="startSummary"
           >
-            <i class="fas fa-pen text-[0.5rem]" aria-hidden="true"></i>
+            <i class="fas fa-pen text-[0.625rem]" aria-hidden="true"></i>
             Edit
           </button>
         </div>
@@ -65,8 +65,8 @@
             </span>
           </p>
           <div :class="FORM_BUTTONS">
-            <button type="button" :class="QUIET_BTN" @click="closeForm">Cancel</button>
-            <button type="submit" :class="LIT_BTN" :disabled="saving">Save</button>
+            <button type="button" class="btn btn--quiet btn--sm" @click="closeForm">Cancel</button>
+            <button type="submit" class="btn btn--sm" :disabled="saving" :aria-busy="saving || undefined">Save</button>
           </div>
         </form>
         <p
@@ -93,11 +93,11 @@
           <button
             v-if="!addingTo(folder.id)"
             type="button"
-            :class="SMALL_BTN"
+            class="btn btn--quiet btn--sm -my-1"
             :aria-label="`Add a memory to ${folder.label}`"
             @click="startAdd(folder.id)"
           >
-            <i class="fas fa-plus text-[0.5rem]" aria-hidden="true"></i>
+            <i class="fas fa-plus text-[0.625rem]" aria-hidden="true"></i>
             Add
           </button>
         </div>
@@ -128,8 +128,8 @@
             @keydown.ctrl.enter.prevent="save"
           ></textarea>
           <div :class="FORM_BUTTONS">
-            <button type="button" :class="QUIET_BTN" @click="closeForm">Cancel</button>
-            <button type="submit" :class="LIT_BTN" :disabled="saving">Save</button>
+            <button type="button" class="btn btn--quiet btn--sm" @click="closeForm">Cancel</button>
+            <button type="submit" class="btn btn--sm" :disabled="saving" :aria-busy="saving || undefined">Save</button>
           </div>
         </form>
 
@@ -160,8 +160,8 @@
                 @keydown.ctrl.enter.prevent="save"
               ></textarea>
               <div :class="FORM_BUTTONS">
-                <button type="button" :class="QUIET_BTN" @click="closeForm">Cancel</button>
-                <button type="submit" :class="LIT_BTN" :disabled="saving">Save</button>
+                <button type="button" class="btn btn--quiet btn--sm" @click="closeForm">Cancel</button>
+                <button type="submit" class="btn btn--sm" :disabled="saving" :aria-busy="saving || undefined">Save</button>
               </div>
             </form>
 
@@ -209,30 +209,30 @@
                 <p v-if="entry.kept" class="text-[0.6875rem] leading-[1.45] text-sl-faint">
                   Kept, so saving on its own and the daily tidy-up leave it as it is.
                 </p>
-                <div class="flex flex-wrap items-center gap-1.5">
+                <div class="flex flex-wrap items-center -ml-3.5">
                   <button
                     type="button"
-                    :class="SMALL_BTN"
+                    class="btn btn--quiet btn--sm"
                     :aria-pressed="entry.kept"
                     :disabled="busy"
                     data-test="keep"
                     @click="setKept(entry)"
                   >
-                    <i class="fas fa-thumbtack text-[0.5rem]" aria-hidden="true"></i>
+                    <i class="fas fa-thumbtack text-[0.625rem]" aria-hidden="true"></i>
                     {{ entry.kept ? 'Stop keeping' : 'Keep' }}
                   </button>
-                  <button type="button" :class="SMALL_BTN" :disabled="busy" data-test="edit" @click="startEdit(entry)">
-                    <i class="fas fa-pen text-[0.5rem]" aria-hidden="true"></i>
+                  <button type="button" class="btn btn--quiet btn--sm" :disabled="busy" data-test="edit" @click="startEdit(entry)">
+                    <i class="fas fa-pen text-[0.625rem]" aria-hidden="true"></i>
                     Edit
                   </button>
                   <button
                     type="button"
-                    :class="[SMALL_BTN, 'hover:!text-sl-bad']"
+                    class="btn btn--quiet btn--sm"
                     :disabled="busy"
                     data-test="remove"
                     @click="remove(entry)"
                   >
-                    <i class="fas fa-trash text-[0.5rem]" aria-hidden="true"></i>
+                    <i class="fas fa-trash-can text-[0.625rem]" aria-hidden="true"></i>
                     Remove
                   </button>
                 </div>
@@ -293,11 +293,7 @@
               <button
                 v-else
                 type="button"
-                :class="[
-                  'iw-press shrink-0 text-[0.6875rem] font-semibold text-sl-muted rounded-full hover:text-sl-text disabled:opacity-50 disabled:cursor-not-allowed',
-                  '[transition:color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
-                  FOCUS,
-                ]"
+                class="btn btn--quiet btn--sm -my-1 -mr-2"
                 :disabled="undoing === change.id"
                 @click="undo(change.id)"
               >
@@ -337,19 +333,6 @@ const store = useAgentStore()
 /* The site's own ring, stated at the call site. */
 const FOCUS = 'focus-visible:[outline:2px_solid_var(--sl-focus)] focus-visible:[outline-offset:3px]'
 
-const QUIET_BTN = [
-  'iw-press inline-flex items-center gap-1.5 shrink-0 py-[0.3125rem] px-3 rounded-full border border-sl-line',
-  'text-sl-muted text-[0.75rem] font-semibold hover:border-sl-line-strong hover:text-sl-text',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-  '[transition:border-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)] motion-reduce:[transition:none]',
-  FOCUS,
-]
-const SMALL_BTN = [...QUIET_BTN, '!py-[0.1875rem] !px-2.5 !text-[0.6875rem]']
-/* The view's one lit button: only one form is open at a time. */
-const LIT_BTN = [
-  'iw-press py-[0.3125rem] px-3.5 rounded-full bg-sl-text text-sl-bg text-[0.75rem] font-semibold disabled:opacity-50 disabled:cursor-not-allowed',
-  FOCUS,
-]
 const FORM_BUTTONS = 'flex items-center justify-end gap-2'
 
 /* Section heads: the workspace's label convention — label, count, then a

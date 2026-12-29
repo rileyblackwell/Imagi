@@ -27,18 +27,10 @@ describe('WorkspaceViewSwitcher', () => {
     expect(wrapper.findAll('.ws-view-count').map(c => c.text())).toEqual(['2', '3'])
   })
 
-  it('fills its strip when stretched, the three choices sharing the width', () => {
-    const wrapper = mount(WorkspaceViewSwitcher, { props: { current: 'preview', stretch: true } })
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['flex', 'w-full']))
-    expect(wrapper.findAll('button').every((b) => b.classes().includes('flex-1'))).toBe(true)
-  })
-
-  it('lets each choice take its own word first when it shares a row', () => {
-    const wrapper = mount(WorkspaceViewSwitcher, {
-      props: { current: 'threads', stretch: true, snug: true },
-    })
-    const buttons = wrapper.findAll('button')
-    expect(buttons.every((b) => b.classes().includes('flex-auto'))).toBe(true)
-    expect(buttons.some((b) => b.classes().includes('flex-1'))).toBe(false)
+  it('is the shared switch, and fills its strip when stretched', () => {
+    const classes = (stretch: boolean) =>
+      mount(WorkspaceViewSwitcher, { props: { current: 'preview', stretch } }).classes()
+    expect(classes(false)).toEqual(['ws-views', 'switch'])
+    expect(classes(true)).toEqual(['ws-views', 'switch', 'switch--fill'])
   })
 })

@@ -10,11 +10,13 @@
  *   .btn.btn--icon       Icon: a round tool, like Back or Close. Without
  *                        .btn--icon's grey it is Send: .btn--icon.btn--fill.
  *   .switch              Switch: one of a few views, with the blended line
- *                        under the one you're on.
+ *                        under the one you're on. .switch--fill shares out
+ *                        the width it is given.
  *
  * Two sizes. Big (44px) is for a page's main step; .btn--sm (32px) is for
  * toolbars, rows and cards. On a phone the small one grows to 36px and can be
- * tapped anywhere within 44px.
+ * tapped anywhere within 44px. .btn--wrap is for words of any length, like the
+ * answers to a question: it grows to a second line instead of running off.
  *
  * Every button has the same looks: hovered, pressed, off (`disabled`) and busy
  * (`aria-busy="true"`, which adds the spinner; the words are the caller's).
@@ -102,6 +104,7 @@
 }
 
 .btn--quiet:hover,
+.btn--quiet[aria-expanded='true'],
 .btn--icon:not(.btn--fill):hover,
 .btn--icon:not(.btn--fill)[aria-pressed='true'] {
   background: var(--sl-chip-bg-hover);
@@ -155,6 +158,18 @@
   }
 }
 
+.btn--wrap {
+  flex-shrink: 1;
+  height: auto;
+  min-height: 36px;
+  max-width: 100%;
+  padding-block: 8px;
+  border-radius: 18px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+}
+
 /* --- Off and busy --------------------------------------------------------- */
 
 .btn:disabled {
@@ -193,8 +208,20 @@
 /* --- Switch --------------------------------------------------------------- */
 
 .switch {
+  --switch-pad: 12px;
   display: inline-flex;
   gap: 4px;
+}
+
+.switch--fill {
+  --switch-pad: 6px;
+  display: flex;
+  gap: 0;
+}
+
+.switch--fill > button {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .switch > button {
@@ -204,7 +231,7 @@
   justify-content: center;
   gap: 6px;
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0 var(--switch-pad);
   border-radius: 8px;
   color: var(--sl-muted);
   font-family: var(--sl-font);
@@ -225,7 +252,7 @@
 .switch > :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])::after {
   content: '';
   position: absolute;
-  inset: auto 12px 1px;
+  inset: auto var(--switch-pad) 1px;
   height: 2.5px;
   border-radius: 9px;
   background: linear-gradient(90deg, var(--day-peach), var(--day-lilac) 52%, var(--day-gold));

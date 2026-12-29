@@ -16,20 +16,14 @@
       @keydown.down.prevent="emit('update:height', height - 24)"
     ></div>
 
-    <header class="flex items-center gap-1.5 h-9 px-2 border-b border-b-sl-line">
-      <div class="flex gap-0.5 mr-auto" role="tablist">
+    <header class="flex flex-wrap items-center gap-1.5 min-h-10 px-2 border-b border-b-sl-line">
+      <div class="switch mr-auto" role="tablist">
         <button
           v-for="t in tabs"
           :key="t.key"
           type="button"
           role="tab"
           :aria-selected="tab === t.key"
-          class="inline-flex items-center gap-1.5 h-[1.625rem] px-2.5 rounded-full font-semibold
-            [transition:background-color_0.2s_cubic-bezier(0.22,1,0.36,1),color_0.2s_cubic-bezier(0.22,1,0.36,1)] motion-reduce:[transition:none]
-            focus-visible:!outline-offset-2"
-          :class="tab === t.key
-            ? 'text-sl-text bg-sl-chip-bg-hover'
-            : 'text-sl-muted hover:text-sl-text hover:bg-sl-chip-bg'"
           @click="emit('update:tab', t.key)"
         >
           {{ t.label }}
@@ -45,16 +39,16 @@
       <input
         v-model="filter"
         type="search"
-        class="w-36 h-[1.625rem] px-2.5 rounded-full border border-sl-line bg-transparent text-sl-text text-[0.75rem] max-md:text-base [outline:none]
+        class="flex-1 min-w-24 max-w-36 h-8 px-3 rounded-full border border-sl-line bg-transparent text-sl-text text-[0.75rem] max-md:text-base [outline:none]
           transition-[border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:[transition:none]
           hover:border-sl-line-strong focus:border-sl-line-strong placeholder:text-sl-faint"
         :placeholder="tab === 'network' ? 'Filter requests' : 'Filter'"
         aria-label="Filter"
       />
-      <button type="button" :class="ICON_BTN" title="Clear" aria-label="Clear" @click="emit('clear', tab)">
+      <button type="button" class="btn btn--icon btn--sm" title="Clear" aria-label="Clear" @click="emit('clear', tab)">
         <i class="fas fa-ban"></i>
       </button>
-      <button type="button" :class="ICON_BTN" title="Close (Ctrl+J)" aria-label="Close the tools panel" @click="emit('close')">
+      <button type="button" class="btn btn--icon btn--sm" title="Close (Ctrl+J)" aria-label="Close the tools panel" @click="emit('close')">
         <i class="fas fa-xmark"></i>
       </button>
     </header>
@@ -105,16 +99,12 @@
 
       <!-- Server logs: Django and Vite as they write them. -->
       <template v-else>
-        <div class="flex gap-1 px-3 py-1.5 border-b border-b-sl-line font-sl" role="group" aria-label="Which server">
+        <div class="switch flex px-1 border-b border-b-sl-line" role="group" aria-label="Which server">
           <button
             v-for="s in sources"
             :key="s.key"
             type="button"
             :aria-pressed="source === s.key"
-            class="h-[1.375rem] px-2.5 rounded-full border text-[0.6875rem] focus-visible:!outline-offset-2"
-            :class="source === s.key
-              ? 'text-sl-text border-sl-line-strong bg-sl-chip-bg-hover'
-              : 'text-sl-muted border-sl-line'"
             @click="source = s.key"
           >{{ s.label }}</button>
         </div>
@@ -157,10 +147,7 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// Shared class lists. The focus ring is the site one (2px --sl-focus);
-// the ! offsets beat `.frame :focus-visible`, which sets 3px.
-const ICON_BTN =
-  'inline-grid place-items-center w-[1.625rem] h-[1.625rem] rounded-full text-sl-muted text-[0.6875rem] hover:text-sl-text hover:bg-sl-chip-bg-hover focus-visible:!outline-offset-2'
+// Shared class lists.
 const ROW = 'flex items-start gap-2 px-3 py-1 border-b border-b-sl-line leading-[1.45]'
 const ROW_TONE: Record<ConsoleEntry['level'], string> = {
   error: 'text-sl-bad bg-[color:color-mix(in_srgb,var(--sl-bad)_6%,transparent)]',

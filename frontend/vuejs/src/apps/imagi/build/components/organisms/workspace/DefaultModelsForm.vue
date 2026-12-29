@@ -78,11 +78,11 @@
         <p class="m-0 text-[12px] leading-[1.45] text-sl-muted">
           New defaults are used by coordinators and threads that start after you set them. Ones already running keep their own.
         </p>
-        <!-- Ink primary, the composer's send recipe -->
         <button
           type="button"
-          class="default-models__save iw-btn iw-press mt-3 w-full"
+          class="default-models__save btn mt-3 w-full"
           :disabled="!changed || defaultsStore.saving"
+          :aria-busy="defaultsStore.saving || undefined"
           @click="save"
         >
           {{ defaultsStore.saving ? 'Saving…' : 'Set new default' }}
@@ -112,7 +112,7 @@ import {
 import { clampEffortToModel, supportsServiceTier, type ReasoningEffort } from '../../../types/services'
 import EffortChoice from '../../molecules/sidebar/EffortChoice.vue'
 import ModelChoice from '../../molecules/sidebar/ModelChoice.vue'
-// The ink pill and press (.iw-btn, .iw-press), also outside the workspace.
+// The switch's press (.iw-press), also outside the workspace.
 import '../../../styles/workspace.css'
 
 const GROUPS: { role: DefaultsRole; title: string; note: string }[] = [

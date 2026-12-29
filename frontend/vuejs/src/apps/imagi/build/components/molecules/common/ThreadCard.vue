@@ -65,10 +65,7 @@
           <button
             v-if="action"
             type="button"
-            class="thread-card__action iw-press inline-flex h-7 items-center rounded-full px-3.5 text-[13px] font-semibold leading-none
-              bg-[color:var(--sl-text)] text-[color:var(--sl-bg)] [border:none] cursor-pointer
-              [transition:opacity_var(--iw-dur-2)_var(--iw-ease-out)] hover:opacity-[0.86]
-              focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+            class="thread-card__action btn btn--sm"
             @click.stop="emit('retry')"
           >{{ action }}</button>
         </div>
@@ -96,9 +93,7 @@
       <button
         v-if="hasDetails"
         type="button"
-        class="thread-card__toggle shrink-0 -ml-1.5 grid place-items-center w-7 h-7 rounded-full text-sl-muted bg-transparent [border:none] cursor-pointer
-          [transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out)]
-          hover:bg-sl-chip-bg hover:text-sl-text focus-visible:![outline:none] focus-visible:shadow-iw-focus"
+        class="thread-card__toggle btn btn--icon btn--sm -my-1 -ml-1.5"
         :aria-expanded="expanded"
         :aria-controls="detailsId"
         :aria-label="expanded ? 'Hide details' : 'Show details'"
@@ -132,14 +127,14 @@
           v-if="hint"
           class="thread-card__hint mt-1.5 text-[13px] leading-[1.45] text-sl-muted"
         >{{ hint }}</p>
-        <div class="mt-2.5 flex items-center gap-4">
-          <button type="button" :class="['thread-card__open', QUIET_BUTTON]" @click="emit('open')">
+        <div class="mt-1.5 -ml-3.5 flex items-center">
+          <button type="button" class="thread-card__open btn btn--quiet btn--sm" @click="emit('open')">
             Open thread
           </button>
           <button
             v-if="discardable"
             type="button"
-            :class="['thread-card__discard', QUIET_BUTTON]"
+            class="thread-card__discard btn btn--quiet btn--sm"
             @click="emit('dismiss')"
           >
             Discard
@@ -168,10 +163,6 @@ import {
   THREAD_CARD_LABEL,
 } from '../../../utils/threadCardState'
 import { isHeldThread } from '../../../stores/agentStore'
-
-const QUIET_BUTTON =
-  'inline-flex cursor-pointer items-center rounded-iw-sm p-0 py-0.5 text-[13px] font-semibold text-sl-muted bg-transparent [border:none] ' +
-  '[transition:color_var(--iw-dur-2)_var(--iw-ease-out)] hover:text-sl-text focus-visible:shadow-iw-focus focus-visible:![outline:none]'
 
 /** Ties each card's dropdown to its toggle (aria-controls needs a
  *  document-unique id, and a page holds many of these). */
