@@ -18,9 +18,8 @@
             An idea is enough
           </h1>
           <p class="about-rise sl-lede" style="animation-delay: 120ms">
-            Imagi is an open-source app builder for everyone, whether you code or not. You build
-            your app with the AI you already use, then put it online when it&rsquo;s ready. Here
-            is how it works.
+            Imagi is a platform for building and deploying apps. You build with the AI you already
+            use, then put your app online when it&rsquo;s ready. Here is how it works.
           </p>
         </div>
       </section>
