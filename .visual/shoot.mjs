@@ -13,7 +13,7 @@ for (const [ename,launch] of engines){
   for (const theme of ['light','dark']){
     if(ename==='edge' && theme==='dark') continue
     if(process.env.BEFORE && (ename!=='chromium' || (vname==='phone'&&theme==='dark'))) continue
-    for (const [name,path,signed,mode] of pages){
+    for (const [name,path,signed,mode] of pages.filter(x=>['about','pricing','signin','projects','create','settings','settings-ai','connect','docs','workspace'].includes(x[0]))){
       const phone=vname==='phone'
       const ctx=await b.newContext({viewport:vp,deviceScaleFactor:1,isMobile:phone,hasTouch:phone,reducedMotion:'reduce'})
       await ctx.addInitScript(([t,a,s,m,ph])=>{ localStorage.setItem('theme',t); if(s){ localStorage.setItem('token',JSON.stringify({value:a.token,expires:Date.now()+864e5})); localStorage.setItem('user',JSON.stringify(a.user)); sessionStorage.setItem('imagi:ai-setup-skipped:'+a.user.id,'true'); localStorage.setItem('builderSidebarView',m==='manager'?'manager':'chat'); if(m==='preview'||(!m&&!ph)) localStorage.setItem('builderWorkspaceSidebarCollapsed', m==='preview'?'true':'false'); else localStorage.setItem('builderWorkspaceSidebarCollapsed','false') } },[theme,auth,signed,mode,phone])
