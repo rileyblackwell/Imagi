@@ -5,8 +5,7 @@
  * A centred opener, as on every page, then long-form reading: one left-aligned column at a comfortable measure
  * (about 68 characters), Instrument Sans headings at weight 500 with tight
  * tracking, a hairline before each section, and the "On this page" list drawn
- * as a product panel (flat surface, one hairline, rows split by hairlines) in a
- * painted frame.
+ * as a product panel (flat surface, one hairline, rows split by hairlines).
  * No coral, no glow, no uppercase labels.
  *
  * Everything reads the Frame tokens (--sl-*, --fm-*), which follow the site
@@ -50,14 +49,13 @@
   color: var(--sl-muted);
 }
 
-/* --- On this page: a product panel in a painted frame --------------------- */
+/* --- On this page: a product panel ---------------------------------------- */
 
 .legal-page .legal-body {
   padding-bottom: clamp(104px, 14vw, 208px);
 }
 
 .legal-page .legal-toc {
-  width: 100%;
   padding: 16px 18px 6px;
   border: 1px solid var(--sl-line);
   border-radius: 18px;

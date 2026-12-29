@@ -1,7 +1,7 @@
 /**
  * The checkout return stage (PaymentSuccessView, PaymentCancelView) in the
  * Frame look: a headline, its lede, and one product panel (flat, one
- * hairline, a soft drop) in a painted frame, with any detail on a hairline row. Both views render
+ * hairline, a soft drop) with any detail on a hairline row. Both views render
  * inside PaymentLayout's .frame root, whose --fm-* tokens
  * follow the site theme.
  *
@@ -9,7 +9,7 @@
  * keyframe animations (`pay-spinner`, `pay-rise`).
  */
 const panel =
-  'w-full max-w-[30rem] p-5 max-[560px]:p-4 rounded-[20px] border border-[color:var(--sl-line)] bg-[var(--sl-surface)] [box-shadow:var(--sl-panel-shadow)] text-[14px] leading-[1.5]'
+  'lit-box mt-9 mx-auto max-w-[30rem] p-5 max-[560px]:p-4 rounded-[20px] border border-[color:var(--sl-line)] bg-[var(--sl-surface)] [box-shadow:var(--sl-panel-shadow)] text-[14px] leading-[1.5]'
 
 export const pay = {
   stage:
@@ -19,8 +19,6 @@ export const pay = {
   title: 'sl-h1',
   // ! because .frame .sl-lede, on the same element, sets margin.
   lede: '!mt-[18px] !mx-auto !mb-0',
-  /** The painted frame round the panel. */
-  art: 'fm-art fm-art--dawn fm-art--close lit-box mt-9',
   card: `${panel} text-left text-[color:var(--sl-text)]`,
   cardLoading: `${panel} text-center text-[color:var(--sl-text)]`,
   cardError: `${panel} text-left text-sl-bad`,

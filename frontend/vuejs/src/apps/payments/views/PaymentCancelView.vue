@@ -10,12 +10,10 @@
             Your payment has been cancelled and you have not been charged.
           </p>
 
-          <div :class="pay.art">
-            <div :class="pay.card">
-              <p class="m-0">
-                If you encountered any issues or have questions about our payment process, please contact our support team.
-              </p>
-            </div>
+          <div :class="pay.card">
+            <p class="m-0">
+              If you encountered any issues or have questions about our payment process, please contact our support team.
+            </p>
           </div>
 
           <div :class="pay.actions">

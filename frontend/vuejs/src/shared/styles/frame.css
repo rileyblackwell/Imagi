@@ -4,8 +4,9 @@
  * Three colour looks, on every page, and nothing else:
  *   1. Black and white: white or near-black pages, ink text, ink pill buttons,
  *      hairlines and flat panels.
- *   2. The daylight colours (--fm-art-*): the painted frame that a page's main
- *      picture or panel sits in, and your own messages in the workspace.
+ *   2. The daylight colours (--fm-art-*): behind pictures, live previews and a
+ *      few page titles, and on your own messages in the workspace. Cards, lists
+ *      and forms sit on the plain page.
  *   3. The blended line (peach, lilac and gold): the lit lower edge that the
  *      nav bar (nav-glass.css) and raised boxes (lit-edge.css) share, and the
  *      wordmark's dot. Meters and rings blend the same way (--day-meter).
@@ -417,7 +418,7 @@
   line-height: 1.5;
 }
 
-/* Round a page's main panel rather than a wide picture, the frame sits closer */
+/* Round a small preview rather than a wide picture, the frame sits closer */
 .frame .fm-art--close {
   padding: clamp(14px, 3.4vw, 40px);
 }

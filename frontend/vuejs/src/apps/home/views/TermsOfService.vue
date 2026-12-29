@@ -24,22 +24,20 @@
       <!-- Sections -->
       <section class="legal-body">
         <nav aria-label="On this page" class="legal-col">
-          <div class="fm-art fm-art--lilac fm-art--close lit-box">
-            <div class="legal-toc">
-              <p class="legal-toc__title">On this page</p>
-              <ol class="legal-toc__list" :style="{ '--legal-toc-rows': tocRows }">
-                <li
-                  v-for="(section, i) in sections"
-                  :key="section.badge"
-                  :class="{ 'legal-toc__first': i === 0, 'legal-toc__col-top': i === tocRows }"
-                >
-                  <a :href="`#${sectionId(section.badge)}`" class="legal-toc__link">
-                    <span class="legal-toc__num">{{ sectionNum(section.badge) }}</span>
-                    <span>{{ parseBadge(section.badge).title }}</span>
-                  </a>
-                </li>
-              </ol>
-            </div>
+          <div class="legal-toc lit-box">
+            <p class="legal-toc__title">On this page</p>
+            <ol class="legal-toc__list" :style="{ '--legal-toc-rows': tocRows }">
+              <li
+                v-for="(section, i) in sections"
+                :key="section.badge"
+                :class="{ 'legal-toc__first': i === 0, 'legal-toc__col-top': i === tocRows }"
+              >
+                <a :href="`#${sectionId(section.badge)}`" class="legal-toc__link">
+                  <span class="legal-toc__num">{{ sectionNum(section.badge) }}</span>
+                  <span>{{ parseBadge(section.badge).title }}</span>
+                </a>
+              </li>
+            </ol>
           </div>
         </nav>
 

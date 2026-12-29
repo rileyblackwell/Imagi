@@ -96,11 +96,10 @@ carries the class `frame`, which is where the tokens and type come from.
 1. **Black and white:** white or near-black pages, ink text and buttons, grey
    hairlines.
 2. **The daylight colours** (`--fm-art-dawn`, `-sky`, `-peach`, `-lilac` in
-   `frame.css`): the painted frame round a page's main picture or panel
-   (`fm-art fm-art--sky lit-box`), a page's own heading straight on the paint
-   (`fm-art--words`), and your own messages in the workspace. One frame near the
-   top of a page is enough; the homepage and About have more because they show
-   pictures. Sign-in, register and pricing have none: their cards sit on the
+   `frame.css`): behind a picture or a live preview (`fm-art fm-art--sky lit-box`),
+   behind a page's title on Docs, Settings and not found (`fm-art--words`), and on
+   your own messages and the Threads summary in the workspace. Never behind a
+   form, a list or a card: sign-in, pricing, projects and AI accounts sit on the
    plain page with a lit edge.
 3. **The blended line** (peach, lilac, gold): the nav bar's lower edge, the lit
    edge of raised boxes (`lit-box`) and the wordmark's dot. Meters and working

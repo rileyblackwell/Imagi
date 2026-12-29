@@ -6,11 +6,9 @@
       <section :class="pay.stage">
         <div :class="pay.inner">
           <div v-if="isLoading" class="pay-rise">
-            <div :class="pay.art">
-              <div :class="pay.cardLoading">
-                <div :class="pay.spinner" aria-hidden="true"></div>
-                <p class="mb-0 mt-4">Processing your payment…</p>
-              </div>
+            <div :class="pay.cardLoading">
+              <div :class="pay.spinner" aria-hidden="true"></div>
+              <p class="mb-0 mt-4">Processing your payment…</p>
             </div>
           </div>
 
@@ -20,17 +18,15 @@
               Your subscription is now active. Welcome aboard!
             </p>
 
-            <div :class="pay.art">
-              <div :class="pay.card">
-                <p class="m-0">
-                  Your plan is now active. You can manage your subscription at any time.
-                </p>
-                <!-- The webhook grants the plan, so it may land a moment after
-                     this page does; show the allowance only once it has. -->
-                <div v-if="planSummary" :class="pay.cardRow">
-                  <p :class="pay.cardLabel">Your plan</p>
-                  <p :class="pay.cardValue">{{ planSummary }}</p>
-                </div>
+            <div :class="pay.card">
+              <p class="m-0">
+                Your plan is now active. You can manage your subscription at any time.
+              </p>
+              <!-- The webhook grants the plan, so it may land a moment after
+                   this page does; show the allowance only once it has. -->
+              <div v-if="planSummary" :class="pay.cardRow">
+                <p :class="pay.cardLabel">Your plan</p>
+                <p :class="pay.cardValue">{{ planSummary }}</p>
               </div>
             </div>
 
@@ -53,10 +49,8 @@
           <div v-else-if="error" class="pay-rise">
             <h1 class="sl-display" :class="pay.title">Payment processing error</h1>
 
-            <div :class="pay.art">
-              <div :class="pay.cardError">
-                <p class="m-0">{{ error }}</p>
-              </div>
+            <div :class="pay.cardError">
+              <p class="m-0">{{ error }}</p>
             </div>
 
             <div :class="pay.actions">
