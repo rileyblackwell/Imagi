@@ -1,0 +1,78 @@
+name: Ask-first check (temporary)
+on:
+  push:
+    branches: [claude/ask-first-check-tmp]
+permissions:
+  contents: write # pushes the pictures to a throwaway branch
+env:
+  DJANGO_DEBUG: 'True'
+  PIPENV_VERBOSITY: -1
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: claude/ask-before-fixing-errors }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend/vuejs
+      - run: npm run type-check
+        if: always()
+        working-directory: frontend/vuejs
+      - run: npm test
+        if: always()
+        working-directory: frontend/vuejs
+      - run: pip install -q pipenv && pipenv install --deploy
+        if: always()
+        working-directory: backend/django
+      - run: |
+          git config --global user.name ci && git config --global user.email ci@example.invalid
+          pipenv run python manage.py makemigrations --check --dry-run
+          pipenv run python manage.py test
+        if: always()
+        working-directory: backend/django
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PREVIEW_V2: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: vis }
+      - uses: actions/checkout@v5
+        with: { ref: claude/ask-before-fixing-errors, path: app }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: npm ci --no-audit --no-fund
+        working-directory: app/frontend/vuejs
+      - run: pip install -q pipenv && pipenv install --deploy
+        working-directory: app/backend/django
+      - name: Seed and serve (no AI keys here)
+        working-directory: app/backend/django
+        run: |
+          pipenv run python manage.py migrate --noinput > /dev/null
+          pipenv run python manage.py seed_dev_user --print-token 2>/dev/null | tail -1 > /tmp/token.json
+          pipenv run python manage.py shell < $GITHUB_WORKSPACE/vis/.visual/seed.py
+          cat /tmp/slug
+          nohup pipenv run uvicorn imagi.asgi:application --port 8000 > /tmp/be.log 2>&1 &
+          cd $GITHUB_WORKSPACE/app/frontend/vuejs && nohup npm run dev > /tmp/fe.log 2>&1 &
+          sleep 15; curl -sI http://localhost:5173 | head -1
+      - name: Use it
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i playwright --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit msedge > /dev/null
+          cp $GITHUB_WORKSPACE/vis/.visual/shoot.mjs . && DJ=$GITHUB_WORKSPACE/app/backend/django OUT=/tmp/shots node shoot.mjs
+      - if: always()
+        run: cat /tmp/shots/report.json; grep -v '"GET /\|"POST /' /tmp/be.log | tail -60; tail -20 /tmp/fe.log
+      - if: always()
+        working-directory: vis
+        run: |
+          git checkout -q --orphan shots && git rm -rfq . && mkdir -p shots && cp /tmp/shots/* shots/
+          git add shots && git -c user.name=ci -c user.email=ci@example.invalid commit -qm shots
+          git push -f origin HEAD:refs/heads/claude/ask-first-check-shots
