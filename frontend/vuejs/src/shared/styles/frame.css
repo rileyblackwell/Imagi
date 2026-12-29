@@ -4,8 +4,8 @@
  * Quiet type in Instrument Sans, a rounded prompt box, and every picture set
  * in a large painted frame with room around it. Small product panels drawn
  * from the real app (white cards, hairline rows, ink pill buttons) stand in
- * for icons, and set the look for cards everywhere else. The prompt, the
- * frames and the panels carry the nav bar's lit lower edge (lit-edge.css).
+ * for icons, and set the look for cards everywhere else. The prompt and
+ * the frames carry the nav bar's lit lower edge (lit-edge.css).
  *
  * It builds on Spotlight: the home page's root is `.spotlight.frame-home` and
  * every other Frame page's is `.spotlight.frame-page`, so shared pieces (the
@@ -54,6 +54,8 @@
   --fm-shot-shadow: 0 40px 80px -30px rgba(40, 20, 10, 0.55);
   --fm-shine: #ffffff;
   --fm-drop: rgba(20, 20, 40, 0.26);
+  --fm-band: #f7f7f6;
+  --fm-seam: linear-gradient(90deg, transparent 4%, #ff9d73 24%, #a48fff 50%, #ffc247 76%, transparent 96%);
 
   /* The painted frames: soft pools of colour, one palette per frame */
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #ffb48f, transparent 60%),
@@ -109,6 +111,8 @@
   --fm-shot-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
   --fm-shine: rgba(255, 255, 255, 0.22);
   --fm-drop: rgba(0, 0, 0, 0.8);
+  --fm-band: #151518;
+  --fm-seam: linear-gradient(90deg, transparent 4%, #ffb48f 24%, #b9a8ff 50%, #ffd36e 76%, transparent 96%);
 
   /* The same frames at dusk */
   --fm-art-dawn: radial-gradient(60% 80% at 15% 20%, #7a3a2c, transparent 60%),
@@ -181,6 +185,26 @@
   padding-top: clamp(88px, 11vw, 150px);
 }
 
+/* The homepage's sections: every other one stands on a soft band, and each
+   starts under a quiet copy of the nav bar's line. The hero and the closing
+   stay on the page's own ground. */
+.spotlight.frame-home :is(.fm-sec, .fm-closing) {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+.spotlight.frame-home .fm-sec:nth-child(even) {
+  background: var(--fm-band);
+}
+
+.spotlight.frame-home :is(.fm-sec, .fm-closing)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  opacity: 0.5;
+  background: var(--fm-seam);
+}
+
 /* Section head: headline on the left, its lede on the right */
 .spotlight:is(.frame-home, .frame-page) .fm-head {
   display: grid;
@@ -192,6 +216,10 @@
   display: grid;
   gap: 14px;
   margin: clamp(56px, 7vw, 88px) 0 28px;
+}
+
+.spotlight.frame-home .fm-sub {
+  margin-top: clamp(72px, 8vw, 112px);
 }
 
 .spotlight:is(.frame-home, .frame-page) .fm-head + .fm-sub {
@@ -550,9 +578,9 @@
 
 /* --- Spacing between pieces ---------------------------------------------- */
 
-/* The hero ends on its prompt, so the next section's own top space is enough */
+/* The next section stands on its own band, so the hero keeps space below it */
 .spotlight.frame-home .sl-opener {
-  padding-bottom: 0;
+  padding-bottom: clamp(72px, 9vw, 120px);
 }
 
 /* The hero headline runs to two lines on a wide screen in this face */

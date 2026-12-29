@@ -1,12 +1,13 @@
 /*
  * Lit edge — the nav bar's lit lower edge (nav-glass.css), on the raised boxes
- * of every page: the idea prompt, painted frames, product panels, and the main
- * panel or card of a page (sign in, plans, projects, settings, dialogs).
+ * of every page: the idea prompt, painted frames, and the main panel or card
+ * of a page (sign in, plans, projects, settings, dialogs).
  *
  * Put `.lit-box` on a rounded box that casts a shadow. It draws a thin line
  * along the box's lower edge and up round its corners, in the wordmark dot's
- * dawn colours. Flat rows, notes and small tiles stay plain, and so does a box
- * that scrolls, since the line would scroll with it: light its wrapper instead.
+ * dawn colours. Flat rows, notes, small tiles and panels inside a lit frame
+ * stay plain, and so does a box that scrolls, since the line would scroll with
+ * it: light its wrapper instead.
  *
  * `.lit-glow` is the pool of light that rests on the edge under a button, as
  * the bar's does under a link (IdeaPrompt moves it).
