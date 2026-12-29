@@ -20,7 +20,7 @@
       <p v-else class="m-0 text-[0.9375rem] text-sl-text">See plans and what each one includes.</p>
 
       <div>
-        <router-link id="settings-plan-pricing" to="/payments/pricing" :class="outlineBtn">See plans</router-link>
+        <router-link id="settings-plan-pricing" to="/payments/pricing" class="btn btn--second">See plans</router-link>
       </div>
     </div>
 
@@ -36,7 +36,7 @@ import { computed, onMounted } from 'vue'
 import { useUsageStore } from '@/shared/stores/usage'
 import SettingsSection from './SettingsSection.vue'
 import UsageSummary from './UsageSummary.vue'
-import { card, outlineBtn, note } from '../styles'
+import { card, note } from '../styles'
 
 const usage = useUsageStore()
 

@@ -86,7 +86,7 @@ describe('IdeaPrompt', () => {
     spy.mockRestore()
   })
 
-  it('gives suggestion chips a visible focus ring and unique descriptive IDs', () => {
+  it('draws suggestion chips as small second buttons with unique descriptive IDs', () => {
     const wrapper = mount(IdeaPrompt, {
       props: {
         inputId: 'hero-idea',
@@ -99,8 +99,7 @@ describe('IdeaPrompt', () => {
     const chips = wrapper.findAll('.idea__chip')
     expect(chips[0].attributes('id')).toBe('hero-idea-suggestion-0')
     expect(chips[1].attributes('id')).toBe('hero-idea-suggestion-1')
-    expect(chips[0].classes()).toContain('focus-visible:outline')
-    expect(chips[0].classes().join(' ')).not.toContain('outline:medium_none')
+    expect(chips[0].classes()).toEqual(expect.arrayContaining(['btn', 'btn--second', 'btn--sm']))
     expect(wrapper.find('button[type="submit"]').attributes('id')).toBe('hero-idea-submit')
   })
 })

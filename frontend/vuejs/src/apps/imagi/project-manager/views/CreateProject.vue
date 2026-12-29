@@ -30,7 +30,7 @@
               <router-link
                 id="projects-connect-ai"
                 :to="{ name: 'ai-setup' }"
-                class="pm-btn pm-btn--sm focus-ring"
+                class="btn btn--sm"
               >Connect an account</router-link>
             </div>
           </div>
@@ -250,13 +250,11 @@
                   <div v-else :class="CREATE_FOOT">
                     <button
                       type="submit"
-                      class="pm-btn group create-submit focus-ring"
+                      class="btn group create-submit"
                       :disabled="isCreating"
+                      :aria-busy="isCreating || undefined"
                     >
-                      <template v-if="isCreating">
-                        <span class="spinner h-4 w-4 flex-none rounded-[999px] border-[1.5px] border-current border-t-transparent opacity-60" aria-hidden="true"></span>
-                        <span>Creating&hellip;</span>
-                      </template>
+                      <span v-if="isCreating">Creating&hellip;</span>
                       <template v-else>
                         <span>Create app</span>
                         <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

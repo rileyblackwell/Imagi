@@ -31,7 +31,7 @@
     </template>
 
     <template v-else-if="kind === 'deploy'">
-      <div class="fm-panel__row"><b>Ticker Insights</b><span class="fm-panel__btn">Deploy</span></div>
+      <div class="fm-panel__row"><b>Ticker Insights</b><span class="btn btn--sm pointer-events-none">Deploy</span></div>
       <div class="fm-panel__url"><span class="fm-panel__ok"></span>ticker-insights.up.railway.app</div>
     </template>
 
@@ -41,7 +41,7 @@
       </div>
       <p class="fm-panel__question">Should the Pro plan be $9 a month?</p>
       <div class="fm-panel__buttons">
-        <span class="fm-panel__btn">Yes</span><span class="fm-panel__btn fm-panel__btn--quiet">Change it</span>
+        <span class="btn btn--sm pointer-events-none">Yes</span><span class="btn btn--second btn--sm pointer-events-none">Change it</span>
       </div>
     </template>
   </div>

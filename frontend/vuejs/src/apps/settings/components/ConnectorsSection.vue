@@ -15,7 +15,7 @@
 
     <div v-else-if="loadError" :class="[card, 'p-6 flex flex-wrap items-center justify-between gap-4']">
       <p class="m-0 text-[0.9375rem] text-sl-text" role="alert">{{ loadError }}</p>
-      <button type="button" :class="outlineBtn" @click="load">Try again</button>
+      <button type="button" class="btn btn--second btn--sm" @click="load">Try again</button>
     </div>
 
     <template v-else>
@@ -30,18 +30,17 @@
             <span class="text-[0.875rem] text-sl-muted">Remove {{ connector.name }}?</span>
             <button
               type="button"
-              class="connector__confirm"
-              :class="quietDangerBtn"
+              class="connector__confirm btn btn--sm"
               :disabled="removing === connector.id"
+              :aria-busy="removing === connector.id || undefined"
               @click="remove(connector)"
-            >{{ removing === connector.id ? 'Removing…' : 'Remove' }}</button>
-            <button type="button" :class="quietBtn" :disabled="removing === connector.id" @click="confirming = null">Keep</button>
+            ><i v-if="removing !== connector.id" class="fas fa-trash-can" aria-hidden="true"></i>{{ removing === connector.id ? 'Removing…' : 'Remove' }}</button>
+            <button type="button" class="btn btn--quiet btn--sm" :disabled="removing === connector.id" @click="confirming = null">Keep</button>
           </div>
           <button
             v-else
             type="button"
-            class="connector__remove"
-            :class="quietBtn"
+            class="connector__remove btn btn--quiet btn--sm"
             @click="confirming = connector.id"
           >Remove</button>
         </li>
@@ -90,7 +89,7 @@
       <p v-if="formError" role="alert" class="!mt-0" :class="fieldError">{{ formError }}</p>
 
       <div>
-        <button id="connector-add" type="submit" :class="outlineBtn" :disabled="adding">
+        <button id="connector-add" type="submit" class="btn btn--second" :disabled="adding" :aria-busy="adding || undefined">
           {{ adding ? 'Adding…' : 'Add connector' }}
         </button>
       </div>
@@ -106,7 +105,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import SettingsSection from './SettingsSection.vue'
 import { SettingsAPI, errorMessage, fieldErrors, type Connector } from '../services/api'
-import { card, label, input, inputOk, inputBad, fieldError, outlineBtn, quietBtn, quietDangerBtn, note } from '../styles'
+import { card, label, input, inputOk, inputBad, fieldError, note } from '../styles'
 
 const connectors = ref<Connector[]>([])
 const loading = ref(true)

@@ -2,8 +2,8 @@
   Not found: any address no route matches.
 
   The same opener as pricing and the legal pages, saying plainly that the
-  page isn't here and offering the two ways on: home (the ink button) and the
-  docs (outline). Signed-in visitors get their projects instead of home, since
+  page isn't here and offering the two ways on: home (the main button) and the
+  docs (the second). Signed-in visitors get their projects instead of home, since
   that is where they were most likely headed.
 -->
 <template>
@@ -20,13 +20,13 @@
             The address may be mistyped, or the page may have moved.
           </p>
           <div class="nf-rise mt-[clamp(20px,3vw,32px)] flex flex-wrap items-center justify-center gap-3">
-            <router-link id="not-found-primary" :to="primary.to" class="btn-primary group">
+            <router-link id="not-found-primary" :to="primary.to" class="btn group">
               <span>{{ primary.label }}</span>
-              <svg class="w-4 h-4 ml-1 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
             </router-link>
-            <router-link id="not-found-docs" to="/docs" class="btn-outline">Read the docs</router-link>
+            <router-link id="not-found-docs" to="/docs" class="btn btn--second">Read the docs</router-link>
           </div>
         </div>
       </section>

@@ -105,7 +105,7 @@
           <div class="docs-rule" aria-hidden="true"></div>
           <router-link
             to="/imagi/projects"
-            class="docs-btn"
+            class="btn"
           >
             <span>Go to your projects</span>
           </router-link>

@@ -7,7 +7,7 @@
   accounts, which shows the same panel. In the Frame look: a
   quiet opener says why (Imagi builds with your own ChatGPT plan, so you
   don't pay twice), then the Your AI accounts panel, then the way on: an ink
-  Continue to Imagi and a quiet Skip for now, which let them into their
+  Continue to Imagi and a second button, Skip for now, which let them into their
   projects for this visit. Connecting ChatGPT goes to its
   sign-in page and comes back to their projects.
 -->
@@ -38,10 +38,10 @@
 
           <div class="ai-setup__next">
             <div class="flex flex-wrap items-center gap-2.5 max-[560px]:w-full">
-              <button id="ai-setup-continue" type="button" class="ai-setup__btn focus-ring max-[560px]:flex-1" @click="finish">
+              <button id="ai-setup-continue" type="button" class="btn max-[560px]:flex-1" @click="finish">
                 Continue to Imagi
               </button>
-              <button id="ai-setup-skip" type="button" class="ai-setup__btn ai-setup__btn--quiet focus-ring max-[560px]:flex-1" @click="finish">
+              <button id="ai-setup-skip" type="button" class="btn btn--second max-[560px]:flex-1" @click="finish">
                 Skip for now
               </button>
             </div>

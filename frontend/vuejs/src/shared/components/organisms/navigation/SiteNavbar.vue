@@ -80,18 +80,18 @@
           <button
             id="site-nav-mobile-toggle"
             type="button"
-            class="inline-flex md:hidden items-center gap-[0.45rem] h-[2.125rem] px-[0.8rem] rounded-full border border-sl-line-strong bg-[var(--glass-hover)] text-sl-text text-[0.8125rem] font-semibold"
+            class="btn btn--second btn--sm md:hidden"
             :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
             aria-controls="site-nav-sheet"
             @click="isMobileMenuOpen = !isMobileMenuOpen"
           >
-            <i class="fas text-[0.8rem] w-[0.9rem]" :class="isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'" aria-hidden="true"></i>
+            <i class="fas w-[0.9rem]" :class="isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'" aria-hidden="true"></i>
             {{ isMobileMenuOpen ? 'Close' : 'Menu' }}
           </button>
         </template>
         <!-- Visitors have one thing to do here, so it is the bar's one button:
              the ink pill. -->
-        <router-link v-else id="site-nav-signin" to="/auth/signin" :class="[navCta, 'h-9 text-[0.875rem]']">Sign in</router-link>
+        <router-link v-else id="site-nav-signin" to="/auth/signin" class="btn btn--sm">Sign in</router-link>
       </div>
     </template>
 
@@ -131,7 +131,7 @@
         </div>
 
         <div class="grid gap-[0.625rem] mt-4">
-          <button type="button" :class="sheetBtn" @click="handleLogout">Sign out</button>
+          <button type="button" class="btn btn--second w-full" @click="handleLogout">Sign out</button>
         </div>
       </div>
     </template>
@@ -184,16 +184,7 @@ const navLink =
   '[transition:color_0.2s_cubic-bezier(0.22,1,0.36,1)] ' +
   'hover:text-sl-text'
 
-// The ink pill; each caller adds its height and text size
-const navCta =
-  'site-nav-cta inline-flex items-center justify-center px-[1.125rem] rounded-full font-semibold whitespace-nowrap text-sl-bg bg-sl-text ' +
-  '[transition:opacity_0.2s_cubic-bezier(0.22,1,0.36,1),transform_0.2s_cubic-bezier(0.22,1,0.36,1)] ' +
-  'hover:opacity-[0.88] hover:-translate-y-px motion-reduce:hover:transform-none'
-
 const sheetLink = 'py-[0.45rem] text-[1.0625rem] font-semibold'
-
-const sheetBtn =
-  'inline-flex items-center justify-center h-11 rounded-full border border-sl-line-strong bg-sl-chip-bg text-sl-text text-[0.9375rem] font-semibold'
 
 const router = useRouter()
 const route = useRoute()

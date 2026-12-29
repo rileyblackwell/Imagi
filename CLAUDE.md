@@ -88,8 +88,24 @@ https://claude.ai/artifact/YQXZdAbFDZNJHnDjFwHBzw
 It holds the color tokens (light and dark), type styles, spacing, radii,
 shadows, component guidelines and the brand book. The code that defines them is
 `frontend/vuejs/src/shared/styles/` (`frame.css` first, then `tokens.css`,
-`nav-glass.css` and `lit-edge.css`) and `ImagiWordmark.vue`. Every page root
+`buttons.css`, `nav-glass.css` and `lit-edge.css`) and `ImagiWordmark.vue`. Every page root
 carries the class `frame`, which is where the tokens and type come from.
+
+**Six buttons, on every page, and nothing else** (`shared/styles/buttons.css`):
+
+- **Main** (`btn`): black, white in dark. The one thing to do next.
+- **Second** (`btn btn--second`): clear with a thin edge. The other choice.
+- **Quiet** (`btn btn--quiet`): words only. Small actions, like Cancel.
+- **Delete** (`btn` with a bin icon first): black, never red, and only where
+  someone confirms deleting. `useConfirm` with `type: 'danger'` draws it.
+- **Icon** (`btn btn--icon`): a round tool with an `aria-label`.
+- **Switch** (`switch` round plain `<button>`s): the blended line sits under the
+  view you're on, read from `aria-pressed`, `aria-checked` or `aria-selected`.
+
+Big is for a page's main step; add `btn--sm` in toolbars, rows and cards. A page
+places a button (`w-full`, `mt-3`) and never changes its height, padding, colour
+or type: `shared/styles/__tests__/buttons.spec.ts` fails if one does. Menu rows,
+side lists and links in a sentence are not buttons.
 
 **Before any visual change** (a new page or component, restyling, colors, type,
 spacing, copy tone), read the artifact's `project/README.md` with the Artifact

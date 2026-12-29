@@ -34,7 +34,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-4">
-        <button id="settings-profile-save" type="submit" :class="outlineBtn" :disabled="saving || !changed">
+        <button id="settings-profile-save" type="submit" class="btn btn--second" :disabled="saving || !changed" :aria-busy="saving || undefined">
           {{ saving ? 'Saving…' : 'Save changes' }}
         </button>
         <p v-if="status" role="status" :class="status.ok ? note : fieldError" class="!m-0">{{ status.text }}</p>
@@ -48,7 +48,7 @@ import { ref, reactive, computed, watch } from 'vue'
 import { useAuthStore } from '@/shared/stores/auth'
 import SettingsSection from './SettingsSection.vue'
 import { SettingsAPI, errorMessage, fieldErrors, type ProfileChange } from '../services/api'
-import { card, label, input, inputOk, inputBad, fieldError, outlineBtn, note } from '../styles'
+import { card, label, input, inputOk, inputBad, fieldError, note } from '../styles'
 
 const auth = useAuthStore()
 

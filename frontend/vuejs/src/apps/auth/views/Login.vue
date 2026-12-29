@@ -44,16 +44,15 @@
           </div>
         </transition>
 
-        <GradientButton
+        <button
           id="login-submit"
           type="submit"
           :disabled="authStore.loading || isSubmitting"
-          :loading="authStore.loading || isSubmitting"
-          loading-text="Signing in..."
-          class="w-full"
+          :aria-busy="authStore.loading || isSubmitting || undefined"
+          class="btn w-full"
         >
-          Sign In
-        </GradientButton>
+          {{ authStore.loading || isSubmitting ? 'Signing in...' : 'Sign In' }}
+        </button>
       </div>
     </Form>
 
@@ -73,7 +72,6 @@ import {
   AuthDivider,
   PasswordInput,
   FormInput,
-  GradientButton,
   AuthLinks
 } from '@/apps/auth/components'
 

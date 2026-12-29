@@ -1,7 +1,7 @@
-<!-- Continue with Google: a quiet hairline pill above the username and
-     password form on sign-in and register (.af-btn--quiet in
-     apps/auth/styles/auth-frame.css). It is never the ink button; the form's
-     own submit keeps that.
+<!-- Continue with Google: a pill in Google's own button colours above the
+     username and password form on sign-in and register (.btn--google in
+     shared/styles/buttons.css). It is never the main button; the form's own
+     submit keeps that.
 
      Google sign-in isn't set up on the server yet, so today a press asks the
      server (POST /v1/auth/google/), gets a 503 with a plain sentence, and
@@ -15,7 +15,7 @@
     <button
       :id="id"
       type="button"
-      class="af-btn af-btn--quiet rounded-full"
+      class="btn btn--google w-full"
       :disabled="pending || disabled"
       :aria-busy="pending ? 'true' : undefined"
       @click="continueWithGoogle"

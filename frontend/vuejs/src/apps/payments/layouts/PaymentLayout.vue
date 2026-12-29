@@ -50,16 +50,4 @@ export default defineComponent({
 @media (prefers-reduced-motion: reduce) {
   .payment-root .pay-rise { animation: none; }
 }
-
-/* The second button reads as the panels' quiet pill: transparent, one
-   hairline. (The primary is already ink on a Frame page.) */
-.frame.payment-root .btn-outline {
-  background: transparent;
-  border-color: var(--sl-line-strong);
-}
-
-.frame.payment-root .btn-outline:hover {
-  background: transparent;
-  border-color: var(--sl-text);
-}
 </style>

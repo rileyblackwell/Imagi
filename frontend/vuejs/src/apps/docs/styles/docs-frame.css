@@ -202,25 +202,6 @@
   text-wrap: pretty;
 }
 
-/* The ink pill, as on the site's other pages */
-.docs-frame .docs-btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 18px;
-  border-radius: 999px;
-  background: var(--sl-text);
-  color: var(--sl-bg);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  transition: opacity 0.15s ease;
-}
-
-.docs-frame .docs-btn:hover {
-  opacity: 0.88;
-}
-
 /* --- Cards ---------------------------------------------------------------- */
 /* One column on a phone; two or three across once the column has room. */
 

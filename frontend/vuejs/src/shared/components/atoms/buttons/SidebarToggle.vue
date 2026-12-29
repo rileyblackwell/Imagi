@@ -9,8 +9,8 @@
 <template>
   <button
     type="button"
-    class="sidebar-toggle group inline-flex [-webkit-tap-highlight-color:transparent] items-center justify-center w-9 h-9 rounded-lg text-sl-muted hover:text-sl-text hover:bg-sl-chip-bg transition-colors duration-200 focus-ring"
-    :aria-pressed="open"
+    class="sidebar-toggle btn btn--icon btn--sm group"
+    :aria-expanded="open"
     :aria-label="open ? 'Hide sidebar' : 'Show sidebar'"
     :title="open ? 'Hide sidebar' : 'Show sidebar'"
     @click="$emit('toggle')"

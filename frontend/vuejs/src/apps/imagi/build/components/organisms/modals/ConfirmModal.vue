@@ -38,11 +38,11 @@
               <!-- Close button -->
               <button
                 type="button"
-                class="w-8 h-8 -mr-2 -mt-1 inline-flex items-center justify-center rounded-full text-sl-faint hover:text-sl-text hover:bg-sl-chip-bg transition-colors duration-200 flex-shrink-0 focus-ring"
+                class="btn btn--icon btn--sm -mr-2 -mt-1"
                 @click="handleCancel"
                 aria-label="Close"
               >
-                <i class="fas fa-times text-sm"></i>
+                <i class="fas fa-times"></i>
               </button>
             </div>
           </div>
@@ -51,7 +51,7 @@
           <div class="px-6 pt-1 pb-5 flex items-center justify-end gap-2">
             <button
               type="button"
-              class="iw-btn iw-btn--quiet iw-press !min-h-9 !px-4"
+              class="btn btn--quiet btn--sm"
               @click="handleCancel"
               :disabled="isProcessing"
             >
@@ -60,18 +60,14 @@
 
             <button
               type="button"
-              class="iw-btn iw-press !min-h-9 !px-4 min-w-[100px]"
-              :class="confirmButtonClasses"
+              class="btn btn--sm"
               @click="handleConfirm"
               :disabled="isProcessing"
+              :aria-busy="isProcessing || undefined"
             >
-              <span v-if="isProcessing" class="inline-flex items-center gap-2">
-                <i class="fas fa-spinner fa-spin text-xs"></i>
-                <span>Processing...</span>
-              </span>
-              <span v-else class="inline-flex items-center gap-2">
-                <span>{{ options.confirmText || 'Confirm' }}</span>
-              </span>
+              <!-- The bin marks a button that deletes -->
+              <i v-if="options.type === 'danger' && !isProcessing" class="fas fa-trash-can" aria-hidden="true"></i>
+              {{ isProcessing ? 'Working…' : options.confirmText || 'Confirm' }}
             </button>
           </div>
         </div>
@@ -83,9 +79,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ConfirmOptions } from '../../../types/composables'
-// The Frame panel and pill (.frame, .iw-btn). Teleported out of the
-// workspace root, and also opened from the projects page, so it brings them.
-import '../../../styles/workspace.css'
 
 interface Props {
   isOpen: boolean
@@ -119,14 +112,6 @@ const defaultTitle = computed(() => {
     default:
       return 'Confirm Action'
   }
-})
-
-// The confirm pill: ink, the workspace's primary button, except that a
-// destructive action stays red, so it never reads as the safe choice.
-const confirmButtonClasses = computed(() => {
-  return props.options.type === 'danger'
-    ? '!bg-[color:var(--sl-bad)] !text-[color:var(--sl-bg)]'
-    : ''
 })
 
 function handleConfirm() {

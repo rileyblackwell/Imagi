@@ -119,6 +119,6 @@ describe('Docs details', () => {
     const w = mount(DocsBuildingWithAI, { global: { stubs } })
     const link = w.findAllComponents(RouterLinkStub).find((l) => l.props('to') === '/imagi/projects')
     expect(link?.text()).toBe('Go to your projects')
-    expect(link?.classes()).toContain('docs-btn')
+    expect(link?.classes()).toContain('btn')
   })
 })

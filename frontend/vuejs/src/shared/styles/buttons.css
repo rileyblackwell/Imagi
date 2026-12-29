@@ -1,0 +1,258 @@
+/*
+ * Buttons — every button in Imagi, and nothing else.
+ *
+ *   .btn                 Main: black (white in dark). The one thing to do next.
+ *   .btn.btn--second     Second: clear with a thin edge. The other choice.
+ *   .btn.btn--quiet      Quiet: words only. Small actions, like Cancel.
+ *   .btn + a bin icon    Delete: a main button that starts with
+ *                        <i class="fas fa-trash-can">. Only where someone
+ *                        confirms deleting; what opens that box is quiet.
+ *   .btn.btn--icon       Icon: a round tool, like Back or Close. Without
+ *                        .btn--icon's grey it is Send: .btn--icon.btn--fill.
+ *   .switch              Switch: one of a few views, with the blended line
+ *                        under the one you're on.
+ *
+ * Two sizes. Big (44px) is for a page's main step; .btn--sm (32px) is for
+ * toolbars, rows and cards. On a phone the small one grows to 36px and can be
+ * tapped anywhere within 44px.
+ *
+ * Every button has the same looks: hovered, pressed, off (`disabled`) and busy
+ * (`aria-busy="true"`, which adds the spinner; the words are the caller's).
+ *
+ * Loaded before Tailwind's utilities (main.ts), so a page can still place a
+ * button with them (w-full, mt-3, ml-auto, hidden). Never use them to change a
+ * button's height, padding, colour or type: shared/styles/__tests__/
+ * buttons.spec.ts looks for that.
+ */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--sl-text);
+  color: var(--sl-bg);
+  font-family: var(--sl-font);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.2s var(--app-ease),
+    background-color 0.2s var(--app-ease),
+    border-color 0.2s var(--app-ease),
+    color 0.2s var(--app-ease),
+    scale 0.12s var(--app-ease);
+}
+
+.btn:hover {
+  opacity: var(--btn-hover, 0.86);
+}
+
+.btn:active {
+  scale: 0.98;
+}
+
+.btn:focus-visible,
+.switch > button:focus-visible {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 2px;
+}
+
+/* --- Kinds ---------------------------------------------------------------- */
+
+.btn--second {
+  --btn-hover: 1;
+  border-color: var(--sl-line-strong);
+  background: transparent;
+  color: var(--sl-text);
+}
+
+.btn--second:hover {
+  border-color: var(--sl-text);
+  background: var(--sl-chip-bg);
+}
+
+.btn--quiet {
+  --btn-hover: 1;
+  background: transparent;
+  color: var(--sl-text);
+}
+
+.btn--icon {
+  width: 44px;
+  padding: 0;
+  font-size: 15px;
+}
+
+.btn--icon:not(.btn--fill) {
+  --btn-hover: 1;
+  background: transparent;
+  color: var(--sl-muted);
+}
+
+.btn--quiet:hover,
+.btn--icon:not(.btn--fill):hover,
+.btn--icon:not(.btn--fill)[aria-pressed='true'] {
+  background: var(--sl-chip-bg-hover);
+  color: var(--sl-text);
+}
+
+/* Google sets its own button's border, words and logo; ours is only the shape */
+.btn--google {
+  border-color: #747775;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dark .btn--google {
+  border-color: #8e918f;
+  background: #131314;
+  color: #e3e3e3;
+}
+
+/* --- Small ---------------------------------------------------------------- */
+
+.btn--sm {
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.btn--icon.btn--sm {
+  width: 32px;
+  padding: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .btn--sm {
+    height: 36px;
+  }
+
+  .btn--icon.btn--sm {
+    width: 36px;
+  }
+
+  .btn--sm::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+  }
+}
+
+/* --- Off and busy --------------------------------------------------------- */
+
+.btn:disabled {
+  opacity: 0.5;
+  scale: none;
+  cursor: not-allowed;
+}
+
+.btn--second:disabled {
+  border-color: var(--sl-line-strong);
+  background: transparent;
+}
+
+.btn--quiet:disabled,
+.btn--icon:not(.btn--fill):disabled {
+  background: transparent;
+}
+
+.btn[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 1.5px solid;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: btn-turn 0.8s linear infinite;
+}
+
+@keyframes btn-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* --- Switch --------------------------------------------------------------- */
+
+.switch {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.switch > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--sl-muted);
+  font-family: var(--sl-font);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s var(--app-ease);
+}
+
+.switch > button:hover,
+.switch > :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+  color: var(--sl-text);
+}
+
+.switch > :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px 1px;
+  height: 2.5px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--day-peach), var(--day-lilac) 52%, var(--day-gold));
+}
+
+.switch > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .switch > button {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .switch > button {
+    transition: none;
+  }
+
+  .btn:active {
+    scale: none;
+  }
+
+  .btn[aria-busy='true']::before {
+    animation-duration: 2.4s;
+  }
+}

@@ -31,7 +31,7 @@
       <div v-else-if="loadError" class="ai-accounts__rows">
         <div class="ai-accounts__row">
           <p class="m-0 min-w-0 flex-1 text-sl-text" role="alert">{{ loadError }}</p>
-          <button type="button" class="ai-accounts__btn ai-accounts__btn--quiet focus-ring" @click="load">Try again</button>
+          <button type="button" class="btn btn--second btn--sm" @click="load">Try again</button>
         </div>
       </div>
 
@@ -63,8 +63,9 @@
             <button
               v-if="account.connected && account.plan_enabled === false && account.available"
               type="button"
-              class="ai-accounts__btn focus-ring"
+              class="btn btn--sm"
               :disabled="busy[account.provider]"
+              :aria-busy="busy[account.provider] || undefined"
               @click="connect(account)"
             >
               Connect again
@@ -72,8 +73,9 @@
             <button
               v-if="account.connected"
               type="button"
-              class="ai-accounts__btn ai-accounts__btn--quiet focus-ring"
+              class="btn btn--second btn--sm"
               :disabled="busy[account.provider]"
+              :aria-busy="busy[account.provider] || undefined"
               @click="disconnect(account)"
             >
               {{ busy[account.provider] ? 'Disconnecting…' : 'Disconnect' }}
@@ -81,8 +83,9 @@
             <button
               v-else-if="account.available"
               type="button"
-              class="ai-accounts__btn focus-ring"
+              class="btn btn--sm"
               :disabled="busy[account.provider]"
+              :aria-busy="busy[account.provider] || undefined"
               :aria-describedby="messages[account.provider] ? `ai-account-${account.provider}-message` : undefined"
               @click="connect(account)"
             >

@@ -54,21 +54,14 @@
           :id="`${inputId}-suggestion-${index}`"
           :key="s.label"
           type="button"
-          class="idea__chip group/chip inline-flex items-center gap-1.5 rounded-[999px] border border-sl-line bg-sl-chip-bg px-[13px] py-[9px] text-[13.5px]
-            font-medium leading-none text-sl-muted
-            [transition:border-color_0.18s_ease,color_0.18s_ease,background_0.18s_ease,transform_0.18s_ease]
-            hover:-translate-y-px hover:border-sl-line-strong hover:bg-sl-chip-bg-hover hover:text-sl-text
-            active:translate-y-0 motion-reduce:hover:transform-none
-            focus-visible:outline focus-visible:outline-2 focus-visible:!outline-sl-focus focus-visible:!outline-offset-2"
+          class="idea__chip btn btn--second btn--sm"
           @click="useSuggestion(s.text)"
         >
-          <span class="text-sl-faint transition-colors duration-150 group-hover/chip:text-sl-text" aria-hidden="true">+</span>
+          <span class="text-sl-muted" aria-hidden="true">+</span>
           <span>{{ s.label }}</span>
         </button>
       </div>
 
-      <!-- .btn-primary (frame.css) supplies the ink pill and its hover; the !
-           utilities are the properties this button sets differently. -->
       <div class="ml-auto flex items-center gap-3 max-[560px]:w-full">
         <span
           v-if="size === 'lg' && focused && text.trim().length > 0"
@@ -80,10 +73,7 @@
         <button
           :id="`${inputId}-submit`"
           type="submit"
-          class="btn-primary group inline-flex cursor-pointer items-center justify-center whitespace-nowrap
-            rounded-[999px] !gap-[10px] !py-[13px] !pl-[22px] !pr-[18px] !text-[15px] !font-bold
-            ![transition:transform_0.2s_ease,box-shadow_0.2s_ease] focus-visible:!outline-offset-4
-            max-[560px]:w-full max-[560px]:!py-[15px] motion-reduce:![transition:none]"
+          class="btn group max-[560px]:w-full"
         >
           <span>{{ submitLabel }}</span>
           <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

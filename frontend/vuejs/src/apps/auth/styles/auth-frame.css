@@ -3,11 +3,11 @@
  *
  * The form reads like one of the homepage's product panels: a single flat
  * card with one hairline and a soft drop, quiet Instrument Sans, hairline
- * fields with an ink focus ring, a full-width ink pill to submit and Google
- * as a quiet hairline pill. The card sits in the dawn painting.
+ * fields with an ink focus ring, and full-width buttons
+ * (shared/styles/buttons.css). The card sits in the dawn painting.
  *
  * The page root is `.frame.auth-frame`, so the --sl-* and
- * --fm-* tokens carry the light and dark values. The field, button and
+ * --fm-* tokens carry the light and dark values. The field and
  * requirement pieces (`.af-*`) are also used by Settings' change-password
  * form, which has only the --sl-* tokens, so each --fm-* token they read
  * falls back to its --sl-* neighbour.
@@ -186,34 +186,6 @@
   cursor: not-allowed;
 }
 
-/* Show or hide the password, inside the field's right edge */
-.af-toggle {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--sl-muted);
-  font-size: 14px;
-  transform: translateY(-50%);
-  transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.af-toggle:hover {
-  color: var(--sl-text);
-  background: var(--sl-chip-bg);
-}
-
-.af-toggle:focus-visible {
-  outline: 2px solid var(--sl-focus);
-  outline-offset: 0;
-}
-
 /* A field's own message, under it */
 .af-error {
   margin: 6px 0 0;
@@ -233,60 +205,6 @@
   font-weight: 500;
   line-height: 1.45;
   white-space: pre-line;
-}
-
-/* --- Buttons ---------------------------------------------------------------- */
-
-.af-btn {
-  display: inline-flex;
-  width: 100%;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 0 20px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: var(--sl-font);
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-  transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.af-btn:disabled {
-  cursor: not-allowed;
-}
-
-/* The one primary: an ink pill, black in light and white in dark */
-.af-btn--ink {
-  background: var(--sl-text);
-  color: var(--sl-bg);
-}
-
-.af-btn--ink:hover:not(:disabled) {
-  opacity: 0.86;
-}
-
-.af-btn--ink:disabled {
-  opacity: 0.5;
-}
-
-/* A quiet pill: transparent with a hairline */
-.af-btn--quiet {
-  border-color: var(--sl-line-strong);
-  background: transparent;
-  color: var(--sl-text);
-}
-
-.af-btn--quiet:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--sl-text) 32%, transparent);
-  background: var(--sl-chip-bg);
-}
-
-.af-btn--quiet:disabled {
-  opacity: 0.6;
 }
 
 /* --- Password checklist ------------------------------------------------------ */
@@ -323,8 +241,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .af-input,
-  .af-btn,
-  .af-toggle,
   .af-req,
   .af-req__dot {
     transition: none;
