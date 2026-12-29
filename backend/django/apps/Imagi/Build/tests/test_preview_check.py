@@ -131,6 +131,22 @@ class ServerFeedTests(TestCase):
         with self._states():
             self.assertEqual(app_errors.new_server_log_errors(self.project), [])
 
+    def test_a_server_still_down_is_reported_again_when_the_app_is_opened(self):
+        self._log(self.CRASH)
+        with self._states(backend='crashed'):
+            app_errors.new_server_log_errors(self.project)
+            self.assertEqual(app_errors.new_server_log_errors(self.project), [])
+            self.assertEqual(len(app_errors.new_server_log_errors(self.project, opened=True)), 1)
+
+    def test_one_failure_in_the_log_is_one_error(self):
+        self._log('ready\n')
+        with self._states():
+            app_errors.new_server_log_errors(self.project)
+            self._log('ready\nInternal Server Error: /api/menu\nTraceback (most recent call last):\nNameError: name x\n')
+            errors = app_errors.new_server_log_errors(self.project)
+        self.assertEqual(len(errors), 1)
+        self.assertIn('NameError', errors[0])
+
     def test_a_restarted_server_s_new_log_is_read_from_its_start(self):
         self._log('x' * 500)
         with self._states():

@@ -316,34 +316,16 @@
       <!-- Picking: say how to get out of it. -->
       <p v-if="picking" :class="[NOTE, 'text-sl-text']" role="status">Click anything in your app to ask the agent about it. Esc cancels.</p>
 
-      <!-- The newest error. It has already gone to the agents (the status
-           poll carries it to the coordinator, or to the thread that just
-           changed that part of the app), so this only says so. -->
-      <div
-        v-if="bannerVisible && latestError"
-        class="absolute left-3 right-3 bottom-3 z-[6] flex items-center gap-2.5 py-2 pr-2.5 pl-3 rounded-2xl border border-sl-line-strong
-          bg-sl-surface dark:bg-sl-surface-2 [box-shadow:var(--sl-card-shadow),0_16px_36px_-16px_rgba(0,0,0,0.3)]"
-        role="alert"
-      >
-        <span
-          class="grid place-items-center shrink-0 w-6 h-6 rounded-full bg-[color:color-mix(in_srgb,var(--sl-bad)_14%,transparent)] text-sl-bad text-[0.6875rem]"
-          aria-hidden="true"
-        ><i class="fas fa-exclamation"></i></span>
-        <div class="flex-1 min-w-0">
-          <p class="text-[0.8125rem] font-semibold">{{ errorRouting ? 'Imagi is fixing something in your app' : 'Something broke in your app' }}</p>
-          <p :class="ALERT_DETAIL">{{ latestError.text }}</p>
-          <p v-if="errorRoutingNote" :class="ALERT_DETAIL" data-testid="error-routing-note">{{ errorRoutingNote }}</p>
-        </div>
-        <button
-          type="button"
-          class="btn btn--icon btn--sm"
-          title="Dismiss"
-          aria-label="Dismiss"
-          @click="dismissBanner"
-        >
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
+      <!-- What broke, and the button that has it fixed. No agent starts on an
+           error before that press. -->
+      <AppErrorNotice
+        v-if="phase === 'ready'"
+        :errors="appErrors.shown.value"
+        :busy="appErrors.busy.value"
+        :problem="appErrors.problem.value"
+        @fix="appErrors.fix"
+        @dismiss="appErrors.dismiss"
+      />
 
       <!-- Notices: building, starting, failed, asleep. -->
       <!-- A new project's first build: the app opens here the moment its
@@ -407,8 +389,23 @@
               [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] leading-[1.5]
               whitespace-pre-wrap [word-break:break-word] text-sl-muted"
           >{{ failureText }}</pre>
+          <p v-if="appErrors.problem.value" class="mt-3 text-[0.8125rem] text-sl-bad" role="alert">{{ appErrors.problem.value }}</p>
+          <p v-else-if="appErrors.shown.value.length" :class="[NOTICE_BODY, 'mt-3']" data-testid="start-error-note">
+            {{ appErrors.waiting.value.length
+              ? 'Want Imagi to fix it? That uses your AI, so it waits for you.'
+              : "Imagi is working on it. Try again when it's done." }}
+          </p>
           <div :class="NOTICE_ACTIONS">
-            <button type="button" class="btn btn--sm" @click="startPreview">Try again</button>
+            <button
+              v-if="appErrors.waiting.value.length"
+              type="button"
+              class="btn btn--sm"
+              data-testid="fix-start-error"
+              :disabled="appErrors.busy.value"
+              :aria-busy="appErrors.busy.value"
+              @click="appErrors.fix"
+            >Fix it</button>
+            <button type="button" class="btn btn--sm" :class="{ 'btn--second': appErrors.waiting.value.length }" @click="startPreview">Try again</button>
           </div>
         </div>
       </div>
@@ -441,7 +438,9 @@
 <script setup lang="ts">
 import DeployButton from '../../molecules/deploy/DeployButton.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import AppErrorNotice from '../../molecules/common/AppErrorNotice.vue'
 import PreviewDrawer, { type DrawerTab, type LogLine } from './PreviewDrawer.vue'
+import { useAppErrors, type ErrorRouting } from '../../../composables/useAppErrors'
 import { PreviewService, type PreviewApp } from '../../../services/previewService'
 import {
   LivePreviewService,
@@ -473,7 +472,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   /** Errors the app reported went to an agent: which one. */
-  (e: 'errors-routed', routing: NonNullable<LiveStatus['error_routing']>): void
+  (e: 'errors-routed', routing: ErrorRouting): void
+  /** How many errors wait for the user to say whether to fix them. */
+  (e: 'errors-waiting', count: number): void
   (e: 'return-to-chat'): void
   /** An element picked in the app, as a line of context for the agent. */
   (e: 'pick-element', text: string): void
@@ -508,9 +509,6 @@ const FADE = {
   enterFromClass: 'opacity-0 -translate-y-1',
   leaveToClass: 'opacity-0 -translate-y-1',
 }
-const ALERT_DETAIL =
-  'truncate [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] text-sl-muted'
-
 /** Notices: building, starting, failed, asleep. Until the app is on screen the
  *  stage is painted in the homepage's daylight colours, with the notice as the
  *  panel in the frame. */
@@ -638,6 +636,7 @@ function handleBridge(msg: BridgeMessage) {
       break
     case 'full-reload':
       noteEdit([])
+      forgetPageErrors()
       loadingPage.value = true
       break
     case 'picked':
@@ -704,6 +703,7 @@ function goForward() {
 /** Soft reload keeps the frame; hard reload remounts it from scratch. */
 function reload(hard = false) {
   if (!session.value) return
+  forgetPageErrors()
   loadingPage.value = true
   if (!hard && bridgeReady && send({ cmd: 'reload' })) return
   appReady.value = false
@@ -966,6 +966,9 @@ const failureText = computed(() => (failedStage.value?.detail || startError.valu
 
 let statusTimer: number | null = null
 let statusInFlight = false
+// The first poll of an open app asks for errors that are still there from
+// before, like a server that is down.
+let openedReported = false
 
 function scheduleStatus(ms?: number) {
   if (statusTimer) window.clearTimeout(statusTimer)
@@ -978,18 +981,25 @@ async function pollStatus() {
   if (disposed || statusInFlight) return
   statusInFlight = true
   const outgoing = pendingErrors.splice(0, pendingErrors.length)
+  const project = props.projectId
   // A poll sent while the servers were still starting can answer after the
   // start has: its "not running" is stale and must not stop the new session.
   const sentFor = session.value
   try {
     const visible = !props.paused && !document.hidden
-    const result = await LivePreviewService.status(props.projectId, outgoing, visible)
-    if (disposed) return
+    const opened = !openedReported && phase.value === 'ready'
+    const result = await LivePreviewService.status(props.projectId, outgoing, visible, {
+      opened,
+      showing: appErrors.fixing.value.map((e) => e.id),
+    })
+    if (disposed || project !== props.projectId) return
+    if (opened) openedReported = true
     status.value = result
     if (result.progress?.stages) stages.value = result.progress.stages
-    if (result.error_routing) {
-      errorRouting.value = result.error_routing
-      if (result.error_routing.new) emit('errors-routed', result.error_routing)
+    appErrors.apply(result.app_errors)
+    // A server that is back up took its error with it.
+    if (result.backend?.state === 'ready' && result.frontend?.state === 'ready') {
+      appErrors.forgetWaiting((e) => e.source === 'down')
     }
     followAgent(result.agent)
     if (phase.value === 'ready' && result.running === false && sentFor === session.value) {
@@ -1000,10 +1010,12 @@ async function pollStatus() {
     }
   } catch {
     // Errors that didn't make it go out with the next poll.
-    pendingErrors.unshift(...outgoing)
+    if (project === props.projectId) pendingErrors.unshift(...outgoing)
   } finally {
     statusInFlight = false
     if (phase.value === 'ready' || phase.value === 'starting') scheduleStatus(phase.value === 'starting' ? 400 : undefined)
+    // A start that failed while this poll was out: its error goes with one more.
+    else if (phase.value === 'error' && (pendingErrors.length || appErrors.fixing.value.length)) scheduleStatus()
   }
 }
 
@@ -1044,6 +1056,8 @@ async function startPreview() {
   if (phase.value === 'starting') return
   phase.value = 'starting'
   startError.value = ''
+  appErrors.forgetWaiting(() => true)
+  openedReported = false
   appReady.value = false
   bridgeReady = false
   stages.value = []
@@ -1066,7 +1080,7 @@ async function startPreview() {
     if (disposed) return
     phase.value = 'error'
     startError.value = e instanceof Error ? e.message : 'The preview could not start.'
-    // Goes to the agents like any error the app reports.
+    // Asked about like any error the app reports.
     if (failureText.value) pendingErrors.push({ level: 'error', text: failureText.value, ts: Date.now() })
     void pollStatus()
   } finally {
@@ -1090,7 +1104,7 @@ const errorCount = computed(() => consoleEntries.value.filter((e) => e.level ===
 
 // Vite's own live-reload socket failing (a proxy or network that drops
 // WebSocket upgrades) isn't the app breaking: keep it in the console as a
-// warning, out of the banner and the error routing.
+// warning, out of the errors the user is asked about.
 const DEV_SERVER_NOISE = /^\[vite\] (failed to connect to websocket|server connection lost)|^WebSocket connection to .* failed/i
 
 function addConsole(entry: ConsoleEntry) {
@@ -1105,28 +1119,13 @@ function addConsole(entry: ConsoleEntry) {
   errorFlushTimer = window.setTimeout(() => void pollStatus(), 300)
 }
 
-const errorRouting = ref<LiveStatus['error_routing']>(null)
-const errorRoutingNote = computed(() =>
-  errorRouting.value?.to === 'thread'
-    ? 'Sent to the thread that just changed this part of your app.'
-    : errorRouting.value?.to === 'coordinator'
-      ? 'Sent to the coordinator, which is getting it fixed.'
-      : ''
-)
-const dismissedError = ref<string | null>(null)
-const latestError = computed(() => {
-  for (let i = consoleEntries.value.length - 1; i >= 0; i--) {
-    const entry = consoleEntries.value[i]
-    if (entry?.level === 'error') return entry
-  }
-  return null
-})
-const bannerVisible = computed(
-  () => phase.value === 'ready' && !drawerOpen.value && !!latestError.value && latestError.value.text !== dismissedError.value
-)
+const appErrors = useAppErrors(() => props.projectId, (routing) => emit('errors-routed', routing))
+watch(() => appErrors.waiting.value.length, (count) => emit('errors-waiting', count))
 
-function dismissBanner() {
-  if (latestError.value) dismissedError.value = latestError.value.text
+/** The page is loading again: what it or a server logged before is asked
+ *  about only if it happens again. A server that is down still is. */
+function forgetPageErrors() {
+  appErrors.forgetWaiting((e) => e.source !== 'down')
 }
 
 const drawerOpen = ref(false)
@@ -1387,8 +1386,9 @@ function resetForProject() {
   logLines.value = []
   delete logOffsets.backend
   delete logOffsets.frontend
-  errorRouting.value = null
-  dismissedError.value = null
+  pendingErrors.length = 0
+  appErrors.clear()
+  openedReported = false
   apps.value = []
   phase.value = 'idle'
 }

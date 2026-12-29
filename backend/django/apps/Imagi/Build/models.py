@@ -338,6 +338,45 @@ class AgentCheckIn(models.Model):
         return f"CheckIn {self.id} ({self.kind}) for conversation {self.conversation_id}"
 
 
+APP_ERROR_STATUS_CHOICES = (
+    ('waiting', 'Waiting for the user'),
+    ('fixing', 'Being fixed'),
+    ('dismissed', 'Dismissed'),
+)
+
+
+class AppError(models.Model):
+    """One error the running app reported, and what the user decided about it.
+
+    The workspace shows a waiting error with a Fix it button; no agent starts
+    on it before that (services.app_errors). Kept so it is asked about once:
+    a repeat with the same signature finds its row, and one the user dismissed
+    stays dismissed, on any device and after any restart.
+    """
+    project = models.ForeignKey(
+        'ProjectManager.Project', on_delete=models.CASCADE, related_name='app_errors'
+    )
+    signature = models.CharField(max_length=40)
+    text = models.TextField()
+    status = models.CharField(max_length=10, choices=APP_ERROR_STATUS_CHOICES, default='waiting')
+    # The thread or coordinator it went to, and when.
+    sent_to = models.ForeignKey(
+        AgentConversation, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='app_errors'
+    )
+    sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'Build_apperror'
+        constraints = [
+            models.UniqueConstraint(fields=['project', 'signature'], name='one_row_per_app_error'),
+        ]
+
+    def __str__(self):
+        return f"App error {self.id} ({self.status}) in project {self.project_id}"
+
+
 class AgentMessage(models.Model):
     conversation = models.ForeignKey(AgentConversation, on_delete=models.CASCADE, related_name="messages")
     role = models.CharField(max_length=10, choices=[

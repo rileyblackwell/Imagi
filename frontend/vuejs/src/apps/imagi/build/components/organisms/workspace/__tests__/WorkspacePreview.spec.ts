@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 
-const { start, frame, sendInput, pages, resize, backdrop } = vi.hoisted(() => ({
+const { start, frame, sendInput, pages, resize, backdrop, fix, dismiss } = vi.hoisted(() => ({
+  fix: vi.fn(),
+  dismiss: vi.fn(),
   backdrop: vi.fn(() => Promise.reject(new Error('no backdrop in this test'))),
   start: vi.fn(),
   frame: vi.fn(),
@@ -17,6 +19,10 @@ vi.mock('../../../../services/deployService', () => ({
   },
   DeployUnavailableError: class extends Error {},
 }))
+vi.mock('../../../../services/appErrorService', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../../../services/appErrorService')>()
+  return { ...real, AppErrorService: { fix, dismiss } }
+})
 vi.mock('../../../../services/previewService', () => ({
   PreviewService: { start, frame, sendInput, pages, resize, backdrop, navigate: vi.fn() },
   PreviewNotRunningError: class extends Error {},
@@ -482,24 +488,29 @@ describe('WorkspacePreview error banner', () => {
     await settle()
   }
 
-  it('shows the error with no Fix it button while nobody has it yet', async () => {
-    await mountWith({})
-    expect(wrapper.find('.pv-alert').text()).toContain('Something broke in your app')
-    expect(wrapper.find('.pv-alert').text()).not.toContain('Fix it')
-  })
+  const waiting = { id: 3, text: error.text, source: 'page', state: 'waiting' }
 
-  it('says who is fixing an error the server already sent on', async () => {
-    await mountWith({ error_routing: { to: 'thread', conversation_id: 12 } })
+  it('asks before anything starts on an error, and starts it when told to', async () => {
+    await mountWith({ app_errors: [waiting] })
     const banner = wrapper.find('.pv-alert')
-    expect(banner.text()).toContain('Imagi is fixing something in your app')
-    expect(wrapper.find('[data-testid="error-routing-note"]').text()).toContain('the thread that just changed')
-    expect(banner.text()).not.toContain('Fix it')
+    expect(banner.text()).toContain('Something broke in your app')
+    expect(fix).not.toHaveBeenCalled()
+
+    fix.mockResolvedValue([{ ...waiting, state: 'fixing', to: 'thread', conversation_id: 12, new: true }])
+    await banner.findAll('button').find((b) => b.text() === 'Fix it')!.trigger('click')
+    await settle()
+    expect(fix).toHaveBeenCalledExactlyOnceWith('7', [3])
+    expect(wrapper.find('.pv-alert').text()).toContain('Imagi is fixing something in your app')
+    expect(wrapper.find('[data-testid="app-error-note"]').text()).toContain('The thread that just changed')
+    expect(wrapper.emitted('errors-routed')).toEqual([[{ to: 'thread', conversation_id: 12 }]])
   })
 
-  it('says the coordinator has an error no thread owned, and tells the workspace once', async () => {
-    await mountWith({ error_routing: { to: 'coordinator', conversation_id: 13, new: true } })
-    expect(wrapper.find('[data-testid="error-routing-note"]').text()).toBe('Sent to the coordinator, which is getting it fixed.')
-    expect(wrapper.emitted('errors-routed')).toEqual([[{ to: 'coordinator', conversation_id: 13, new: true }]])
+  it('drops a waiting error once the page no longer reports it', async () => {
+    frame.mockResolvedValue({ frame: null, etag: 'a', console_errors: [] })
+    await mountWith({ app_errors: [waiting] })
+    await new Promise((r) => setTimeout(r, 250))
+    await tick()
+    expect(wrapper.find('.pv-alert').exists()).toBe(false)
   })
 })
 

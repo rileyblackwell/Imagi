@@ -50,10 +50,12 @@ const props = withDefaults(
     coordinatorCount?: number
     /** Threads working right now. */
     threadsCount?: number
+    /** Errors in the app that wait for you to say whether to fix them. */
+    previewCount?: number
     /** Fill the width it is given, the three choices sharing it. */
     stretch?: boolean
   }>(),
-  { coordinatorCount: 0, threadsCount: 0, stretch: false }
+  { coordinatorCount: 0, threadsCount: 0, previewCount: 0, stretch: false }
 )
 
 const emit = defineEmits<{ (e: 'select', view: WorkspaceView): void }>()
@@ -61,6 +63,6 @@ const emit = defineEmits<{ (e: 'select', view: WorkspaceView): void }>()
 const views = computed(() => [
   { id: 'coordinator' as const, label: 'Coordinator', count: props.coordinatorCount },
   { id: 'threads' as const, label: 'Threads', count: props.threadsCount },
-  { id: 'preview' as const, label: 'Preview', count: 0 },
+  { id: 'preview' as const, label: 'Preview', count: props.previewCount },
 ])
 </script>

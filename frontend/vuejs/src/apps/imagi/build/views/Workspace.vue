@@ -51,6 +51,7 @@
               :current="mobileView(isSidebarCollapsed)"
               :coordinator-count="store.waitingCheckIns.length"
               :threads-count="store.workingAgentCount"
+              :preview-count="appErrorsWaiting"
               @select="selectMobileView($event, setSidebarCollapsed)"
             />
             <button
@@ -154,6 +155,7 @@
                 :current="mobileView(isSidebarCollapsed)"
                 :coordinator-count="store.waitingCheckIns.length"
                 :threads-count="store.workingAgentCount"
+                :preview-count="appErrorsWaiting"
                 @select="selectMobileView($event, setSidebarCollapsed)"
               />
             </div>
@@ -168,6 +170,7 @@
               class="flex-1 min-h-0"
               :class="isSidebarCollapsed ? '' : 'max-md:invisible'"
               @errors-routed="handleErrorsRouted"
+              @errors-waiting="appErrorsWaiting = $event"
               @pick-element="handlePickElement($event, setSidebarCollapsed)"
             />
             <WorkspacePreview
@@ -178,6 +181,7 @@
               class="flex-1 min-h-0"
               :class="isSidebarCollapsed ? '' : 'max-md:invisible'"
               @errors-routed="handleErrorsRouted"
+              @errors-waiting="appErrorsWaiting = $event"
             />
           </div>
         </div>
@@ -502,8 +506,12 @@ function handleStop() {
   if (instance) store.abortInstanceRun(instance.id)
 }
 
-/** The app reported errors and the server sent them on to be fixed, with
- *  nobody pressing anything: show the agent that took them working. The
+// Errors the preview is asking about. On a phone the preview is often out of
+// sight, so the view switcher carries the count.
+const appErrorsWaiting = ref(0)
+
+/** Errors the app reported went to an agent (Fix it was pressed, or work in
+ *  progress caused them): show the agent that took them working. The
  *  coordinator's run happens on the server, so its chat follows it there
  *  and loads the reply (and any thread it starts) when it ends. */
 function handleErrorsRouted(routing: { to: 'thread' | 'coordinator'; conversation_id: number }) {

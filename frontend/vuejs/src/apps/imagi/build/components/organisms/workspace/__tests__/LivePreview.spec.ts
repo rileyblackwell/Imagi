@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 
-const { start, status, logs, action, pages } = vi.hoisted(() => ({
+const { start, status, logs, action, pages, fix, dismiss } = vi.hoisted(() => ({
+  fix: vi.fn(),
+  dismiss: vi.fn(),
   start: vi.fn(),
   status: vi.fn(),
   logs: vi.fn(),
@@ -20,6 +22,10 @@ vi.mock('../../../../services/deployService', () => ({
   },
   DeployUnavailableError: class extends Error {},
 }))
+vi.mock('../../../../services/appErrorService', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../../../services/appErrorService')>()
+  return { ...real, AppErrorService: { fix, dismiss } }
+})
 vi.mock('../../../../services/previewService', () => ({
   PreviewService: { pages },
 }))
@@ -138,22 +144,120 @@ describe('LivePreview', () => {
     expect(post).toHaveBeenCalledWith({ target: 'imagi-preview', cmd: 'navigate', path: '/contact' }, ORIGIN)
   })
 
-  it('sends an error the app logs straight on, with no Fix it button', async () => {
-    status.mockResolvedValue({
-      running: true, backend: { state: 'ready' }, frontend: { state: 'ready' },
-      error_routing: { to: 'coordinator', conversation_id: 5, new: true },
-    })
+  const READY = { running: true, backend: { state: 'ready' }, frontend: { state: 'ready' } }
+  const BOOM = { id: 4, text: 'TypeError: boom', source: 'page', state: 'waiting' }
+  const FIXING = { ...BOOM, state: 'fixing', to: 'coordinator', conversation_id: 5, new: true }
+
+  /** The app logs an error; the poll that carries it is answered once with
+   *  where it stands, and later polls have no news. */
+  async function breaks(answer: Record<string, unknown> = BOOM) {
+    status.mockResolvedValue(READY)
+    status.mockResolvedValueOnce({ ...READY, app_errors: [answer] })
     await fromApp({ type: 'console', level: 'error', text: 'TypeError: boom', ts: Date.now() })
     await new Promise((r) => setTimeout(r, 350))
     await flushPromises()
-    // The error went out with the next status poll, nobody pressing anything.
+  }
+  const poll = async () => {
+    document.dispatchEvent(new Event('visibilitychange'))
+    await settle()
+  }
+  const notice = () => wrapper.find('[data-testid=app-error-notice]')
+
+  it('shows what broke and asks, starting nothing until Fix it is pressed', async () => {
+    await breaks()
     const sent = status.mock.calls.map((call) => call[1]).flat()
     expect(sent.some((e: { text: string }) => e?.text === 'TypeError: boom')).toBe(true)
-    expect(wrapper.emitted('errors-routed')?.[0]?.[0]).toEqual({ to: 'coordinator', conversation_id: 5, new: true })
-    const banner = wrapper.find('[role=alert]')
-    expect(banner.text()).toContain('TypeError: boom')
-    expect(banner.text()).toContain('Sent to the coordinator')
-    expect(banner.text()).not.toContain('Fix it')
+    expect(notice().text()).toContain('Something broke in your app')
+    expect(notice().text()).toContain('TypeError: boom')
+    expect(wrapper.emitted('errors-waiting')).toEqual([[1]])
+
+    // Left open, it only goes on asking.
+    await poll()
+    await poll()
+    expect(notice().text()).toContain('Want Imagi to fix it?')
+    expect(fix).not.toHaveBeenCalled()
+    expect(wrapper.emitted('errors-routed')).toBeUndefined()
+
+    fix.mockResolvedValue([FIXING])
+    await notice().findAll('button').find((b) => b.text() === 'Fix it')!.trigger('click')
+    await settle()
+    expect(fix).toHaveBeenCalledExactlyOnceWith('7', [4])
+    expect(wrapper.emitted('errors-routed')).toEqual([[{ to: 'coordinator', conversation_id: 5 }]])
+    expect(notice().text()).toContain('Imagi is fixing something in your app')
+    expect(notice().text()).not.toContain('Fix it')
+    expect(wrapper.emitted('errors-waiting')).toEqual([[1], [0]])
+  })
+
+  it('follows a fix to its end, then clears the notice', async () => {
+    await breaks(FIXING)
+    expect(notice().text()).toContain('Imagi is fixing')
+    status.mockResolvedValue({ ...READY, app_errors: [{ ...FIXING, new: false, state: 'done' }] })
+    await poll()
+    expect(status.mock.calls.at(-1)![3].showing).toEqual([4])
+    expect(notice().exists()).toBe(false)
+  })
+
+  it('closes for good what the user dismisses', async () => {
+    dismiss.mockResolvedValue(undefined)
+    await breaks()
+    await notice().find('button[aria-label=Dismiss]').trigger('click')
+    expect(dismiss).toHaveBeenCalledExactlyOnceWith('7', [4])
+    expect(notice().exists()).toBe(false)
+    await breaks({ ...BOOM, state: 'dismissed' })
+    expect(notice().exists()).toBe(false)
+    expect(fix).not.toHaveBeenCalled()
+  })
+
+  it('says why a fix could not start, and still offers it', async () => {
+    await breaks()
+    fix.mockRejectedValue(new Error("You've used your weekly allowance."))
+    await notice().findAll('button').find((b) => b.text() === 'Fix it')!.trigger('click')
+    await settle()
+    expect(notice().text()).toContain("You've used your weekly allowance.")
+    expect(notice().text()).toContain('Fix it')
+  })
+
+  it('asks about a page error again after a reload only if it is still there', async () => {
+    await breaks()
+    await wrapper.find('button[aria-label=Reload]').trigger('click')
+    await settle()
+    expect(notice().exists()).toBe(false)
+  })
+
+  it('asks for errors already there when it opens, once', async () => {
+    const opened = status.mock.calls.filter((call) => call[3]?.opened).length
+    await poll()
+    await poll()
+    expect(status.mock.calls.filter((call) => call[3]?.opened).length).toBe(1)
+    expect(opened).toBeLessThanOrEqual(1)
+  })
+
+  it('takes a stopped server off the notice once it is back', async () => {
+    const down = { id: 8, text: '[backend server is down] Traceback\nNameError: x', source: 'down', state: 'waiting' }
+    status.mockResolvedValue({ ...READY, backend: { state: 'crashed' }, app_errors: [down] })
+    await poll()
+    expect(notice().text()).toContain('NameError: x')
+    status.mockResolvedValue(READY)
+    await poll()
+    expect(notice().exists()).toBe(false)
+  })
+
+  it('offers the fix when the app could not start', async () => {
+    wrapper.unmount()
+    start.mockRejectedValue(new Error('NameError: x'))
+    const failed = { ...BOOM, text: 'NameError: x' }
+    status.mockImplementation(async (_id: string, errors: unknown[]) =>
+      errors.length ? { running: false, app_errors: [failed] } : { running: false })
+    wrapper = mount(LivePreview, { props: { projectId: '7' }, attachTo: document.body })
+    await settle()
+    expect(wrapper.text()).toContain("Your app couldn't start")
+    expect(fix).not.toHaveBeenCalled()
+    fix.mockResolvedValue([{ ...failed, state: 'fixing', to: 'coordinator', conversation_id: 5, new: true }])
+    await wrapper.find('[data-testid=fix-start-error]').trigger('click')
+    await settle()
+    expect(fix).toHaveBeenCalledExactlyOnceWith('7', [4])
+    expect(wrapper.find('[data-testid=start-error-note]').text()).toContain('Imagi is working on it')
+    status.mockReset()
   })
 
   it("doesn't treat a dropped live-reload socket as the app breaking", async () => {

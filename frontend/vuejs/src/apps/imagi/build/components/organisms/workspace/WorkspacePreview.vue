@@ -317,38 +317,22 @@
             ></div>
           </div>
 
-          <!-- Console-error banner: recent JS errors reported by the previewed
-               page itself. Pointer events must not leak through to the screen's
-               input forwarding underneath. -->
-          <div
-            v-if="consoleBannerVisible && latestConsoleError"
-            class="pv-alert absolute z-10 left-3 right-3 bottom-3 flex items-center gap-2.5 overflow-hidden py-2 pr-2.5 pl-3.5 rounded-[0.875rem]
-              border border-[color:var(--sl-line)] bg-[color:var(--sl-surface)] [box-shadow:var(--sl-card-shadow)]"
+          <!-- What broke, and the button that has it fixed. No agent starts on
+               an error before that press. Pointer events must not leak through
+               to the screen's input forwarding underneath. -->
+          <AppErrorNotice
+            v-if="phase === 'ready'"
+            class="pv-alert"
+            :errors="appErrors.shown.value"
+            :busy="appErrors.busy.value"
+            :problem="appErrors.problem.value"
+            @fix="appErrors.fix"
+            @dismiss="appErrors.dismiss"
             @pointerdown.stop
             @pointermove.stop
             @pointerup.stop
             @wheel.stop
-          >
-            <!-- A red dot — enough to read as "wrong" from the corner of the
-                 eye without turning the card red. -->
-            <span class="iw-status iw-status--bad shrink-0 self-start mt-[0.3125rem]" aria-hidden="true"></span>
-            <div class="flex-1 min-w-0">
-              <p class="text-[0.8125rem] font-semibold leading-tight text-sl-text">
-                {{ errorRouting ? 'Imagi is fixing something in your app' : 'Something broke in your app' }}
-              </p>
-              <p :class="ALERT_DETAIL">{{ latestConsoleError.text }}</p>
-              <p v-if="errorRoutingNote" :class="ALERT_DETAIL" data-testid="error-routing-note">{{ errorRoutingNote }}</p>
-            </div>
-            <button
-              type="button"
-              @click="dismissConsoleBanner"
-              title="Dismiss"
-              aria-label="Dismiss"
-              class="btn btn--icon btn--sm"
-            >
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
+          />
 
           <!-- Starting: the wait is long enough (first start installs the whole
                dependency tree) that it gets a real progress story — an elapsed
@@ -404,12 +388,13 @@
 
 <script setup lang="ts">
 import DeployButton from '../../molecules/deploy/DeployButton.vue'
+import AppErrorNotice from '../../molecules/common/AppErrorNotice.vue'
+import { useAppErrors, type ErrorRouting } from '../../../composables/useAppErrors'
 import { ref, shallowRef, watch, computed, onMounted, onBeforeUnmount } from 'vue'
 import {
   PreviewService,
   PreviewNotRunningError,
   type PreviewApp,
-  type PreviewConsoleError,
   type PreviewFrame,
   type PreviewInputEvent,
   type PreviewScroll,
@@ -435,7 +420,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   /** Errors the page reported went to an agent: which one. */
-  (e: 'errors-routed', routing: NonNullable<PreviewFrame['error_routing']>): void
+  (e: 'errors-routed', routing: ErrorRouting): void
+  /** How many errors wait for the user to say whether to fix them. */
+  (e: 'errors-waiting', count: number): void
   /** Take me back to the main agent (the toolbar's return pill). */
   (e: 'return-to-chat'): void
 }>()
@@ -446,9 +433,6 @@ const emit = defineEmits<{
 
 /** Page counts in the page menu. */
 const COUNT = 'text-[0.6875rem] font-medium tabular-nums tracking-[0] text-sl-faint'
-const ALERT_DETAIL =
-  'truncate [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.6875rem] text-sl-muted'
-
 // Notices (starting / stopped / error): the stage painted in the homepage's
 // daylight colours, holding one card.
 const VEIL = 'absolute inset-0 flex items-center justify-center p-6 [background:var(--fm-art-sky)]'
@@ -562,12 +546,13 @@ function applyFrame(f: PreviewFrame, seq: number): boolean {
   canGoBack.value = !!f.can_go_back
   canGoForward.value = !!f.can_go_forward
   if (f.viewport) viewport.value = f.viewport
-  // A full replacement list on every payload (empty array clears); guarded so
-  // a payload from an older backend without the field keeps the current list.
+  appErrors.apply(f.app_errors)
+  // The page's errors are a full replacement list on every payload: one that
+  // left it is no longer there to ask about. Guarded so a payload without the
+  // field keeps what is shown.
   if (Array.isArray(f.console_errors)) {
-    consoleErrors.value = f.console_errors
-    errorRouting.value = f.console_errors.length ? (f.error_routing ?? errorRouting.value) : null
-    if (f.error_routing?.new) emit('errors-routed', f.error_routing)
+    const reported = f.console_errors.map((e) => (e?.text ?? '').trim())
+    appErrors.forgetWaiting((e) => e.source === 'page' && !reported.some((text) => text.startsWith(e.text)))
   }
   return true
 }
@@ -579,51 +564,9 @@ function applyStatus(f: PreviewFrame, seq: number) {
   if (applyFrame(f, seq) && inputInFlight === 0 && lastInputSeq < seq) reconcileScroll(f)
 }
 
-// ---------------------------------------------------------------------------
-// Console errors from the previewed page (backend contract: frame/status
-// payloads carry the last ~5 uncaught errors, deduped, cleared on navigation)
-// ---------------------------------------------------------------------------
-
-const consoleErrors = ref<PreviewConsoleError[]>([])
-// Set once the server has sent the current errors on to be fixed (to the
-// thread that just changed that part of the app, or to the coordinator); the
-// banner then says so.
-const errorRouting = ref<PreviewFrame['error_routing']>(null)
-const errorRoutingNote = computed(() =>
-  errorRouting.value?.to === 'thread'
-    ? 'Sent to the thread that just changed this part of your app.'
-    : errorRouting.value?.to === 'coordinator'
-      ? 'Sent to the coordinator, which is getting it fixed.'
-      : ''
-)
-// Key of the error the user dismissed; the banner stays hidden until a
-// different error shows up.
-const dismissedErrorKey = ref<string | null>(null)
-
-function consoleErrorKey(err: PreviewConsoleError): string {
-  // Text alone, no ts: the in-page collector bumps ts on every repeat of the
-  // same error, so a ts-based key would resurrect a dismissed banner on the
-  // next poll for any recurring error (the most common failure mode).
-  return err.text
-}
-
-const latestConsoleError = computed<PreviewConsoleError | null>(() => {
-  let latest: PreviewConsoleError | null = null
-  for (const err of consoleErrors.value) {
-    if (err?.text && (!latest || err.ts >= latest.ts)) latest = err
-  }
-  return latest
-})
-
-const consoleBannerVisible = computed(() =>
-  phase.value === 'ready' &&
-  latestConsoleError.value !== null &&
-  consoleErrorKey(latestConsoleError.value) !== dismissedErrorKey.value
-)
-
-function dismissConsoleBanner() {
-  if (latestConsoleError.value) dismissedErrorKey.value = consoleErrorKey(latestConsoleError.value)
-}
+// Errors the app reported, each waiting for the user to say whether to fix it.
+const appErrors = useAppErrors(() => props.projectId, (routing) => emit('errors-routed', routing))
+watch(() => appErrors.waiting.value.length, (count) => emit('errors-waiting', count))
 
 async function startPreview() {
   if (!props.projectId || phase.value === 'starting') return
@@ -716,7 +659,9 @@ async function pollFrame() {
   }
   try {
     const seq = ++requestSeq
-    const f = await PreviewService.frame(props.projectId, etag.value)
+    const f = await PreviewService.frame(props.projectId, etag.value, {
+      showing: appErrors.fixing.value.map((e) => e.id),
+    })
     applyStatus(f, seq)
     void maybeRefreshBackdrop()
   } catch (e) {
@@ -1503,9 +1448,6 @@ async function doNavigate(action: 'goto' | 'back' | 'forward' | 'reload', path?:
   stopInertia()
   resyncScroll()
   dropBackdrop()
-  // Hard navigation clears the page's error buffer, so the same error text
-  // on the fresh document should notify again.
-  dismissedErrorKey.value = null
   navigating.value = true
   try {
     const seq = ++requestSeq
@@ -1769,9 +1711,7 @@ watch(
       stopInertia()
       resyncScroll()
       dropBackdrop()
-      consoleErrors.value = []
-      errorRouting.value = null
-      dismissedErrorKey.value = null
+      appErrors.clear()
       void refreshPages()
       void startPreview()
     }
