@@ -91,6 +91,29 @@ shadows, component guidelines and the brand book. The code that defines them is
 `buttons.css`, `nav-glass.css` and `lit-edge.css`) and `ImagiWordmark.vue`. Every page root
 carries the class `frame`, which is where the tokens and type come from.
 
+**Three colour looks, on every page, and nothing else:**
+
+1. **Black and white:** white or near-black pages, ink text and buttons, grey
+   hairlines.
+2. **The daylight colours** (`--fm-art-dawn`, `-sky`, `-peach`, `-lilac` in
+   `frame.css`): the painted frame round a page's main picture or panel
+   (`fm-art fm-art--sky lit-box`), a page's own heading straight on the paint
+   (`fm-art--words`), and your own messages in the workspace. One frame near the
+   top of a page is enough; the homepage and About have more because they show
+   pictures. Sign-in, register and pricing have none: their cards sit on the
+   plain page with a lit edge.
+3. **The blended line** (peach, lilac, gold): the nav bar's lower edge, the lit
+   edge of raised boxes (`lit-box`) and the wordmark's dot. Meters and working
+   rings blend the same way (`--day-meter`, `--day-ring`).
+
+A panel inside a painted frame has no lit edge of its own, because the frame has
+it. Small marks (finished, needs you, stopped) take one daylight colour each
+(`--day-*` and `.day-mark` in `tokens.css`) with their words in ink. The only
+other colour is red for a problem (`--sl-bad`), always beside a word or an icon.
+Never write a colour value in a component:
+`shared/styles/__tests__/threeLooks.spec.ts` fails if one appears. The colours of
+the apps people make, and Google's logo, are not Imagi's own.
+
 **Six buttons, on every page, and nothing else** (`shared/styles/buttons.css`):
 
 - **Main** (`btn`): black, white in dark. The one thing to do next.

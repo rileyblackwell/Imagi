@@ -1,7 +1,8 @@
 <!--
-  Settings, loosely after Claude's: a column of sections on the left and the
-  chosen section on the right. Below md the column becomes a row that
-  scrolls sideways, drawn like a Switch, the chosen one a filled pill. The section lives in the address
+  Settings, loosely after Claude's: the title on a painted frame, then a column
+  of sections on the left and the chosen section on the right. Below md the
+  column becomes a row that scrolls sideways, drawn like a Switch, the chosen
+  one a filled pill. The section lives in the address
   (/settings/<section>), so each one can be linked to; /settings is Profile,
   and an unknown section goes back to Profile.
 -->
@@ -10,8 +11,10 @@
   <DefaultLayout>
     <div class="relative min-h-screen">
       <section class="sl-opener !pb-[clamp(36px,5vw,64px)]">
-        <div class="sl-wrap flex flex-col items-start gap-[14px]">
-          <h1 class="sl-display rise-item m-0 text-[clamp(36px,5vw,56px)] leading-[1.04] tracking-[-0.035em]">Settings</h1>
+        <div class="sl-wrap">
+          <div class="fm-art fm-art--sky fm-art--words on-paint lit-box rise-item">
+          <h1 class="sl-display m-0 text-[clamp(36px,5vw,56px)] leading-[1.04] tracking-[-0.035em]">Settings</h1>
+          </div>
         </div>
       </section>
 

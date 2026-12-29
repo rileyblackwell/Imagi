@@ -354,12 +354,12 @@ const BADGE_DOT = 'absolute -top-0.5 -right-[3px] w-1.5 h-1.5 rounded-full [box-
 
 const DOT = {
   idle: 'bg-[color:var(--sl-line-strong)]',
-  waiting: 'bg-sl-wait',
+  waiting: 'bg-[color:var(--day-peach)]',
   working: "relative bg-sl-work after:content-[''] after:absolute after:inset-0 after:rounded-full after:[background:inherit]",
 }
 const STATUS = {
   idle: 'text-sl-faint',
-  waiting: 'text-sl-wait',
+  waiting: 'text-sl-text',
   working: 'text-sl-work',
 }
 </script>

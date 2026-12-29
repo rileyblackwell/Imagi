@@ -100,7 +100,7 @@
         >
           <span :class="TUNE_ROW_LABEL">Speed</span>
           <span
-            :class="['min-w-0 flex-1 truncate text-[0.8125rem] font-semibold', currentTier !== '' ? 'text-sl-wait' : 'text-sl-text']"
+            class="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold text-sl-text"
           >{{ currentTierName }}</span>
           <i class="fas fa-chevron-right shrink-0 text-[0.625rem] text-sl-faint" aria-hidden="true"></i>
         </button>
@@ -315,7 +315,7 @@
             id="tune-speed-note"
             :class="[
               'px-3 pt-1 pb-3', TUNE_NOTE,
-              currentTier !== '' ? 'tune-note--cost text-sl-wait' : 'text-sl-muted',
+              currentTier !== '' ? 'tune-note--cost text-sl-text' : 'text-sl-muted',
             ]"
             data-testid="speed-cost-note"
           >
@@ -370,7 +370,7 @@
             :key="sub.account"
             :class="[
               'rounded-[10px] border px-2.5 py-2',
-              sub.limitReachedAt ? 'border-sl-wait' : 'border-sl-line',
+              sub.limitReachedAt ? 'border-[color:var(--day-peach)]' : 'border-sl-line',
             ]"
             data-testid="usage-subscription"
           >
@@ -379,14 +379,14 @@
               <span
                 :class="[
                   'inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em]',
-                  sub.limitReachedAt ? 'text-sl-wait' : 'text-sl-muted',
+                  sub.limitReachedAt ? 'text-sl-text' : 'text-sl-muted',
                 ]"
                 data-testid="usage-subscription-status"
               >
                 <span
                   :class="[
                     'h-1.5 w-1.5 rounded-full',
-                    sub.limitReachedAt ? 'bg-sl-wait' : sub.connected ? 'bg-sl-ok' : 'bg-sl-faint',
+                    sub.limitReachedAt ? 'bg-[color:var(--day-peach)]' : sub.connected ? 'bg-[color:var(--day-mint)]' : 'bg-sl-faint',
                   ]"
                   aria-hidden="true"
                 ></span>
@@ -409,7 +409,7 @@
             </div>
             <p
               v-if="sub.limitReachedAt"
-              class="mt-1.5 text-[11px] leading-snug text-sl-wait"
+              class="mt-1.5 text-[11px] leading-snug text-sl-text"
               data-testid="usage-limit-note"
             >
               {{ limitNote(sub) }}
@@ -1521,9 +1521,9 @@ const sendGlyphClass = computed(() => {
 const SEND_IDLE = 'btn-send--idle'
 const SEND_ACTIVE = 'btn-send--active btn--fill'
 const SEND_READY = 'btn-send--ready btn--fill'
-const SEND_RECORDING = `btn-send--recording btn--fill bg-red-600 text-white dark:bg-red-500
+const SEND_RECORDING = `btn-send--recording btn--fill bg-sl-bad text-sl-bg
   ![transition:background-color_var(--iw-dur-2)_var(--iw-ease-out),color_var(--iw-dur-2)_var(--iw-ease-out),box-shadow_80ms_linear]
-  [box-shadow:0_0_0_var(--dictate-ring,2px)_rgba(220,38,38,0.35)]`
+  [box-shadow:0_0_0_var(--dictate-ring,2px)_color-mix(in_srgb,var(--sl-bad)_35%,transparent)]`
 
 const sendClass = computed(() => {
   if (isRecording.value) return SEND_RECORDING

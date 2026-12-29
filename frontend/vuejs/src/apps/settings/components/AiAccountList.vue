@@ -14,7 +14,8 @@
        buttons on the right. The page may put its own title in the panel
        (the title slot). -->
   <div class="ai-accounts">
-    <div class="ai-accounts__panel lit-box">
+    <div :class="painted ? 'fm-art fm-art--dawn fm-art--close lit-box' : undefined">
+    <div class="ai-accounts__panel" :class="{ 'lit-box': !painted }">
       <slot name="title" />
 
       <!-- Loading: two quiet placeholder rows, never a spinner -->
@@ -102,6 +103,7 @@
         </li>
       </ul>
     </div>
+    </div>
 
     <p class="ai-accounts__foot" :class="note">
       Claude isn't available yet. Anthropic doesn't let other apps use Claude subscriptions.
@@ -122,8 +124,10 @@ const props = withDefaults(
     headingTag?: 'h2' | 'h3'
     /** The page a sign-in comes back to. */
     returnTo?: AiConnectReturn
+    /** Sit the panel in a painted frame, where it is the page's main thing. */
+    painted?: boolean
   }>(),
-  { headingTag: 'h3', returnTo: '/imagi/connect' }
+  { headingTag: 'h3', returnTo: '/imagi/connect', painted: false }
 )
 
 const aiAccounts = useAIAccountsStore()

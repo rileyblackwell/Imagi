@@ -51,7 +51,7 @@
           <span class="text-[0.8125rem] tabular-nums text-sl-muted">
             {{ replies(sub.repliesSession) }} in the last 5 hours, {{ replies(sub.repliesWeek) }} this week
           </span>
-          <span v-if="sub.limitReachedAt" class="w-full text-[0.8125rem] text-sl-wait">{{ limitNote(sub) }}</span>
+          <span v-if="sub.limitReachedAt" class="w-full text-[0.8125rem] text-sl-text">{{ limitNote(sub) }}</span>
         </li>
       </ul>
       <p v-if="usage.subscriptions.length" class="m-0 mt-2 text-[0.75rem] leading-[1.5] text-sl-faint">

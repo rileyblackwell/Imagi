@@ -57,9 +57,9 @@ const props = defineProps<{
 }>()
 
 const TAGS: Record<FileChange['change'], { label: string; cls: string }> = {
-  added: { label: 'New', cls: 'text-sl-ok' },
+  added: { label: 'New', cls: 'text-sl-text' },
   updated: { label: 'Updated', cls: 'text-sl-muted' },
-  removed: { label: 'Removed', cls: 'text-sl-bad' },
+  removed: { label: 'Removed', cls: 'text-sl-text' },
 }
 
 const rows = computed(() => {
@@ -97,17 +97,17 @@ function toggle(key: string) {
 
 function lineClass(line: string): string {
   if (line.startsWith('@@')) return 'text-sl-faint'
-  if (line.startsWith('+')) return 'changed-files__add text-sl-ok'
-  if (line.startsWith('-')) return 'changed-files__del text-sl-bad'
+  if (line.startsWith('+')) return 'changed-files__add text-sl-text'
+  if (line.startsWith('-')) return 'changed-files__del text-sl-text'
   return 'text-sl-muted'
 }
 </script>
 
 <style scoped>
 .changed-files__add {
-  background: color-mix(in srgb, var(--sl-ok) 10%, transparent);
+  background: color-mix(in srgb, var(--day-mint) 32%, transparent);
 }
 .changed-files__del {
-  background: color-mix(in srgb, var(--sl-bad) 10%, transparent);
+  background: color-mix(in srgb, var(--day-coral) 26%, transparent);
 }
 </style>

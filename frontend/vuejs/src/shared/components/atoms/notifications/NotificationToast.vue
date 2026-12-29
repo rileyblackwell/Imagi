@@ -15,8 +15,8 @@
       class="relative group overflow-hidden pointer-events-auto"
       @click="closeNotification(notification.id)"
     >
-      <!-- A Frame panel, following the theme: the tone lives in the icon and
-           the bar, never in the surface -->
+      <!-- A Frame panel, following the theme: the icon says what kind it is,
+           in ink, or in red for a problem -->
       <div
         class="frame relative min-w-[320px] max-w-md overflow-hidden rounded-[18px] border border-sl-line bg-sl-surface shadow-sl-card cursor-pointer
                transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:transform-none"
@@ -38,7 +38,7 @@
         <!-- How long it stays -->
         <div class="absolute inset-x-0 bottom-0 h-0.5">
           <div
-            class="animate-progress-bar h-full bg-current"
+            class="animate-progress-bar h-full [background:var(--day-meter)]"
             :style="{ animationDuration: `${notification.duration}ms` }"
           ></div>
         </div>
@@ -54,12 +54,12 @@ import { useNotificationStore } from '@/shared/stores/notificationStore';
 const store = useNotificationStore();
 const notifications = computed(() => store.notifications);
 
-/** The tone, as the text colour the icon and the bar take. */
+/** The tone, as the text colour the icon takes. */
 const TONES = {
-  success: 'text-sl-ok',
+  success: 'text-sl-text',
   error: 'text-sl-bad',
   delete: 'text-sl-bad',
-  warning: 'text-sl-wait',
+  warning: 'text-sl-text',
 };
 
 const getNotificationIcon = (type) => {

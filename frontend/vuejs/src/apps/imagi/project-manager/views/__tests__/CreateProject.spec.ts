@@ -111,7 +111,8 @@ describe('CreateProject (Brief)', () => {
     const wrapper = mountPage()
     await flushPromises()
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['frame', 'projects-page']))
-    expect(wrapper.find('.studio__side').classes()).toContain('pm-panel')
+    // The panel sits on the painted frame, like the homepage's screenshots.
+    expect(wrapper.find('.studio__side > .fm-art > .pm-studio').classes()).toContain('pm-panel')
     expect(wrapper.find('.create-submit').classes()).toContain('btn')
     expect(wrapper.html()).not.toContain('sl-grad')
     expect(wrapper.html()).not.toContain('sl-amber')

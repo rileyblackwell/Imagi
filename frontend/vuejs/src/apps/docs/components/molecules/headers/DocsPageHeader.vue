@@ -1,9 +1,10 @@
 <!--
   Docs page masthead in the Frame look: a quiet sentence-case label, the page
-  title and its lede, closed by a hairline.
+  title and its lede, straight on a painted frame. Each page takes one of the
+  four daylight palettes.
 -->
 <template>
-  <header class="docs-header">
+  <header class="docs-header fm-art fm-art--words on-paint lit-box" :class="`fm-art--${tone}`">
     <p class="sl-eyebrow">{{ badgeText }}</p>
 
     <h1 class="docs-title">
@@ -22,8 +23,9 @@ withDefaults(
     title: string
     description: string
     badgeText?: string
+    tone?: 'dawn' | 'sky' | 'peach' | 'lilac'
   }>(),
-  { badgeText: 'Documentation' }
+  { badgeText: 'Documentation', tone: 'dawn' }
 )
 </script>
 

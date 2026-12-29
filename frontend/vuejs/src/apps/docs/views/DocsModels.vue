@@ -2,6 +2,7 @@
   <DocsLayout>
     <div class="docs-page">
       <DocsPageHeader
+        tone="lilac"
         badge-text="Models"
         title="Models & Reasoning"
         description="Choose how much horsepower each build task gets. Imagi lets you pick the AI model and how hard it thinks—balancing speed against depth."

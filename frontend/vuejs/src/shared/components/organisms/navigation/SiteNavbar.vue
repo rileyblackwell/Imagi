@@ -146,7 +146,7 @@
   >
     <div
       v-if="isAuthenticated && isMobileMenuOpen"
-      class="md:hidden fixed inset-0 z-40 bg-[rgba(8,9,13,0.2)]"
+      class="md:hidden fixed inset-0 z-40 bg-[rgba(0,0,0,0.2)]"
       @click="isMobileMenuOpen = false"
     ></div>
   </transition>

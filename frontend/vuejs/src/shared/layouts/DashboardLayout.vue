@@ -30,7 +30,7 @@
            on the same curve (the home page's reveal easing), so nothing tears
            or lags. -->
       <aside
-        class="[transition:transform_0.32s_var(--app-ease)] will-change-transform motion-reduce:[transition:none] fixed bottom-0 left-0 z-30 flex flex-col top-nav border-r border-sl-line bg-canvas/80 backdrop-blur-xl max-md:shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] dark:max-md:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]"
+        class="[transition:transform_0.32s_var(--app-ease)] will-change-transform motion-reduce:[transition:none] fixed bottom-0 left-0 z-30 flex flex-col top-nav border-r border-sl-line bg-canvas/80 backdrop-blur-xl max-md:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] dark:max-md:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]"
         :class="[
           asideWidthClass,
           // An app shell's panel fills a phone's screen, so there is nothing
@@ -39,7 +39,7 @@
           // iOS Safari is what made the builder's chat judder, so on a phone
           // the panel is solid instead.
           appShell && 'max-md:bg-canvas max-md:backdrop-blur-none',
-          isSidebarCollapsed ? '-translate-x-full pointer-events-none' : 'translate-x-0'
+          isSidebarCollapsed ? '-translate-x-full pointer-events-none max-md:!shadow-none' : 'translate-x-0'
         ]"
         :aria-hidden="isSidebarCollapsed ? 'true' : undefined"
       >

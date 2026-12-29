@@ -1,7 +1,8 @@
 /*
  * tokens.css — what every page shares before it picks up the Frame look
- * (frame.css): the canvas behind a page, one motion curve, the keyboard focus
- * outline, the thin scrollbar and the two entrances.
+ * (frame.css): the canvas behind a page, the daylight colours as single values,
+ * one motion curve, the keyboard focus outline, the thin scrollbar and the two
+ * entrances.
  *
  * Loaded once, globally, from main.ts and not scoped, so anything teleported
  * to <body> has it too.

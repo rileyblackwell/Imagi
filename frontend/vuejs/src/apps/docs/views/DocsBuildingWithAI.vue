@@ -2,6 +2,7 @@
   <DocsLayout>
     <div class="docs-page">
       <DocsPageHeader
+        tone="sky"
         badge-text="Build"
         title="Building with AI"
         description="Create a project, describe what you want in plain language, watch Imagi's AI agents build your app in a live workspace, then put it online."

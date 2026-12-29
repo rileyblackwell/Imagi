@@ -30,7 +30,7 @@
           <span
             v-if="t.count"
             class="min-w-[1.125rem] px-[0.3125rem] rounded-full text-[0.625rem] tabular-nums text-center"
-            :class="t.key === 'console' && errorCount ? 'bg-sl-bad text-white' : 'bg-sl-chip-bg-hover text-sl-muted [[aria-selected=true]>&]:bg-sl-bg [[aria-selected=true]>&]:text-sl-text'"
+            :class="t.key === 'console' && errorCount ? 'bg-sl-bad text-sl-bg' : 'bg-sl-chip-bg-hover text-sl-muted [[aria-selected=true]>&]:bg-sl-bg [[aria-selected=true]>&]:text-sl-text'"
           >{{ t.count }}</span>
         </button>
       </div>
@@ -151,7 +151,7 @@ const emit = defineEmits<{
 const ROW = 'flex items-start gap-2 px-3 py-1 border-b border-b-sl-line leading-[1.45]'
 const ROW_TONE: Record<ConsoleEntry['level'], string> = {
   error: 'text-sl-bad bg-[color:color-mix(in_srgb,var(--sl-bad)_6%,transparent)]',
-  warn: 'text-sl-wait bg-[color:color-mix(in_srgb,var(--sl-wait)_6%,transparent)]',
+  warn: 'bg-[color:color-mix(in_srgb,var(--day-gold)_18%,transparent)]',
   info: '',
   log: '',
 }

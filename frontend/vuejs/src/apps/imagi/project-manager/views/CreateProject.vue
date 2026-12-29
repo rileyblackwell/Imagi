@@ -3,7 +3,7 @@
 
   Reached from the Create new app button on Projects. It asks four things in
   order, as numbered steps on a hairline rail: what the app is called, what
-  is it, how does it work, and how does it look (optional). A panel beside the steps keeps a live preview of
+  is it, how does it work, and how does it look (optional). A panel in a painted frame beside the steps keeps a live preview of
   the app pinned while it is described, with the ink Create app button under
   it. Create app has the AI build the app and opens its workspace.
 
@@ -225,7 +225,9 @@
 
                 <!-- The app as it's being described, and the button that
                      creates it -->
-                <aside class="studio__side pm-panel pm-studio lit-box min-w-0 min-[960px]:sticky min-[960px]:top-[calc(57px+1.5rem)]">
+                <aside class="studio__side min-w-0 min-[960px]:sticky min-[960px]:top-[calc(57px+1.5rem)]">
+                <div class="fm-art fm-art--peach fm-art--close lit-box">
+                <div class="pm-panel pm-studio w-full min-w-0">
                   <figure class="studio__preview m-0 grid gap-[10px]">
                     <figcaption class="pm-studio__caption">
                       Your app, as you answer
@@ -274,6 +276,8 @@
                     </div>
                     <p class="text-[13px] text-[color:var(--sl-muted)]">You can change everything later in the workspace.</p>
                   </div>
+                </div>
+                </div>
                 </aside>
               </div>
             </section>

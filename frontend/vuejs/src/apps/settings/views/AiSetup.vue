@@ -6,8 +6,8 @@
   connected they never see it, and accounts are managed in Settings > AI
   accounts, which shows the same panel. In the Frame look: a
   quiet opener says why (Imagi builds with your own ChatGPT plan, so you
-  don't pay twice), then the Your AI accounts panel, then the way on: an ink
-  Continue to Imagi and a second button, Skip for now, which let them into their
+  don't pay twice), then the Your AI accounts panel in a painted frame, then the
+  way on: an ink Continue to Imagi and a second button, Skip for now, which let them into their
   projects for this visit. Connecting ChatGPT goes to its
   sign-in page and comes back to their projects.
 -->
@@ -30,7 +30,7 @@
 
       <div class="sl-wrap pb-[clamp(104px,14vw,208px)]">
         <div class="ai-setup__body rise-item" style="animation-delay: 160ms">
-          <AiAccountList heading-tag="h3" return-to="/imagi/connect">
+          <AiAccountList heading-tag="h3" return-to="/imagi/connect" painted>
             <template #title>
               <h2 class="ai-accounts__title">Your AI accounts</h2>
             </template>

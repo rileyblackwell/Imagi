@@ -2,8 +2,9 @@
   Not found: any address no route matches.
 
   The same opener as pricing and the legal pages, saying plainly that the
-  page isn't here and offering the two ways on: home (the main button) and the
-  docs (the second). Signed-in visitors get their projects instead of home, since
+  page isn't here, on a painted frame, and offering the two ways on: home (the
+  main button) and the docs (the second). Signed-in visitors get their projects
+  instead of home, since
   that is where they were most likely headed.
 -->
 <template>
@@ -11,7 +12,9 @@
   <DefaultLayout>
     <div class="relative">
       <section class="sl-opener min-h-[70vh] !pb-[clamp(72px,9vw,120px)]">
-        <div class="sl-wrap sl-opener__inner">
+        <div class="sl-wrap">
+        <div class="fm-art fm-art--lilac on-paint lit-box">
+        <div class="sl-opener__inner">
           <p class="sl-eyebrow nf-rise m-0">404</p>
           <h1 class="sl-display sl-h1 nf-rise !text-[clamp(44px,7.4vw,96px)]">
             This page isn't here
@@ -28,6 +31,8 @@
             </router-link>
             <router-link id="not-found-docs" to="/docs" class="btn btn--second">Read the docs</router-link>
           </div>
+        </div>
+        </div>
         </div>
       </section>
     </div>
