@@ -133,6 +133,14 @@ describe('ThreadCard', () => {
       expect(card.get('.thread-card__hint').text()).toContain('questions above the message box')
     })
 
+    it('swaps the turning ring for a "!" while it waits on you', () => {
+      const running = mountCard(makeTask({ isProcessing: true }))
+      expect(running.find('.thread-card__mark--asks').exists()).toBe(false)
+      const asking = mountCard(makeTask({ reviewStatus: 'input' }))
+      expect(asking.find('.thread-card__mark--asks').exists()).toBe(true)
+      expect(asking.find('.thread-card__spinner').exists()).toBe(false)
+    })
+
     it('says a thread is on hold when work it waits on failed', () => {
       const card = mountCard(makeTask({
         schedule: { status: 'blocked', waits_on: [{ id: 41, title: 'Pricing page', status: 'failed' }] } as any,

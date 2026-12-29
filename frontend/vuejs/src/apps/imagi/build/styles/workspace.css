@@ -286,6 +286,13 @@
   /* Cards: the product panel's flat surface and soft drop. The in-chat drop
      is shallower than the home page's floating panels, because cards stack. */
   --iw-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 14px 34px -20px rgba(30, 20, 10, 0.3);
+  /* "Dawn", the chat's look: the person's bubble wears the nav bar's dawn
+     colours as a soft wash, the agent's a quiet grey, and a working thread's
+     ring carries the lit edge's peach, lilac and gold. */
+  --iw-bubble-you: linear-gradient(112deg, #ffdccb 0%, #f4e1ea 42%, #e4deff 80%, #ece2f6 100%);
+  --iw-bubble-agent: #f5f5f4;
+  --iw-ring: conic-gradient(from 200deg, #f47b52, #9b84ff, #f0aa2a, rgba(240, 170, 42, 0));
+
   --sl-card-bg: linear-gradient(var(--fm-panel), var(--fm-panel));
   --sl-card-shadow: var(--iw-card-shadow);
   --sl-win-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 20px 50px -26px rgba(30, 20, 10, 0.3);
@@ -366,6 +373,11 @@
   --sl-bad: #ff6b72;
 
   --iw-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+  /* Dawn at dusk */
+  --iw-bubble-you: linear-gradient(112deg, #6b3728 0%, #56324a 42%, #41377a 80%, #4a3568 100%);
+  --iw-bubble-agent: #1c1c20;
+  --iw-ring: conic-gradient(from 200deg, #ffb48f, #b9a8ff, #ffd36e, rgba(255, 211, 110, 0));
+
   --sl-card-bg: linear-gradient(var(--fm-panel), var(--fm-panel));
   --sl-card-shadow: var(--iw-card-shadow);
   --sl-win-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -26px rgba(0, 0, 0, 0.9);
