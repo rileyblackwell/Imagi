@@ -1,7 +1,7 @@
 <!-- The site footer, kept short. On top, the nav bar's logo on its own and
      the Product, Company and Legal groups, each name in ink with its links in
-     grey right under it. A thin bottom line carries what Imagi is on the left,
-     and the copyright and a small theme switch on the right.
+     grey right under it. A thin bottom line carries what Imagi is and the
+     copyright, with a small theme switch in the bottom right corner.
 
      It renders outside every page's .frame root, so it is its own: that
      brings the --sl-* tokens and the page floor (--sl-bg) in both themes. -->
@@ -25,13 +25,22 @@
         </nav>
       </div>
 
-      <!-- Bottom line: what Imagi is on the left; the copyright and the theme
-           switch on the right -->
-      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 border-t border-t-sl-line">
-        <p class="m-0 text-[13px] text-sl-muted">Imagi is the easiest way to build and deploy apps.</p>
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <p class="m-0 text-[13px] text-sl-muted">&copy; {{ currentYear }} Imagi. MIT licensed.</p>
-          <ThemeToggle />
+      <!-- Bottom line: what Imagi is on the left, then the copyright, with the
+           theme switch in the right corner on the copyright's own line. On a
+           phone the first sentence sits above that line, and takes the licence
+           with it so the two always fit side by side. The switch is pulled out
+           by its own padding, so its last word ends on the page's edge. -->
+      <div class="flex flex-col gap-y-1 py-4 border-t border-t-sl-line min-[760px]:flex-row min-[760px]:items-center min-[760px]:justify-between min-[760px]:gap-x-6">
+        <p class="m-0 text-[13px] text-sl-muted">
+          Imagi is the easiest way to build and deploy apps.
+          <span class="whitespace-nowrap min-[760px]:hidden">MIT licensed.</span>
+        </p>
+        <div class="flex items-center justify-between gap-x-3 min-[760px]:gap-x-5">
+          <p class="m-0 text-[13px] text-sl-muted whitespace-nowrap">
+            &copy; {{ currentYear }} Imagi.
+            <span class="max-[759.98px]:hidden">MIT licensed.</span>
+          </p>
+          <ThemeToggle class="-mr-3" />
         </div>
       </div>
     </div>

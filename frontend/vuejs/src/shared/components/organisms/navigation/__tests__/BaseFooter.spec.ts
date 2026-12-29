@@ -54,6 +54,15 @@ describe('BaseFooter', () => {
     expect(bar.find('[aria-label="Theme"]').exists()).toBe(true)
   })
 
+  it('keeps the theme switch last on the copyright line, at the right edge', () => {
+    const toggle = mountFooter().find('[aria-label="Theme"]')
+    const line = toggle.element.parentElement!
+    expect(line.textContent).toContain('©')
+    expect(line.lastElementChild).toBe(toggle.element)
+    expect(line.classList.contains('justify-between')).toBe(true)
+    expect(line.classList.contains('flex-wrap')).toBe(false)
+  })
+
   it('names the licence and offers the theme switch', () => {
     const w = mountFooter()
     expect(w.text()).toContain('MIT licensed')
