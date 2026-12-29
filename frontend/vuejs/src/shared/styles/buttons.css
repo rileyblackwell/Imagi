@@ -9,6 +9,7 @@
  *                        confirms deleting; what opens that box is quiet.
  *   .btn.btn--icon       Icon: a round tool in a thin circle, like Back or
  *                        Close. Filled, it is Send: .btn--icon.btn--fill.
+ *                        A lone bin is red: .btn--icon.btn--delete.
  *   .switch              Switch: one of a few views, the one you're on a
  *                        black pill (white in dark). .switch--fill shares
  *                        out the width it is given.
@@ -130,6 +131,16 @@
 .btn--icon:not(.btn--fill):hover,
 .btn--icon:not(.btn--fill)[aria-pressed='true'] {
   border-color: var(--sl-text);
+}
+
+/* A bin on its own, like the one on each app in the projects list */
+.btn--icon.btn--delete:not(.btn--fill),
+.btn--icon.btn--delete:not(.btn--fill):hover {
+  color: var(--sl-bad);
+}
+
+.btn--icon.btn--delete:not(.btn--fill):hover {
+  border-color: currentColor;
 }
 
 /* Google sets its own button's border, words and logo; ours is only the shape */

@@ -122,6 +122,8 @@ the apps people make, and Google's logo, are not Imagi's own.
 - **Delete** (`btn btn--delete` with a bin icon first): a thin edge and red words,
   only where someone confirms deleting. `useConfirm` with `type: 'danger'` draws it.
 - **Icon** (`btn btn--icon`): a round tool in a thin circle, with an `aria-label`.
+  A bin on its own is red (`btn btn--icon btn--delete`), like the one on each app
+  in the projects list.
 - **Switch** (`switch` round plain `<button>`s): the view you're on is a
   black pill, white in dark, read from `aria-pressed`, `aria-checked` or `aria-selected`.
 
