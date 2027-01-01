@@ -178,6 +178,18 @@ export const ProjectService = {
     throw new Error('Failed to fetch projects - no data received')
   },
 
+  /**
+   * A picture of an app's home page, for its card on the projects page. null
+   * while there is none; updating when a newer one is being taken.
+   */
+  async getProjectPicture(projectId: string): Promise<{ image: Blob | null; updating: boolean }> {
+    const response = await api.get(`/v1/project-manager/projects/${projectId}/picture/`, { responseType: 'blob' })
+    return {
+      image: response.status === 200 ? response.data : null,
+      updating: response.headers['x-picture-updating'] === '1',
+    }
+  },
+
   /** What the owner wants every change in this project checked for. */
   async getChecks(projectId: string): Promise<string> {
     const { data } = await api.get(`/v1/project-manager/projects/${projectId}/`)

@@ -8,10 +8,11 @@
   4. Sending people to the create-an-app page (CreateProject.vue)
 
   Design: the Frame look (shared/styles/frame.css, with this
-  page's pieces in styles/frame-projects.css). The page's headline, a line
-  under it and the ink Create new app button open the page; the projects
-  follow as a stack of cards, each with its own lit lower edge. Creating an
-  app has its own page.
+  page's pieces in styles/frame-projects.css). The title is centred. Create new
+  app comes first, alone in a grey card, then "or", then the apps you have, with
+  how many and a search. Each app is a card with a picture of its home page and its own lit
+  lower edge. The five edited last show first, and Load more brings in six at a
+  time. Creating an app has its own page.
 
   This is step 2 of 3 (Connect your AI, Projects, Workspace). While the
   server says no AI account is connected, a quiet note at the top points back
@@ -79,48 +80,38 @@
               </div>
             </div>
 
-            <!-- The page's opening: its name, and the way to start a new app -->
-            <section :class="OPENER">
-              <div class="sl-wrap sl-opener__inner !gap-8">
-                <div class="flex flex-col items-center gap-5">
-                  <h1 class="rise-item sl-display sl-h1">Projects</h1>
-                  <p class="rise-item sl-lede" style="animation-delay: 60ms">
-                    Open an app to keep building it, or start a new one.
-                  </p>
-                </div>
-                <div class="rise-item flex flex-col items-center gap-2" style="animation-delay: 120ms">
-                  <p
-                    v-if="atProjectLimit"
-                    class="create-note--limit max-w-[34ch] text-[14px] leading-[1.5] text-sl-muted"
-                  >
-                    You're at your plan's project limit. Delete a project to make room for a new one.
-                  </p>
-                  <router-link
-                    v-else
-                    id="create-new-app"
-                    :to="{ name: 'project-create' }"
-                    class="btn group"
-                  >
-                    <span>Create new app</span>
-                    <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </router-link>
-                </div>
+            <!-- Create a new app comes first -->
+            <section class="sl-wrap pm-top">
+              <h1 class="rise-item pm-title">Projects</h1>
+              <div class="rise-item pm-panel lit-box pm-create" style="animation-delay: 60ms">
+                <p v-if="atProjectLimit" class="create-note--limit">
+                  You're at your plan's project limit. Delete a project to make room for a new one.
+                </p>
+                <router-link
+                  v-else
+                  id="create-new-app"
+                  :to="{ name: 'project-create' }"
+                  class="btn group"
+                >
+                  <span>Create new app</span>
+                  <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </router-link>
               </div>
+              <p class="rise-item pm-or" style="animation-delay: 120ms">or</p>
             </section>
 
             <!-- Your projects -->
             <section class="relative pb-[clamp(104px,14vw,208px)]">
               <div class="sl-wrap">
                 <div
-                  class="rise-item flex flex-wrap items-center justify-between gap-x-8 gap-y-[1.1rem] pb-5"
+                  class="rise-item flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pb-5"
                   style="animation-delay: 160ms"
                 >
-                  <h2 class="m-0 whitespace-nowrap font-sl text-[19px] font-semibold tracking-[-0.01em] text-sl-text">
-                    Your apps<template v-if="!isLoading && !error && displayedProjects.length > 0">
-                      <span class="ml-2 font-sl text-[15px] font-normal tracking-[0] text-sl-muted">{{ searchQuery ? `${displayedProjects.length} found` : `${projects?.length || 0}` }}</span>
-                    </template>
+                  <h2 class="pm-count">
+                    <span class="sr-only">Your apps</span>
+                    <template v-if="!isLoading && !error && projects?.length">{{ countLabel }}</template>
                   </h2>
 
                   <!-- Search. Nothing to search until there is something in the
@@ -202,22 +193,17 @@
                   immediately instead of leaving an empty section.
                 -->
                 <div v-else-if="!displayedProjects.length" class="block" :class="STATE">
-                  <p :class="STATE_MESSAGE">
-                    No apps yet. Create your first one and Imagi builds the first version of it.
-                  </p>
-                  <router-link
-                    v-if="!atProjectLimit"
-                    id="create-first-app"
-                    :to="{ name: 'project-create' }"
-                    class="btn btn--sm mt-4"
-                  >Create new app</router-link>
+                  <p :class="STATE_MESSAGE">No apps yet. The first one you create will show up here.</p>
                 </div>
 
-                <!-- The list -->
-                <!-- One lit card per app (ProjectCard), most recently updated first. -->
-                <ol v-else class="project-list m-0 grid list-none gap-3 p-0">
-                  <li v-for="project in displayedProjects" :key="project.id" class="pm-panel pm-item lit-box">
+                <!-- One lit card per app (ProjectCard), most recently edited first -->
+                <ol v-else ref="list" class="project-list">
+                  <li v-for="project in shownProjects" :key="project.id" class="pm-panel pm-item lit-box">
                     <ProjectCard :project="project" @delete="confirmDelete" />
+                  </li>
+                  <li v-if="moreCount > 0" class="pm-more">
+                    <span>{{ moreCount }} more {{ moreCount === 1 ? 'app' : 'apps' }}</span>
+                    <button id="load-more" type="button" class="btn btn--second btn--sm" @click="loadMore">Load more</button>
                   </li>
                 </ol>
               </div>
@@ -230,7 +216,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onBeforeUnmount, onMounted, onActivated } from 'vue'
+import { ref, computed, nextTick, onBeforeUnmount, onMounted, onActivated, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { DefaultLayout } from '@/shared/layouts'
 import { useProjectStore } from '@/apps/imagi/build/stores/projectStore'
@@ -309,32 +295,41 @@ const isLoading = computed(() => projectStore.loading || isInitializing.value)
 const error = computed(() => projectStore.error || '')
 const showAuthError = computed(() => !authStore.isAuthenticated && !isLoading.value)
 
-// Use project search composable
-const { searchQuery, filteredProjects } = useProjectSearch(normalizedProjects, { includeDescription: true });
-
-// Compute displayed projects
-const displayedProjects = computed<Project[]>(() => {
-  const hasSearchQuery = searchQuery.value?.trim().length > 0;
-
-  if (hasSearchQuery) {
-    return (filteredProjects.value || []).filter(project => project && project.id);
-  }
-
-  if (!normalizedProjects.value?.length) {
-    return [];
-  }
-
-  return [...normalizedProjects.value]
+// Most recently edited first; an app without a date goes last
+const recentProjects = computed<Project[]>(() => {
+  const time = (project: Project) => (project.updated_at ? new Date(project.updated_at).getTime() : 0)
+  return normalizedProjects.value
     .filter(project => project && project.id)
-    .sort((a, b) => {
-      if (!a.updated_at) return 1;
-      if (!b.updated_at) return -1;
+    .sort((a, b) => time(b) - time(a))
+})
 
-      const dateA = new Date(a.updated_at).getTime()
-      const dateB = new Date(b.updated_at).getTime()
-      return dateB - dateA
-    });
-});
+// What the search finds, which is all of them while it is empty
+const { searchQuery, filteredProjects: displayedProjects } = useProjectSearch(recentProjects, { includeDescription: true })
+
+// A few at a time. Load more's own tile is the sixth in the grid, and six more
+// keep the rows full at two and at three across.
+const FIRST_SHOWN = 5
+const MORE_SHOWN = 6
+const shownCount = ref(FIRST_SHOWN)
+const shownProjects = computed(() => displayedProjects.value.slice(0, shownCount.value))
+const moreCount = computed(() => displayedProjects.value.length - shownProjects.value.length)
+watch(searchQuery, () => { shownCount.value = FIRST_SHOWN })
+
+const countLabel = computed(() => {
+  const count = displayedProjects.value.length
+  if (searchQuery.value.trim()) return `${count} found`
+  return `${count} ${count === 1 ? 'app' : 'apps'}`
+})
+
+const list = ref<HTMLElement | null>(null)
+const loadMore = async () => {
+  const firstNew = shownProjects.value.length
+  shownCount.value += MORE_SHOWN
+  // Keyboard and screen reader users carry on from the first new app; the
+  // button they pressed has moved or gone.
+  await nextTick()
+  list.value?.querySelectorAll<HTMLElement>('.row__link')[firstNew]?.focus({ preventScroll: true })
+}
 
 /**
  * Load/reload the projects list

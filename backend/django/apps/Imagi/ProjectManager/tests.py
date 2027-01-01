@@ -25,7 +25,7 @@ from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
-from apps.Imagi.ProjectManager.models import Project
+from apps.Imagi.ProjectManager.models import Project, ProjectPicture
 from apps.Imagi.ProjectManager.services.project_management_service import (
     ProjectManagementService,
 )
@@ -305,6 +305,14 @@ class ProjectManagerAPITests(APITestCase):
         # The list endpoint is paginated, so projects live under "results".
         names = [p['name'] for p in resp.data['results']]
         self.assertEqual(names, ['Mine One'])
+
+    def test_list_has_every_app_on_one_page(self):
+        # The projects page counts and searches what it is given.
+        for n in range(30):
+            Project.objects.create(user=self.user, name=f'App {n}')
+        resp = self.client.get(reverse('project_manager:project-list'))
+        self.assertEqual(len(resp.data['results']), 30)
+        self.assertIsNone(resp.data['next'])
 
     def test_list_exposes_the_slug_the_frontend_routes_on(self):
         # Two names one user may legitimately hold that derive to the same
@@ -2243,3 +2251,85 @@ class DropBusinessToolTablesMigrationTests(TransactionTestCase):
         before = set(connection.introspection.table_names())
         self._run()
         self.assertEqual(set(connection.introspection.table_names()), before)
+
+
+@override_settings(PROJECTS_ROOT=_TMP_PROJECTS_ROOT)
+class ProjectPictureTests(APITestCase):
+    """The picture on an app's card on the projects page."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(username='owner', password='pw123456')
+        self.other = User.objects.create_user(username='other', password='pw123456')
+        token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+        self.project = Project.objects.create(user=self.user, name='Little Loaf')
+        self.url = reverse('project_manager:project-picture', args=[self.project.pk])
+
+    def _picture(self, project=None, version='abc'):
+        return ProjectPicture.objects.create(
+            project=project or self.project, image=b'\xff\xd8jpeg', version=version,
+        )
+
+    def test_gives_the_owner_the_picture(self):
+        self._picture()
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp['Content-Type'], 'image/jpeg')
+        self.assertEqual(resp.content, b'\xff\xd8jpeg')
+        self.assertEqual(resp['X-Picture-Updating'], '0')
+        self.assertIn('private', resp['Cache-Control'])
+
+    def test_says_when_there_is_none_yet_and_one_is_on_its_way(self):
+        with patch('apps.Imagi.Build.services.app_pictures.ensure_current', return_value=True) as ensure:
+            resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(resp['X-Picture-Updating'], '1')
+        self.assertEqual(ensure.call_args.args[1], '')
+
+    def test_never_shows_someone_elses_app(self):
+        theirs = Project.objects.create(user=self.other, name='Not Mine')
+        self._picture(theirs)
+        resp = self.client.get(reverse('project_manager:project-picture', args=[theirs.pk]))
+        self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
+        self.client.credentials()
+        self.assertEqual(self.client.get(self.url).status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class EditedWhenWorkLandedMigrationTests(TestCase):
+    """Migration 0012 dates apps by the last thread whose work went in."""
+
+    def test_brings_the_date_forward_to_the_last_accepted_thread(self):
+        import importlib
+        from datetime import timedelta
+        from django.apps import apps as global_apps
+        from django.utils import timezone
+        from apps.Imagi.Build.models import AgentConversation
+
+        user = User.objects.create_user(username='owner', password='pw123456')
+        now = timezone.now()
+
+        def app(name, days_old):
+            project = Project.objects.create(user=user, name=name)
+            Project.objects.filter(pk=project.pk).update(updated_at=now - timedelta(days=days_old))
+            return project
+
+        def thread(project, days_old, review_status):
+            row = AgentConversation.objects.create(
+                user=user, project_id=project.id, kind='task', review_status=review_status,
+            )
+            AgentConversation.objects.filter(pk=row.pk).update(updated_at=now - timedelta(days=days_old))
+
+        worked_on, renamed_since, only_asked = app('A', 9), app('B', 1), app('C', 9)
+        thread(worked_on, 5, 'accepted')
+        thread(worked_on, 2, 'accepted')
+        thread(renamed_since, 5, 'accepted')
+        thread(only_asked, 2, 'dismissed')
+
+        importlib.import_module(
+            'apps.Imagi.ProjectManager.migrations.0012_edited_when_work_landed'
+        ).date_from_landed_work(global_apps, None)
+
+        def days(project):
+            project.refresh_from_db()
+            return (now - project.updated_at).days
+        self.assertEqual([days(worked_on), days(renamed_since), days(only_asked)], [2, 1, 9])

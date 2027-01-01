@@ -353,6 +353,8 @@ class VersionControlService:
                     import_project_from_disk(project)
                 except Exception as sync_error:
                     logger.error(f"Project reset succeeded but database re-sync failed: {sync_error}")
+                from .app_pictures import app_changed
+                app_changed(project.pk)
 
             return {'success': True, 'message': f'Successfully reset project to version {commit_hash}'}
 
@@ -798,7 +800,11 @@ class VersionControlService:
             message = f"{description} - {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
             
             # Commit changes with file path for proper sync verification
-            return self.commit_changes(project.project_path, message, file_path)
+            result = self.commit_changes(project.project_path, message, file_path)
+            if result.get('success') and result.get('commit_hash'):
+                from .app_pictures import app_changed
+                app_changed(project.pk)
+            return result
             
         except Exception as e:
             return {'success': False, 'message': f"Error creating version after file change: {str(e)}"} 

@@ -1,15 +1,19 @@
 import logging
 
 from rest_framework import generics, permissions, status
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.exceptions import NotFound, APIException
 from rest_framework.views import APIView
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.http import HttpResponse
 
 from apps.Payments.services.plans import check_project_limit
 from apps.Payments.services.usage_service import check_usage_allowed
 from apps.Imagi.Build.services.browser_preview_service import start_preview_warmup
+from apps.Imagi.Build.services import app_pictures
+from ..models import ProjectPicture
 from ..services import (
     ProjectCreationService,
     ProjectManagementService,
@@ -23,9 +27,15 @@ from .serializers import (
 
 logger = logging.getLogger(__name__)
 
+class ProjectListPagination(PageNumberPagination):
+    """Every app in one answer: the projects page counts them, searches them
+    and shows a few at a time by itself."""
+    page_size = 500
+
 class ProjectListView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = ProjectSerializer
+    pagination_class = ProjectListPagination
 
     def get_queryset(self):
         service = ProjectManagementService(self.request.user)
@@ -106,6 +116,29 @@ class ProjectDetailView(generics.RetrieveUpdateAPIView):
         if not project:
             raise NotFound('Project not found')
         return project
+
+class ProjectPictureView(APIView):
+    """A picture of the app's home page, for its card on the projects page.
+
+    204 when there is none. Asking also has a missing or outdated picture
+    taken: X-Picture-Updating says whether one is on its way, so the page knows
+    to ask again.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, pk):
+        project = ProjectManagementService(request.user).get_project(pk)
+        if not project:
+            raise NotFound('Project not found')
+        picture = ProjectPicture.objects.filter(project=project).first()
+        updating = app_pictures.ensure_current(project, picture.version if picture else '')
+        if picture:
+            response = HttpResponse(bytes(picture.image), content_type='image/jpeg')
+        else:
+            response = HttpResponse(status=status.HTTP_204_NO_CONTENT)
+        response['X-Picture-Updating'] = '1' if updating else '0'
+        response['Cache-Control'] = 'private, no-store'
+        return response
 
 class ProjectDeleteView(generics.DestroyAPIView):
     permission_classes = [permissions.IsAuthenticated]
