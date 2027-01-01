@@ -8,7 +8,8 @@
   quiet opener says why (Imagi builds with your own ChatGPT plan, so you
   don't pay twice), then the Your AI accounts panel, then the way on: an ink
   Continue to Imagi and a second button, Skip for now, which let them into their
-  projects for this visit. Connecting ChatGPT goes to its
+  projects for this visit, or on to the create page when they typed an idea on
+  the home page to get here. Connecting ChatGPT goes to its
   sign-in page and comes back to their projects.
 -->
 <template>
@@ -65,6 +66,7 @@ import { useRouter } from 'vue-router'
 import { DefaultLayout } from '@/shared/layouts'
 import { useAuthStore } from '@/shared/stores/auth'
 import AiAccountList from '../components/AiAccountList.vue'
+import { peekPendingIdea } from '@/apps/home/utils/pendingIdea'
 import { skipAiSetupForNow } from '../utils/aiSetup'
 import { note } from '../styles'
 import './ai-setup.css'
@@ -76,6 +78,6 @@ const auth = useAuthStore()
 
 function finish() {
   skipAiSetupForNow(auth.user)
-  router.push({ name: 'projects' })
+  router.push({ name: peekPendingIdea() ? 'project-create' : 'projects' })
 }
 </script>

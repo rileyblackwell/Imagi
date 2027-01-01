@@ -8,6 +8,7 @@ import buildRoutes from '@/apps/imagi/build/router'
 import projectManagerRoutes from '@/apps/imagi/project-manager/router'
 import docsRoutes from '@/apps/docs/router'
 import settingsRoutes from '@/apps/settings/router'
+import { peekPendingIdea } from '@/apps/home/utils/pendingIdea'
 import { resolveAiSetupRedirect } from '@/apps/settings/utils/aiSetup'
 import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
 
@@ -16,6 +17,10 @@ import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
  * (its Create new app button). Any other way in (a saved link, the docs, the
  * back button from a workspace, a reload) lands on the projects page instead,
  * so opening Imagi always shows Connect your AI or Projects first.
+ *
+ * The exception, also Riley's: an idea typed into a home page prompt opens the
+ * create page, which takes the idea and fills itself in. The idea is used up
+ * there, so the next visit follows the rule again.
  */
 const CREATE_PAGE_FROM = new Set(['projects', 'project-create'])
 
@@ -25,6 +30,7 @@ export function createPageRedirect(
 ): RouteLocationRaw | null {
   if (to.name !== 'project-create') return null
   if (typeof from.name === 'string' && CREATE_PAGE_FROM.has(from.name)) return null
+  if (peekPendingIdea()) return null
   return { name: 'projects' }
 }
 

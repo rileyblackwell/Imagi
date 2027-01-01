@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  briefFromIdea,
   composeDesignPreferences,
   customScheme,
   designIsSet,
@@ -72,5 +73,34 @@ describe('projectBrief', () => {
     const long = previewTextFor('a'.repeat(200))
     expect(long).toHaveLength(110)
     expect(long.endsWith('…')).toBe(true)
+  })
+})
+
+describe('briefFromIdea', () => {
+  const DOGS = 'A booking site for my dog-grooming studio'
+
+  it.each([
+    ['', { name: '', description: '', details: '' }],
+    [`  ${DOGS} `, { name: '', description: DOGS, details: '' }],
+    // A short opener keeps the next sentence with it.
+    ['Hi there. I want a shop for hot sauce. People pay by card.',
+      { name: '', description: 'Hi there. I want a shop for hot sauce.', details: 'People pay by card.' }],
+    // Abbreviations and decimals don't end a sentence.
+    ['A shop for gear, e.g. shoes under $49.50 for runners',
+      { name: '', description: 'A shop for gear, e.g. shoes under $49.50 for runners', details: '' }],
+    [`${DOGS}\n- pick a time\n- pay a deposit`,
+      { name: '', description: DOGS, details: '- pick a time\n- pay a deposit' }],
+  ])('sorts %j into the steps', (idea, brief) => {
+    expect(briefFromIdea(idea)).toEqual(brief)
+  })
+
+  it.each([
+    ['An app called Little Loaf that takes bread orders', 'Little Loaf'],
+    ['An app named "tide" for surfers', 'tide'],
+    ["A tracker called Mo's Gym. People log sets.", "Mo's Gym"],
+    ['A game called whatever you like', ''],
+    ['An app called "a/b" for tests', ''],
+  ])('reads a name only when one is clearly given: %j', (idea, name) => {
+    expect(briefFromIdea(idea).name).toBe(name)
   })
 })

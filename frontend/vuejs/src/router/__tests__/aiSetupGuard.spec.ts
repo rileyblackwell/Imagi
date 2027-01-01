@@ -14,6 +14,7 @@ vi.mock('@/apps/imagi/build/stores/aiAccountsStore', () => ({ useAIAccountsStore
 window.scrollTo = (() => {}) as typeof window.scrollTo
 
 import router from '@/router'
+import { savePendingIdea, takePendingIdea } from '@/apps/home/utils/pendingIdea'
 
 /**
  * The router's one guard, end to end: signed-in people heading into the
@@ -78,7 +79,8 @@ describe('router: AI accounts setup comes before the projects page', () => {
 
 /**
  * Opening Imagi always lands on Connect your AI or Projects. The create page
- * opens only from the projects page's Create new app button.
+ * opens only from the projects page's Create new app button, or from a home page
+ * prompt with an idea typed in.
  */
 describe('router: the create page opens only from the projects page', () => {
   beforeEach(async () => {
@@ -101,6 +103,17 @@ describe('router: the create page opens only from the projects page', () => {
     expect(router.currentRoute.value.name).toBe('projects')
 
     await router.push('/settings')
+    await router.push('/imagi/projects/new')
+    expect(router.currentRoute.value.name).toBe('projects')
+  })
+
+  it('opens from a home page prompt while the typed idea is waiting, and only then', async () => {
+    savePendingIdea('A booking site for my barbershop')
+    await router.push('/imagi/projects/new')
+    expect(router.currentRoute.value.name).toBe('project-create')
+
+    takePendingIdea()
+    await router.push('/about')
     await router.push('/imagi/projects/new')
     expect(router.currentRoute.value.name).toBe('projects')
   })

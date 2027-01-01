@@ -114,7 +114,8 @@ describe('Projects (list)', () => {
     // One lit edge per app, none around the whole list, and no numbers
     expect(wrapper.findAll('.project-list > li.lit-box')).toHaveLength(2)
     expect(wrapper.find('.project-list').classes()).not.toContain('lit-box')
-    expect(wrapper.find('.project-list').text()).not.toMatch(/0[12]/)
+    // No 01/02 number tiles (a year such as 2026 is fine)
+    expect(wrapper.find('.project-list').text()).not.toMatch(/0[12](?!\d)/)
     expect(wrapper.find('h2').text()).toContain('Your apps')
   })
 
@@ -139,8 +140,8 @@ describe('Projects (list)', () => {
   })
 
   it('stays on the projects page when an idea from the home page is waiting', async () => {
-    // The idea fills the create form once they press Create new app; the
-    // projects page never sends anyone on to the create page by itself.
+    // The home page's prompt opens the create page itself; the projects page
+    // never sends anyone on to it.
     pendingIdea.value = 'A booking site for my barbershop.'
     mountPage()
     await flushPromises()
