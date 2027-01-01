@@ -119,7 +119,7 @@ def request_copy(model: str, service_tier: Optional[str], name, description,
 
     brief = f"Business name: {name}\n\nWhat it is (from the founder):\n{description}"
     if (app_details or '').strip():
-        brief += f"\n\nHow it works (from the founder):\n{app_details.strip()}"
+        brief += f"\n\nHow it should run (from the founder; for you to know, not for the copy):\n{app_details.strip()}"
     if (design or '').strip():
         brief += f"\n\nStyle the founder asked for:\n{design.strip()}"
 

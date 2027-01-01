@@ -732,15 +732,15 @@ class InitialBuildServiceTests(TransactionTestCase):
 
         self.assertIn('Warm, earthy palette', calls[0]['user_input'])
 
-    def test_app_details_flow_into_prompt_as_the_functional_brief(self):
-        self.project.app_details = 'People book a class and pay online. It keeps track of classes and members.'
+    def test_app_details_flow_into_prompt_as_how_the_app_should_run(self):
+        self.project.app_details = 'People using it: hundreds.'
         self.project.save(update_fields=['app_details'])
 
         calls = self._run_build(['accept'])
 
         prompt = calls[0]['user_input']
-        self.assertIn('How the app should work', prompt)
-        self.assertIn('People book a class and pay online', prompt)
+        self.assertIn('How the app should run', prompt)
+        self.assertIn('People using it: hundreds.', prompt)
 
     def test_dangling_imports_trigger_a_repair_run_before_applying(self):
         # A build cut short by its cost cap can leave a page importing a
@@ -1698,23 +1698,23 @@ class ProjectLimitTests(APITestCase):
 class FounderBriefTests(SimpleTestCase):
     """The lead thread's opening message reads as the founder's own words."""
 
-    def test_carries_how_the_app_should_work_between_description_and_design(self):
+    def test_carries_how_the_app_should_run_between_description_and_design(self):
         from apps.Imagi.ProjectManager.services.initial_build_service import build_founder_brief
 
         brief = build_founder_brief(
             'Harbor Yoga',
             'A boutique yoga studio.',
             'Calm, lots of whitespace',
-            app_details='Members book classes and pay monthly.',
+            app_details='People using it: hundreds.',
         )
-        self.assertIn('How the app should work:\nMembers book classes and pay monthly.', brief)
-        self.assertLess(brief.index('What it does'), brief.index('How the app should work'))
-        self.assertLess(brief.index('How the app should work'), brief.index('Design & style'))
+        self.assertIn('How the app should run:\nPeople using it: hundreds.', brief)
+        self.assertLess(brief.index('What it does'), brief.index('How the app should run'))
+        self.assertLess(brief.index('How the app should run'), brief.index('Design & style'))
 
     def test_leaves_the_section_out_when_blank(self):
         from apps.Imagi.ProjectManager.services.initial_build_service import build_founder_brief
 
-        self.assertNotIn('How the app should work', build_founder_brief('Harbor Yoga', 'A boutique yoga studio.'))
+        self.assertNotIn('How the app should run', build_founder_brief('Harbor Yoga', 'A boutique yoga studio.'))
 
 
 class InitialPagePlanTests(SimpleTestCase):

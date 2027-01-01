@@ -4,7 +4,9 @@
   Reached from the Create new app button on Projects, or from a home page prompt
   with an idea typed in, which fills in the steps it answers. It asks four things in
   order, as numbered steps on a hairline rail: what the app is called, what
-  is it, how does it work, and how does it look (optional). A panel in a painted frame beside the steps keeps a live preview of
+  is it (its functional requirements: what people do in it and what it keeps
+  track of), how should it run (its non-functional ones, optional), and how
+  does it look (optional). A panel in a painted frame beside the steps keeps a live preview of
   the app pinned while it is described, with the ink Create app button under
   it. Create app has the AI build the app and opens its workspace.
 
@@ -105,7 +107,9 @@
                     <p v-if="fieldErrors.name" id="project-name-error" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors.name }}</p>
                   </div>
 
-                  <!-- 02 — What the app is: what, who for, and its goal. -->
+                  <!-- 02 — What the app is: who it's for, what people can do in it
+                       and what it keeps track of. The functional brief the first
+                       build plans every page and the backend from. -->
                   <div class="step" :class="[stepClass(2), stepRail(2), 'pb-[2.25rem]']">
                     <span class="step__node" :class="stepNode(2)" aria-hidden="true">
                       <svg v-if="descriptionDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -113,17 +117,18 @@
                     </span>
                     <label :class="STEP_TITLE" for="project-description">What is your app?</label>
                     <p id="project-description-hint" :class="STEP_HINT">
-                      A few sentences: what your app is, who it&rsquo;s for, and what it should help them do.
+                      Your idea in plain words: who it&rsquo;s for, what people can do in it, and what it
+                      keeps track of, like customers, orders or bookings.
                     </p>
                     <div :class="litField(fieldErrors.description)">
                       <textarea
                         id="project-description"
                         ref="projectDescriptionInput"
                         v-model="newProjectDescription"
-                        rows="3"
+                        rows="6"
                         :class="LIT_INPUT"
                         class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-                        placeholder="A stock tracker for everyday investors. It helps them see how their portfolio is doing at a glance, without reading financial reports."
+                        placeholder="A stock tracker for everyday investors. People add the stocks they own and how many shares, then see the total value, today's change and a chart for each one. It keeps track of stocks, shares and daily prices."
                         :aria-describedby="`project-description-hint project-description-meter${fieldErrors.description ? ' project-description-error' : ''}`"
                         :aria-invalid="fieldErrors.description ? 'true' : undefined"
                         :disabled="isCreating"
@@ -147,48 +152,27 @@
                     <p v-if="fieldErrors.description" id="project-description-error" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors.description }}</p>
                   </div>
 
-                  <!-- 03 — How the app works. Required: it is the functional
-                       spec the first build plans every page from. -->
+                  <!-- 03 — How the app should run: its non-functional
+                       requirements, asked as quick taps. Optional, since
+                       people often don't know yet. -->
                   <div class="step" :class="[stepClass(3), stepRail(3), 'pb-[2.25rem]']">
                     <span class="step__node" :class="stepNode(3)" aria-hidden="true">
-                      <svg v-if="detailsDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      <svg v-if="runDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                       <template v-else>03</template>
                     </span>
-                    <label :class="STEP_TITLE" for="project-details">How does it work?</label>
-                    <p id="project-details-hint" :class="STEP_HINT">
-                      The details of how it works: what people can do on it, the steps they go through,
-                      and what it needs to keep track of. Imagi turns this into the plan for your app.
+                    <p :class="STEP_TITLE">
+                      How should it run?
+                      <span class="font-sl text-[13px] font-normal tracking-[0] text-sl-faint">Optional</span>
                     </p>
-                    <div :class="litField(fieldErrors.app_details)">
-                      <textarea
-                        id="project-details"
-                        ref="projectDetailsInput"
-                        v-model="newProjectDetails"
-                        rows="4"
-                        :class="LIT_INPUT"
-                        class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-                        placeholder="People add the stocks they own and how many shares. It shows the total value, today's change and a chart for each stock. Each morning it writes a short summary of what moved and why."
-                        :aria-describedby="`project-details-hint project-details-meter${fieldErrors.app_details ? ' project-details-error' : ''}`"
-                        :aria-invalid="fieldErrors.app_details ? 'true' : undefined"
-                        :disabled="isCreating"
-                        @focus="focusedStep = 3"
-                        @blur="focusedStep = null"
-                      ></textarea>
-                    </div>
-                    <div class="mt-[0.85rem] flex items-center gap-[0.85rem]">
-                      <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
-                        <span
-                          class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
-                          :class="detailsDone ? '[background:var(--day-meter)]' : 'bg-sl-text'"
-                          :style="{ transform: `scaleX(${detailsProgress})` }"
-                        ></span>
-                      </span>
-                      <span id="project-details-meter" class="meter__label" :class="meterLabelClass(detailsDone)" aria-live="polite">
-                        <svg v-if="detailsDone" class="h-[0.85rem] w-[0.85rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                        {{ detailsMeterLabel }}
-                      </span>
-                    </div>
-                    <p v-if="fieldErrors.app_details" id="project-details-error" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors.app_details }}</p>
+                    <p :class="STEP_HINT">
+                      How busy it will get and how fast it has to be, so Imagi builds it to cope. A rough guess is fine.
+                    </p>
+                    <RunNeeds
+                      v-model="newProjectRun"
+                      :disabled="isCreating"
+                      @focus="focusedStep = 3"
+                      @blur="focusedStep = null"
+                    />
                   </div>
 
                   <!-- 04 — The starter design: the app's first design system.
@@ -298,6 +282,7 @@ import { useNotification } from '@/shared/composables/useNotification'
 import { useAuthStore } from '@/shared/stores/auth'
 import { projectSlug } from '@/apps/imagi/build/utils/slug'
 import { takePendingIdea } from '@/apps/home/utils/pendingIdea'
+import RunNeeds from '../components/molecules/brief/RunNeeds.vue'
 import StarterDesign from '../components/molecules/brief/StarterDesign.vue'
 import StarterPreview from '../components/molecules/brief/StarterPreview.vue'
 import { useUsageStore } from '@/shared/stores/usage'
@@ -309,7 +294,10 @@ import {
   composeDesignPreferences,
   previewTextFor,
   briefFromIdea,
+  composeRunNeeds,
+  emptyRunNeeds,
   schemeFor,
+  type RunNeeds as RunNeedsValue,
   type StarterDesign as StarterDesignValue,
 } from '../utils/projectBrief'
 
@@ -325,19 +313,16 @@ const newProjectDescription = ref('')
 // Optional: the starter design (style, colours, fonts, theme, notes). Nothing
 // chosen is fine — the build carries strong default design direction.
 const newProjectDesign = ref<StarterDesignValue>(emptyDesign())
-// Required: how the app works, in plain words. The initial build reads it as
-// the app's functional brief.
-const newProjectDetails = ref('')
+// Optional: how the app should run (how many people, how quick, when it's
+// busy). Sent as `app_details`.
+const newProjectRun = ref<RunNeedsValue>(emptyRunNeeds())
 const isCreating = ref(false)
 const projectNameInput = ref<HTMLInputElement | null>(null)
 const projectDescriptionInput = ref<HTMLTextAreaElement | null>(null)
-const projectDetailsInput = ref<HTMLTextAreaElement | null>(null)
 
-// The description and what the app does seed the initial AI build, so
-// require enough signal to work with. Keep MIN_DESCRIPTION_LENGTH in sync with
+// The description seeds the initial AI build, so require enough signal to work with. Keep MIN_DESCRIPTION_LENGTH in sync with
 // the backend (ProjectManager/api/serializers.py).
 const MIN_DESCRIPTION_LENGTH = 20
-const MIN_DETAILS_LENGTH = 20
 // The plan's project limit (Free has none today). Once the projects list has
 // loaded and the plan is full, the Create app button gives way to a note
 // instead of a create that the server would refuse. The server still enforces
@@ -361,17 +346,15 @@ const CREATE_FOOT = 'pm-studio__foot flex flex-wrap items-center gap-x-[1.25rem]
 // the first Create app press; after that the messages follow what is typed and
 // clear as each field is fixed. A field the server refused (a name already in
 // use) keeps its reason until that field is edited.
-type Field = 'name' | 'description' | 'app_details'
+type Field = 'name' | 'description'
 const FIELD_LABELS: Record<Field, string> = {
   name: 'App name',
   description: 'What is your app?',
-  app_details: 'How does it work?',
 }
 const showErrors = ref(false)
 const serverErrors = ref<Partial<Record<Field, string>>>({})
 watch(newProjectName, () => { delete serverErrors.value.name })
 watch(newProjectDescription, () => { delete serverErrors.value.description })
-watch(newProjectDetails, () => { delete serverErrors.value.app_details })
 
 const missingText = (length: number, min: number, empty: string, short: string) => {
   if (!length) return empty
@@ -383,16 +366,10 @@ const clientErrors = computed<Partial<Record<Field, string>>>(() => {
   if (!newProjectName.value.trim()) errors.name = 'Give your app a name.'
   const description = missingText(
     newProjectDescription.value.trim().length, MIN_DESCRIPTION_LENGTH,
-    'Say what your app is and who it\u2019s for. Imagi uses this to build the first version.',
-    'Add a little more about what your app is and who it\u2019s for',
+    'Say what your app is, who it\u2019s for and what people can do in it.',
+    'Add a little more about what people can do in your app',
   )
   if (description) errors.description = description
-  const details = missingText(
-    newProjectDetails.value.trim().length, MIN_DETAILS_LENGTH,
-    'Say how your app works: what people can do on it and what it keeps track of.',
-    'Add a little more about how your app works',
-  )
-  if (details) errors.app_details = details
   return errors
 })
 const fieldErrors = computed<Partial<Record<Field, string>>>(() => ({
@@ -407,7 +384,6 @@ const focusField = (field?: Field) => {
   const input = {
     name: projectNameInput,
     description: projectDescriptionInput,
-    app_details: projectDetailsInput,
   }[field].value
   input?.focus()
   input?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
@@ -419,16 +395,15 @@ const focusField = (field?: Field) => {
 const nameDone = computed(() => Boolean(newProjectName.value.trim()))
 const descriptionLength = computed(() => newProjectDescription.value.trim().length)
 const descriptionDone = computed(() => descriptionLength.value >= MIN_DESCRIPTION_LENGTH)
-const detailsLength = computed(() => newProjectDetails.value.trim().length)
-const detailsDone = computed(() => detailsLength.value >= MIN_DETAILS_LENGTH)
+const runDone = computed(() => Boolean(composeRunNeeds(newProjectRun.value)))
 const designDone = computed(() => designIsSet(newProjectDesign.value))
 type Step = 1 | 2 | 3 | 4
 const focusedStep = ref<Step | null>(null)
 const currentStep = computed(() =>
   focusedStep.value ??
-    (!nameDone.value ? 1 : !descriptionDone.value ? 2 : !detailsDone.value ? 3 : 4)
+    (!nameDone.value ? 1 : !descriptionDone.value ? 2 : !runDone.value ? 3 : 4)
 )
-const stepDone = { 1: nameDone, 2: descriptionDone, 3: detailsDone, 4: designDone } as const
+const stepDone = { 1: nameDone, 2: descriptionDone, 3: runDone, 4: designDone } as const
 const stepClass = (step: Step) => ({
   'is-done': stepDone[step].value,
   'is-current': currentStep.value === step,
@@ -474,8 +449,6 @@ const meterLabel = (length: number, min: number) => {
   return `${left} more character${left === 1 ? '' : 's'}`
 }
 const descriptionMeterLabel = computed(() => meterLabel(descriptionLength.value, MIN_DESCRIPTION_LENGTH))
-const detailsProgress = computed(() => Math.min(1, detailsLength.value / MIN_DETAILS_LENGTH))
-const detailsMeterLabel = computed(() => meterLabel(detailsLength.value, MIN_DETAILS_LENGTH))
 
 // The pinned preview: the app's own name and first sentence, in the picked
 // style and colours (a quiet neutral app until something is picked).
@@ -496,7 +469,7 @@ async function createProject() {
     return
   }
 
-  // The name, what the app is and how it works all seed the first build.
+  // The first build can't start without a name and what the app is.
   // Anything missing is said beside its field, and the first one gets focus.
   showErrors.value = true
   if (errorFields.value.length) {
@@ -511,7 +484,7 @@ async function createProject() {
     const projectData = {
       name: newProjectName.value.trim(),
       description: newProjectDescription.value.trim(), // Use the description value
-      app_details: newProjectDetails.value.trim(),
+      app_details: composeRunNeeds(newProjectRun.value), // Optional
       design_preferences: composeDesignPreferences(newProjectDesign.value), // Optional
     }
 
@@ -520,7 +493,7 @@ async function createProject() {
     // Clear the create form after successful creation
     newProjectName.value = ''
     newProjectDescription.value = ''
-    newProjectDetails.value = ''
+    newProjectRun.value = emptyRunNeeds()
     newProjectDesign.value = emptyDesign()
     showErrors.value = false
 
@@ -567,15 +540,12 @@ onMounted(async () => {
   void usageStore.fetchUsage()
   void aiAccounts.fetchConnected(true)
   // An idea typed into the home page's prompt fills in the steps it answers,
-  // and the cursor lands on the first one still to do.
+  // and the cursor lands on the name until there is one, then on the idea.
   const brief = briefFromIdea(takePendingIdea())
   newProjectName.value = brief.name
   newProjectDescription.value = brief.description
-  newProjectDetails.value = brief.details
   requestAnimationFrame(() => {
-    const first = !nameDone.value ? projectNameInput
-      : !descriptionDone.value ? projectDescriptionInput
-      : projectDetailsInput
+    const first = nameDone.value ? projectDescriptionInput : projectNameInput
     first.value?.focus()
   })
   if (projectStore.isAuthenticated !== authStore.isAuthenticated) {

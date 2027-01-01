@@ -2,9 +2,11 @@ import { describe, it, expect } from 'vitest'
 import {
   briefFromIdea,
   composeDesignPreferences,
+  composeRunNeeds,
   customScheme,
   designIsSet,
   emptyDesign,
+  emptyRunNeeds,
   inkOn,
   previewTextFor,
   schemeFor,
@@ -77,21 +79,10 @@ describe('projectBrief', () => {
 })
 
 describe('briefFromIdea', () => {
-  const DOGS = 'A booking site for my dog-grooming studio'
-
-  it.each([
-    ['', { name: '', description: '', details: '' }],
-    [`  ${DOGS} `, { name: '', description: DOGS, details: '' }],
-    // A short opener keeps the next sentence with it.
-    ['Hi there. I want a shop for hot sauce. People pay by card.',
-      { name: '', description: 'Hi there. I want a shop for hot sauce.', details: 'People pay by card.' }],
-    // Abbreviations and decimals don't end a sentence.
-    ['A shop for gear, e.g. shoes under $49.50 for runners',
-      { name: '', description: 'A shop for gear, e.g. shoes under $49.50 for runners', details: '' }],
-    [`${DOGS}\n- pick a time\n- pay a deposit`,
-      { name: '', description: DOGS, details: '- pick a time\n- pay a deposit' }],
-  ])('sorts %j into the steps', (idea, brief) => {
-    expect(briefFromIdea(idea)).toEqual(brief)
+  it('keeps the whole idea, trimmed, as what the app is', () => {
+    const idea = 'A booking site for my dog-grooming studio.\n- pick a time\n- pay a deposit'
+    expect(briefFromIdea(`  ${idea} `)).toEqual({ name: '', description: idea })
+    expect(briefFromIdea('')).toEqual({ name: '', description: '' })
   })
 
   it.each([
@@ -102,5 +93,18 @@ describe('briefFromIdea', () => {
     ['An app called "a/b" for tests', ''],
   ])('reads a name only when one is clearly given: %j', (idea, name) => {
     expect(briefFromIdea(idea).name).toBe(name)
+  })
+})
+
+describe('composeRunNeeds', () => {
+  it('sends nothing when everything is left on Not sure', () => {
+    expect(composeRunNeeds(emptyRunNeeds())).toBe('')
+  })
+
+  it('sends one line per answer, and notes on their own or after them', () => {
+    expect(composeRunNeeds({ ...emptyRunNeeds(), notes: ' Works offline ' })).toBe('Works offline')
+    expect(composeRunNeeds({ people: 'thousands', speed: 'live', busy: '', notes: 'Works offline' })).toBe(
+      'People using it: thousands or more.\nSpeed: live, people see changes the moment they happen.\nAlso: Works offline',
+    )
   })
 })

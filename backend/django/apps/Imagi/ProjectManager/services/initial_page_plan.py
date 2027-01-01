@@ -99,7 +99,7 @@ Business name: {name}
 What it does (from the founder):
 {description}"""
     if (app_details or '').strip():
-        prompt += f"\n\nHow the app should work (from the founder):\n{app_details.strip()}"
+        prompt += f"\n\nHow the app should run (from the founder):\n{app_details.strip()}"
     if (design_preferences or '').strip():
         prompt += f"\n\nLook and feel (from the founder):\n{design_preferences.strip()}"
     prompt += f"""

@@ -239,7 +239,7 @@ export const ProjectService = {
       // A field the server refused: say which one, so the form can show the
       // reason beside it.
       const data = error.response?.data
-      const fields = ['name', 'description', 'app_details'] as const
+      const fields = ['name', 'description'] as const
       if (error.response?.status === 400 && data && fields.some((f) => data[f])) {
         const fieldErrors: Record<string, string> = {}
         for (const f of fields) {

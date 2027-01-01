@@ -61,9 +61,8 @@ class ProjectCreateSerializer(serializers.ModelSerializer):
     # initial AI build. Empty is fine — the build prompt carries strong default
     # UI direction on its own.
     design_preferences = serializers.CharField(required=False, allow_blank=True, default="")
-    # Optional: how the app should work, in the founder's own words — what
-    # people can do with it, what it keeps track of, what it must be like. The
-    # initial build reads it as the app's functional brief.
+    # Optional: how the app should run — how many people will use it, how quick
+    # it must be, when it is busy. What the app does is in the description.
     app_details = serializers.CharField(required=False, allow_blank=True, default="")
 
     class Meta:

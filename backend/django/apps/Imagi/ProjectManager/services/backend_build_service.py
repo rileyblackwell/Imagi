@@ -59,7 +59,7 @@ What it does (from the founder):
 {description}"""
     details = (app_details or '').strip()
     if details:
-        brief += f"\n\nHow the app should work (from the founder):\n{details}"
+        brief += f"\n\nHow the app should run (from the founder):\n{details}\n\nDesign the data and the API for that load and speed."
     if pages:
         brief += f"\n\nThe pages being built now:\n{_page_lines(pages)}"
     brief += f"""

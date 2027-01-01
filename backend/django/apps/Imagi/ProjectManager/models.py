@@ -29,9 +29,9 @@ class Project(models.Model):
     app_details = models.TextField(
         blank=True,
         default="",
-        help_text="Optional founder-provided account of how the app should work "
-                  "(what people can do, what it keeps track of, what it must be "
-                  "like); the initial AI build turns it into a light system design"
+        help_text="Optional founder-provided account of how the app should run "
+                  "(how many people use it, how quick it must be, when it is "
+                  "busy); projects made before 2027 describe how it works here"
     )
     design_preferences = models.TextField(
         blank=True,
