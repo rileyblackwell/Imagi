@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import { useThemeStore } from '@/shared/stores/theme'
+import { warmProjects } from '@/apps/imagi/project-manager/utils/warmProjects'
 import { NotificationToast } from '@/shared/components/atoms'
 
 const themeStore = useThemeStore()
@@ -23,6 +24,8 @@ const themeStore = useThemeStore()
 // Initialize synchronously (before mount) so the store takes over from the
 // pre-paint inline script in index.html without a repaint in between.
 themeStore.initializeTheme()
+
+warmProjects()
 </script>
 
 <style scoped>

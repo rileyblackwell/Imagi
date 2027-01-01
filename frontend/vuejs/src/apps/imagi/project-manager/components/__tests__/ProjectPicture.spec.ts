@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 
 const getProjectPicture = vi.fn()
 vi.mock('@/apps/imagi/build/services/projectService', () => ({
-  ProjectService: { getProjectPicture: (id: string) => getProjectPicture(id) },
+  ProjectService: { getProjectPicture: (id: string, have?: string) => getProjectPicture(id, have) },
 }))
 
 import ProjectPicture from '../molecules/cards/ProjectPicture.vue'
@@ -28,17 +28,17 @@ describe('ProjectPicture', () => {
   })
 
   it('shows the picture and asks no more when it is up to date', async () => {
-    getProjectPicture.mockResolvedValue({ image, updating: false })
+    getProjectPicture.mockResolvedValue({ image, version: 'v1', updating: false })
     const wrapper = mount(ProjectPicture, { props: { projectId: 7 } })
     await flushPromises()
-    expect(getProjectPicture).toHaveBeenCalledWith('7')
+    expect(getProjectPicture).toHaveBeenCalledWith('7', undefined)
     expect(wrapper.find('img').attributes('src')).toBe('blob:1')
     await vi.advanceTimersByTimeAsync(60_000)
     expect(getProjectPicture).toHaveBeenCalledTimes(1)
   })
 
   it('opens with the last picture already up when the page is visited again', async () => {
-    getProjectPicture.mockResolvedValue({ image, updating: false })
+    getProjectPicture.mockResolvedValue({ image, version: 'v1', updating: false })
     const first = mount(ProjectPicture, { props: { projectId: 20 } })
     await flushPromises()
     first.unmount()
@@ -50,7 +50,7 @@ describe('ProjectPicture', () => {
   })
 
   it('says one is being taken, then shows it', async () => {
-    getProjectPicture.mockResolvedValueOnce({ image: null, updating: true }).mockResolvedValue({ image, updating: false })
+    getProjectPicture.mockResolvedValueOnce({ image: null, updating: true }).mockResolvedValue({ image, version: 'v1', updating: false })
     const wrapper = mount(ProjectPicture, { props: { projectId: 11 } })
     await flushPromises()
     expect(wrapper.text()).toBe('Taking a picture…')
@@ -59,7 +59,7 @@ describe('ProjectPicture', () => {
   })
 
   it('keeps the last picture up while a newer one is taken', async () => {
-    getProjectPicture.mockResolvedValueOnce({ image, updating: true }).mockResolvedValue({ image, updating: false })
+    getProjectPicture.mockResolvedValueOnce({ image, version: 'v1', updating: true }).mockResolvedValue({ image, version: 'v1', updating: false })
     const wrapper = mount(ProjectPicture, { props: { projectId: 12 } })
     await flushPromises()
     expect(wrapper.find('img').attributes('src')).toBe('blob:1')

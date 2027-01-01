@@ -52,7 +52,7 @@ PAGE_TIMEOUT_S = 15
 # A picture that failed is tried again after these waits, and then left until
 # the app changes or GIVE_UP_S has passed.
 RETRY_AFTER_S = (10, 30)
-GIVE_UP_S = 600
+GIVE_UP_S = 1800
 # How many of an owner's apps catch_up looks at: the ones edited last, which the
 # projects page shows first, and then any with no picture at all.
 CATCH_UP_RECENT = 6
@@ -167,7 +167,9 @@ def ensure_current(project, version) -> bool:
     failures = cache.get(_failures_key(project.pk), 0)
     if failures > len(RETRY_AFTER_S):
         return False
-    if not failures:  # else its retry is already set
+    with _lock:
+        waiting = project.pk in _timers  # for a retry, or for its edits to pause
+    if not failures and not waiting:
         _queue(project.pk)
     return True
 

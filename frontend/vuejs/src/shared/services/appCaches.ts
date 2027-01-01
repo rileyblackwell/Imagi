@@ -1,5 +1,5 @@
 /**
- * Session-scoped app data caches held in localStorage.
+ * Session-scoped app data caches held in localStorage and Cache Storage.
  *
  * These caches hold data fetched for one signed-in user — project names,
  * descriptions, and server-side paths — on an origin that any later visitor to
@@ -12,6 +12,9 @@
 
 /** Base key for the cached project list; per-user keys append `:<user id>`. */
 export const PROJECTS_CACHE_PREFIX = 'imagi_cached_projects'
+
+/** Cache Storage name for the pictures of their apps. */
+export const PICTURES_CACHE = 'imagi-app-pictures'
 
 const CACHE_PREFIXES = [PROJECTS_CACHE_PREFIX]
 
@@ -35,4 +38,5 @@ export function clearAppDataCaches(): void {
   } catch (e) {
     console.warn('Error clearing app data caches:', e)
   }
+  if (typeof caches !== 'undefined') void caches.delete(PICTURES_CACHE).catch(() => {})
 }

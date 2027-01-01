@@ -226,6 +226,8 @@ import { useAuthStore } from '@/shared/stores/auth'
 import { useConfirm } from '@/apps/imagi/build/composables/useConfirm'
 import { useNotificationStore } from '@/shared/stores/notificationStore'
 import { useProjectSearch } from '../composables/useProjectSearch'
+import { refreshPicture } from '../utils/appPictures'
+import { FIRST_SHOWN, MORE_SHOWN, mostRecentFirst } from '../utils/projectOrder'
 import type { Project } from '@/apps/imagi/build/types/components'
 import { normalizeProject } from '@/apps/imagi/build/types/components'
 import { projectSlug } from '@/apps/imagi/build/utils/slug'
@@ -291,25 +293,19 @@ const normalizedProjects = computed<Project[]>(() => {
     return normalizeProject(project);
   });
 })
-const isLoading = computed(() => projectStore.loading || isInitializing.value)
+// The list is usually here before the page is (utils/warmProjects.ts), and then
+// it shows while the page checks for a newer one.
+const isLoading = computed(() =>
+  (projectStore.loading || isInitializing.value) && !projects.value?.length
+)
 const error = computed(() => projectStore.error || '')
 const showAuthError = computed(() => !authStore.isAuthenticated && !isLoading.value)
 
-// Most recently edited first; an app without a date goes last
-const recentProjects = computed<Project[]>(() => {
-  const time = (project: Project) => (project.updated_at ? new Date(project.updated_at).getTime() : 0)
-  return normalizedProjects.value
-    .filter(project => project && project.id)
-    .sort((a, b) => time(b) - time(a))
-})
+const recentProjects = computed<Project[]>(() => mostRecentFirst(normalizedProjects.value))
 
 // What the search finds, which is all of them while it is empty
 const { searchQuery, filteredProjects: displayedProjects } = useProjectSearch(recentProjects, { includeDescription: true })
 
-// A few at a time. Load more's own tile is the sixth in the grid, and six more
-// keep the rows full at two and at three across.
-const FIRST_SHOWN = 5
-const MORE_SHOWN = 6
 const shownCount = ref(FIRST_SHOWN)
 const shownProjects = computed(() => displayedProjects.value.slice(0, shownCount.value))
 const moreCount = computed(() => displayedProjects.value.length - shownProjects.value.length)
@@ -325,6 +321,10 @@ const list = ref<HTMLElement | null>(null)
 const loadMore = async () => {
   const firstNew = shownProjects.value.length
   shownCount.value += MORE_SHOWN
+  // Have the pictures of the ones after these here before the next press
+  for (const project of displayedProjects.value.slice(shownCount.value, shownCount.value + MORE_SHOWN)) {
+    void refreshPicture(project.id).catch(() => {})
+  }
   // Keyboard and screen reader users carry on from the first new app; the
   // button they pressed has moved or gone.
   await nextTick()

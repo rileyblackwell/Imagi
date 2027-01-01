@@ -53,7 +53,7 @@ const aiAccounts = reactive({
 vi.mock('@/apps/imagi/build/stores/aiAccountsStore', () => ({ useAIAccountsStore: () => aiAccounts }))
 
 vi.mock('@/apps/imagi/build/services/projectService', () => ({
-  ProjectService: { getProjectPicture: vi.fn().mockResolvedValue({ image: null, updating: false }) },
+  ProjectService: { getProjectPicture: vi.fn().mockResolvedValue({ image: null, version: '', updating: false }) },
 }))
 
 import Projects from '../Projects.vue'

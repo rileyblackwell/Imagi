@@ -120,7 +120,8 @@ class ProjectDetailView(generics.RetrieveUpdateAPIView):
 class ProjectPictureView(APIView):
     """A picture of the app's home page, for its card on the projects page.
 
-    204 when there is none. Asking also has a missing or outdated picture
+    204 when there is none, or when the browser already has this one (have, a
+    version from X-Picture-Version). Asking also has a missing or outdated picture
     taken: X-Picture-Updating says whether one is on its way, so the page knows
     to ask again.
     """
@@ -132,10 +133,12 @@ class ProjectPictureView(APIView):
             raise NotFound('Project not found')
         picture = ProjectPicture.objects.filter(project=project).first()
         updating = app_pictures.ensure_current(project, picture.version if picture else '')
-        if picture:
+        if picture and picture.version != request.query_params.get('have'):
             response = HttpResponse(bytes(picture.image), content_type='image/jpeg')
         else:
             response = HttpResponse(status=status.HTTP_204_NO_CONTENT)
+        if picture:
+            response['X-Picture-Version'] = picture.version
         response['X-Picture-Updating'] = '1' if updating else '0'
         response['Cache-Control'] = 'private, no-store'
         return response
