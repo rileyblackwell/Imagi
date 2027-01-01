@@ -39,23 +39,19 @@
           </div>
 
           <form id="create-project" novalidate @submit.prevent="createProject" @focusin="typing = isTextField($event.target)">
-            <!-- The page's title, centred under the way back to Projects. -->
+            <!-- The page's title, centred, with a back arrow in the corner. -->
             <section :class="OPENER">
-              <div class="sl-wrap flex flex-col items-center gap-[14px] text-center">
-                <!-- Where this page sits: under Projects, with the way back. -->
-                <nav aria-label="Breadcrumb" class="rise-item create-crumbs">
-                  <ol class="m-0 flex list-none items-center gap-2 p-0 text-[14px] text-sl-muted">
-                    <li>
-                      <router-link
-                        id="create-back"
-                        :to="{ name: 'projects' }"
-                        class="rounded-sm text-sl-muted underline decoration-transparent underline-offset-[3px] [transition:color_0.18s_ease,text-decoration-color_0.18s_ease] hover:text-sl-text hover:decoration-current focus-ring"
-                      >Projects</router-link>
-                    </li>
-                    <li aria-hidden="true" class="text-sl-faint">/</li>
-                    <li aria-current="page" class="text-sl-text">New app</li>
-                  </ol>
-                </nav>
+              <div class="sl-wrap relative flex flex-col items-center gap-[14px] text-center">
+                <!-- The way back, in the upper left corner beside the title. -->
+                <router-link
+                  id="create-back"
+                  :to="{ name: 'projects' }"
+                  class="rise-item btn btn--icon !absolute -top-[4px] left-[clamp(16px,4vw,40px)] sm:top-[4px]"
+                  aria-label="Back to Projects"
+                  title="Back to Projects"
+                >
+                  <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                </router-link>
                 <h1 class="rise-item m-0 font-sl text-[clamp(32px,4.2vw,48px)] font-medium leading-[1.08] tracking-[-0.03em] text-sl-text" style="animation-delay: 60ms">
                   Create an app
                 </h1>
@@ -122,10 +118,10 @@
                       <textarea
                         id="project-description"
                         v-model="newProjectDescription"
-                        rows="5"
+                        rows="4"
                         :class="LIT_INPUT"
-                        class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-                        placeholder="A stock tracker for everyday investors. People add the stocks they own and how many shares, then see the total value, today&rsquo;s change and a chart for each one. It keeps track of stocks, shares and daily prices."
+                        class="!min-h-[120px] resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                        placeholder="A stock tracker for everyday investors. People add their stocks and see what they&rsquo;re worth."
                         :aria-describedby="`project-description-hint project-description-meter${fieldErrors.description ? ' project-description-error' : ''}`"
                         :aria-invalid="fieldErrors.description ? 'true' : undefined"
                         :disabled="isCreating"
@@ -190,7 +186,7 @@
                         rows="3"
                         :class="LIT_INPUT"
                         class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-                        placeholder="Warm and friendly, like a neighbourhood bakery. Soft greens, a cream background and rounded buttons."
+                        placeholder="Warm and friendly, with soft greens and rounded buttons."
                         aria-describedby="project-design-hint"
                         :disabled="isCreating"
                         @focus="focusedStep = 4"
@@ -321,7 +317,7 @@ const atProjectLimit = computed(() =>
   !usageStore.canCreateProject(projectStore.projects.length)
 )
 
-// Shared class lists. The opener is centred: the way back, then the title.
+// Shared class lists. The opener is centred, with the way back in its left corner.
 const OPENER = 'sl-opener !pb-[clamp(48px,6vw,80px)]'
 const FIELD_ERROR = 'text-[13px] leading-[1.5] text-sl-bad'
 const CREATE_FOOT = 'pm-studio__foot flex flex-wrap items-center gap-x-[1.25rem] gap-y-[0.75rem]'
@@ -425,6 +421,8 @@ const litField = (invalid?: string) => [
 // The name: the same field, one line high.
 const NAME_INPUT = 'block w-full rounded-[12px] bg-transparent px-4 py-[13px] text-[16px] font-medium leading-[1.4] text-sl-text [border:0] placeholder:font-normal placeholder:text-sl-placeholder focus:![outline:none]'
 // Starts at its `rows`, growing with the answer so a long one stays in view.
+// Phones that can't grow a field stay at `rows`, so an example has to fit in
+// them at phone width.
 const LIT_INPUT = 'block min-h-[72px] max-h-[18rem] w-full [field-sizing:content] rounded-[12px] bg-transparent px-4 py-[12px] text-[15px] leading-[1.6] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
 // The pinned preview: the app's own name and first sentence, in the look their
 // words describe (a quiet neutral app until they say something it can draw).
