@@ -86,9 +86,17 @@ export function refreshPicture(projectId: string | number): Promise<boolean> {
 const ASK_AGAIN_MS = 5000
 const MOST_ASKS = 12
 
-/** Ask for it, and keep asking while a newer one is being taken. Resolves at
- * the first answer. */
+let inWorkspace = ''
+
+/** The app open in the workspace, or ''. It is pictured when it is left. */
+export function setInWorkspace(projectId: string): void {
+  inWorkspace = projectId
+}
+
+/** Ask for it, and keep asking while a newer one is being taken, unless the app
+ * is being worked on. Resolves at the first answer. */
 export async function followPicture(projectId: string | number, asks = 1): Promise<void> {
+  if (String(projectId) === inWorkspace) return
   const mine = session
   const updating = await refreshPicture(projectId).catch(() => false)
   if (!updating || asks >= MOST_ASKS) return

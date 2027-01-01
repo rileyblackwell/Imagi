@@ -133,16 +133,6 @@ class PictureTests(AppPictureTestCase):
             self.assertTrue(app_pictures.ensure_current(self.project, ''))
             queue.assert_called_once()
 
-    def test_a_new_apps_first_picture_does_not_wait(self):
-        with patch.object(app_pictures, '_queue_after') as queue:
-            app_pictures.app_changed(self.project.pk)
-            self._take()
-            app_pictures.app_changed(self.project.pk)
-        self.assertEqual(
-            [call.args[0] for call in queue.call_args_list],
-            [app_pictures.FIRST_SETTLE_S, app_pictures.SETTLE_S],
-        )
-
     def test_waits_for_changes_to_stop_unless_someone_asks(self):
         self._take()
         self._write_commit(self.repo, 'page.txt', 'hi', 'a page')
@@ -156,7 +146,7 @@ class PictureTests(AppPictureTestCase):
             self.assertTrue(timer.finished.is_set())
 
     def test_a_burst_of_changes_takes_one_picture(self):
-        with patch.object(app_pictures, 'FIRST_SETTLE_S', 0.05), patch.object(app_pictures, '_queue') as queue:
+        with patch.object(app_pictures, 'SETTLE_S', 0.05), patch.object(app_pictures, '_queue') as queue:
             for _ in range(3):
                 app_pictures.app_changed(self.project.pk)
             app_pictures._timers[self.project.pk].join(2)

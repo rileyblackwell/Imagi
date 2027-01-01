@@ -2,12 +2,11 @@
 Pictures of people's apps, for the cards on the projects page.
 
 A picture is the app's home page on a desktop screen, as a visitor who just
-arrived sees it. The first is taken as soon as a new app's home page is up
-(app_changed). After that the owner's browser asks (ensure_current), and one is
-taken if the app has changed: as they leave its workspace, when a visit starts,
-and on the projects page. Nothing is taken while they work on it. Changes that
-land after they have left are pictured once they stop (SETTLE_S). app_version
-says which state of the app a picture shows.
+arrived sees it. The owner's browser asks for it (ensure_current) as they leave
+the app's workspace, when a visit starts, and on the projects page, and one is
+taken if the app is new or has changed. Nothing is taken while they work on it.
+Changes that land after they have left are pictured once they stop (app_changed).
+app_version says which state of the app a picture shows.
 
 Each picture uses a browser of its own with an empty profile, never the preview
 browser an agent may be working in. The app's dev servers are reused when they
@@ -46,8 +45,6 @@ PICTURE_SCALE = 0.625  # 800 by 500, sharp on a card at twice its size
 JPEG_QUALITY = 82
 # How long changes must have stopped before a picture nobody asked for is taken.
 SETTLE_S = 600
-# A new app's first picture doesn't wait for quiet.
-FIRST_SETTLE_S = 2
 # How long the page may take to show something.
 PAGE_TIMEOUT_S = 15
 # A picture that failed is tried again after these waits, and then left until
@@ -114,7 +111,7 @@ def app_version(project_path: str) -> str:
 def app_changed(project_id) -> None:
     """The app's own files changed: date the project, and take a new picture
     once the changes stop coming."""
-    from apps.Imagi.ProjectManager.models import Project, ProjectPicture
+    from apps.Imagi.ProjectManager.models import Project
 
     if not project_id:
         return
@@ -127,10 +124,9 @@ def app_changed(project_id) -> None:
 
     try:
         cache.delete(_failures_key(project_id))
-        first = not ProjectPicture.objects.filter(project_id=project_id).exists()
     except Exception:
-        first = False
-    _queue_after(FIRST_SETTLE_S if first else SETTLE_S, project_id)
+        logger.warning('Could not clear failures of project %s', project_id, exc_info=True)
+    _queue_after(SETTLE_S, project_id)
 
 
 def _queue_after(seconds, project_id) -> None:

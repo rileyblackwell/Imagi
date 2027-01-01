@@ -118,6 +118,7 @@ describe('having the projects page ready', () => {
     vi.useFakeTimers()
     getProjectPicture.mockReset().mockResolvedValueOnce({ image: null, version: '', updating: true }).mockResolvedValue(picture)
     const workspace = mount({ setup: () => page.usePictureOnLeaving(ref('30')), template: '<i/>' })
+    void page.followPicture(30) // as the list does for an app just created
     await vi.advanceTimersByTimeAsync(600_000)
     expect(getProjectPicture).not.toHaveBeenCalled()
     workspace.unmount()

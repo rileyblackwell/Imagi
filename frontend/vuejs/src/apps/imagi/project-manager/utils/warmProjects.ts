@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, watch, type Ref } from 'vue'
 import { useAuthStore } from '@/shared/stores/auth'
 import { useProjectStore } from '@/apps/imagi/build/stores/projectStore'
-import { followPicture, forgetPictures, keepPicturesOf, restorePictures } from './appPictures'
+import { followPicture, forgetPictures, keepPicturesOf, restorePictures, setInWorkspace } from './appPictures'
 import { FIRST_SHOWN, MORE_SHOWN, mostRecentFirst } from './projectOrder'
 
 /**
@@ -35,10 +35,12 @@ export function warmProjects(): void {
   }, { immediate: true })
 }
 
-/** Back out of an app's workspace: if the app has changed, have its picture
- * taken and fetched, so the projects page shows the app as it was left. */
+/** Back out of an app's workspace: if the app is new or has changed, have its
+ * picture taken and fetched, so the projects page shows it as it was left. */
 export function usePictureOnLeaving(projectId: Ref<string>): void {
+  watch(projectId, setInWorkspace, { immediate: true })
   onBeforeUnmount(() => {
+    setInWorkspace('')
     if (projectId.value) void followPicture(projectId.value)
   })
 }
