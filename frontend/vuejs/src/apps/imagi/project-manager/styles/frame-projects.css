@@ -106,13 +106,9 @@
   color: var(--sl-text);
 }
 
-/* Grey, so the one black button stands out */
 .projects-page .pm-create {
   display: grid;
   place-items: center;
-  padding: clamp(28px, 3.4vw, 44px) 20px;
-  background: var(--sl-chip-bg);
-  box-shadow: var(--sl-card-shadow);
 }
 
 .projects-page .create-note--limit {

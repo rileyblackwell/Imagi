@@ -9,7 +9,7 @@
 
   Design: the Frame look (shared/styles/frame.css, with this
   page's pieces in styles/frame-projects.css). The title is centred. Create new
-  app comes first, alone in a grey card, then "or", then the apps you have, with
+  app comes first, alone under it, then "or", then the apps you have, with
   how many and a search. Each app is a card with a picture of its home page and its own lit
   lower edge. The five edited last show first, and Load more brings in six at a
   time. Creating an app has its own page.
@@ -83,7 +83,7 @@
             <!-- Create a new app comes first -->
             <section class="sl-wrap pm-top">
               <h1 class="rise-item pm-title">Projects</h1>
-              <div class="rise-item pm-panel lit-box pm-create" style="animation-delay: 60ms">
+              <div class="rise-item pm-create" style="animation-delay: 60ms">
                 <p v-if="atProjectLimit" class="create-note--limit">
                   You're at your plan's project limit. Delete a project to make room for a new one.
                 </p>

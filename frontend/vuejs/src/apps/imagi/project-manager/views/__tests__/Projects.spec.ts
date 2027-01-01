@@ -104,11 +104,12 @@ describe('Projects (list)', () => {
     expect(wrapper.find('#project-name').exists()).toBe(false)
   })
 
-  it('puts Create new app first, alone in its card, then "or", then the apps there are', async () => {
+  it('puts Create new app first, with no card behind it, then "or", then the apps there are', async () => {
     store.projects = apps(2)
     const wrapper = mountPage()
     await flushPromises()
     expect(wrapper.find('.pm-create').text()).toBe('Create new app')
+    expect(wrapper.find('#create-new-app').element.closest('.pm-panel, .lit-box')).toBeNull()
     expect(wrapper.find('.pm-count').text()).toContain('2 apps')
     const html = wrapper.html()
     const order = ['id="create-new-app"', 'pm-or', 'id="project-search"', 'project-list'].map((part) => html.indexOf(part))
