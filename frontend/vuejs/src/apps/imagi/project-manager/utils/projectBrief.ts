@@ -235,6 +235,35 @@ export const previewTextFor = (description: string | undefined): string => {
   return first.length > PREVIEW_TEXT_MAX ? `${first.slice(0, PREVIEW_TEXT_MAX - 1).trimEnd()}…` : first
 }
 
+/** Enough of an opening to stand as "What is your app?" on its own. */
+const IDEA_DESCRIPTION_MIN = 20
+
+/**
+ * An idea typed into the home page's prompt, sorted into the create form's
+ * steps using only the person's own words: a name they gave ("called Little
+ * Loaf"), the opening sentence as what the app is, and everything after it as
+ * how it works. A one-sentence idea fills only what the app is.
+ */
+export function briefFromIdea(idea: string): { name: string; description: string; details: string } {
+  const text = idea.trim()
+  // Quoted, or a run of capitalised words; anything else is too easy to misread.
+  const named = text.match(
+    /\b(?:called|named)\s+(?:["“]([^"“”/\\\n]{1,60})["”]|([A-Z0-9][\w&'’-]*(?:[ ][A-Z0-9][\w&'’-]*)*))/,
+  )
+  const name = (named?.[1] ?? named?.[2] ?? '').trim()
+
+  // A sentence ends at a new line, or at . ! ? before a capital ("e.g. shoes" doesn't).
+  const ends = /\n+|[.!?]["”')]*\s+(?=["“'(]?[A-Z0-9])/g
+  for (let end = ends.exec(text); end; end = ends.exec(text)) {
+    const cut = end.index + end[0].length
+    const description = text.slice(0, cut).trim()
+    if (description.length >= IDEA_DESCRIPTION_MIN) {
+      return { name, description, details: text.slice(cut).trim() }
+    }
+  }
+  return { name, description: text, details: '' }
+}
+
 /**
  * The starter design as the text the build reads, one line per answer. Empty
  * when nothing was chosen, so the build picks a look itself.

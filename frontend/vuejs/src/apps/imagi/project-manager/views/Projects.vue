@@ -442,9 +442,9 @@ const confirmDelete = async (project: Project) => {
 onMounted(async () => {
   console.debug('Projects mounted')
 
-  // Opening Imagi always lands here (or on Connect your AI first). An idea
-  // typed into the home page's prompt waits in sessionStorage and fills the
-  // create form when they press Create new app, so nothing sends them on.
+  // Opening Imagi always lands here (or on Connect your AI first), and nothing
+  // sends them on. An idea typed into the home page's prompt goes straight to
+  // the create page instead (see the router's createPageRedirect).
   if (authStore.isAuthenticated) {
     void usageStore.fetchUsage()
     void aiAccounts.fetchConnected(true)

@@ -1,7 +1,8 @@
 <!--
   CreateProject.vue — the create-an-app page (/imagi/projects/new).
 
-  Reached from the Create new app button on Projects. It asks four things in
+  Reached from the Create new app button on Projects, or from a home page prompt
+  with an idea typed in, which fills in the steps it answers. It asks four things in
   order, as numbered steps on a hairline rail: what the app is called, what
   is it, how does it work, and how does it look (optional). A panel in a painted frame beside the steps keeps a live preview of
   the app pinned while it is described, with the ink Create app button under
@@ -307,6 +308,7 @@ import {
   designIsSet,
   composeDesignPreferences,
   previewTextFor,
+  briefFromIdea,
   schemeFor,
   type StarterDesign as StarterDesignValue,
 } from '../utils/projectBrief'
@@ -564,11 +566,18 @@ onMounted(async () => {
   if (!authStore.isAuthenticated) return
   void usageStore.fetchUsage()
   void aiAccounts.fetchConnected(true)
-  // An idea typed into the home page's prompt arrives here as the app
-  // description; the visitor only has to name it.
-  const idea = takePendingIdea()
-  if (idea && !newProjectDescription.value) newProjectDescription.value = idea
-  requestAnimationFrame(() => projectNameInput.value?.focus())
+  // An idea typed into the home page's prompt fills in the steps it answers,
+  // and the cursor lands on the first one still to do.
+  const brief = briefFromIdea(takePendingIdea())
+  newProjectName.value = brief.name
+  newProjectDescription.value = brief.description
+  newProjectDetails.value = brief.details
+  requestAnimationFrame(() => {
+    const first = !nameDone.value ? projectNameInput
+      : !descriptionDone.value ? projectDescriptionInput
+      : projectDetailsInput
+    first.value?.focus()
+  })
   if (projectStore.isAuthenticated !== authStore.isAuthenticated) {
     projectStore.setAuthenticated(authStore.isAuthenticated)
   }

@@ -21,6 +21,7 @@ vi.mock('@/apps/settings/services/api', async (importOriginal) => {
 })
 
 import AiSetup from '../AiSetup.vue'
+import { peekPendingIdea, savePendingIdea } from '@/apps/home/utils/pendingIdea'
 
 const CHATGPT = { provider: 'openai', name: 'ChatGPT', note: 'Uses your ChatGPT Plus or Pro plan.' }
 const ACCOUNTS = [{ ...CHATGPT, connected: false, available: true, plan_enabled: false, account_email: null }]
@@ -172,5 +173,14 @@ describe('AiSetup (connect your AI accounts)', () => {
     expect(sessionStorage.getItem('imagi:ai-setup-skipped:5')).toBe('true')
     expect(localStorage.getItem('imagi:ai-setup-skipped:5')).toBeNull()
     expect(push).toHaveBeenCalledWith({ name: 'projects' })
+  })
+
+  it('carries on to the create page when an idea from the home page is waiting', async () => {
+    savePendingIdea('A booking site for my barbershop')
+    const w = mountPage()
+    await flushPromises()
+    await w.find('#ai-setup-skip').trigger('click')
+    expect(push).toHaveBeenCalledWith({ name: 'project-create' })
+    expect(peekPendingIdea()).toBe('A booking site for my barbershop')
   })
 })

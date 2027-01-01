@@ -310,6 +310,20 @@ describe('CreateProject (Brief)', () => {
     await flushPromises()
     expect((wrapper.find('#project-description').element as HTMLTextAreaElement).value)
       .toBe('A booking site for my barbershop, for regulars and walk-ins.')
+    expect((wrapper.find('#project-name').element as HTMLInputElement).value).toBe('')
+    expect((wrapper.find('#project-details').element as HTMLTextAreaElement).value).toBe('')
+  })
+
+  it('sorts a longer idea into the name, what it is and how it works', async () => {
+    pendingIdea.value = 'A booking site called Sharp Cuts for my barbershop. Regulars pick a barber and a time. I see the day at a glance.'
+    const wrapper = mountPage()
+    await flushPromises()
+    expect((wrapper.find('#project-name').element as HTMLInputElement).value).toBe('Sharp Cuts')
+    expect((wrapper.find('#project-description').element as HTMLTextAreaElement).value)
+      .toBe('A booking site called Sharp Cuts for my barbershop.')
+    expect((wrapper.find('#project-details').element as HTMLTextAreaElement).value)
+      .toBe('Regulars pick a barber and a time. I see the day at a glance.')
+    expect(wrapper.findAll('.step.is-done')).toHaveLength(3)
   })
 
   it('swaps the create for a limit note once a limited plan is full', async () => {

@@ -3,7 +3,14 @@ import { mount, flushPromises } from '@vue/test-utils'
 
 const push = vi.fn()
 const auth = { isAuthenticated: false }
-vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
+vi.mock('vue-router', () => ({
+  useRouter: () => ({
+    push,
+    resolve: ({ name }: { name: string }) => ({
+      fullPath: name === 'project-create' ? '/imagi/projects/new' : '/imagi/projects',
+    }),
+  }),
+}))
 vi.mock('@/shared/stores/auth', () => ({ useAuthStore: () => auth }))
 
 import IdeaPrompt from '../IdeaPrompt.vue'
@@ -11,8 +18,8 @@ import { peekPendingIdea, savePendingIdea } from '@/apps/home/utils/pendingIdea'
 
 /**
  * The prompt replaces the home page's "Start building" button, so it has to do
- * everything the button did — get the visitor to the projects page, through
- * sign-in if needed — and also carry what they typed.
+ * everything the button did, and also open the create page with what they typed,
+ * through sign-in if needed.
  */
 describe('IdeaPrompt', () => {
   beforeEach(() => {
@@ -21,28 +28,37 @@ describe('IdeaPrompt', () => {
     auth.isAuthenticated = false
   })
 
-  it('sends signed-out visitors to sign in, then back to the projects page, with the idea kept', async () => {
+  it('sends signed-out visitors to sign in, then on to the create page, with the idea kept', async () => {
     const wrapper = mount(IdeaPrompt)
     await wrapper.find('textarea').setValue('A booking site for my dog-grooming studio')
     await wrapper.find('form').trigger('submit')
     expect(peekPendingIdea()).toBe('A booking site for my dog-grooming studio')
+    expect(push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/imagi/projects/new' } })
+  })
+
+  it('sends signed-out visitors who typed nothing to the projects page after sign-in', async () => {
+    const wrapper = mount(IdeaPrompt)
+    await wrapper.find('textarea').setValue('   ')
+    await wrapper.find('form').trigger('submit')
     expect(push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/imagi/projects' } })
   })
 
-  it('sends signed-in visitors straight to the projects page', async () => {
+  it('sends signed-in visitors straight to the create page with their idea', async () => {
     auth.isAuthenticated = true
     const wrapper = mount(IdeaPrompt)
     await wrapper.find('textarea').setValue('An online shop for hot sauce')
     await wrapper.find('textarea').trigger('keydown', { key: 'Enter' })
-    expect(push).toHaveBeenCalledWith({ name: 'projects' })
+    expect(peekPendingIdea()).toBe('An online shop for hot sauce')
+    expect(push).toHaveBeenCalledWith({ name: 'project-create' })
   })
 
-  it('still navigates when submitted empty, like the old button', async () => {
+  it('opens the projects page when submitted empty, like the old button', async () => {
+    auth.isAuthenticated = true
     savePendingIdea('stale idea')
     const wrapper = mount(IdeaPrompt)
     await wrapper.find('form').trigger('submit')
     expect(peekPendingIdea()).toBe('')
-    expect(push).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledWith({ name: 'projects' })
   })
 
   it('does not submit on Shift+Enter', async () => {
