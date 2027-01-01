@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import AuthLayout from '../AuthLayout.vue'
 
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ meta: { title: 'Welcome Back', subtitle: 'Sign in to continue' } })
+  useRoute: () => ({ meta: { title: 'Welcome back', subtitle: 'Sign in to continue' } })
 }))
 
 const stubs = {
@@ -25,8 +25,14 @@ describe('AuthLayout (Frame)', () => {
   it('keeps the form in one card, titled from the route', () => {
     const w = wrapper()
     expect(w.findAll('.auth-panel')).toHaveLength(1)
-    expect(w.find('.auth-panel h1').text()).toBe('Welcome Back')
+    expect(w.find('.auth-panel h1').text()).toBe('Welcome back')
     expect(w.find('.auth-panel .auth-sub').text()).toBe('Sign in to continue')
+  })
+
+  it('opens the card on the logo, the headline and one line', () => {
+    const head = wrapper().find('.auth-panel .auth-head')
+    expect(head.find('imagi-logo-stub').attributes('size')).toBe('lg')
+    expect(head.text()).toBe('Welcome backSign in to continue')
   })
 
   it('lights the card itself and paints nothing behind it', () => {
