@@ -44,15 +44,16 @@ describe('About (Frame)', () => {
     const text = wrapper().text()
     expect(text).toContain('When your app is ready, one click puts it online with its own link.')
     expect(text).toContain('You build with the AI subscription you already pay for')
+    expect(text).toContain('Coming later. You’ll be able to bring in an app')
     expect(text.toLowerCase()).not.toMatch(/coming soon|not live yet|aren’t available yet/)
   })
 
   it('keeps each section to three points, ending on what it costs', () => {
     const w = wrapper()
-    const lists = w.findAll('.fm-cols')
+    const lists = w.findAll('.fm-points')
     expect(lists.map((list) => list.findAll('li').length)).toEqual([3, 3, 3, 3, 3])
     expect(lists[0].findAll('h3').map((h) => h.text())).toEqual(['For everyone', 'Low cost to deploy', 'Open source'])
-    expect(lists[4].findAll('h3').map((h) => h.text())).toEqual(['Free', 'On your own plan', 'From $10 a month'])
+    expect(lists[4].findAll('h3').map((h) => h.text())).toEqual(['Free to build', 'AI on your own plan', 'Online from $10 a month'])
   })
 
   it('closes on the idea prompt, pointing at the docs', () => {
