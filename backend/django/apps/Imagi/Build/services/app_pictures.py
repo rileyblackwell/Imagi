@@ -252,12 +252,13 @@ def take_picture(project) -> bool:
             return False
         with _running_app(project) as app_url:
             image = shoot(app_url)
-        # The project may have been deleted while its picture was taken.
-        if not Project.objects.filter(pk=project.pk).exists():
-            return False
-        ProjectPicture.objects.update_or_create(
-            project=project, defaults={'image': image, 'version': version},
-        )
+            # The project may have been deleted while its picture was taken.
+            if not Project.objects.filter(pk=project.pk).exists():
+                return False
+            # Saved before its servers stop, which can take a while.
+            ProjectPicture.objects.update_or_create(
+                project=project, defaults={'image': image, 'version': version},
+            )
     logger.info('Took a picture of project %s (%s KB)', project.pk, len(image) // 1024)
     return True
 
