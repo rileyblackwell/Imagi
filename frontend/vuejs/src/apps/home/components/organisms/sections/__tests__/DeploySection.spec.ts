@@ -16,19 +16,20 @@ describe('DeploySection (step 02)', () => {
 
   it('names hosting, pricing and importing, with no prices yet', () => {
     const w = wrapper()
-    expect(w.findAll('.deploy-step__title').map((t) => t.text())).toEqual([
+    expect(w.findAll('.fm-points h3').map((t) => t.text())).toEqual([
       'Runs on Railway',
       'Free to build, pay to deploy',
       'Bring a project in'
     ])
     expect(w.text()).not.toMatch(/\$\d/)
+    expect(w.text()).toContain('Coming later. Import an app')
   })
 
-  it('shares one layout with Build: a centred head, a painted frame, then three columns', () => {
+  it('shares one layout with Build: a centred head, a painted frame, then three centred points', () => {
     const w = wrapper()
     expect(w.find('.fm-mid h2').exists()).toBe(true)
     expect(w.find('.fm-art').exists()).toBe(true)
-    expect(w.findAll('.fm-cols > li')).toHaveLength(3)
+    expect(w.findAll('.fm-points > li')).toHaveLength(3)
   })
 
   it('draws the app online as a frontend, a backend and Postgres, joined in that order', () => {

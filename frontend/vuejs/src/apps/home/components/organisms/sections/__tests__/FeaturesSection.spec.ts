@@ -20,7 +20,7 @@ describe('FeaturesSection (step 01, Build)', () => {
 
   it('has three short workspace cards with no lists', () => {
     const w = wrapper()
-    expect(w.findAll('.sl-card__title').map((t) => t.text())).toEqual([
+    expect(w.findAll('.fm-points h3').map((t) => t.text())).toEqual([
       'You stay in charge',
       'Work keeps going',
       'Imagi tests like a person'
@@ -45,10 +45,10 @@ describe('FeaturesSection (step 01, Build)', () => {
     expect(w.text()).not.toContain('Needs your answer')
   })
 
-  it('shares one layout with Deploy: a centred head, a painted frame, then three columns', () => {
+  it('shares one layout with Deploy: a centred head, a painted frame, then three centred points', () => {
     const w = wrapper()
     expect(w.find('.fm-mid h2').exists()).toBe(true)
     expect(w.find('.fm-art').exists()).toBe(true)
-    expect(w.findAll('.fm-cols > li')).toHaveLength(3)
+    expect(w.findAll('.fm-points > li')).toHaveLength(3)
   })
 })
