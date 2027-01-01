@@ -58,6 +58,16 @@ def child_env(**overrides):
     return env
 
 
+def browser_env(profile_dir):
+    """child_env for a Chromium: its home is its own profile.
+
+    The sandbox user has no home and can't write in the server's, where
+    Chromium puts its crash reporter's database and font cache. Without the
+    first it can die as it starts.
+    """
+    return child_env(HOME=profile_dir)
+
+
 @contextlib.contextmanager
 def npm_install_lock(frontend_path, timeout=NPM_INSTALL_TIMEOUT):
     """Serialize npm installs for one frontend across processes and threads.

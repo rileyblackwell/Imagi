@@ -47,7 +47,7 @@ from .preview_service import (
     BROWSER_PROFILE_SUFFIX,
     BROWSER_STATE_SUFFIX,
     PreviewService,
-    child_env,
+    browser_env,
     preview_start_lock,
     sidecar_stem,
 )
@@ -1106,7 +1106,7 @@ class BrowserPreviewService:
         with open(self.log_file, 'w') as log_fh:
             process = subprocess.Popen(
                 args, stdout=log_fh, stderr=subprocess.STDOUT,
-                env=child_env(),
+                env=browser_env(self.profile_dir),
                 **sandbox.child_privilege_kwargs(),
             )
 

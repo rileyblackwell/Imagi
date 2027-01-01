@@ -2,10 +2,11 @@
 Pictures of people's apps, for the cards on the projects page.
 
 A picture is the app's home page on a desktop screen, as a visitor who just
-arrived sees it. It is taken again when the app has changed: shortly after a
-thread's work lands (app_changed), or when the projects page asks for one that
-is missing or out of date (ensure_current). The project's git commit says which
-version of the app a picture shows.
+arrived sees it. The first is taken as soon as a new app's home page is up, and
+another each time the app has changed (app_changed). While the owner is on
+Imagi, their apps' missing or outdated ones are caught up (catch_up), so they
+are ready before the projects page opens, which asks too (ensure_current).
+app_version says which state of the app a picture shows.
 
 Each picture uses a browser of its own with an empty profile, never the preview
 browser an agent may be working in. The app's dev servers are reused when they
@@ -15,6 +16,7 @@ in each process, and a file lock keeps two processes off the same project.
 """
 
 import fcntl
+import hashlib
 import logging
 import os
 import shutil
@@ -34,7 +36,7 @@ from django.db import close_old_connections
 from django.utils import timezone
 
 from . import sandbox
-from .preview_service import PreviewService, child_env, sidecar_stem
+from .preview_service import PreviewService, browser_env, sidecar_stem
 
 logger = logging.getLogger(__name__)
 
@@ -43,10 +45,18 @@ PICTURE_SCALE = 0.625  # 800 by 500, sharp on a card at twice its size
 JPEG_QUALITY = 82
 # How long a burst of changes must be quiet before a picture is taken.
 SETTLE_S = 15
+# A new app's first picture doesn't wait for quiet.
+FIRST_SETTLE_S = 2
 # How long the page may take to show something.
 PAGE_TIMEOUT_S = 15
-# After a picture that failed, leave the project alone for this long.
-RETRY_AFTER_S = 120
+# A picture that failed is tried again after these waits, and then left until
+# the app changes or GIVE_UP_S has passed.
+RETRY_AFTER_S = (10, 30)
+GIVE_UP_S = 600
+# How many of an owner's apps catch_up looks at: the ones edited last, which the
+# projects page shows first, and then any with no picture at all.
+CATCH_UP_RECENT = 6
+CATCH_UP_MISSING = 12
 
 # Has the page drawn anything? Vite's error overlay is not the app.
 _DRAWN_JS = """(() => {
@@ -85,10 +95,29 @@ def head_commit(project_path: str) -> str:
     return result.stdout.strip() if result.returncode == 0 else ''
 
 
+def app_version(project_path: str) -> str:
+    """What the app looks like now: its commit, and a digest of the frontend's
+    changes not committed yet. A new app's home page is on screen before its
+    first commit, and so are a working thread's edits."""
+    head = head_commit(project_path)
+    if not head:
+        return ''
+    try:
+        diff = subprocess.run(
+            ['git', '--no-optional-locks', 'diff', 'HEAD', '--', 'frontend'],
+            cwd=project_path, capture_output=True, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return head
+    if diff.returncode != 0 or not diff.stdout:
+        return head
+    return f'{head}+{hashlib.sha256(diff.stdout).hexdigest()[:16]}'
+
+
 def app_changed(project_id) -> None:
     """The app's own files changed: date the project, and take a new picture
     once the changes stop coming."""
-    from apps.Imagi.ProjectManager.models import Project
+    from apps.Imagi.ProjectManager.models import Project, ProjectPicture
 
     if not project_id:
         return
@@ -99,6 +128,16 @@ def app_changed(project_id) -> None:
     if not enabled():
         return
 
+    try:
+        cache.delete(_failures_key(project_id))
+        first = not ProjectPicture.objects.filter(project_id=project_id).exists()
+    except Exception:
+        first = False
+    _queue_after(FIRST_SETTLE_S if first else SETTLE_S, project_id)
+
+
+def _queue_after(seconds, project_id) -> None:
+    """Queue a picture once this long has passed with no later call."""
     def due():
         with _lock:
             _timers.pop(project_id, None)
@@ -108,7 +147,7 @@ def app_changed(project_id) -> None:
         earlier = _timers.pop(project_id, None)
         if earlier is not None:
             earlier.cancel()
-        timer = threading.Timer(SETTLE_S, due)
+        timer = threading.Timer(seconds, due)
         timer.daemon = True
         _timers[project_id] = timer
         timer.start()
@@ -122,15 +161,44 @@ def ensure_current(project, version) -> bool:
     if project.generation_status in ('pending', 'generating'):
         # The home page isn't there yet. Its landing asks for the picture.
         return True
-    head = head_commit(project.project_path)
-    if not head or head == version or cache.get(_failed_key(project.pk)):
+    current = app_version(project.project_path)
+    if not current or current == version:
         return False
-    _queue(project.pk)
+    failures = cache.get(_failures_key(project.pk), 0)
+    if failures > len(RETRY_AFTER_S):
+        return False
+    if not failures:  # else its retry is already set
+        _queue(project.pk)
     return True
 
 
-def _failed_key(project_id) -> str:
-    return f'app-picture-failed:{project_id}'
+def catch_up(user) -> None:
+    """Ask for the pictures this owner's projects page would be missing."""
+    from apps.Imagi.ProjectManager.models import Project
+
+    if not enabled():
+        return
+
+    def run():
+        close_old_connections()
+        try:
+            mine = Project.objects.filter(user=user, is_active=True).order_by('-updated_at')
+            recent = list(mine.select_related('picture').defer('picture__image')[:CATCH_UP_RECENT])
+            seen = [project.pk for project in recent]
+            missing = list(mine.filter(picture=None).exclude(pk__in=seen)[:CATCH_UP_MISSING])
+            for project in recent + missing:
+                picture = getattr(project, 'picture', None)
+                ensure_current(project, picture.version if picture else '')
+        except Exception:
+            logger.warning('Could not catch up on pictures for user %s', user.pk, exc_info=True)
+        finally:
+            close_old_connections()
+
+    threading.Thread(target=run, name=f'app-pictures-{user.pk}', daemon=True).start()
+
+
+def _failures_key(project_id) -> str:
+    return f'app-picture-failures:{project_id}'
 
 
 def _queue(project_id) -> None:
@@ -153,9 +221,17 @@ def _run(project_id) -> None:
         project = Project.objects.select_related('user').filter(pk=project_id, is_active=True).first()
         if project is not None:
             take_picture(project)
+            cache.delete(_failures_key(project_id))
     except Exception as e:
-        cache.set(_failed_key(project_id), True, timeout=RETRY_AFTER_S)
-        logger.warning('No picture of project %s: %s', project_id, e)
+        failures = cache.get(_failures_key(project_id), 0) + 1
+        logger.warning('No picture of project %s (try %s): %s', project_id, failures, e)
+        if failures <= len(RETRY_AFTER_S):
+            wait = RETRY_AFTER_S[failures - 1]
+            # Outlives the wait, and not by much in case this process ends first
+            cache.set(_failures_key(project_id), failures, timeout=wait + 60)
+            _queue_after(wait, project_id)
+        else:
+            cache.set(_failures_key(project_id), failures, timeout=GIVE_UP_S)
     finally:
         close_old_connections()
 
@@ -171,17 +247,18 @@ def take_picture(project) -> bool:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             return False
-        version = head_commit(project.project_path)
+        version = app_version(project.project_path)
         if not version or ProjectPicture.objects.filter(project=project, version=version).exists():
             return False
         with _running_app(project) as app_url:
             image = shoot(app_url)
-        # The project may have been deleted while its picture was taken.
-        if not Project.objects.filter(pk=project.pk).exists():
-            return False
-        ProjectPicture.objects.update_or_create(
-            project=project, defaults={'image': image, 'version': version},
-        )
+            # The project may have been deleted while its picture was taken.
+            if not Project.objects.filter(pk=project.pk).exists():
+                return False
+            # Saved before its servers stop, which can take a while.
+            ProjectPicture.objects.update_or_create(
+                project=project, defaults={'image': image, 'version': version},
+            )
     logger.info('Took a picture of project %s (%s KB)', project.pk, len(image) // 1024)
     return True
 
@@ -262,6 +339,7 @@ def shoot(app_url: str) -> bytes:
     profile = tempfile.mkdtemp(prefix='imagi-picture-')
     sandbox.prepare_tree(profile)
     process = None
+    log = open(os.path.join(profile, 'imagi.log'), 'w+')
     try:
         # The same flags, stripped environment and user as the preview
         # browser (BrowserPreviewService._launch_chromium says why).
@@ -274,13 +352,14 @@ def shoot(app_url: str) -> bytes:
                 '--disable-gpu', '--disable-background-networking', '--mute-audio',
                 '--no-sandbox', 'about:blank',
             ],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            env=child_env(), **sandbox.child_privilege_kwargs(),
+            stdout=log, stderr=subprocess.STDOUT,
+            env=browser_env(profile), **sandbox.child_privilege_kwargs(),
         )
         return _shoot_page(_devtools_port(process, profile), app_url + '/')
     finally:
         if process is not None:
             _end(process)
+        log.close()
         shutil.rmtree(profile, ignore_errors=True)
 
 
@@ -290,7 +369,9 @@ def _devtools_port(process, profile) -> int:
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         if process.poll() is not None:
-            raise PictureError('the browser closed as it started')
+            with open(os.path.join(profile, 'imagi.log'), errors='replace') as f:
+                said = f.read()[-1500:].strip()
+            raise PictureError(f'the browser closed as it started ({process.returncode}): {said}')
         try:
             with open(path) as f:
                 return int(f.readline())

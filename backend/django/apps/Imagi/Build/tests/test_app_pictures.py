@@ -5,18 +5,20 @@ Taking the picture itself needs a browser and the app's dev servers, so shoot()
 and _running_app stand aside here.
 """
 
+import os
 from contextlib import nullcontext
 from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
 from apps.Imagi.Build.api.views import _apply_task_worktree
 from apps.Imagi.Build.models import AgentConversation
 from apps.Imagi.Build.services import app_pictures
+from apps.Imagi.Build.services.preview_service import browser_env
 from apps.Imagi.Build.services.version_control_service import (
     VersionControlService,
     task_worktree_path,
@@ -101,17 +103,79 @@ class PictureTests(AppPictureTestCase):
             self.assertTrue(app_pictures.ensure_current(self.project, ''))
         queue.assert_not_called()
 
-    def test_leaves_an_app_alone_for_a_while_after_a_picture_failed(self):
-        with patch.object(app_pictures, 'take_picture', side_effect=app_pictures.PictureError('blank')), \
-                patch.object(app_pictures, 'close_old_connections'):
-            app_pictures._run(self.project.pk)
+    def test_sees_a_home_page_that_is_not_committed_yet(self):
+        os.makedirs(os.path.join(self.repo, 'frontend'))
+        committed = self._write_commit(self.repo, 'frontend/home.tsx', 'starter', 'scaffold')
+        self.assertEqual(app_pictures.app_version(self.repo), committed)
+        with open(os.path.join(self.repo, 'frontend/home.tsx'), 'w') as f:
+            f.write('the real one')
+        changed = app_pictures.app_version(self.repo)
+        self.assertNotEqual(changed, committed)
+        self.assertLessEqual(len(changed), ProjectPicture._meta.get_field('version').max_length)
+
+    def test_tries_a_failed_picture_again_then_leaves_it_until_the_app_changes(self):
+        def fail():
+            with patch.object(app_pictures, 'take_picture', side_effect=app_pictures.PictureError('blank')), \
+                    patch.object(app_pictures, 'close_old_connections'), \
+                    patch.object(app_pictures, '_queue_after') as again:
+                app_pictures._run(self.project.pk)
+            return again.called
+
         with patch.object(app_pictures, '_queue') as queue:
+            self.assertTrue(fail())
+            self.assertTrue(app_pictures.ensure_current(self.project, ''))
+            self.assertTrue(fail())
+            self.assertFalse(fail())
             self.assertFalse(app_pictures.ensure_current(self.project, ''))
-        queue.assert_not_called()
+            queue.assert_not_called()
+            with patch.object(app_pictures, '_queue_after'):
+                app_pictures.app_changed(self.project.pk)
+            self.assertTrue(app_pictures.ensure_current(self.project, ''))
+            queue.assert_called_once()
+
+    def test_a_new_apps_first_picture_does_not_wait(self):
+        with patch.object(app_pictures, '_queue_after') as queue:
+            app_pictures.app_changed(self.project.pk)
+            self._take()
+            app_pictures.app_changed(self.project.pk)
+        self.assertEqual(
+            [call.args[0] for call in queue.call_args_list],
+            [app_pictures.FIRST_SETTLE_S, app_pictures.SETTLE_S],
+        )
+
+    def test_catches_up_on_what_the_projects_page_would_miss(self):
+        self._take()
+        bare = Project.objects.create(
+            user=self.user, name='No Picture', project_path=self.repo, generation_status='completed',
+        )
+        Project.objects.create(
+            user=User.objects.create_user('someone', password='pw123456'), name='Theirs',
+            project_path=self.repo, generation_status='completed',
+        )
+
+        class Now:
+            def __init__(self, target, **_kwargs):
+                self.start = target
+
+        with patch.object(app_pictures.threading, 'Thread', Now), \
+                patch.object(app_pictures, 'close_old_connections'), \
+                patch.object(app_pictures, '_queue') as queue:
+            app_pictures.catch_up(self.user)
+        queue.assert_called_once_with(bare.pk)
 
     def test_a_burst_of_changes_takes_one_picture(self):
-        with patch.object(app_pictures, 'SETTLE_S', 0.05), patch.object(app_pictures, '_queue') as queue:
+        with patch.object(app_pictures, 'FIRST_SETTLE_S', 0.05), patch.object(app_pictures, '_queue') as queue:
             for _ in range(3):
                 app_pictures.app_changed(self.project.pk)
             app_pictures._timers[self.project.pk].join(2)
         queue.assert_called_once_with(self.project.pk)
+
+
+class BrowserEnvTests(SimpleTestCase):
+    def test_a_browsers_home_is_its_own_profile(self):
+        """The sandbox user can't write in the server's home, and Chromium can
+        die as it starts when its home is closed to it."""
+        with patch.dict(os.environ, {'HOME': '/root', 'OPENAI_API_KEY': 'secret'}):
+            env = browser_env('/tmp/profile')
+        self.assertEqual(env['HOME'], '/tmp/profile')
+        self.assertNotIn('OPENAI_API_KEY', env)

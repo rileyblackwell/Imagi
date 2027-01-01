@@ -462,6 +462,7 @@ def _land_quick_home(project_id, project_name, project_path, home_landed, landed
     """
     from apps.Imagi.Build.services.codegen.prebuilt_apps.home import THEME_CSS
     from apps.Imagi.Build.services.codegen.prebuilt_apps.home_react import HOME_VIEW_TSX
+    from apps.Imagi.Build.services.app_pictures import app_changed
     from apps.Imagi.Build.services.version_control_service import canonical_repo_lock
     from ..models import Project
     from . import quick_home
@@ -514,6 +515,7 @@ def _land_quick_home(project_id, project_name, project_path, home_landed, landed
             generation_status='completed', last_generated_at=timezone.now(),
         )
         landed_at['quick'] = time.monotonic()
+        app_changed(project_id)
         timing_logger.info(
             "first build project=%s quick home up (hero words took %.1fs)",
             project_id, hero.get('_seconds', 0),
@@ -523,8 +525,8 @@ def _land_quick_home(project_id, project_name, project_path, home_landed, landed
         except Exception as e:
             logger.warning("Quick home page for project %s stays a hero: %s", project_id, e)
             return
-        if full is not hero:
-            put_up(full, lambda current: quick_home.QUICK_HOME_MARKER in current)
+        if full is not hero and put_up(full, lambda current: quick_home.QUICK_HOME_MARKER in current):
+            app_changed(project_id)
     except Exception:
         logger.exception("Could not put up the quick home page for project %s", project_id)
     finally:
@@ -1026,6 +1028,7 @@ def _land_page_early(project_id, project_path, context, path) -> bool:
     checked, it compiles, the app routers still export their routes, and the
     page still links to the auth pages). Returns whether it landed.
     """
+    from apps.Imagi.Build.services.app_pictures import app_changed
     from apps.Imagi.Build.services.frontend_integrity import (
         find_auth_link_problems,
         find_router_contract_problems,
@@ -1053,6 +1056,7 @@ def _land_page_early(project_id, project_path, context, path) -> bool:
     Project.objects.filter(pk=project_id).update(
         generation_status='completed', last_generated_at=timezone.now(),
     )
+    app_changed(project_id)
     logger.info("Initial AI build of project %s: home page landed at its write", project_id)
     return True
 
