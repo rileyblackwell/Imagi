@@ -78,10 +78,10 @@
             On your Projects page, choose <strong class="ink-strong">Create new app</strong>. The page that opens has
             four steps: <strong class="ink-strong">What's your app called?</strong>, <strong class="ink-strong">What is
             your app?</strong>, and, optionally, <strong class="ink-strong">How should it run?</strong> and
-            <strong class="ink-strong">How does it look?</strong>. What is your app? asks three short questions: what it
-            is and who it's for, what people can do in it, and what it keeps track of, like customers, orders or
-            bookings. Imagi turns your answers into the plan for your app, so the first needs at least 20
-            characters, and more detail helps. You can leave the last one blank. Under How should it run?, say roughly how many people will use it, how quickly it should update and
+            <strong class="ink-strong">How does it look?</strong>. Under What is your app?,
+            write in your own words who it's for, what people can do in it, and what it keeps track of, like customers,
+            orders or bookings. Imagi turns it into the plan for your app, so it needs at least 20 characters, and more
+            detail helps. Under How should it run?, say roughly how many people will use it, how quickly it should update and
             when it will be busy, so Imagi builds it to cope. Leave anything you don't know on Not sure. Under How does it look?,
             describe the look in your own words: a feeling, colours, a colour code, light or dark, or an app you like. A
             preview beside the steps shows your app's name and idea in that look as you type, a quick prototype before

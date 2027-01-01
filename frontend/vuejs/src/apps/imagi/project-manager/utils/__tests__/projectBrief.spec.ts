@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
   briefFromIdea,
-  composeDescription,
   composeRunNeeds,
   emptyRunNeeds,
   previewTextFor,
@@ -21,19 +20,10 @@ describe('projectBrief', () => {
 describe('briefFromIdea', () => {
   const DOGS = 'A booking site for my dog-grooming studio'
 
-  it.each([
-    ['', { name: '', idea: '', actions: '' }],
-    [`  ${DOGS} `, { name: '', idea: DOGS, actions: '' }],
-    // A short opener keeps the next sentence with it.
-    ['Hi there. I want a shop for hot sauce. People pay by card.',
-      { name: '', idea: 'Hi there. I want a shop for hot sauce.', actions: 'People pay by card.' }],
-    // Abbreviations and decimals don't end a sentence.
-    ['A shop for gear, e.g. shoes under $49.50 for runners',
-      { name: '', idea: 'A shop for gear, e.g. shoes under $49.50 for runners', actions: '' }],
-    [`${DOGS}\n- pick a time\n- pay a deposit`,
-      { name: '', idea: DOGS, actions: '- pick a time\n- pay a deposit' }],
-  ])('sorts %j into the steps', (idea, brief) => {
-    expect(briefFromIdea(idea)).toEqual(brief)
+  it('keeps the whole idea, trimmed, as what the app is', () => {
+    expect(briefFromIdea('')).toEqual({ name: '', description: '' })
+    const idea = `${DOGS}. People book online.\n- pick a time\n- pay a deposit`
+    expect(briefFromIdea(`  ${idea} `)).toEqual({ name: '', description: idea })
   })
 
   it.each([
@@ -55,15 +45,6 @@ describe('composeRunNeeds', () => {
   it('sends one line per answer', () => {
     expect(composeRunNeeds({ people: 'millions', speed: 'live', busy: '' })).toBe(
       'People using it: up to millions.\nSpeed: live, people see changes the moment they happen.',
-    )
-  })
-})
-
-describe('composeDescription', () => {
-  it('opens on the idea and labels the rest, leaving out what was not answered', () => {
-    expect(composeDescription({ idea: ' A bakery site. ', actions: '', records: '' })).toBe('A bakery site.')
-    expect(composeDescription({ idea: 'A bakery site.', actions: 'Order bread', records: 'Loaves, orders' })).toBe(
-      'A bakery site.\n\nWhat people can do:\nOrder bread\n\nWhat it keeps track of:\nLoaves, orders',
     )
   })
 })

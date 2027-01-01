@@ -39,9 +39,9 @@
           </div>
 
           <form id="create-project" novalidate @submit.prevent="createProject" @focusin="typing = isTextField($event.target)">
-            <!-- The page's title, under the way back to Projects. -->
+            <!-- The page's title, centred under the way back to Projects. -->
             <section :class="OPENER">
-              <div class="sl-wrap flex flex-col items-start gap-[14px]">
+              <div class="sl-wrap flex flex-col items-center gap-[14px] text-center">
                 <!-- Where this page sits: under Projects, with the way back. -->
                 <nav aria-label="Breadcrumb" class="rise-item create-crumbs">
                   <ol class="m-0 flex list-none items-center gap-2 p-0 text-[14px] text-sl-muted">
@@ -114,42 +114,36 @@
                       <svg v-if="stepDone[2].value" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                       <template v-else>02</template>
                     </span>
-                    <p :class="STEP_TITLE">What is your app?</p>
-                    <p :class="STEP_HINT">Plain words are fine. The more you say, the closer the first version.</p>
-                    <div class="grid gap-[1.1rem]">
-                      <div v-for="question in BASICS" :key="question.id">
-                        <label :class="QUESTION" :for="`project-${question.id}`">
-                          {{ question.label }}
-                          <span v-if="question.optional" class="font-normal text-sl-faint">Optional</span>
-                        </label>
-                        <div :class="litField(fieldErrors[question.id])">
-                          <textarea
-                            :id="`project-${question.id}`"
-                            v-model="newProjectBasics[question.id]"
-                            rows="2"
-                            :class="LIT_INPUT"
-                            class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-                            :placeholder="question.placeholder"
-                            :aria-describedby="[question.id === 'idea' && 'project-idea-meter', fieldErrors[question.id] && `project-${question.id}-error`].filter(Boolean).join(' ') || undefined"
-                            :aria-invalid="fieldErrors[question.id] ? 'true' : undefined"
-                            :disabled="isCreating"
-                            @focus="focusedStep = 2"
-                            @blur="focusedStep = null"
-                          ></textarea>
-                        </div>
-                        <div v-if="question.id === 'idea'" class="mt-[0.7rem] flex items-center gap-[0.85rem]">
-                          <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
-                            <span
-                              class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
-                              :class="ideaLeft ? 'bg-sl-text' : '[background:var(--day-meter)]'"
-                              :style="{ transform: `scaleX(${Math.min(1, ideaLength / MIN_IDEA_LENGTH)})` }"
-                            ></span>
-                          </span>
-                          <span id="project-idea-meter" class="whitespace-nowrap text-[13px]" :class="ideaLeft ? 'text-sl-muted' : 'font-semibold text-sl-text'" aria-live="polite">{{ ideaMeterLabel }}</span>
-                        </div>
-                        <p v-if="fieldErrors[question.id]" :id="`project-${question.id}-error`" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors[question.id] }}</p>
-                      </div>
+                    <label :class="STEP_TITLE" for="project-description">What is your app?</label>
+                    <p id="project-description-hint" :class="STEP_HINT">
+                      Your idea in plain words: who it&rsquo;s for, what people can do in it, and what it keeps track of.
+                    </p>
+                    <div :class="litField(fieldErrors.description)">
+                      <textarea
+                        id="project-description"
+                        v-model="newProjectDescription"
+                        rows="5"
+                        :class="LIT_INPUT"
+                        class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                        placeholder="A stock tracker for everyday investors. People add the stocks they own and how many shares, then see the total value, today&rsquo;s change and a chart for each one. It keeps track of stocks, shares and daily prices."
+                        :aria-describedby="`project-description-hint project-description-meter${fieldErrors.description ? ' project-description-error' : ''}`"
+                        :aria-invalid="fieldErrors.description ? 'true' : undefined"
+                        :disabled="isCreating"
+                        @focus="focusedStep = 2"
+                        @blur="focusedStep = null"
+                      ></textarea>
                     </div>
+                    <div class="mt-[0.7rem] flex items-center gap-[0.85rem]">
+                      <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
+                        <span
+                          class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
+                          :class="descriptionLeft ? 'bg-sl-text' : '[background:var(--day-meter)]'"
+                          :style="{ transform: `scaleX(${Math.min(1, descriptionLength / MIN_DESCRIPTION_LENGTH)})` }"
+                        ></span>
+                      </span>
+                      <span id="project-description-meter" class="whitespace-nowrap text-[13px]" :class="descriptionLeft ? 'text-sl-muted' : 'font-semibold text-sl-text'" aria-live="polite">{{ descriptionMeterLabel }}</span>
+                    </div>
+                    <p v-if="fieldErrors.description" id="project-description-error" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors.description }}</p>
                   </div>
 
                   <!-- 03 — How the app should run: its non-functional
@@ -287,11 +281,8 @@ import '../styles/frame-projects.css'
 import {
   previewTextFor,
   briefFromIdea,
-  composeDescription,
   composeRunNeeds,
-  emptyBasics,
   emptyRunNeeds,
-  type AppBasics,
   type RunNeeds as RunNeedsValue,
 } from '../utils/projectBrief'
 import { composeDesignPreferences, lookIsSeen, readLook } from '../utils/starterLook'
@@ -304,7 +295,7 @@ const { showNotification } = useNotification()
 
 // State
 const newProjectName = ref('')
-const newProjectBasics = ref<AppBasics>(emptyBasics())
+const newProjectDescription = ref('')
 // Optional: the look, in their own words. Nothing written is fine: the build
 // carries strong default design direction.
 const newProjectDesign = ref('')
@@ -313,37 +304,9 @@ const newProjectDesign = ref('')
 const newProjectRun = ref<RunNeedsValue>(emptyRunNeeds())
 const isCreating = ref(false)
 
-// "What is your app?" as three short questions, its functional requirements.
-// The first two need an answer, and the idea one long enough to start from.
-// Keep its minimum in sync with the backend (ProjectManager/api/serializers.py).
-const MIN_IDEA_LENGTH = 20
-const BASICS: {
-  id: keyof AppBasics
-  label: string
-  placeholder: string
-  missing: string
-  optional?: boolean
-}[] = [
-  {
-    id: 'idea',
-    label: 'What is it, and who is it for?',
-    placeholder: 'A stock tracker for everyday investors who don\u2019t read financial reports.',
-    missing: 'Say what your app is and who it\u2019s for.',
-  },
-  {
-    id: 'actions',
-    label: 'What can people do in it?',
-    placeholder: 'Add the stocks they own, see the total value and today\u2019s change, and open a chart for each one.',
-    missing: 'Say what people can do in your app.',
-  },
-  {
-    id: 'records',
-    label: 'What does it keep track of?',
-    placeholder: 'Stocks, how many shares each person owns, and daily prices.',
-    missing: '',
-    optional: true,
-  },
-]
+// "What is your app?" is one box, long enough to start from. Keep its minimum
+// in sync with the backend (ProjectManager/api/serializers.py).
+const MIN_DESCRIPTION_LENGTH = 20
 // The plan's project limit (Free has none today). Once the projects list has
 // loaded and the plan is full, the Create app button gives way to a note
 // instead of a create that the server would refuse. The server still enforces
@@ -358,7 +321,7 @@ const atProjectLimit = computed(() =>
   !usageStore.canCreateProject(projectStore.projects.length)
 )
 
-// Shared class lists. The opener is left-aligned: the way back, then the title.
+// Shared class lists. The opener is centred: the way back, then the title.
 const OPENER = 'sl-opener !pb-[clamp(48px,6vw,80px)]'
 const FIELD_ERROR = 'text-[13px] leading-[1.5] text-sl-bad'
 const CREATE_FOOT = 'pm-studio__foot flex flex-wrap items-center gap-x-[1.25rem] gap-y-[0.75rem]'
@@ -367,33 +330,29 @@ const CREATE_FOOT = 'pm-studio__foot flex flex-wrap items-center gap-x-[1.25rem]
 // the first Create app press; after that the messages follow what is typed and
 // clear as each field is fixed. A field the server refused (a name already in
 // use) keeps its reason until that field is edited.
-type Field = 'name' | keyof AppBasics
+type Field = 'name' | 'description'
 const FIELD_LABELS: Record<Field, string> = {
   name: 'App name',
-  idea: 'What is it, and who is it for?',
-  actions: 'What can people do in it?',
-  records: 'What does it keep track of?',
+  description: 'What is your app?',
 }
 const showErrors = ref(false)
 const serverErrors = ref<Partial<Record<Field, string>>>({})
 watch(newProjectName, () => { delete serverErrors.value.name })
-watch(newProjectBasics, () => { delete serverErrors.value.idea }, { deep: true })
+watch(newProjectDescription, () => { delete serverErrors.value.description })
 
-// How close the idea is to enough to build from.
-const ideaLength = computed(() => newProjectBasics.value.idea.trim().length)
-const ideaLeft = computed(() => Math.max(0, MIN_IDEA_LENGTH - ideaLength.value))
-const ideaMeterLabel = computed(() =>
-  !ideaLength.value ? `At least ${MIN_IDEA_LENGTH} characters`
-    : ideaLeft.value ? `${ideaLeft.value} more character${ideaLeft.value === 1 ? '' : 's'}`
+// How close the description is to enough to build from.
+const descriptionLength = computed(() => newProjectDescription.value.trim().length)
+const descriptionLeft = computed(() => Math.max(0, MIN_DESCRIPTION_LENGTH - descriptionLength.value))
+const descriptionMeterLabel = computed(() =>
+  !descriptionLength.value ? `At least ${MIN_DESCRIPTION_LENGTH} characters`
+    : descriptionLeft.value ? `${descriptionLeft.value} more character${descriptionLeft.value === 1 ? '' : 's'}`
       : 'Enough to start'
 )
 const clientErrors = computed<Partial<Record<Field, string>>>(() => {
   const errors: Partial<Record<Field, string>> = {}
   if (!newProjectName.value.trim()) errors.name = 'Give your app a name.'
-  for (const question of BASICS) {
-    if (!question.optional && !newProjectBasics.value[question.id].trim()) errors[question.id] = question.missing
-  }
-  if (!errors.idea && ideaLeft.value) errors.idea = `Say a little more about your app: ${ideaMeterLabel.value}.`
+  if (!descriptionLength.value) errors.description = 'Say what your app is and who it\u2019s for.'
+  else if (descriptionLeft.value) errors.description = `Say a little more about your app: ${descriptionMeterLabel.value}.`
   return errors
 })
 const fieldErrors = computed<Partial<Record<Field, string>>>(() => ({
@@ -414,16 +373,14 @@ const focusField = (field?: Field) => {
 // for the first). The current one is the field being typed
 // in, or else the first that still needs an answer.
 const nameDone = computed(() => Boolean(newProjectName.value.trim()))
-const basicsDone = computed(() =>
-  !ideaLeft.value && BASICS.every((q) => q.optional || newProjectBasics.value[q.id].trim())
-)
+const descriptionDone = computed(() => !descriptionLeft.value)
 const runDone = computed(() => Boolean(composeRunNeeds(newProjectRun.value)))
 const designDone = computed(() => Boolean(newProjectDesign.value.trim()))
 type Step = 1 | 2 | 3 | 4
 const focusedStep = ref<Step | null>(null)
 const currentStep = computed(() =>
   focusedStep.value ??
-    (!nameDone.value ? 1 : !basicsDone.value ? 2 : !runDone.value ? 3 : 4)
+    (!nameDone.value ? 1 : !descriptionDone.value ? 2 : !runDone.value ? 3 : 4)
 )
 // A step gets its check once the person has finished typing in it, not at the
 // first letter. A tap on an option checks it at once.
@@ -434,7 +391,7 @@ const doneTyping = (step: Step, answered: Ref<boolean>) =>
   computed(() => answered.value && !(typing.value && focusedStep.value === step))
 const stepDone = {
   1: doneTyping(1, nameDone),
-  2: doneTyping(2, basicsDone),
+  2: doneTyping(2, descriptionDone),
   3: doneTyping(3, runDone),
   4: doneTyping(4, designDone),
 } as const
@@ -467,8 +424,7 @@ const litField = (invalid?: string) => [
 ]
 // The name: the same field, one line high.
 const NAME_INPUT = 'block w-full rounded-[12px] bg-transparent px-4 py-[13px] text-[16px] font-medium leading-[1.4] text-sl-text [border:0] placeholder:font-normal placeholder:text-sl-placeholder focus:![outline:none]'
-const QUESTION = 'mb-[0.5rem] flex items-baseline gap-2 text-[13px] font-semibold text-sl-text'
-// Two lines to start, growing with the answer so a long one stays in view.
+// Starts at its `rows`, growing with the answer so a long one stays in view.
 const LIT_INPUT = 'block min-h-[72px] max-h-[18rem] w-full [field-sizing:content] rounded-[12px] bg-transparent px-4 py-[12px] text-[15px] leading-[1.6] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
 // The pinned preview: the app's own name and first sentence, in the look their
 // words describe (a quiet neutral app until they say something it can draw).
@@ -477,7 +433,7 @@ const lookNote = computed(() => {
   if (!designDone.value) return 'Imagi picks the look if you skip it'
   return lookIsSeen(look.value) ? '' : 'Imagi designs from your words when it builds'
 })
-const previewText = computed(() => previewTextFor(newProjectBasics.value.idea))
+const previewText = computed(() => previewTextFor(newProjectDescription.value))
 
 defineOptions({ name: 'CreateProject' })
 
@@ -507,7 +463,7 @@ async function createProject() {
     // Create a properly formatted project data object with name and description
     const projectData = {
       name: newProjectName.value.trim(),
-      description: composeDescription(newProjectBasics.value),
+      description: newProjectDescription.value.trim(),
       app_details: composeRunNeeds(newProjectRun.value), // Optional
       design_preferences: composeDesignPreferences(newProjectDesign.value), // Optional
     }
@@ -516,7 +472,7 @@ async function createProject() {
 
     // Clear the create form after successful creation
     newProjectName.value = ''
-    newProjectBasics.value = emptyBasics()
+    newProjectDescription.value = ''
     newProjectRun.value = emptyRunNeeds()
     newProjectDesign.value = ''
     showErrors.value = false
@@ -543,8 +499,7 @@ async function createProject() {
     // which would otherwise swap the projects for a load error.
     projectStore.clearError()
     if (error?.fieldErrors) {
-      const { description, ...others } = error.fieldErrors
-      serverErrors.value = { ...others, ...(description && { idea: description }) }
+      serverErrors.value = { ...error.fieldErrors }
       if (errorFields.value.length) focusField(errorFields.value[0])
     } else {
       showNotification({
@@ -565,13 +520,12 @@ onMounted(async () => {
   void usageStore.fetchUsage()
   void aiAccounts.fetchConnected(true)
   // An idea typed into the home page's prompt fills in the steps it answers,
-  // and the cursor lands on the name until there is one, then on the first question left.
+  // and the cursor lands on the name until there is one, then on what the app is.
   const brief = briefFromIdea(takePendingIdea())
   newProjectName.value = brief.name
-  newProjectBasics.value = { ...emptyBasics(), idea: brief.idea, actions: brief.actions }
+  newProjectDescription.value = brief.description
   requestAnimationFrame(() => {
-    const next = !nameDone.value ? 'name' : BASICS.find((q) => !newProjectBasics.value[q.id].trim())?.id
-    document.getElementById(`project-${next ?? 'idea'}`)?.focus()
+    document.getElementById(nameDone.value ? 'project-description' : 'project-name')?.focus()
   })
   if (projectStore.isAuthenticated !== authStore.isAuthenticated) {
     projectStore.setAuthenticated(authStore.isAuthenticated)
