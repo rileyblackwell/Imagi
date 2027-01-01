@@ -282,8 +282,8 @@
   margin-bottom: clamp(32px, 4vw, 56px);
 }
 
-/* What follows a frame or its columns starts well below them */
-.frame :is(.fm-figure, .fm-cols) + .fm-mid--sub {
+/* What follows a frame or its points starts well below them */
+.frame :is(.fm-figure, .fm-points) + .fm-mid--sub {
   margin-top: clamp(96px, 12vw, 176px);
 }
 
@@ -309,65 +309,8 @@
   color: var(--sl-text);
 }
 
-/* Text under a frame: three short columns, split by space */
-.frame .fm-cols {
-  display: grid;
-  gap: clamp(36px, 5vw, 72px);
-  margin: clamp(48px, 6vw, 88px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.frame .fm-mid + .fm-cols {
-  margin-top: 0;
-}
-
-@media (min-width: 880px) {
-  .frame .fm-cols {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* Four points: two by two, then four across */
-@media (min-width: 600px) {
-  .frame .fm-cols--4 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1080px) {
-  .frame .fm-cols--4 {
-    grid-template-columns: repeat(4, 1fr);
-    column-gap: 48px;
-  }
-}
-
-.frame .fm-cols h3 {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.frame .fm-cols .sl-card__title {
-  line-height: 1.2;
-}
-
-.frame .fm-cols p {
-  margin: 6px 0 0;
-  color: var(--sl-muted);
-  font-size: 16px;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-
-.frame .fm-cols .fm-label {
-  margin: 0 0 2px;
-  font-size: 14px;
-}
-
-/* Three centred points under a homepage frame, as wide as the frame (Build and
-   Deploy): large titles, split by space alone */
+/* Three centred points under a frame, or straight under a section head, as wide
+   as the frame (home and About): large titles, split by space alone */
 .frame .fm-points {
   display: grid;
   gap: 56px;
@@ -375,6 +318,10 @@
   padding: 0;
   list-style: none;
   text-align: center;
+}
+
+.frame .fm-mid + .fm-points {
+  margin-top: 0;
 }
 
 .frame .fm-points > li {

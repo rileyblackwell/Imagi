@@ -3,8 +3,8 @@
 
   Deeper than the homepage, lighter than the docs. It follows the homepage's
   order and layout (why Imagi, 01 Build, 02 Deploy) in its own words, with more
-  detail, then what it costs. Every section is a centred head and three short
-  columns; Build and Deploy add wide painted frames. Light and dark follow the
+  detail, then what it costs. Every section is a centred head and three large
+  centred points; Build and Deploy add wide painted frames. Light and dark follow the
   site theme.
 -->
 <template>
@@ -37,9 +37,9 @@
             </p>
           </div>
 
-          <ul class="fm-cols">
+          <ul class="fm-points">
             <li v-for="item in principles" :key="item.title">
-              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <h3>{{ item.title }}</h3>
               <p>{{ item.body }}</p>
             </li>
           </ul>
@@ -75,10 +75,9 @@
             :height="748"
           />
 
-          <ol class="fm-cols">
+          <ol class="fm-points">
             <li v-for="item in firstBuild" :key="item.title">
-              <p class="fm-label">{{ item.when }}</p>
-              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <h3>{{ item.title }}</h3>
               <p>{{ item.body }}</p>
             </li>
           </ol>
@@ -101,9 +100,9 @@
             :height="868"
           />
 
-          <ul class="fm-cols">
+          <ul class="fm-points">
             <li v-for="item in workspace" :key="item.title">
-              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <h3>{{ item.title }}</h3>
               <p>{{ item.body }}</p>
             </li>
           </ul>
@@ -126,10 +125,9 @@
             <DeployMap />
           </ArtFrame>
 
-          <ul class="fm-cols">
+          <ul class="fm-points">
             <li v-for="item in deploy" :key="item.title">
-              <p class="fm-label">{{ item.when }}</p>
-              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <h3>{{ item.title }}</h3>
               <p>{{ item.body }}</p>
             </li>
           </ul>
@@ -148,10 +146,9 @@
             </p>
           </div>
 
-          <ul class="fm-cols">
+          <ul class="fm-points">
             <li v-for="item in costs" :key="item.title">
-              <p class="fm-label">{{ item.when }}</p>
-              <h3 class="sl-card__title">{{ item.title }}</h3>
+              <h3>{{ item.title }}</h3>
               <p>{{ item.body }}</p>
             </li>
           </ul>
@@ -192,9 +189,9 @@ export default defineComponent({
     ]
 
     const firstBuild = [
-      { when: 'Right away', title: 'The home page', body: 'Your app opens with its home page on screen in about five seconds, and a fuller version follows moments later.' },
-      { when: 'Side by side', title: 'The rest of the pages', body: 'Imagi works out which other pages your app needs and builds them at the same time. Each one joins your app as it finishes.' },
-      { when: 'Built in', title: 'Secure sign-in', body: 'Sign-in and register pages come ready and tested, then get restyled to match your home page.' }
+      { title: 'The home page', body: 'Your app opens with its home page on screen in about five seconds, and a fuller version follows moments later.' },
+      { title: 'The rest of the pages', body: 'Imagi works out which other pages your app needs and builds them at the same time. Each one joins your app as it finishes.' },
+      { title: 'Secure sign-in', body: 'Sign-in and register pages come ready and tested, then get restyled to match your home page.' }
     ]
 
     const workspace = [
@@ -204,15 +201,15 @@ export default defineComponent({
     ]
 
     const deploy = [
-      { when: 'Hosting', title: 'Runs on Railway', body: 'Your site or app goes live on Railway, with the servers and database set up for you.' },
-      { when: 'Pricing', title: 'Free to build, pay to deploy', body: 'Building and connecting your AI accounts cost nothing. You only pay once your app is online.' },
-      { when: 'Later', title: 'Imports and mobile apps', body: 'You’ll be able to bring in an app you started with another tool, and build mobile apps the same way you build for the web.' }
+      { title: 'Runs on Railway', body: 'Your site or app goes live on Railway, with the servers and database set up for you.' },
+      { title: 'Free to build, pay to deploy', body: 'Building and connecting your AI accounts cost nothing. You only pay once your app is online.' },
+      { title: 'Imports and mobile apps', body: 'Coming later. You’ll be able to bring in an app you started with another tool, and build mobile apps the same way you build for the web.' }
     ]
 
     const costs = [
-      { when: 'Building', title: 'Free', body: 'Make as many projects as you like. No card needed.' },
-      { when: 'AI', title: 'On your own plan', body: 'Connect your ChatGPT plan and Imagi builds with it. Imagi never bills you for AI.' },
-      { when: 'Deploying', title: 'From $10 a month', body: 'The Hobby plan puts up to 3 apps online and includes $10 of compute a month to run them.' }
+      { title: 'Free to build', body: 'Make as many projects as you like. No card needed.' },
+      { title: 'AI on your own plan', body: 'Connect your ChatGPT plan and Imagi builds with it. Imagi never bills you for AI.' },
+      { title: 'Online from $10 a month', body: 'The Hobby plan puts up to 3 apps online and includes $10 of compute a month to run them.' }
     ]
 
     return { principles, firstBuild, workspace, deploy, costs }
