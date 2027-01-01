@@ -328,7 +328,9 @@ describe('CreateProject (Brief)', () => {
     await flushPromises()
     const back = wrapper.findAllComponents(RouterLinkStub).find((l) => l.attributes('id') === 'create-back')
     expect(back?.props('to')).toEqual({ name: 'projects' })
-    expect(wrapper.find('[aria-current="page"]').text()).toBe('New app')
+    expect(back?.attributes('aria-label')).toBe('Back to Projects')
+    expect(back?.classes()).toContain('btn--icon')
+    expect(wrapper.text()).not.toContain('New app')
     expect(wrapper.findAll('.step')[3].text()).toContain('How does it look?')
     // The list of projects lives on Projects, not here.
     expect(wrapper.find('.project-list').exists()).toBe(false)
