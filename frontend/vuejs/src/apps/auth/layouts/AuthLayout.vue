@@ -1,6 +1,7 @@
 <!-- Auth layout in the Frame look (shared/styles/frame.css):
      the form in one card on the plain page, with the lit lower edge
-     (shared/styles/lit-edge.css). The card's own rules live in
+     (shared/styles/lit-edge.css). The card opens on the logo, the headline and
+     one short line, all centred. The card's own rules live in
      apps/auth/styles/auth-frame.css. -->
 <template>
   <div class="frame auth-frame auth-root">
@@ -9,7 +10,7 @@
       <div class="auth-panel lit-box auth-rise">
         <div class="auth-head">
           <!-- ImagiLogo's root is a block, so it needs an inline-flex wrapper -->
-          <span class="inline-flex"><ImagiLogo size="md" to="/" /></span>
+          <span class="inline-flex"><ImagiLogo size="lg" to="/" /></span>
 
           <h1 class="auth-title">
             {{ route.meta.title }}
