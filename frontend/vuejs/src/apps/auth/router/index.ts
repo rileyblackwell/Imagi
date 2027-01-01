@@ -12,8 +12,8 @@ const routes: RouteRecordRaw[] = [
         meta: {
           requiresAuth: false,
           layout: 'auth',
-          title: 'Welcome Back',
-          subtitle: 'Sign in to continue building amazing applications',
+          title: 'Welcome back',
+          subtitle: 'Sign in to continue building',
           description: 'Sign in to your Imagi account to open your projects and continue building and running your business.',
           badge: 'Secure Login',
           mainText: 'Looking to create an account?',
@@ -28,8 +28,8 @@ const routes: RouteRecordRaw[] = [
         meta: {
           requiresAuth: false,
           layout: 'auth',
-          title: 'Create Account',
-          subtitle: 'Start building your next great idea with AI',
+          title: 'Create your account',
+          subtitle: 'Start building your next great idea',
           description: 'Create a free Imagi account with $20/week of AI usage to build your web app.',
           badge: 'Get Started',
           mainText: 'Already have an account?',
