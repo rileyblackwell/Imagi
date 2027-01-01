@@ -4,7 +4,7 @@
   It opens on creating a project: one short summary and the create form in a
   painted frame. Then the workspace that keeps the app growing: its
   screenshot and the three points in words. Deploy is laid out the same way:
-  a centred head, a painted frame, then three columns.
+  a centred head, a painted frame, then three large centred points.
 -->
 <template>
   <section class="fm-sec">
@@ -55,9 +55,9 @@
         caption="A real project: Fade &amp; Co Barbershop, a booking site built by a coordinator and its threads."
       />
 
-      <ul class="fm-cols">
+      <ul class="fm-points">
         <li v-for="feature in features" :key="feature.title">
-          <h3 class="sl-card__title">{{ feature.title }}</h3>
+          <h3>{{ feature.title }}</h3>
           <p>{{ feature.description }}</p>
         </li>
       </ul>
@@ -78,18 +78,15 @@ export default defineComponent({
       default: () => [
         {
           title: 'You stay in charge',
-          description: 'When something is yours to decide, the coordinator asks, and you answer in a tap.',
-          icon: 'chat'
+          description: 'When something is yours to decide, the coordinator asks, and you answer in a tap.'
         },
         {
           title: 'Work keeps going',
-          description: 'Threads keep building if you close the tab, and fix their own errors along the way.',
-          icon: 'teams'
+          description: 'Threads keep building if you close the tab, and fix their own errors along the way.'
         },
         {
           title: 'Imagi tests like a person',
-          description: 'It clicks and types through your app in its own browser to check its work.',
-          icon: 'design'
+          description: 'It clicks and types through your app in its own browser to check its work.'
         }
       ]
     }

@@ -366,15 +366,57 @@
   font-size: 14px;
 }
 
+/* Three centred points under a homepage frame, as wide as the frame (Build and
+   Deploy): large titles, split by space alone */
+.frame .fm-points {
+  display: grid;
+  gap: 56px;
+  margin: clamp(48px, 5.4vw, 80px) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.frame .fm-points > li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+
+.frame .fm-points h3 {
+  margin: 0;
+  font-size: clamp(25px, 2.1vw, 30px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.frame .fm-points p {
+  margin: 12px 0 0;
+  max-width: 36ch;
+  color: var(--sl-muted);
+  font-size: 18px;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+@media (min-width: 880px) {
+  .frame .fm-points {
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(40px, 5.2vw, 80px);
+  }
+}
+
 /* --- Painted frames --------------------------------------------------------- */
 
 .frame .fm-figure {
   margin: 0;
 }
 
-/* Frames run wider than the words around them */
+/* Frames, and the points under them, run wider than the words above */
 @media (min-width: 960px) {
-  .frame .fm-figure {
+  .frame :is(.fm-figure, .fm-points) {
     --wide: min(1360px, 100vw - 64px);
     width: var(--wide);
     margin-inline: calc(50% - var(--wide) / 2);

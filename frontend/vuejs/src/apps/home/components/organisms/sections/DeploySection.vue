@@ -4,7 +4,7 @@
   app online as a diagram, a frontend, a backend and Postgres; the three points
   underneath name where it's hosted, how it's paid for, and importing a
   project later. Prices live on the pricing page. It is laid out like Build:
-  a centred head, a painted frame, then three columns.
+  a centred head, a painted frame, then three large centred points.
 -->
 <template>
   <section id="deploy" class="fm-sec scroll-mt-14">
@@ -22,10 +22,9 @@
         <DeployMap />
       </ArtFrame>
 
-      <ul class="fm-cols">
+      <ul class="fm-points">
         <li v-for="item in plans" :key="item.title">
-          <span class="fm-label">{{ item.when }}</span>
-          <h3 class="deploy-step__title">{{ item.title }}</h3>
+          <h3>{{ item.title }}</h3>
           <p>{{ item.body }}</p>
         </li>
       </ul>
@@ -45,9 +44,9 @@ export default defineComponent({
     plans: {
       type: Array,
       default: () => [
-        { when: 'Hosting', title: 'Runs on Railway', body: 'Your site or app goes live on Railway, with the servers and database set up for you.' },
-        { when: 'Pricing', title: 'Free to build, pay to deploy', body: 'Building and connecting your AI accounts cost nothing. You only pay once your app is online.' },
-        { when: 'Later', title: 'Bring a project in', body: 'Started an app with another tool? Import it and keep building it here.' }
+        { title: 'Runs on Railway', body: 'Your site or app goes live on Railway, with the servers and database set up for you.' },
+        { title: 'Free to build, pay to deploy', body: 'Building and connecting your AI accounts cost nothing. You only pay once your app is online.' },
+        { title: 'Bring a project in', body: 'Coming later. Import an app you started with another tool and keep building it here.' }
       ]
     }
   }
