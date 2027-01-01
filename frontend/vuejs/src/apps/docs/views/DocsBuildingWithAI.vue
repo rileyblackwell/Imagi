@@ -82,12 +82,10 @@
             is and who it's for, what people can do in it, and what it keeps track of, like customers, orders or
             bookings. Imagi turns your answers into the plan for your app, so the first needs at least 20
             characters, and more detail helps. You can leave the last one blank. Under How should it run?, say roughly how many people will use it, how quickly it should update and
-            when it will be busy, so Imagi builds it to cope. Leave anything you don't know on Not sure. How does it look is your app's
-            starter design, with two dropdowns: <strong class="ink-strong">Style</strong> (such as Professional,
-            Friendly or Retro) and <strong class="ink-strong">Colours</strong> (light or dark schemes, or one built
-            around your own brand colour). Fonts and shapes come with the style. A preview beside the steps shows your
-            app's name and description in that look as you go, a quick prototype before the build makes the full app,
-            and you can add a note in your own words. Skip it and Imagi picks a look that fits. Then choose
+            when it will be busy, so Imagi builds it to cope. Leave anything you don't know on Not sure. Under How does it look?,
+            describe the look in your own words: a feeling, colours, a colour code, light or dark, or an app you like. A
+            preview beside the steps shows your app's name and idea in that look as you type, a quick prototype before
+            the build makes the full app from everything you wrote. Skip it and Imagi picks a look that fits. Then choose
             <strong class="ink-strong">Create app</strong>.
           </p>
           <div class="docs-note">

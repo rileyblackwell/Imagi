@@ -210,41 +210,6 @@
   color: var(--sl-muted);
 }
 
-/* --- Fields in the starter design ------------------------------------------ */
-
-.projects-page .pm-field {
-  display: block;
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--sl-line-strong);
-  border-radius: 12px;
-  background: var(--sl-surface);
-  color: var(--sl-text);
-  font-size: 14px;
-  line-height: 1.55;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.projects-page .pm-field::placeholder {
-  color: var(--sl-placeholder);
-}
-
-.projects-page .pm-field:hover:not(:disabled) {
-  border-color: var(--sl-muted);
-}
-
-.projects-page .pm-field:focus {
-  outline: none;
-  border-color: var(--sl-text);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-text) 7%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .projects-page .pm-field {
-    transition: none;
-  }
-}
-
 /* Phone: the panels sit a little closer to the edge, and Create app spans */
 @media (max-width: 560px) {
   .projects-page .pm-studio {
