@@ -38,7 +38,7 @@
             </div>
           </div>
 
-          <form id="create-project" novalidate @submit.prevent="createProject">
+          <form id="create-project" novalidate @submit.prevent="createProject" @focusin="typing = isTextField($event.target)">
             <!-- The page's title, under the way back to Projects. -->
             <section :class="OPENER">
               <div class="sl-wrap flex flex-col items-start gap-[14px]">
@@ -82,7 +82,7 @@
                   <!-- 01 — The app's name: a plain one-line field. -->
                   <div class="step" :class="[stepClass(1), stepRail(1), 'pb-[2.25rem]']">
                     <span class="step__node" :class="stepNode(1)" aria-hidden="true">
-                      <svg v-if="nameDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      <svg v-if="stepDone[1].value" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                       <template v-else>01</template>
                     </span>
                     <label :class="STEP_TITLE" for="project-name">What&rsquo;s your app called?</label>
@@ -90,7 +90,6 @@
                     <div class="app-name" :class="[litField(fieldErrors.name), { 'is-filled': nameDone, 'is-invalid': fieldErrors.name }]">
                       <input
                         id="project-name"
-                        ref="projectNameInput"
                         v-model="newProjectName"
                         type="text"
                         :class="NAME_INPUT"
@@ -112,44 +111,45 @@
                        build plans every page and the backend from. -->
                   <div class="step" :class="[stepClass(2), stepRail(2), 'pb-[2.25rem]']">
                     <span class="step__node" :class="stepNode(2)" aria-hidden="true">
-                      <svg v-if="descriptionDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      <svg v-if="stepDone[2].value" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                       <template v-else>02</template>
                     </span>
-                    <label :class="STEP_TITLE" for="project-description">What is your app?</label>
-                    <p id="project-description-hint" :class="STEP_HINT">
-                      Your idea in plain words: who it&rsquo;s for, what people can do in it, and what it
-                      keeps track of, like customers, orders or bookings.
-                    </p>
-                    <div :class="litField(fieldErrors.description)">
-                      <textarea
-                        id="project-description"
-                        ref="projectDescriptionInput"
-                        v-model="newProjectDescription"
-                        rows="6"
-                        :class="LIT_INPUT"
-                        class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-                        placeholder="A stock tracker for everyday investors. People add the stocks they own and how many shares, then see the total value, today's change and a chart for each one. It keeps track of stocks, shares and daily prices."
-                        :aria-describedby="`project-description-hint project-description-meter${fieldErrors.description ? ' project-description-error' : ''}`"
-                        :aria-invalid="fieldErrors.description ? 'true' : undefined"
-                        :disabled="isCreating"
-                        @focus="focusedStep = 2"
-                        @blur="focusedStep = null"
-                      ></textarea>
+                    <p :class="STEP_TITLE">What is your app?</p>
+                    <p :class="STEP_HINT">Plain words are fine. The more you say, the closer the first version.</p>
+                    <div class="grid gap-[1.1rem]">
+                      <div v-for="question in BASICS" :key="question.id">
+                        <label :class="QUESTION" :for="`project-${question.id}`">
+                          {{ question.label }}
+                          <span v-if="question.optional" class="font-normal text-sl-faint">Optional</span>
+                        </label>
+                        <div :class="litField(fieldErrors[question.id])">
+                          <textarea
+                            :id="`project-${question.id}`"
+                            v-model="newProjectBasics[question.id]"
+                            rows="2"
+                            :class="LIT_INPUT"
+                            class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                            :placeholder="question.placeholder"
+                            :aria-describedby="[question.id === 'idea' && 'project-idea-meter', fieldErrors[question.id] && `project-${question.id}-error`].filter(Boolean).join(' ') || undefined"
+                            :aria-invalid="fieldErrors[question.id] ? 'true' : undefined"
+                            :disabled="isCreating"
+                            @focus="focusedStep = 2"
+                            @blur="focusedStep = null"
+                          ></textarea>
+                        </div>
+                        <div v-if="question.id === 'idea'" class="mt-[0.7rem] flex items-center gap-[0.85rem]">
+                          <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
+                            <span
+                              class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
+                              :class="ideaLeft ? 'bg-sl-text' : '[background:var(--day-meter)]'"
+                              :style="{ transform: `scaleX(${Math.min(1, ideaLength / MIN_IDEA_LENGTH)})` }"
+                            ></span>
+                          </span>
+                          <span id="project-idea-meter" class="whitespace-nowrap text-[13px]" :class="ideaLeft ? 'text-sl-muted' : 'font-semibold text-sl-text'" aria-live="polite">{{ ideaMeterLabel }}</span>
+                        </div>
+                        <p v-if="fieldErrors[question.id]" :id="`project-${question.id}-error`" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors[question.id] }}</p>
+                      </div>
                     </div>
-                    <div class="mt-[0.85rem] flex items-center gap-[0.85rem]">
-                      <span class="relative h-[3px] flex-1 overflow-hidden rounded-[3px] bg-sl-line" aria-hidden="true">
-                        <span
-                          class="absolute inset-0 origin-[left_center] [transition:transform_0.3s_ease,background-color_0.3s_ease] motion-reduce:[transition:none]"
-                          :class="descriptionDone ? '[background:var(--day-meter)]' : 'bg-sl-text'"
-                          :style="{ transform: `scaleX(${descriptionProgress})` }"
-                        ></span>
-                      </span>
-                      <span id="project-description-meter" class="meter__label" :class="meterLabelClass(descriptionDone)" aria-live="polite">
-                        <svg v-if="descriptionDone" class="h-[0.85rem] w-[0.85rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                        {{ descriptionMeterLabel }}
-                      </span>
-                    </div>
-                    <p v-if="fieldErrors.description" id="project-description-error" class="field-error mt-[0.6rem]" :class="FIELD_ERROR">{{ fieldErrors.description }}</p>
                   </div>
 
                   <!-- 03 — How the app should run: its non-functional
@@ -157,7 +157,7 @@
                        people often don't know yet. -->
                   <div class="step" :class="[stepClass(3), stepRail(3), 'pb-[2.25rem]']">
                     <span class="step__node" :class="stepNode(3)" aria-hidden="true">
-                      <svg v-if="runDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      <svg v-if="stepDone[3].value" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                       <template v-else>03</template>
                     </span>
                     <p :class="STEP_TITLE">
@@ -179,7 +179,7 @@
                        Its large preview is the pinned one beside the steps. -->
                   <div class="step" :class="[stepClass(4), stepRail(4), 'pb-0 before:hidden']">
                     <span class="step__node" :class="stepNode(4)" aria-hidden="true">
-                      <svg v-if="designDone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      <svg v-if="stepDone[4].value" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                       <template v-else>04</template>
                     </span>
                     <p :class="STEP_TITLE">
@@ -198,7 +198,7 @@
                     <StarterDesign
                       v-model="newProjectDesign"
                       :app-name="newProjectName.trim()"
-                      :app-description="newProjectDescription.trim()"
+                      :app-description="newProjectBasics.idea.trim()"
                       :disabled="isCreating"
                       hide-preview
                       compact
@@ -274,7 +274,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { DefaultLayout } from '@/shared/layouts'
 import { useProjectStore } from '@/apps/imagi/build/stores/projectStore'
@@ -294,9 +294,12 @@ import {
   composeDesignPreferences,
   previewTextFor,
   briefFromIdea,
+  composeDescription,
   composeRunNeeds,
+  emptyBasics,
   emptyRunNeeds,
   schemeFor,
+  type AppBasics,
   type RunNeeds as RunNeedsValue,
   type StarterDesign as StarterDesignValue,
 } from '../utils/projectBrief'
@@ -309,7 +312,7 @@ const { showNotification } = useNotification()
 
 // State
 const newProjectName = ref('')
-const newProjectDescription = ref('')
+const newProjectBasics = ref<AppBasics>(emptyBasics())
 // Optional: the starter design (style, colours, fonts, theme, notes). Nothing
 // chosen is fine — the build carries strong default design direction.
 const newProjectDesign = ref<StarterDesignValue>(emptyDesign())
@@ -317,12 +320,38 @@ const newProjectDesign = ref<StarterDesignValue>(emptyDesign())
 // busy). Sent as `app_details`.
 const newProjectRun = ref<RunNeedsValue>(emptyRunNeeds())
 const isCreating = ref(false)
-const projectNameInput = ref<HTMLInputElement | null>(null)
-const projectDescriptionInput = ref<HTMLTextAreaElement | null>(null)
 
-// The description seeds the initial AI build, so require enough signal to work with. Keep MIN_DESCRIPTION_LENGTH in sync with
-// the backend (ProjectManager/api/serializers.py).
-const MIN_DESCRIPTION_LENGTH = 20
+// "What is your app?" as three short questions, its functional requirements.
+// The first two need an answer, and the idea one long enough to start from.
+// Keep its minimum in sync with the backend (ProjectManager/api/serializers.py).
+const MIN_IDEA_LENGTH = 20
+const BASICS: {
+  id: keyof AppBasics
+  label: string
+  placeholder: string
+  missing: string
+  optional?: boolean
+}[] = [
+  {
+    id: 'idea',
+    label: 'What is it, and who is it for?',
+    placeholder: 'A stock tracker for everyday investors who don\u2019t read financial reports.',
+    missing: 'Say what your app is and who it\u2019s for.',
+  },
+  {
+    id: 'actions',
+    label: 'What can people do in it?',
+    placeholder: 'Add the stocks they own, see the total value and today\u2019s change, and open a chart for each one.',
+    missing: 'Say what people can do in your app.',
+  },
+  {
+    id: 'records',
+    label: 'What does it keep track of?',
+    placeholder: 'Stocks, how many shares each person owns, and daily prices.',
+    missing: '',
+    optional: true,
+  },
+]
 // The plan's project limit (Free has none today). Once the projects list has
 // loaded and the plan is full, the Create app button gives way to a note
 // instead of a create that the server would refuse. The server still enforces
@@ -346,30 +375,33 @@ const CREATE_FOOT = 'pm-studio__foot flex flex-wrap items-center gap-x-[1.25rem]
 // the first Create app press; after that the messages follow what is typed and
 // clear as each field is fixed. A field the server refused (a name already in
 // use) keeps its reason until that field is edited.
-type Field = 'name' | 'description'
+type Field = 'name' | keyof AppBasics
 const FIELD_LABELS: Record<Field, string> = {
   name: 'App name',
-  description: 'What is your app?',
+  idea: 'What is it, and who is it for?',
+  actions: 'What can people do in it?',
+  records: 'What does it keep track of?',
 }
 const showErrors = ref(false)
 const serverErrors = ref<Partial<Record<Field, string>>>({})
 watch(newProjectName, () => { delete serverErrors.value.name })
-watch(newProjectDescription, () => { delete serverErrors.value.description })
+watch(newProjectBasics, () => { delete serverErrors.value.idea }, { deep: true })
 
-const missingText = (length: number, min: number, empty: string, short: string) => {
-  if (!length) return empty
-  if (length < min) return `${short} (at least ${min} characters, ${min - length} to go).`
-  return ''
-}
+// How close the idea is to enough to build from.
+const ideaLength = computed(() => newProjectBasics.value.idea.trim().length)
+const ideaLeft = computed(() => Math.max(0, MIN_IDEA_LENGTH - ideaLength.value))
+const ideaMeterLabel = computed(() =>
+  !ideaLength.value ? `At least ${MIN_IDEA_LENGTH} characters`
+    : ideaLeft.value ? `${ideaLeft.value} more character${ideaLeft.value === 1 ? '' : 's'}`
+      : 'Enough to start'
+)
 const clientErrors = computed<Partial<Record<Field, string>>>(() => {
   const errors: Partial<Record<Field, string>> = {}
   if (!newProjectName.value.trim()) errors.name = 'Give your app a name.'
-  const description = missingText(
-    newProjectDescription.value.trim().length, MIN_DESCRIPTION_LENGTH,
-    'Say what your app is, who it\u2019s for and what people can do in it.',
-    'Add a little more about what people can do in your app',
-  )
-  if (description) errors.description = description
+  for (const question of BASICS) {
+    if (!question.optional && !newProjectBasics.value[question.id].trim()) errors[question.id] = question.missing
+  }
+  if (!errors.idea && ideaLeft.value) errors.idea = `Say a little more about your app: ${ideaMeterLabel.value}.`
   return errors
 })
 const fieldErrors = computed<Partial<Record<Field, string>>>(() => ({
@@ -381,10 +413,7 @@ const errorFields = computed(() =>
 )
 const focusField = (field?: Field) => {
   if (!field) return
-  const input = {
-    name: projectNameInput,
-    description: projectDescriptionInput,
-  }[field].value
+  const input = document.getElementById(`project-${field}`)
   input?.focus()
   input?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
 }
@@ -393,17 +422,30 @@ const focusField = (field?: Field) => {
 // for the first). The current one is the field being typed
 // in, or else the first that still needs an answer.
 const nameDone = computed(() => Boolean(newProjectName.value.trim()))
-const descriptionLength = computed(() => newProjectDescription.value.trim().length)
-const descriptionDone = computed(() => descriptionLength.value >= MIN_DESCRIPTION_LENGTH)
+const basicsDone = computed(() =>
+  !ideaLeft.value && BASICS.every((q) => q.optional || newProjectBasics.value[q.id].trim())
+)
 const runDone = computed(() => Boolean(composeRunNeeds(newProjectRun.value)))
 const designDone = computed(() => designIsSet(newProjectDesign.value))
 type Step = 1 | 2 | 3 | 4
 const focusedStep = ref<Step | null>(null)
 const currentStep = computed(() =>
   focusedStep.value ??
-    (!nameDone.value ? 1 : !descriptionDone.value ? 2 : !runDone.value ? 3 : 4)
+    (!nameDone.value ? 1 : !basicsDone.value ? 2 : !runDone.value ? 3 : 4)
 )
-const stepDone = { 1: nameDone, 2: descriptionDone, 3: runDone, 4: designDone } as const
+// A step gets its check once the person has finished typing in it, not at the
+// first letter. A tap on an option checks it at once.
+const typing = ref(false)
+const isTextField = (el: EventTarget | null) =>
+  el instanceof HTMLElement && el.matches('textarea, input:not([type="color"])')
+const doneTyping = (step: Step, answered: Ref<boolean>) =>
+  computed(() => answered.value && !(typing.value && focusedStep.value === step))
+const stepDone = {
+  1: doneTyping(1, nameDone),
+  2: doneTyping(2, basicsDone),
+  3: doneTyping(3, runDone),
+  4: doneTyping(4, designDone),
+} as const
 const stepClass = (step: Step) => ({
   'is-done': stepDone[step].value,
   'is-current': currentStep.value === step,
@@ -433,27 +475,13 @@ const litField = (invalid?: string) => [
 ]
 // The name: the same field, one line high.
 const NAME_INPUT = 'block w-full rounded-[12px] bg-transparent px-4 py-[13px] text-[16px] font-medium leading-[1.4] text-sl-text [border:0] placeholder:font-normal placeholder:text-sl-placeholder focus:![outline:none]'
-const LIT_INPUT = 'block min-h-[7.5rem] w-full rounded-[12px] bg-transparent px-4 py-[14px] text-[15px] leading-[1.6] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
-// How close an answer is to enough to build from.
-const meterLabelClass = (done: boolean) => [
-  'inline-flex items-center gap-[0.35rem] whitespace-nowrap text-[13px]',
-  done ? 'font-semibold text-sl-text' : 'text-sl-muted',
-]
-const descriptionProgress = computed(() =>
-  Math.min(1, descriptionLength.value / MIN_DESCRIPTION_LENGTH)
-)
-const meterLabel = (length: number, min: number) => {
-  if (length >= min) return 'Enough to start'
-  if (!length) return `At least ${min} characters`
-  const left = min - length
-  return `${left} more character${left === 1 ? '' : 's'}`
-}
-const descriptionMeterLabel = computed(() => meterLabel(descriptionLength.value, MIN_DESCRIPTION_LENGTH))
-
+const QUESTION = 'mb-[0.5rem] flex items-baseline gap-2 text-[13px] font-semibold text-sl-text'
+// Two lines to start, growing with the answer so a long one stays in view.
+const LIT_INPUT = 'block min-h-[72px] max-h-[18rem] w-full [field-sizing:content] rounded-[12px] bg-transparent px-4 py-[12px] text-[15px] leading-[1.6] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
 // The pinned preview: the app's own name and first sentence, in the picked
 // style and colours (a quiet neutral app until something is picked).
 const previewScheme = computed(() => schemeFor(newProjectDesign.value))
-const previewText = computed(() => previewTextFor(newProjectDescription.value))
+const previewText = computed(() => previewTextFor(newProjectBasics.value.idea))
 
 defineOptions({ name: 'CreateProject' })
 
@@ -483,7 +511,7 @@ async function createProject() {
     // Create a properly formatted project data object with name and description
     const projectData = {
       name: newProjectName.value.trim(),
-      description: newProjectDescription.value.trim(), // Use the description value
+      description: composeDescription(newProjectBasics.value),
       app_details: composeRunNeeds(newProjectRun.value), // Optional
       design_preferences: composeDesignPreferences(newProjectDesign.value), // Optional
     }
@@ -492,7 +520,7 @@ async function createProject() {
 
     // Clear the create form after successful creation
     newProjectName.value = ''
-    newProjectDescription.value = ''
+    newProjectBasics.value = emptyBasics()
     newProjectRun.value = emptyRunNeeds()
     newProjectDesign.value = emptyDesign()
     showErrors.value = false
@@ -519,7 +547,8 @@ async function createProject() {
     // which would otherwise swap the projects for a load error.
     projectStore.clearError()
     if (error?.fieldErrors) {
-      serverErrors.value = { ...error.fieldErrors }
+      const { description, ...others } = error.fieldErrors
+      serverErrors.value = { ...others, ...(description && { idea: description }) }
       if (errorFields.value.length) focusField(errorFields.value[0])
     } else {
       showNotification({
@@ -540,13 +569,13 @@ onMounted(async () => {
   void usageStore.fetchUsage()
   void aiAccounts.fetchConnected(true)
   // An idea typed into the home page's prompt fills in the steps it answers,
-  // and the cursor lands on the name until there is one, then on the idea.
+  // and the cursor lands on the name until there is one, then on the first question left.
   const brief = briefFromIdea(takePendingIdea())
   newProjectName.value = brief.name
-  newProjectDescription.value = brief.description
+  newProjectBasics.value = { ...emptyBasics(), idea: brief.idea, actions: brief.actions }
   requestAnimationFrame(() => {
-    const first = nameDone.value ? projectDescriptionInput : projectNameInput
-    first.value?.focus()
+    const next = !nameDone.value ? 'name' : BASICS.find((q) => !newProjectBasics.value[q.id].trim())?.id
+    document.getElementById(`project-${next ?? 'idea'}`)?.focus()
   })
   if (projectStore.isAuthenticated !== authStore.isAuthenticated) {
     projectStore.setAuthenticated(authStore.isAuthenticated)

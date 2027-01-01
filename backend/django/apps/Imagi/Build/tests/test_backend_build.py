@@ -45,6 +45,10 @@ class BackendBuildTests(TransactionTestCase):
         self.assertIn('Busy times: sudden rushes.', brief)
         for page in PAGE_BRIEFS:
             self.assertIn(page.route, brief)
+        # Each answer to how many people leads to different requirements.
+        for people in ('For one person', 'For hundreds', 'For millions'):
+            self.assertIn(people, brief)
+        self.assertNotIn('For millions', backend_build_service.build_backend_brief('Crumb & Co', 'A bakery.'))
         self.assertIn('/api/v1/', brief)
         self.assertIn('check_backend', brief)
         self.assertIn("Don't change the pages", brief)

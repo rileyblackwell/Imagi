@@ -3,8 +3,7 @@
   non-functional requirements, for people who have never heard the term.
 
   Three questions (how many people, how quickly it updates, when it's busy),
-  each a Switch that starts on "Not sure", then a box for anything else it has
-  to get right. The questions and what each answer tells the build live in
+  each a Switch that starts on "Not sure". The questions and what each answer tells the build live in
   utils/projectBrief.ts (RUN_QUESTIONS, composeRunNeeds).
 -->
 <template>
@@ -25,24 +24,10 @@
         >{{ option.label }}</button>
       </div>
     </div>
-
-    <div class="grid gap-[0.5rem]">
-      <label :class="LABEL" for="project-run-notes">Anything else it has to get right?</label>
-      <textarea
-        id="project-run-notes"
-        :value="modelValue.notes"
-        rows="2"
-        class="pm-field resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-        placeholder="Each person's stocks stay private. Most people will use it on their phone."
-        :disabled="disabled"
-        @input="set('notes', ($event.target as HTMLTextAreaElement).value)"
-      ></textarea>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import '../../../styles/frame-projects.css'
 import { NOT_SURE, RUN_QUESTIONS, type RunNeeds, type RunQuestion } from '../../../utils/projectBrief'
 
 const props = defineProps<{ modelValue: RunNeeds; disabled?: boolean }>()

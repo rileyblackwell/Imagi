@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
-import { reactive, ref } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
 
 const push = vi.fn()
 vi.mock('vue-router', () => ({
@@ -66,6 +66,11 @@ const mountPage = (options: { attachTo?: HTMLElement } = {}) =>
   })
 
 const DESCRIPTION = 'Neighbourhood sourdough bakery taking weekend pre-orders.'
+const ACTIONS = 'Order bread for Saturday.'
+const answerBasics = async (wrapper: ReturnType<typeof mountPage>) => {
+  await wrapper.find('#project-idea').setValue(DESCRIPTION)
+  await wrapper.find('#project-actions').setValue(ACTIONS)
+}
 const pick = (wrapper: ReturnType<typeof mountPage>, question: string, answer: string) =>
   wrapper.findAll(`[aria-labelledby="run-${question}"] [role="radio"]`)
     .find((b) => b.text() === answer)!.trigger('click')
@@ -92,7 +97,6 @@ describe('CreateProject (Brief)', () => {
     expect(steps).toHaveLength(4)
     expect(steps[0].classes()).toContain('is-current')
     expect(wrapper.findAll('.step.is-done')).toHaveLength(0)
-    expect(wrapper.find('.meter__label').text()).toBe('At least 20 characters')
     // The button stays pressable so it can say what is missing.
     expect(wrapper.find('.create-submit').attributes('disabled')).toBeUndefined()
     expect(wrapper.find('.field-error').exists()).toBe(false)
@@ -125,8 +129,14 @@ describe('CreateProject (Brief)', () => {
     const wrapper = mountPage()
     await flushPromises()
     expect(wrapper.find('h1').text()).toBe('Create an app')
-    expect(wrapper.find('label[for="project-description"]').text()).toBe('What is your app?')
-    expect(wrapper.find('#project-description-hint').text()).toContain('what people can do in it')
+    // Two or three short questions in each section, never more.
+    const basics = wrapper.findAll('.step')[1]
+    expect(basics.text()).toContain('What is your app?')
+    expect(basics.findAll('label').map((l) => l.text().replace(/\s+/g, ' '))).toEqual([
+      'What is it, and who is it for?', 'What can people do in it?', 'What does it keep track of? Optional',
+    ])
+    expect(wrapper.findAll('.step')[2].findAll('[role="radiogroup"]')).toHaveLength(3)
+    expect(wrapper.findAll('.step')[2].find('textarea').exists()).toBe(false)
     expect(wrapper.findAll('.step')[2].text()).toContain('How should it run?')
     expect(wrapper.findAll('.step')[2].text()).toContain('Optional')
     expect(wrapper.find('.create-submit').text()).toBe('Create app')
@@ -140,11 +150,9 @@ describe('CreateProject (Brief)', () => {
     expect(wrapper.findAll('.step')[0].classes()).toContain('is-done')
     expect(wrapper.findAll('.step')[1].classes()).toContain('is-current')
 
-    await wrapper.find('#project-description').setValue('Sourdough bakery')
-    expect(wrapper.find('#project-description-meter').text()).toBe('4 more characters')
-
-    await wrapper.find('#project-description').setValue(DESCRIPTION)
-    expect(wrapper.find('#project-description-meter').text()).toBe('Enough to start')
+    await wrapper.find('#project-idea').setValue(DESCRIPTION)
+    expect(wrapper.findAll('.step')[1].classes()).not.toContain('is-done')
+    await wrapper.find('#project-actions').setValue(ACTIONS)
     expect(wrapper.findAll('.step')[1].classes()).toContain('is-done')
     expect(wrapper.findAll('.step')[2].classes()).toContain('is-current')
 
@@ -155,14 +163,44 @@ describe('CreateProject (Brief)', () => {
     expect(wrapper.findAll('.step')[2].classes()).not.toContain('is-done')
   })
 
+  it('checks a typed step once the person is done typing in it', async () => {
+    const wrapper = mountPage({ attachTo: document.body })
+    const step = (n: number) => wrapper.findAll('.step')[n - 1].classes()
+    const focusOn = async (w: { element: Element }, how: 'focus' | 'blur') => {
+      ;(w.element as HTMLElement)[how]()
+      await nextTick()
+    }
+    const name = wrapper.find('#project-name')
+    await focusOn(name, 'focus')
+    await name.setValue('L')
+    expect(step(1)).not.toContain('is-done')
+    await focusOn(name, 'blur')
+    expect(step(1)).toContain('is-done')
+
+    await wrapper.find('#project-idea').setValue(DESCRIPTION)
+    const actions = wrapper.find('#project-actions')
+    await focusOn(actions, 'focus')
+    await actions.setValue('Order')
+    expect(step(2)).not.toContain('is-done')
+    await focusOn(actions, 'blur')
+    expect(step(2)).toContain('is-done')
+
+    // A tap isn't typing, so it checks at once, with the focus still there.
+    const hundreds = wrapper.findAll('[role="radio"]').find((b) => b.text() === 'Hundreds')!
+    await focusOn(hundreds, 'focus')
+    await hundreds.trigger('click')
+    expect(step(3)).toContain('is-done')
+    wrapper.unmount()
+  })
+
   it('sends every answer, trimmed, and opens the new project', async () => {
     store.createProject.mockResolvedValue({ id: 9, name: 'Little Loaf' })
     const wrapper = mountPage()
     await wrapper.find('#project-name').setValue('  Little Loaf ')
-    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await answerBasics(wrapper)
+    await wrapper.find('#project-records').setValue(' Loaves and orders ')
     await pick(wrapper, 'people', 'Hundreds')
     await pick(wrapper, 'busy', 'In sudden rushes')
-    await wrapper.find('#project-run-notes').setValue(' Orders stay private. ')
     await wrapper.find('.note-btn').trigger('click')
     await wrapper.find('#project-design').setValue('Warm and minimal')
     // The button sits inside the form, under the pinned preview.
@@ -171,8 +209,8 @@ describe('CreateProject (Brief)', () => {
     await flushPromises()
     expect(store.createProject).toHaveBeenCalledWith({
       name: 'Little Loaf',
-      description: DESCRIPTION,
-      app_details: 'People using it: hundreds.\nBusy times: sudden rushes, with many people at once.\nAlso: Orders stay private.',
+      description: `${DESCRIPTION}\n\nWhat people can do:\n${ACTIONS}\n\nWhat it keeps track of:\nLoaves and orders`,
+      app_details: 'People using it: hundreds.\nBusy times: sudden rushes, with many people at once.',
       design_preferences: 'Warm and minimal',
     })
     expect(push).toHaveBeenCalledWith({ name: 'builder-workspace', params: { projectName: 'little-loaf' } })
@@ -182,7 +220,7 @@ describe('CreateProject (Brief)', () => {
     store.createProject.mockResolvedValue({ id: 9, name: 'Little Loaf' })
     const wrapper = mountPage()
     await wrapper.find('#project-name').setValue('Little Loaf')
-    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await answerBasics(wrapper)
     await wrapper.find('form#create-project').trigger('submit')
     await flushPromises()
     expect(store.createProject.mock.calls[0][0].app_details).toBe('')
@@ -191,7 +229,7 @@ describe('CreateProject (Brief)', () => {
   it('answers how it should run from the keyboard', async () => {
     const wrapper = mountPage({ attachTo: document.body })
     const radios = () => wrapper.findAll('[aria-labelledby="run-people"] [role="radio"]')
-    expect(radios().map((r) => r.attributes('tabindex'))).toEqual(['0', '-1', '-1', '-1', '-1'])
+    expect(radios().map((r) => r.attributes('tabindex'))).toEqual(['0', '-1', '-1', '-1'])
     await radios()[0].trigger('keydown', { key: 'ArrowRight' })
     expect(radios()[1].attributes('aria-checked')).toBe('true')
     expect(document.activeElement).toBe(radios()[1].element)
@@ -206,27 +244,32 @@ describe('CreateProject (Brief)', () => {
     await flushPromises()
     expect(store.createProject).not.toHaveBeenCalled()
     expect(wrapper.find('#project-name-error').text()).toBe('Give your app a name.')
-    expect(wrapper.find('#project-description-error').text()).toContain('Say what your app is')
+    expect(wrapper.find('#project-idea-error').text()).toBe('Say what your app is and who it\u2019s for.')
+    expect(wrapper.find('#project-actions-error').text()).toBe('Say what people can do in your app.')
     expect(wrapper.find('#project-name').attributes('aria-invalid')).toBe('true')
     expect(wrapper.find('#project-name').attributes('aria-describedby')).toContain('project-name-error')
     // Under the button, the list of what to fix, and focus on the first.
     expect(wrapper.find('.create-errors').attributes('role')).toBe('alert')
     expect(wrapper.findAll('.create-errors__link').map((b) => b.text()))
-      .toEqual(['App name', 'What is your app?'])
+      .toEqual(['App name', 'What is it, and who is it for?', 'What can people do in it?'])
     expect(document.activeElement?.id).toBe('project-name')
-    await wrapper.findAll('.create-errors__link')[1].trigger('click')
-    expect(document.activeElement?.id).toBe('project-description')
+    await wrapper.findAll('.create-errors__link')[2].trigger('click')
+    expect(document.activeElement?.id).toBe('project-actions')
     wrapper.unmount()
   })
 
-  it('clears each message as its field is fixed, and says how much a short answer needs', async () => {
+  it('clears each message as its field is fixed, and says how much more the idea needs', async () => {
     const wrapper = mountPage()
     await wrapper.find('form#create-project').trigger('submit')
     await wrapper.find('#project-name').setValue('Little Loaf')
     expect(wrapper.find('#project-name-error').exists()).toBe(false)
-    await wrapper.find('#project-description').setValue('Sourdough bakery')
-    expect(wrapper.find('#project-description-error').text()).toContain('at least 20 characters, 4 to go')
-    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    // Only the idea has a length to reach; a word will do for the rest.
+    await wrapper.find('#project-idea').setValue('Sourdough bakery')
+    expect(wrapper.find('#project-idea-meter').text()).toBe('4 more characters')
+    expect(wrapper.find('#project-idea-error').text()).toBe('Say a little more about your app: 4 more characters.')
+    await wrapper.find('#project-actions').setValue('Order')
+    expect(wrapper.find('#project-actions-error').exists()).toBe(false)
+    await answerBasics(wrapper)
     expect(wrapper.find('.field-error').exists()).toBe(false)
     expect(wrapper.find('.create-errors').exists()).toBe(false)
   })
@@ -237,7 +280,7 @@ describe('CreateProject (Brief)', () => {
     }))
     const wrapper = mountPage()
     await wrapper.find('#project-name').setValue('Little Loaf')
-    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await answerBasics(wrapper)
     await wrapper.find('form#create-project').trigger('submit')
     await flushPromises()
     expect(wrapper.find('#project-name-error').text()).toBe('A project with this name already exists.')
@@ -257,7 +300,7 @@ describe('CreateProject (Brief)', () => {
     expect(wrapper.find('.design .preview').exists()).toBe(false)
 
     await wrapper.find('#project-name').setValue('Little Loaf')
-    await wrapper.find('#project-description').setValue('A pre-order site for my bakery. Customers pick loaves for Saturday.')
+    await wrapper.find('#project-idea').setValue('A pre-order site for my bakery. Customers pick loaves for Saturday.')
     expect(pinned().find('.pv-title').text()).toBe('Little Loaf')
     expect(pinned().find('.pv-text').text()).toBe('A pre-order site for my bakery.')
 
@@ -285,7 +328,7 @@ describe('CreateProject (Brief)', () => {
     expect(colour().value).toBe('forest')
 
     await wrapper.find('#project-name').setValue('Little Loaf')
-    await wrapper.find('#project-description').setValue(DESCRIPTION)
+    await answerBasics(wrapper)
     await wrapper.find('form#create-project').trigger('submit')
     await flushPromises()
     expect(store.createProject.mock.calls[0][0].design_preferences).toBe([
@@ -322,18 +365,20 @@ describe('CreateProject (Brief)', () => {
     pendingIdea.value = 'A booking site for my barbershop, for regulars and walk-ins.'
     const wrapper = mountPage()
     await flushPromises()
-    expect((wrapper.find('#project-description').element as HTMLTextAreaElement).value)
+    expect((wrapper.find('#project-idea').element as HTMLTextAreaElement).value)
       .toBe('A booking site for my barbershop, for regulars and walk-ins.')
     expect((wrapper.find('#project-name').element as HTMLInputElement).value).toBe('')
   })
 
-  it('reads the name from a longer idea and keeps the whole of it as what the app is', async () => {
+  it('sorts a longer idea into the name, what it is and what people can do', async () => {
     pendingIdea.value = 'A booking site called Sharp Cuts for my barbershop. Regulars pick a barber and a time. I see the day at a glance.'
     const wrapper = mountPage()
     await flushPromises()
     expect((wrapper.find('#project-name').element as HTMLInputElement).value).toBe('Sharp Cuts')
-    expect((wrapper.find('#project-description').element as HTMLTextAreaElement).value)
-      .toBe('A booking site called Sharp Cuts for my barbershop. Regulars pick a barber and a time. I see the day at a glance.')
+    expect((wrapper.find('#project-idea').element as HTMLTextAreaElement).value)
+      .toBe('A booking site called Sharp Cuts for my barbershop.')
+    expect((wrapper.find('#project-actions').element as HTMLTextAreaElement).value)
+      .toBe('Regulars pick a barber and a time. I see the day at a glance.')
     expect(wrapper.findAll('.step.is-done')).toHaveLength(2)
   })
 

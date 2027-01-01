@@ -236,19 +236,57 @@ export const previewTextFor = (description: string | undefined): string => {
   return first.length > PREVIEW_TEXT_MAX ? `${first.slice(0, PREVIEW_TEXT_MAX - 1).trimEnd()}…` : first
 }
 
+/** Enough of an opening to stand as the idea on its own. */
+const IDEA_DESCRIPTION_MIN = 20
+
 /**
  * An idea typed into the home page's prompt, sorted into the create form's
  * steps using only the person's own words: a name they gave ("called Little
- * Loaf"), and the whole idea as what the app is. How it should run is asked on
- * the form, since few people open with it.
+ * Loaf"), the opening sentence as what it is, and everything after it as what
+ * people can do in it. A one-sentence idea fills only the first.
  */
-export function briefFromIdea(idea: string): { name: string; description: string } {
-  const description = idea.trim()
+export function briefFromIdea(typed: string): { name: string; idea: string; actions: string } {
+  const text = typed.trim()
   // Quoted, or a run of capitalised words; anything else is too easy to misread.
-  const named = description.match(
+  const named = text.match(
     /\b(?:called|named)\s+(?:["“]([^"“”/\\\n]{1,60})["”]|([A-Z0-9][\w&'’-]*(?:[ ][A-Z0-9][\w&'’-]*)*))/,
   )
-  return { name: (named?.[1] ?? named?.[2] ?? '').trim(), description }
+  const name = (named?.[1] ?? named?.[2] ?? '').trim()
+
+  // A sentence ends at a new line, or at . ! ? before a capital ("e.g. shoes" doesn't).
+  const ends = /\n+|[.!?]["”')]*\s+(?=["“'(]?[A-Z0-9])/g
+  for (let end = ends.exec(text); end; end = ends.exec(text)) {
+    const cut = end.index + end[0].length
+    const idea = text.slice(0, cut).trim()
+    if (idea.length >= IDEA_DESCRIPTION_MIN) {
+      return { name, idea, actions: text.slice(cut).trim() }
+    }
+  }
+  return { name, idea: text, actions: '' }
+}
+
+// --- What is your app? --------------------------------------------------------
+//
+// The app's functional requirements as three short questions: the idea and who
+// it is for, what people do in it, and what it keeps track of. Sent together as
+// `description`, which the first build plans every page and the backend from.
+
+export interface AppBasics {
+  idea: string
+  actions: string
+  records: string
+}
+
+export const emptyBasics = (): AppBasics => ({ idea: '', actions: '', records: '' })
+
+/** The idea first, so the app's one-line summary elsewhere starts with it. */
+export function composeDescription(basics: AppBasics): string {
+  const sections = [
+    basics.idea.trim(),
+    basics.actions.trim() && `What people can do:\n${basics.actions.trim()}`,
+    basics.records.trim() && `What it keeps track of:\n${basics.records.trim()}`,
+  ]
+  return sections.filter(Boolean).join('\n\n')
 }
 
 // --- How should it run? ------------------------------------------------------
@@ -279,9 +317,9 @@ export const RUN_QUESTIONS: RunQuestion[] = [
     label: 'How many people will use it?',
     options: [
       { id: 'me', label: 'Just me', brief: 'People using it: just the owner.' },
-      { id: 'dozens', label: 'Dozens', brief: 'People using it: dozens.' },
+      // Orders of magnitude: dozens and hundreds ask the same of an app.
       { id: 'hundreds', label: 'Hundreds', brief: 'People using it: hundreds.' },
-      { id: 'thousands', label: 'Thousands', brief: 'People using it: thousands or more.' },
+      { id: 'millions', label: 'Millions', brief: 'People using it: up to millions.' },
     ],
   },
   {
@@ -303,21 +341,18 @@ export const RUN_QUESTIONS: RunQuestion[] = [
   },
 ]
 
-export type RunNeeds = Record<RunQuestion['id'], string> & { notes: string }
+export type RunNeeds = Record<RunQuestion['id'], string>
 
 export const emptyRunNeeds = (): RunNeeds => ({
-  people: NOT_SURE, speed: NOT_SURE, busy: NOT_SURE, notes: '',
+  people: NOT_SURE, speed: NOT_SURE, busy: NOT_SURE,
 })
 
 /** How the app should run as the text the build reads, one line per answer.
  *  Empty when nothing was answered, so the build decides. */
 export function composeRunNeeds(needs: RunNeeds): string {
-  const lines = RUN_QUESTIONS.flatMap(
+  return RUN_QUESTIONS.flatMap(
     (q) => q.options.find((o) => o.id === needs[q.id])?.brief ?? [],
-  )
-  const notes = needs.notes.trim()
-  if (notes) lines.push(lines.length ? `Also: ${notes}` : notes)
-  return lines.join('\n')
+  ).join('\n')
 }
 
 /**
