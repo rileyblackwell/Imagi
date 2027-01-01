@@ -2277,6 +2277,15 @@ class ProjectPictureTests(APITestCase):
         self.assertEqual(resp['Content-Type'], 'image/jpeg')
         self.assertEqual(resp.content, b'\xff\xd8jpeg')
         self.assertEqual(resp['X-Picture-Updating'], '0')
+        self.assertEqual(resp['X-Picture-Version'], 'abc')
+
+    def test_sends_no_picture_the_browser_already_has(self):
+        self._picture()
+        resp = self.client.get(self.url, {'have': 'abc'})
+        self.assertEqual(resp.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(resp['X-Picture-Version'], 'abc')
+        resp = self.client.get(self.url, {'have': 'older'})
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertIn('private', resp['Cache-Control'])
 
     def test_says_when_there_is_none_yet_and_one_is_on_its_way(self):

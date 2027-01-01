@@ -2,11 +2,10 @@
   ProjectPicture.vue: an app's home page, at the top of its card.
 
   The server takes the picture (Build/services/app_pictures.py) and takes it
-  again after the app changes. It needs the sign-in header, so it is fetched
-  rather than named in an <img src>. While the server says a new one is on its
-  way, this asks again every few seconds, and the picture it has stays up. The
-  last one seen is kept (utils/seenPictures.ts), so coming back to the page shows
-  it at once.
+  again after the app changes. utils/appPictures.ts fetches and keeps them, and
+  has usually done so before the page opens, so the picture is up at once. This
+  asks whether it is still the latest, and while the server says a new one is on
+  its way, asks again every few seconds. The picture it has stays up meanwhile.
 -->
 <template>
   <div class="pm-picture">
@@ -16,9 +15,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { ProjectService } from '@/apps/imagi/build/services/projectService'
-import { keepPicture, seenPicture } from '../../../utils/seenPictures'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { pictureUrl, refreshPicture } from '../../../utils/appPictures'
 
 const props = defineProps<{ projectId: string | number }>()
 
@@ -26,7 +24,7 @@ const ASK_AGAIN_MS = 3000
 // Two and a half minutes: a first build, then its picture
 const MOST_ASKS = 50
 
-const src = ref(seenPicture(props.projectId))
+const src = computed(() => pictureUrl(props.projectId))
 const updating = ref(false)
 const asked = ref(false)
 let asks = 0
@@ -36,10 +34,9 @@ let gone = false
 async function load() {
   asks += 1
   try {
-    const picture = await ProjectService.getProjectPicture(String(props.projectId))
+    const more = await refreshPicture(props.projectId)
     if (gone) return
-    updating.value = picture.updating && asks < MOST_ASKS
-    if (picture.image) src.value = keepPicture(props.projectId, picture.image)
+    updating.value = more && asks < MOST_ASKS
   } catch {
     // The card works without its picture
     updating.value = false

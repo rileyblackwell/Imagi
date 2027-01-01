@@ -227,6 +227,7 @@ import {
 import BuilderSidebarChat from '../components/organisms/sidebar/BuilderSidebarChat.vue'
 import AgentManagerPanel from '../components/organisms/sidebar/AgentManagerPanel.vue'
 import ConfirmModal from '../components/organisms/modals/ConfirmModal.vue'
+import { useFreshPicture } from '@/apps/imagi/project-manager/utils/warmProjects'
 // Set component name
 defineOptions({ name: 'Workspace' })
 
@@ -307,6 +308,9 @@ watch(projectId, (id) => {
   if (id) void watchFirstBuild(id)
   else stopWatchingFirstBuild()
 })
+
+// Its picture on the projects page, ready for the way back
+useFreshPicture(projectId)
 
 // The chat panel; exposes setPromptText for the checkpoint-restore flow.
 const chatRef = ref<InstanceType<typeof BuilderSidebarChat> | null>(null)
