@@ -77,11 +77,12 @@
           <p>
             On your Projects page, choose <strong class="ink-strong">Create new app</strong>. The page that opens has
             four steps: <strong class="ink-strong">What's your app called?</strong>, <strong class="ink-strong">What is
-            your app?</strong>, <strong class="ink-strong">How does it work?</strong>, and, optionally,
-            <strong class="ink-strong">How does it look?</strong>. Under What is your app?, say in a few sentences what
-            your app is, who it's for, and what it should help them do. Under How does it work?, get into the details:
-            what people can do on it, the steps they go through, and what it needs to keep track of. Imagi turns your
-            answer into the plan for your app. Both answers need at least 20 characters. How does it look is your app's
+            your app?</strong>, and, optionally, <strong class="ink-strong">How should it run?</strong> and
+            <strong class="ink-strong">How does it look?</strong>. What is your app? asks three short questions: what it
+            is and who it's for, what people can do in it, and what it keeps track of, like customers, orders or
+            bookings. Imagi turns your answers into the plan for your app, so the first needs at least 20
+            characters, and more detail helps. You can leave the last one blank. Under How should it run?, say roughly how many people will use it, how quickly it should update and
+            when it will be busy, so Imagi builds it to cope. Leave anything you don't know on Not sure. How does it look is your app's
             starter design, with two dropdowns: <strong class="ink-strong">Style</strong> (such as Professional,
             Friendly or Retro) and <strong class="ink-strong">Colours</strong> (light or dark schemes, or one built
             around your own brand colour). Fonts and shapes come with the style. A preview beside the steps shows your
@@ -95,7 +96,7 @@
             </h3>
             <p class="docs-note__body">
               As soon as you create a project, Imagi starts building a tailored first version from your brief, including
-              how you said the app should work. The workspace opens right away, and your app's home page is on screen in
+              how you said the app should run. The workspace opens right away, and your app's home page is on screen in
               the live preview in about five seconds; a fuller version of it replaces that first look moments later.
               Meanwhile the AI works out which
               other pages your business needs (usually five to twenty in all) and puts a thread on each. Those pages

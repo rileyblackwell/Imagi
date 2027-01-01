@@ -211,7 +211,7 @@ def build_founder_brief(
     brief = f"Build the first version of my app.\n\nApp name: {name}\n\nWhat it does:\n{description}"
     details = (app_details or "").strip()
     if details:
-        brief += f"\n\nHow the app should work:\n{details}"
+        brief += f"\n\nHow the app should run:\n{details}"
     design = (design_preferences or "").strip()
     if design:
         brief += f"\n\nDesign & style:\n{design}"
@@ -250,19 +250,19 @@ def build_initial_prompt(
 Business name: {name}
 
 Business description (written by the founder):
-{description}"""
+{description}
+
+Read this as the app's functional brief. Before writing code, work out from it the main things the app keeps track of (for example customers, bookings, products) and what visitors can do with them. Build your page to fit that picture, and use the same names for those things as the founder does, so your page matches the pages your siblings are building."""
 
     details = (app_details or "").strip()
     if details:
-        # The founder is not technical, so this is plain language. Every page
-        # thread gets the same text and the same instruction, so the sibling
-        # pages, built in parallel, settle on the same things to keep track of.
+        # The non-functional side: how many people, how quick, when it's busy.
         prompt += f"""
 
-How the app should work (from the founder, in their own words):
+How the app should run (from the founder):
 {details}
 
-Read this as the app's functional brief. Before writing code, work out from it the main things the app keeps track of (for example customers, bookings, products), what visitors can do with them, and anything it must be (fast, private, easy on a phone). Build your page to fit that picture, and use the same names for those things as the founder does, so your page matches the pages your siblings are building."""
+Build for these needs, and keep them out of the page's copy."""
 
     design = (design_preferences or "").strip()
     if design:

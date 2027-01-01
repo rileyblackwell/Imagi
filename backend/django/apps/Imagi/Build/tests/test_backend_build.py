@@ -39,12 +39,16 @@ class BackendBuildTests(TransactionTestCase):
 
     def test_the_brief_carries_the_app_and_the_pages_being_built(self):
         brief = backend_build_service.build_backend_brief(
-            'Crumb & Co', 'A bakery.', 'Pickup orders.', PAGE_BRIEFS,
+            'Crumb & Co', 'A bakery.', 'Busy times: sudden rushes.', PAGE_BRIEFS,
         )
         self.assertIn('Crumb & Co', brief)
-        self.assertIn('Pickup orders.', brief)
+        self.assertIn('Busy times: sudden rushes.', brief)
         for page in PAGE_BRIEFS:
             self.assertIn(page.route, brief)
+        # Each answer to how many people leads to different requirements.
+        for people in ('For one person', 'For hundreds', 'For millions'):
+            self.assertIn(people, brief)
+        self.assertNotIn('For millions', backend_build_service.build_backend_brief('Crumb & Co', 'A bakery.'))
         self.assertIn('/api/v1/', brief)
         self.assertIn('check_backend', brief)
         self.assertIn("Don't change the pages", brief)

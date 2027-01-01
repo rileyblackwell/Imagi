@@ -1,10 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import {
   briefFromIdea,
+  composeDescription,
   composeDesignPreferences,
+  composeRunNeeds,
   customScheme,
   designIsSet,
   emptyDesign,
+  emptyRunNeeds,
   inkOn,
   previewTextFor,
   schemeFor,
@@ -80,16 +83,16 @@ describe('briefFromIdea', () => {
   const DOGS = 'A booking site for my dog-grooming studio'
 
   it.each([
-    ['', { name: '', description: '', details: '' }],
-    [`  ${DOGS} `, { name: '', description: DOGS, details: '' }],
+    ['', { name: '', idea: '', actions: '' }],
+    [`  ${DOGS} `, { name: '', idea: DOGS, actions: '' }],
     // A short opener keeps the next sentence with it.
     ['Hi there. I want a shop for hot sauce. People pay by card.',
-      { name: '', description: 'Hi there. I want a shop for hot sauce.', details: 'People pay by card.' }],
+      { name: '', idea: 'Hi there. I want a shop for hot sauce.', actions: 'People pay by card.' }],
     // Abbreviations and decimals don't end a sentence.
     ['A shop for gear, e.g. shoes under $49.50 for runners',
-      { name: '', description: 'A shop for gear, e.g. shoes under $49.50 for runners', details: '' }],
+      { name: '', idea: 'A shop for gear, e.g. shoes under $49.50 for runners', actions: '' }],
     [`${DOGS}\n- pick a time\n- pay a deposit`,
-      { name: '', description: DOGS, details: '- pick a time\n- pay a deposit' }],
+      { name: '', idea: DOGS, actions: '- pick a time\n- pay a deposit' }],
   ])('sorts %j into the steps', (idea, brief) => {
     expect(briefFromIdea(idea)).toEqual(brief)
   })
@@ -102,5 +105,26 @@ describe('briefFromIdea', () => {
     ['An app called "a/b" for tests', ''],
   ])('reads a name only when one is clearly given: %j', (idea, name) => {
     expect(briefFromIdea(idea).name).toBe(name)
+  })
+})
+
+describe('composeRunNeeds', () => {
+  it('sends nothing when everything is left on Not sure', () => {
+    expect(composeRunNeeds(emptyRunNeeds())).toBe('')
+  })
+
+  it('sends one line per answer', () => {
+    expect(composeRunNeeds({ people: 'millions', speed: 'live', busy: '' })).toBe(
+      'People using it: up to millions.\nSpeed: live, people see changes the moment they happen.',
+    )
+  })
+})
+
+describe('composeDescription', () => {
+  it('opens on the idea and labels the rest, leaving out what was not answered', () => {
+    expect(composeDescription({ idea: ' A bakery site. ', actions: '', records: '' })).toBe('A bakery site.')
+    expect(composeDescription({ idea: 'A bakery site.', actions: 'Order bread', records: 'Loaves, orders' })).toBe(
+      'A bakery site.\n\nWhat people can do:\nOrder bread\n\nWhat it keeps track of:\nLoaves, orders',
+    )
   })
 })
