@@ -1,23 +1,18 @@
 <!--
-  StarterPreview.vue — a small home page of the founder's app, drawn in a
-  starter style and colour scheme (utils/projectBrief.ts).
+  StarterPreview.vue — a small home page of the founder's app, drawn in the
+  look their words describe (utils/starterLook.ts).
 
   It is laid out at a fixed 760 × 480 and scaled to its box, so the same
-  drawing serves as a style tile's thumbnail and as the large preview pinned
-  beside the create page's steps. The colours are the founder's app colours, not Imagi's, which is why
-  they are inline values rather than Frame tokens.
+  drawing fits the preview pinned beside the create page's steps at any width.
+  The colours are the founder's app colours, not Imagi's, which is why they are inline values rather than Frame tokens.
 -->
 <template>
   <div
-    class="w-full overflow-hidden bg-sl-surface"
-    :class="tile
-      ? 'rounded-[8px] [border:0] shadow-[0_0_0_1px_var(--sl-line)]'
-      : 'rounded-[12px] border border-[color:var(--sl-line)]'"
+    class="w-full overflow-hidden rounded-[12px] border border-[color:var(--sl-line)] bg-sl-surface"
     role="img"
     :aria-label="label"
   >
-    <!-- A tile is a thumbnail: no browser bar, a hairline ring for an edge. -->
-    <div v-if="!tile" class="flex h-[26px] items-center gap-[6px] border-b border-b-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] px-[12px]" aria-hidden="true">
+    <div class="flex h-[26px] items-center gap-[6px] border-b border-b-[color:var(--sl-line)] bg-[color:var(--sl-chip-bg)] px-[12px]" aria-hidden="true">
       <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-line-strong"></i>
       <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-line-strong"></i>
       <i class="h-[8px] w-[8px] rounded-[999px] bg-sl-line-strong"></i>
@@ -65,7 +60,7 @@
               class="mb-[12px] inline-block text-[11px] text-[color:var(--a-accent-ink)]"
               :class="eyebrowClass"
             >{{ look.eyebrow }}</span>
-            <p class="pv-title line-clamp-2 text-balance font-[family-name:var(--a-head)] text-[length:var(--a-title)] [font-weight:var(--a-weight)] leading-[1.02] tracking-[var(--a-tracking)]">{{ name }}</p>
+            <p class="pv-title line-clamp-2 pb-[0.1em] text-balance font-[family-name:var(--a-head)] text-[length:var(--a-title)] [font-weight:var(--a-weight)] leading-[1.02] tracking-[var(--a-tracking)]">{{ name }}</p>
             <p
               class="pv-text mt-[14px] line-clamp-2 max-w-[40ch] text-[14.5px] leading-[1.55]"
               :class="[
@@ -122,15 +117,12 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { STYLES, inkOn, luminance, type ColourScheme, type DesignStyle } from '../../../utils/projectBrief'
+import { STYLES, inkOn, luminance, type ColourScheme, type DesignStyle, type StarterLook } from '../../../utils/starterLook'
 
 const props = defineProps<{
-  styleId: string | null
-  scheme: ColourScheme | null
+  look: StarterLook
   appName?: string
   appText?: string
-  /** A thumbnail: no browser bar, no outer shadow. */
-  tile?: boolean
 }>()
 
 const BARS = [46, 70, 58, 88, 64, 96, 78]
@@ -138,17 +130,21 @@ const CARDS = ['Get set up fast', 'Made for you', 'Works anywhere']
 
 // Used before anything is picked: a quiet grey app in the plainest style.
 const NEUTRAL: ColourScheme = {
-  id: 'neutral', label: 'Neutral', background: '#F6F6F7', surface: '#FFFFFF', text: '#18181B', primary: '#3F3F46', accent: '#A1A1AA',
+  background: '#F6F6F7', surface: '#FFFFFF', text: '#18181B', primary: '#3F3F46', accent: '#A1A1AA',
 }
 
-const style = computed<DesignStyle>(() => STYLES.find((s) => s.id === props.styleId) ?? STYLES[0]!)
-const look = computed(() => style.value.preview)
+const style = computed<DesignStyle>(() => props.look.style ?? STYLES[0]!)
+const CORNERS = { round: { radius: 18, buttonRadius: 999 }, square: { radius: 0, buttonRadius: 0 } }
+const look = computed(() => ({
+  ...style.value.preview,
+  ...(props.look.corners && CORNERS[props.look.corners]),
+}))
 const s = computed(() => style.value.id)
 const center = computed(() => look.value.hero === 'center')
-const colours = computed(() => props.scheme ?? NEUTRAL)
+const colours = computed(() => props.look.scheme ?? NEUTRAL)
 const name = computed(() => props.appName || 'Your app')
 const text = computed(() => props.appText || 'What your app is shows up here.')
-const label = computed(() => `${name.value} in the ${style.value.label} style${props.scheme ? ` with ${props.scheme.label} colours` : ''}`)
+const label = computed(() => `A preview of ${name.value} in the ${style.value.label} style${colours.value.dark ? ', dark' : ''}`)
 
 const vars = computed(() => {
   const c = colours.value
@@ -178,7 +174,8 @@ const vars = computed(() => {
     '--a-tracking': p.tracking,
     '--a-radius': `${p.radius}px`,
     '--a-button-radius': `${p.buttonRadius}px`,
-    '--a-title': `${p.titleSize}px`,
+    // A longer name sets smaller, so it keeps clear of the cards below.
+    '--a-title': `${Math.max(30, Math.min(p.titleSize, Math.round(690 / name.value.length)))}px`,
     '--a-card-border': p.card === 'line' ? line : '0',
     '--a-card-shadow': p.card === 'shadow' ? shadow : 'none',
     '--a-art-border': raised ? '0' : line,
@@ -242,6 +239,19 @@ const cardLine = (i: number) =>
   s.value === 'bold' && i === 0
     ? 'bg-[color:color-mix(in_srgb,var(--a-on)_28%,transparent)]'
     : 'bg-[color:color-mix(in_srgb,var(--a-text)_12%,transparent)]'
+
+// The styles' own fonts, loaded only on the page that shows them.
+const FONTS_ID = 'starter-design-fonts'
+const FONTS_HREF =
+  'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400..700&family=Nunito:wght@500..900&family=Fredoka:wght@500..700&family=DM+Serif+Display&family=Space+Mono:wght@400;700&family=Sora:wght@400..700&family=JetBrains+Mono:wght@500&display=swap'
+onMounted(() => {
+  if (typeof document === 'undefined' || document.getElementById(FONTS_ID)) return
+  const link = document.createElement('link')
+  link.id = FONTS_ID
+  link.rel = 'stylesheet'
+  link.href = FONTS_HREF
+  document.head.appendChild(link)
+})
 
 // Scale the 760px drawing to whatever width the box has.
 const holder = ref<HTMLElement | null>(null)

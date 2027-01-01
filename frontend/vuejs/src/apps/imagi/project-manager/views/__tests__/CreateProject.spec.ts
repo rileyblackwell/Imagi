@@ -201,8 +201,7 @@ describe('CreateProject (Brief)', () => {
     await wrapper.find('#project-records').setValue(' Loaves and orders ')
     await pick(wrapper, 'people', 'Hundreds')
     await pick(wrapper, 'busy', 'In sudden rushes')
-    await wrapper.find('.note-btn').trigger('click')
-    await wrapper.find('#project-design').setValue('Warm and minimal')
+    await wrapper.find('#project-design').setValue(' Use our fox logo ')
     // The button sits inside the form, under the pinned preview.
     expect(wrapper.find('form#create-project .studio__side button[type="submit"].create-submit').exists()).toBe(true)
     await wrapper.find('form#create-project').trigger('submit')
@@ -211,7 +210,7 @@ describe('CreateProject (Brief)', () => {
       name: 'Little Loaf',
       description: `${DESCRIPTION}\n\nWhat people can do:\n${ACTIONS}\n\nWhat it keeps track of:\nLoaves and orders`,
       app_details: 'People using it: hundreds.\nBusy times: sudden rushes, with many people at once.',
-      design_preferences: 'Warm and minimal',
+      design_preferences: 'Use our fox logo',
     })
     expect(push).toHaveBeenCalledWith({ name: 'builder-workspace', params: { projectName: 'little-loaf' } })
   })
@@ -294,58 +293,47 @@ describe('CreateProject (Brief)', () => {
     const wrapper = mountPage()
     const pinned = () => wrapper.find('.studio__preview')
     // Shown from the start (a neutral app until a look is picked), and only
-    // once: How does it look leaves its own large preview out.
+    // once.
     expect(pinned().find('.pv-title').text()).toBe('Your app')
     expect(pinned().text()).toContain('Imagi picks the look if you skip it')
-    expect(wrapper.find('.design .preview').exists()).toBe(false)
+    expect(wrapper.findAll('.pv')).toHaveLength(1)
 
     await wrapper.find('#project-name').setValue('Little Loaf')
     await wrapper.find('#project-idea').setValue('A pre-order site for my bakery. Customers pick loaves for Saturday.')
     expect(pinned().find('.pv-title').text()).toBe('Little Loaf')
     expect(pinned().find('.pv-text').text()).toBe('A pre-order site for my bakery.')
 
-    await wrapper.find('#design-style').setValue('friendly')
+    await wrapper.find('#project-design').setValue('Friendly and green')
     expect(pinned().find('.pv').attributes('data-style')).toBe('friendly')
+    expect(pinned().find('.pv').attributes('style')).toContain('--a-primary: #1F5A40')
     expect(pinned().text()).not.toContain('Imagi picks the look if you skip it')
+
+    // Rounder or squarer corners go over the style's own.
+    await wrapper.find('#project-design').setValue('Friendly and square')
+    expect(pinned().find('.pv').attributes('style')).toContain('--a-radius: 0px')
   })
 
-  it('builds a starter design from a style, a colour scheme and a note', async () => {
+  it('takes the look in their own words and sends them with what the preview showed', async () => {
     store.createProject.mockResolvedValue({ id: 9, name: 'Little Loaf' })
     const wrapper = mountPage()
-    const style = () => wrapper.find('#design-style').element as HTMLSelectElement
-    const colour = () => wrapper.find('#design-colour').element as HTMLSelectElement
-    await wrapper.find('#design-style').setValue('friendly')
-    await wrapper.find('#design-colour').setValue('ocean')
-    await wrapper.find('.note-btn').trigger('click')
-    await wrapper.find('#project-design').setValue('Use our green logo')
-    expect(style().value).toBe('friendly')
-    expect(colour().value).toBe('ocean')
-    expect(wrapper.findAll('.step')[3].classes()).toContain('is-done')
-    expect(wrapper.find('.studio__preview .pv').attributes('data-style')).toBe('friendly')
-
-    // A change of mind swaps the colours.
-    await wrapper.find('#design-colour').setValue('forest')
-    expect(colour().value).toBe('forest')
-
+    expect(wrapper.find('label[for="project-design"]').text()).toContain('How does it look?')
     await wrapper.find('#project-name').setValue('Little Loaf')
     await answerBasics(wrapper)
+    await wrapper.find('#project-design').setValue('Dark and elegant')
     await wrapper.find('form#create-project').trigger('submit')
     await flushPromises()
-    expect(store.createProject.mock.calls[0][0].design_preferences).toBe([
-      'Style: Friendly (soft rounded corners, pill buttons, gentle shadows, centred welcoming headings).',
-      'Fonts: a rounded sans-serif (such as Nunito or Quicksand).',
-      'Colours: Forest scheme, primary #1F5A40, accent #8DBF96, background #F4F1E8, text #1B2A22.',
-      'Theme: light mode.',
-      'Also: Use our green logo',
-    ].join('\n'))
+    const sent = store.createProject.mock.calls[0][0].design_preferences
+    expect(sent).toMatch(/^Dark and elegant\n/)
+    expect(sent).toContain('Style: Elegant')
+    expect(sent).toContain('Theme: dark mode.')
   })
 
-  it('clears the look when Imagi is left to choose', async () => {
+  it('says the build reads words the preview cannot draw', async () => {
     const wrapper = mountPage()
-    await wrapper.find('#design-style').setValue('professional')
+    await wrapper.find('#project-design').setValue('Use our fox logo')
     expect(wrapper.findAll('.step')[3].classes()).toContain('is-done')
-    await wrapper.find('.step__link').trigger('click')
-    expect((wrapper.find('#design-style').element as HTMLSelectElement).value).toBe('')
+    expect(wrapper.find('.studio__preview').text()).toContain('Imagi designs from your words when it builds')
+    await wrapper.find('#project-design').setValue('')
     expect(wrapper.findAll('.step')[3].classes()).not.toContain('is-done')
     expect(wrapper.find('.studio__preview').text()).toContain('Imagi picks the look if you skip it')
   })
