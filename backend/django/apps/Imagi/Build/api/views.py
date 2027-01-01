@@ -77,7 +77,7 @@ from ..services.version_control_service import (
     VersionControlService,
 )
 from ..services.create_app_service import CreateAppService
-from ..services import deploy_service
+from ..services import app_pictures, deploy_service
 
 logger = logging.getLogger(__name__)
 
@@ -2072,6 +2072,7 @@ def _apply_task_worktree(conversation, project) -> dict:
     a fresh "done" notification afterward).
     """
     service = VersionControlService()
+    before = app_pictures.head_commit(project.project_path)
     try:
         result = service.merge_task_worktree(project.project_path, conversation.id)
     except MergeConflict as e:
@@ -2094,6 +2095,9 @@ def _apply_task_worktree(conversation, project) -> dict:
         import_project_from_disk(project)
     except Exception as sync_error:
         logger.error(f"Task merge succeeded but database re-sync failed: {sync_error}")
+    # A thread that only answered a question leaves the app as it was.
+    if app_pictures.head_commit(project.project_path) != before:
+        app_pictures.app_changed(project.pk)
 
     service.remove_task_worktree(project.project_path, conversation.id)
     conversation.review_status = 'accepted'

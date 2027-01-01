@@ -30,8 +30,9 @@ export function useProjectSearch(projects: ComputedRef<Project[]>, options: UseP
         return false;
       }
       
-      // Primary filter: project name must start with the search query
-      const nameStartsWithQuery = project.name.toLowerCase().startsWith(query);
+      // Primary filter: the project's name holds the search query anywhere, so
+      // "bakery" finds Corner Bakery Orders
+      const nameMatches = project.name.toLowerCase().includes(query);
       
       // For short queries (1-2 characters), only search by name to avoid false positives
       // For longer queries, also include description searching
@@ -41,7 +42,7 @@ export function useProjectSearch(projects: ComputedRef<Project[]>, options: UseP
         typeof project.description === 'string' &&
         project.description.toLowerCase().includes(query);
       
-      return nameStartsWithQuery || (shouldSearchDescription && descriptionMatches);
+      return nameMatches || (shouldSearchDescription && descriptionMatches);
     });
     
     return filtered;

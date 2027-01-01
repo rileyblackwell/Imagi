@@ -52,6 +52,10 @@ const aiAccounts = reactive({
 })
 vi.mock('@/apps/imagi/build/stores/aiAccountsStore', () => ({ useAIAccountsStore: () => aiAccounts }))
 
+vi.mock('@/apps/imagi/build/services/projectService', () => ({
+  ProjectService: { getProjectPicture: vi.fn().mockResolvedValue({ image: null, updating: false }) },
+}))
+
 import Projects from '../Projects.vue'
 
 const mountPage = (options: { attachTo?: HTMLElement } = {}) =>
@@ -68,6 +72,11 @@ const mountPage = (options: { attachTo?: HTMLElement } = {}) =>
 
 const link = (wrapper: ReturnType<typeof mountPage>, id: string) =>
   wrapper.findAllComponents(RouterLinkStub).find((l) => l.attributes('id') === id)
+
+/** n apps, the last made edited last */
+const apps = (n: number) => Array.from({ length: n }, (_, i) => ({
+  id: i + 1, name: `App ${i + 1}`, updated_at: new Date(Date.UTC(2026, 8, i + 1)).toISOString(),
+}))
 
 /**
  * The projects page lists the apps you have and sends you to the create page
@@ -95,14 +104,62 @@ describe('Projects (list)', () => {
     expect(wrapper.find('#project-name').exists()).toBe(false)
   })
 
-  it('offers to create the first app when there are none', async () => {
+  it('puts Create new app first, with no card behind it, then "or", then the apps there are', async () => {
+    store.projects = apps(2)
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('.pm-create').text()).toBe('Create new app')
+    expect(wrapper.find('#create-new-app').element.closest('.pm-panel, .lit-box')).toBeNull()
+    expect(wrapper.find('.pm-count').text()).toContain('2 apps')
+    const html = wrapper.html()
+    const order = ['id="create-new-app"', 'pm-or', 'id="project-search"', 'project-list'].map((part) => html.indexOf(part))
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(order[0]).toBeGreaterThan(-1)
+  })
+
+  it('says where the first app will show up when there are none', async () => {
     const wrapper = mountPage()
     await flushPromises()
     expect(wrapper.text()).toContain('No apps yet.')
-    expect(link(wrapper, 'create-first-app')?.props('to')).toEqual({ name: 'project-create' })
+    expect(link(wrapper, 'create-new-app')).toBeDefined()
+    expect(wrapper.find('#project-search').exists()).toBe(false)
   })
 
-  it('gives each project its own lit card, most recently updated first', async () => {
+  it('shows the five edited last, and six more each time', async () => {
+    store.projects = apps(13)
+    const wrapper = mountPage({ attachTo: document.body })
+    await flushPromises()
+    const names = () => wrapper.findAll('.row__name').map((n) => n.text())
+    expect(names()).toEqual(['App 13', 'App 12', 'App 11', 'App 10', 'App 9'])
+    expect(wrapper.find('.pm-count').text()).toContain('13 apps')
+    expect(wrapper.find('.pm-more').text()).toContain('8 more apps')
+
+    await wrapper.find('#load-more').trigger('click')
+    await flushPromises()
+    expect(names()).toHaveLength(11)
+    // The first new one has the focus, so the keyboard carries on from there
+    expect(document.activeElement?.textContent).toContain('App 8')
+    expect(wrapper.find('.pm-more').text()).toContain('2 more apps')
+
+    await wrapper.find('#load-more').trigger('click')
+    expect(names()).toHaveLength(13)
+    expect(wrapper.find('.pm-more').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('searches every app, anywhere in its name', async () => {
+    store.projects = [...apps(13), { id: 99, name: 'Corner Bakery Orders', updated_at: '2020-01-01T00:00:00Z' }]
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Corner Bakery Orders')
+    await wrapper.find('#project-search').setValue('bakery')
+    expect(wrapper.findAll('.row__name').map((n) => n.text())).toEqual(['Corner Bakery Orders'])
+    expect(wrapper.find('.pm-count').text()).toContain('1 found')
+    await wrapper.find('#project-search').setValue('zzz')
+    expect(wrapper.text()).toContain('No project matches')
+  })
+
+  it('gives each project its own lit card, most recently edited first', async () => {
     store.projects = [
       { id: 1, name: 'Older', updated_at: '2026-10-01T00:00:00Z' },
       { id: 2, name: 'Newer', updated_at: '2026-10-07T00:00:00Z' },
@@ -116,7 +173,6 @@ describe('Projects (list)', () => {
     expect(wrapper.find('.project-list').classes()).not.toContain('lit-box')
     // No 01/02 number tiles (a year such as 2026 is fine)
     expect(wrapper.find('.project-list').text()).not.toMatch(/0[12](?!\d)/)
-    expect(wrapper.find('h2').text()).toContain('Your apps')
   })
 
   it('swaps Create new app for a limit note once a limited plan is full', async () => {

@@ -202,3 +202,21 @@ class Project(models.Model):
             # Soft delete - just mark as inactive
             self.is_active = False
             self.save(update_fields=['is_active', 'updated_at'])
+
+
+class ProjectPicture(models.Model):
+    """A picture of the app's home page, for the owner's projects page.
+
+    Taken by Build's app_pictures service. Kept in the database, in a table of
+    its own so that no project query loads it, and deleted with the project.
+    """
+    project = models.OneToOneField(Project, on_delete=models.CASCADE, related_name='picture')
+    image = models.BinaryField(help_text="JPEG, 800 by 500")
+    version = models.CharField(
+        max_length=64,
+        help_text="The project's git commit when it was taken; another one means it is out of date",
+    )
+    taken_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Picture of project {self.project_id}"

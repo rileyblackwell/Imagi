@@ -654,6 +654,14 @@ PREVIEW_MEMORY_BUDGET_MB = int(os.environ.get('PREVIEW_MEMORY_BUDGET_MB', '2048'
 PREVIEW_BROWSER_IDLE_TIMEOUT = int(os.environ.get('PREVIEW_BROWSER_IDLE_TIMEOUT', '120'))
 
 
+# Pictures of each app's home page for the projects page (Build/services/
+# app_pictures.py). Never taken under the test runner, which has no apps to run.
+APP_PICTURES = (
+    os.environ.get('APP_PICTURES', '1') == '1'
+    and not (len(sys.argv) > 1 and sys.argv[1] == 'test')
+)
+
+
 # Django's default logging drops INFO, which is right for the app at large. The
 # one exception is 'imagi.timing': a line per preview start saying where its
 # time went (servers, browser, total), kept so slow starts in production can be
