@@ -122,10 +122,10 @@
                       <textarea
                         id="project-description"
                         v-model="newProjectDescription"
-                        rows="5"
+                        rows="4"
                         :class="LIT_INPUT"
-                        class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-                        placeholder="A stock tracker for everyday investors. People add the stocks they own and how many shares, then see the total value, today&rsquo;s change and a chart for each one. It keeps track of stocks, shares and daily prices."
+                        class="!min-h-[120px] resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                        placeholder="A stock tracker for everyday investors. People add their stocks and see what they&rsquo;re worth."
                         :aria-describedby="`project-description-hint project-description-meter${fieldErrors.description ? ' project-description-error' : ''}`"
                         :aria-invalid="fieldErrors.description ? 'true' : undefined"
                         :disabled="isCreating"
@@ -190,7 +190,7 @@
                         rows="3"
                         :class="LIT_INPUT"
                         class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-                        placeholder="Warm and friendly, like a neighbourhood bakery. Soft greens, a cream background and rounded buttons."
+                        placeholder="Warm and friendly, with soft greens and rounded buttons."
                         aria-describedby="project-design-hint"
                         :disabled="isCreating"
                         @focus="focusedStep = 4"
@@ -425,6 +425,8 @@ const litField = (invalid?: string) => [
 // The name: the same field, one line high.
 const NAME_INPUT = 'block w-full rounded-[12px] bg-transparent px-4 py-[13px] text-[16px] font-medium leading-[1.4] text-sl-text [border:0] placeholder:font-normal placeholder:text-sl-placeholder focus:![outline:none]'
 // Starts at its `rows`, growing with the answer so a long one stays in view.
+// Phones that can't grow a field stay at `rows`, so an example has to fit in
+// them at phone width.
 const LIT_INPUT = 'block min-h-[72px] max-h-[18rem] w-full [field-sizing:content] rounded-[12px] bg-transparent px-4 py-[12px] text-[15px] leading-[1.6] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
 // The pinned preview: the app's own name and first sentence, in the look their
 // words describe (a quiet neutral app until they say something it can draw).
