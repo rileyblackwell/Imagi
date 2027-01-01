@@ -11,7 +11,7 @@ const SRC = resolve(__dirname, '../../..')
 // Colours that aren't Imagi's own: the look of the apps people make, and
 // Google's logo.
 const NOT_OURS = [
-  'apps/imagi/project-manager/utils/projectBrief.ts',
+  'apps/imagi/project-manager/utils/starterLook.ts',
   'apps/imagi/project-manager/components/molecules/brief/StarterPreview.vue',
   'apps/auth/components/molecules/buttons/GoogleSignInButton.vue',
 ]

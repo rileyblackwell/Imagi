@@ -12,8 +12,8 @@
 
   Design: "Studio" in the Frame look (shared/styles/frame.css,
   with the shared pieces in styles/frame-projects.css). How does it look is
-  the starter design (components/molecules/brief/StarterDesign.vue): a Style
-  and a Colours dropdown, drawn in the pinned preview.
+  one box for the look in their own words (utils/starterLook.ts), drawn in the
+  pinned preview as they type.
 
   This sits inside step 2 of 3 (Connect your AI, Projects, Workspace). While
   the server says no AI account is connected, a quiet note above the form
@@ -175,36 +175,34 @@
                     />
                   </div>
 
-                  <!-- 04 — The starter design: the app's first design system.
-                       Its large preview is the pinned one beside the steps. -->
+                  <!-- 04 — The look, in their own words: the app's first design
+                       system. What the words make is drawn in the pinned preview. -->
                   <div class="step" :class="[stepClass(4), stepRail(4), 'pb-0 before:hidden']">
                     <span class="step__node" :class="stepNode(4)" aria-hidden="true">
                       <svg v-if="stepDone[4].value" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                       <template v-else>04</template>
                     </span>
-                    <p :class="STEP_TITLE">
+                    <label :class="STEP_TITLE" for="project-design">
                       How does it look?
                       <span class="font-sl text-[13px] font-normal tracking-[0] text-sl-faint">Optional</span>
+                    </label>
+                    <p id="project-design-hint" :class="STEP_HINT">
+                      Describe the look in your own words and the preview follows: a feeling, colours, or an app you like.
                     </p>
-                    <!-- "let Imagi choose" clears the look, so the build picks one itself. -->
-                    <p :class="STEP_HINT">
-                      Pick a style and colours and watch the preview change. Or
-                      <button
-                        type="button"
-                        class="step__link p-0 [border:0] [font:inherit] text-sl-text underline decoration-sl-line-strong underline-offset-[3px] [transition:text-decoration-color_0.2s_ease] focus-ring
-                          enabled:hover:decoration-current disabled:cursor-not-allowed disabled:opacity-50"
-                        :disabled="isCreating" @click="newProjectDesign = emptyDesign()">let Imagi choose</button>.
-                    </p>
-                    <StarterDesign
-                      v-model="newProjectDesign"
-                      :app-name="newProjectName.trim()"
-                      :app-description="newProjectBasics.idea.trim()"
-                      :disabled="isCreating"
-                      hide-preview
-                      compact
-                      @focus="focusedStep = 4"
-                      @blur="focusedStep = null"
-                    />
+                    <div :class="litField()">
+                      <textarea
+                        id="project-design"
+                        v-model="newProjectDesign"
+                        rows="3"
+                        :class="LIT_INPUT"
+                        class="resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                        placeholder="Warm and friendly, like a neighbourhood bakery. Soft greens, a cream background and rounded buttons."
+                        aria-describedby="project-design-hint"
+                        :disabled="isCreating"
+                        @focus="focusedStep = 4"
+                        @blur="focusedStep = null"
+                      ></textarea>
+                    </div>
                   </div>
                 </div>
 
@@ -216,11 +214,10 @@
                   <figure class="studio__preview m-0 grid gap-[10px]">
                     <figcaption class="pm-studio__caption">
                       Your app, as you answer
-                      <span v-if="!designDone" class="font-normal text-[color:var(--sl-muted)] opacity-80">Imagi picks the look if you skip it</span>
+                      <span v-if="lookNote" class="font-normal text-[color:var(--sl-muted)] opacity-80">{{ lookNote }}</span>
                     </figcaption>
                     <StarterPreview
-                      :style-id="newProjectDesign.style"
-                      :scheme="previewScheme"
+                      :look="look"
                       :app-name="newProjectName.trim()"
                       :app-text="previewText"
                     />
@@ -283,26 +280,21 @@ import { useAuthStore } from '@/shared/stores/auth'
 import { projectSlug } from '@/apps/imagi/build/utils/slug'
 import { takePendingIdea } from '@/apps/home/utils/pendingIdea'
 import RunNeeds from '../components/molecules/brief/RunNeeds.vue'
-import StarterDesign from '../components/molecules/brief/StarterDesign.vue'
 import StarterPreview from '../components/molecules/brief/StarterPreview.vue'
 import { useUsageStore } from '@/shared/stores/usage'
 import { useAIAccountsStore } from '@/apps/imagi/build/stores/aiAccountsStore'
 import '../styles/frame-projects.css'
 import {
-  emptyDesign,
-  designIsSet,
-  composeDesignPreferences,
   previewTextFor,
   briefFromIdea,
   composeDescription,
   composeRunNeeds,
   emptyBasics,
   emptyRunNeeds,
-  schemeFor,
   type AppBasics,
   type RunNeeds as RunNeedsValue,
-  type StarterDesign as StarterDesignValue,
 } from '../utils/projectBrief'
+import { composeDesignPreferences, lookIsSeen, readLook } from '../utils/starterLook'
 
 
 const router = useRouter()
@@ -313,9 +305,9 @@ const { showNotification } = useNotification()
 // State
 const newProjectName = ref('')
 const newProjectBasics = ref<AppBasics>(emptyBasics())
-// Optional: the starter design (style, colours, fonts, theme, notes). Nothing
-// chosen is fine — the build carries strong default design direction.
-const newProjectDesign = ref<StarterDesignValue>(emptyDesign())
+// Optional: the look, in their own words. Nothing written is fine: the build
+// carries strong default design direction.
+const newProjectDesign = ref('')
 // Optional: how the app should run (how many people, how quick, when it's
 // busy). Sent as `app_details`.
 const newProjectRun = ref<RunNeedsValue>(emptyRunNeeds())
@@ -426,7 +418,7 @@ const basicsDone = computed(() =>
   !ideaLeft.value && BASICS.every((q) => q.optional || newProjectBasics.value[q.id].trim())
 )
 const runDone = computed(() => Boolean(composeRunNeeds(newProjectRun.value)))
-const designDone = computed(() => designIsSet(newProjectDesign.value))
+const designDone = computed(() => Boolean(newProjectDesign.value.trim()))
 type Step = 1 | 2 | 3 | 4
 const focusedStep = ref<Step | null>(null)
 const currentStep = computed(() =>
@@ -478,9 +470,13 @@ const NAME_INPUT = 'block w-full rounded-[12px] bg-transparent px-4 py-[13px] te
 const QUESTION = 'mb-[0.5rem] flex items-baseline gap-2 text-[13px] font-semibold text-sl-text'
 // Two lines to start, growing with the answer so a long one stays in view.
 const LIT_INPUT = 'block min-h-[72px] max-h-[18rem] w-full [field-sizing:content] rounded-[12px] bg-transparent px-4 py-[12px] text-[15px] leading-[1.6] text-sl-text [border:0] placeholder:text-sl-placeholder focus:![outline:none]'
-// The pinned preview: the app's own name and first sentence, in the picked
-// style and colours (a quiet neutral app until something is picked).
-const previewScheme = computed(() => schemeFor(newProjectDesign.value))
+// The pinned preview: the app's own name and first sentence, in the look their
+// words describe (a quiet neutral app until they say something it can draw).
+const look = computed(() => readLook(newProjectDesign.value))
+const lookNote = computed(() => {
+  if (!designDone.value) return 'Imagi picks the look if you skip it'
+  return lookIsSeen(look.value) ? '' : 'Imagi designs from your words when it builds'
+})
 const previewText = computed(() => previewTextFor(newProjectBasics.value.idea))
 
 defineOptions({ name: 'CreateProject' })
@@ -522,7 +518,7 @@ async function createProject() {
     newProjectName.value = ''
     newProjectBasics.value = emptyBasics()
     newProjectRun.value = emptyRunNeeds()
-    newProjectDesign.value = emptyDesign()
+    newProjectDesign.value = ''
     showErrors.value = false
 
     // Log project information to debug any ID issues
