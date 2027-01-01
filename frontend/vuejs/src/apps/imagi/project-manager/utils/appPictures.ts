@@ -83,6 +83,20 @@ export function refreshPicture(projectId: string | number): Promise<boolean> {
   return ask
 }
 
+const ASK_AGAIN_MS = 5000
+const MOST_ASKS = 12
+
+/** Ask for it, and keep asking while a newer one is being taken. Resolves at
+ * the first answer. */
+export async function followPicture(projectId: string | number, asks = 1): Promise<void> {
+  const mine = session
+  const updating = await refreshPicture(projectId).catch(() => false)
+  if (!updating || asks >= MOST_ASKS) return
+  setTimeout(() => {
+    if (mine === session) void followPicture(projectId, asks + 1)
+  }, ASK_AGAIN_MS)
+}
+
 async function store(id: string, image: Blob, version: string) {
   const mine = session
   try {

@@ -324,7 +324,6 @@ class PreviewPrewarmView(APIView):
         if not cache.add(key, True, timeout=self.PREWARM_THROTTLE_SECONDS):
             return Response({'started': False, 'reason': 'recently prewarmed'},
                             status=status.HTTP_202_ACCEPTED)
-        app_pictures.catch_up(request.user)
         if live_preview.enabled():
             started = live_preview.prewarm_recent(request.user) is not None
             return Response({'started': started}, status=status.HTTP_202_ACCEPTED)

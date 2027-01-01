@@ -143,25 +143,17 @@ class PictureTests(AppPictureTestCase):
             [app_pictures.FIRST_SETTLE_S, app_pictures.SETTLE_S],
         )
 
-    def test_catches_up_on_what_the_projects_page_would_miss(self):
+    def test_waits_for_changes_to_stop_unless_someone_asks(self):
         self._take()
-        bare = Project.objects.create(
-            user=self.user, name='No Picture', project_path=self.repo, generation_status='completed',
-        )
-        Project.objects.create(
-            user=User.objects.create_user('someone', password='pw123456'), name='Theirs',
-            project_path=self.repo, generation_status='completed',
-        )
-
-        class Now:
-            def __init__(self, target, **_kwargs):
-                self.start = target
-
-        with patch.object(app_pictures.threading, 'Thread', Now), \
-                patch.object(app_pictures, 'close_old_connections'), \
-                patch.object(app_pictures, '_queue') as queue:
-            app_pictures.catch_up(self.user)
-        queue.assert_called_once_with(bare.pk)
+        self._write_commit(self.repo, 'page.txt', 'hi', 'a page')
+        with patch.object(app_pictures, '_queue') as queue:
+            app_pictures.app_changed(self.project.pk)
+            timer = app_pictures._timers[self.project.pk]
+            queue.assert_not_called()
+            self.assertTrue(app_pictures.ensure_current(self.project, 'older'))
+            queue.assert_called_once_with(self.project.pk)
+            self.assertNotIn(self.project.pk, app_pictures._timers)
+            self.assertTrue(timer.finished.is_set())
 
     def test_a_burst_of_changes_takes_one_picture(self):
         with patch.object(app_pictures, 'FIRST_SETTLE_S', 0.05), patch.object(app_pictures, '_queue') as queue:
