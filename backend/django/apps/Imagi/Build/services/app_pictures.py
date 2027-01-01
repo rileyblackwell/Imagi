@@ -2,11 +2,12 @@
 Pictures of people's apps, for the cards on the projects page.
 
 A picture is the app's home page on a desktop screen, as a visitor who just
-arrived sees it. The first is taken as soon as a new app's home page is up, and
-another each time the app has changed (app_changed). While the owner is on
-Imagi, their apps' missing or outdated ones are caught up (catch_up), so they
-are ready before the projects page opens, which asks too (ensure_current).
-app_version says which state of the app a picture shows.
+arrived sees it. The first is taken as soon as a new app's home page is up
+(app_changed). After that the owner's browser asks (ensure_current), and one is
+taken if the app has changed: as they leave its workspace, when a visit starts,
+and on the projects page. Nothing is taken while they work on it. Changes that
+land after they have left are pictured once they stop (SETTLE_S). app_version
+says which state of the app a picture shows.
 
 Each picture uses a browser of its own with an empty profile, never the preview
 browser an agent may be working in. The app's dev servers are reused when they
@@ -43,8 +44,8 @@ logger = logging.getLogger(__name__)
 SCREEN = (1280, 800)
 PICTURE_SCALE = 0.625  # 800 by 500, sharp on a card at twice its size
 JPEG_QUALITY = 82
-# How long a burst of changes must be quiet before a picture is taken.
-SETTLE_S = 15
+# How long changes must have stopped before a picture nobody asked for is taken.
+SETTLE_S = 600
 # A new app's first picture doesn't wait for quiet.
 FIRST_SETTLE_S = 2
 # How long the page may take to show something.
@@ -53,10 +54,6 @@ PAGE_TIMEOUT_S = 15
 # the app changes or GIVE_UP_S has passed.
 RETRY_AFTER_S = (10, 30)
 GIVE_UP_S = 1800
-# How many of an owner's apps catch_up looks at: the ones edited last, which the
-# projects page shows first, and then any with no picture at all.
-CATCH_UP_RECENT = 6
-CATCH_UP_MISSING = 12
 
 # Has the page drawn anything? Vite's error overlay is not the app.
 _DRAWN_JS = """(() => {
@@ -167,36 +164,13 @@ def ensure_current(project, version) -> bool:
     failures = cache.get(_failures_key(project.pk), 0)
     if failures > len(RETRY_AFTER_S):
         return False
-    with _lock:
-        waiting = project.pk in _timers  # for a retry, or for its edits to pause
-    if not failures and not waiting:
+    if not failures:  # else its retry is already set
+        with _lock:
+            timer = _timers.pop(project.pk, None)
+        if timer is not None:
+            timer.cancel()  # its edits needn't stop first
         _queue(project.pk)
     return True
-
-
-def catch_up(user) -> None:
-    """Ask for the pictures this owner's projects page would be missing."""
-    from apps.Imagi.ProjectManager.models import Project
-
-    if not enabled():
-        return
-
-    def run():
-        close_old_connections()
-        try:
-            mine = Project.objects.filter(user=user, is_active=True).order_by('-updated_at')
-            recent = list(mine.select_related('picture').defer('picture__image')[:CATCH_UP_RECENT])
-            seen = [project.pk for project in recent]
-            missing = list(mine.filter(picture=None).exclude(pk__in=seen)[:CATCH_UP_MISSING])
-            for project in recent + missing:
-                picture = getattr(project, 'picture', None)
-                ensure_current(project, picture.version if picture else '')
-        except Exception:
-            logger.warning('Could not catch up on pictures for user %s', user.pk, exc_info=True)
-        finally:
-            close_old_connections()
-
-    threading.Thread(target=run, name=f'app-pictures-{user.pk}', daemon=True).start()
 
 
 def _failures_key(project_id) -> str:

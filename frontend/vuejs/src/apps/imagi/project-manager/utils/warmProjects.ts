@@ -1,7 +1,7 @@
-import { computed, onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
+import { computed, onBeforeUnmount, watch, type Ref } from 'vue'
 import { useAuthStore } from '@/shared/stores/auth'
 import { useProjectStore } from '@/apps/imagi/build/stores/projectStore'
-import { forgetPictures, keepPicturesOf, refreshPicture, restorePictures } from './appPictures'
+import { followPicture, forgetPictures, keepPicturesOf, restorePictures } from './appPictures'
 import { FIRST_SHOWN, MORE_SHOWN, mostRecentFirst } from './projectOrder'
 
 /**
@@ -10,7 +10,8 @@ import { FIRST_SHOWN, MORE_SHOWN, mostRecentFirst } from './projectOrder'
  * it shows first, then of the ones behind Load more. An app that is edited
  * moves up the list, and its picture is asked for again.
  *
- * Only reads what the server has. Call once, from App.vue.
+ * The server takes the ones that are missing or out of date as it is asked.
+ * Call once, from App.vue.
  */
 export function warmProjects(): void {
   const auth = useAuthStore()
@@ -28,35 +29,16 @@ export function warmProjects(): void {
     const ids = recent.value.map(project => String(project.id))
     if (!ids.length) return
     void keepPicturesOf(store.projects.map(project => String(project.id)))
-    await Promise.allSettled(ids.slice(0, FIRST_SHOWN).map(refreshPicture))
+    await Promise.allSettled(ids.slice(0, FIRST_SHOWN).map(id => followPicture(id)))
     if (!auth.isAuthenticated) return
-    await Promise.allSettled(ids.slice(FIRST_SHOWN).map(refreshPicture))
+    await Promise.allSettled(ids.slice(FIRST_SHOWN).map(id => followPicture(id)))
   }, { immediate: true })
 }
 
-const BEING_TAKEN_MS = 5000
-const UP_TO_DATE_MS = 60_000
-
-/** While an app is open in its workspace, keep its picture up to date here, so
- * going back to the projects page shows the app as it was left. */
-export function useFreshPicture(projectId: Ref<string>): void {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  let gone = false
-
-  async function ask() {
-    clearTimeout(timer)
-    const id = projectId.value
-    let updating = false
-    if (id && !document.hidden) updating = await refreshPicture(id).catch(() => false)
-    if (gone || id !== projectId.value) return
-    clearTimeout(timer)
-    timer = setTimeout(ask, updating ? BEING_TAKEN_MS : UP_TO_DATE_MS)
-  }
-
-  onMounted(ask)
-  watch(projectId, ask)
+/** Back out of an app's workspace: if the app has changed, have its picture
+ * taken and fetched, so the projects page shows the app as it was left. */
+export function usePictureOnLeaving(projectId: Ref<string>): void {
   onBeforeUnmount(() => {
-    gone = true
-    clearTimeout(timer)
+    if (projectId.value) void followPicture(projectId.value)
   })
 }
